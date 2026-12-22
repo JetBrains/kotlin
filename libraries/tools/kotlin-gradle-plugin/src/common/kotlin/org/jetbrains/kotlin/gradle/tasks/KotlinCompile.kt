@@ -24,6 +24,7 @@ import org.jetbrains.kotlin.compilerRunner.GradleCompilerEnvironment
 import org.jetbrains.kotlin.compilerRunner.IncrementalCompilationEnvironment
 import org.jetbrains.kotlin.compilerRunner.OutputItemsCollectorImpl
 import org.jetbrains.kotlin.config.JvmTarget
+import org.jetbrains.kotlin.buildtools.api.RemovedCompilerArgument
 import org.jetbrains.kotlin.buildtools.api.arguments.enums.KotlinVersion
 import org.jetbrains.kotlin.gradle.dsl.*
 import org.jetbrains.kotlin.gradle.dsl.jvm.JvmTargetValidationMode
@@ -229,11 +230,13 @@ abstract class KotlinCompile @Inject constructor(
             returnValueCheckerMode.orNull?.run { args.returnValueChecker = toCompilerValue() }
 
             if (useFirRunner.get()) {
-                if (!compilerOptions.usesK2.get()) {
+                val languageVersion = compilerOptions.languageVersionFromFreeArgsOrOptions() ?: defaultKotlinVersion
+                @OptIn(RemovedCompilerArgument::class)
+                if (languageVersion < KotlinVersion.V2_0) {
                     reportDiagnostic(
                         KotlinToolingDiagnostics.IcFirMisconfigurationLV(
                             taskPath = path,
-                            languageVersion = compilerOptions.btaLanguageVersion.get()
+                            languageVersion = languageVersion
                         )
                     )
                 }
@@ -302,9 +305,9 @@ abstract class KotlinCompile @Inject constructor(
      * KT-80931: For a compiler newer than KGP, deprecations missing from the metadata are predicted.
      * Removals are left to the compiler.
      *
-     * @param args Kotlin JVM compiler options used to determine API and language versions.
+     * @param args Kotlin JVM compiler arguments used to determine API and language versions.
      */
-    private fun validateKotlinVersionsInPresenceOfKotlinDslPlugin(args: KotlinJvmCompilerOptions) {
+    private fun validateKotlinVersionsInPresenceOfKotlinDslPlugin(args: K2JVMCompilerArguments) {
         if (!kotlinDslPluginIsPresent.get()) return
 
         val pluginVersion = kotlinPluginVersion.get()
@@ -312,13 +315,13 @@ abstract class KotlinCompile @Inject constructor(
 
         val deprecatedVersions = buildList {
             // null means the default version which is always supported
-            val apiVersion = args.btaApiVersion.orNull
+            val apiVersion = args.apiVersion?.toKotlinVersionOrNull()
             val apiVersionSeverity = apiVersion?.kotlinDslDeprecationSeverity(compilerVersion, pluginVersion)
             if (apiVersion != null && apiVersionSeverity != null) {
                 add(DeprecatedKotlinVersionKotlinDsl.VersionMetadata(apiVersion, "API", "apiVersion", apiVersionSeverity))
             }
             // null means the default version which is always supported
-            val languageVersion = args.btaLanguageVersion.orNull
+            val languageVersion = args.languageVersion?.toKotlinVersionOrNull()
             val languageVersionSeverity = languageVersion?.kotlinDslDeprecationSeverity(compilerVersion, pluginVersion)
             if (languageVersion != null && languageVersionSeverity != null) {
                 add(
@@ -383,7 +386,7 @@ abstract class KotlinCompile @Inject constructor(
         taskOutputsBackup: TaskOutputsBackup?,
     ) {
         validateKotlinAndJavaHasSameTargetCompatibility(args)
-        validateKotlinVersionsInPresenceOfKotlinDslPlugin(compilerOptions)
+        validateKotlinVersionsInPresenceOfKotlinDslPlugin(args)
 
         val gradlePrintingMessageCollector = GradlePrintingMessageCollector(logger, args.allWarningsAsErrors)
         val gradleMessageCollector =

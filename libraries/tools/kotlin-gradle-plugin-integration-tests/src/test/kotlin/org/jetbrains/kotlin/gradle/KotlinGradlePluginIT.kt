@@ -299,12 +299,12 @@ class KotlinGradleIT : KGPBaseTest() {
             assert(buildGradleContentCopy.indexOf("languageVersion") < 0) { "build.gradle should not contain 'languageVersion'" }
             assert(buildGradleContentCopy.indexOf("apiVersion") < 0) { "build.gradle should not contain 'apiVersion'" }
 
-            // check the arguments are not passed by default (they are inferred by the compiler)
+            val defaultVersion = LanguageVersion.LATEST_STABLE.versionString
             build("clean", "compileKotlin") {
                 @Suppress("DEPRECATION")
-                assertOutputDoesNotContain(CommonCompilerArguments::languageVersion.cliArgument)
+                assertOutputContains("${CommonCompilerArguments::languageVersion.cliArgument} $defaultVersion")
                 @Suppress("DEPRECATION")
-                assertOutputDoesNotContain(CommonCompilerArguments::apiVersion.cliArgument)
+                assertOutputContains("${CommonCompilerArguments::apiVersion.cliArgument} $defaultVersion")
                 assertNoBuildWarnings()
             }
 

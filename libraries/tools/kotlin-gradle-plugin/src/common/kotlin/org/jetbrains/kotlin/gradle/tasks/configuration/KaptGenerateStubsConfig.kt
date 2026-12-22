@@ -14,6 +14,9 @@ import org.jetbrains.kotlin.gradle.dsl.ExplicitApiMode
 import org.jetbrains.kotlin.gradle.dsl.KaptExtensionConfig
 import org.jetbrains.kotlin.gradle.dsl.KotlinJvmCompilerOptions
 import org.jetbrains.kotlin.gradle.dsl.KotlinJvmCompilerOptionsHelper
+import org.jetbrains.kotlin.gradle.dsl.btaApiVersion
+import org.jetbrains.kotlin.gradle.dsl.btaLanguageVersion
+import org.jetbrains.kotlin.gradle.dsl.convention
 import org.jetbrains.kotlin.gradle.internal.*
 import org.jetbrains.kotlin.gradle.internal.Kapt3GradleSubplugin.Companion.KAPT_SUBPLUGIN_ID
 import org.jetbrains.kotlin.gradle.internal.kapt.KaptProperties
@@ -24,6 +27,7 @@ import org.jetbrains.kotlin.gradle.tasks.BaseKapt
 import org.jetbrains.kotlin.gradle.tasks.CompilerPluginOptions
 import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
 import org.jetbrains.kotlin.gradle.tasks.withType
+import org.jetbrains.kotlin.gradle.utils.languageVersionFromFreeArgs
 import org.jetbrains.kotlin.gradle.utils.whenKaptEnabled
 
 internal class KaptGenerateStubsConfig : BaseKotlinCompileConfig<KaptGenerateStubsTask> {
@@ -148,6 +152,17 @@ internal class KaptGenerateStubsConfig : BaseKotlinCompileConfig<KaptGenerateStu
             KotlinJvmCompilerOptionsHelper.syncOptionsAsConvention(
                 from = taskCompilerOptions,
                 into = kaptGenerateStubsTask.compilerOptions
+            )
+
+            val stubsCompilerOptions = kaptGenerateStubsTask.compilerOptions
+            val stubsLanguageVersion = stubsCompilerOptions.languageVersionFromFreeArgs(kaptGenerateStubsTask.project.providers)
+                .orElse(stubsCompilerOptions.btaLanguageVersion)
+            val apiVersionCappedByStubsLanguageVersion =
+                taskCompilerOptions.btaApiVersion.zip(stubsLanguageVersion) { apiVersion, languageVersion ->
+                    minOf(apiVersion, languageVersion)
+                }
+            stubsCompilerOptions.apiVersion.convention(
+                apiVersionCappedByStubsLanguageVersion.orElse(taskCompilerOptions.btaApiVersion)
             )
 
             // This task should not sync any freeCompilerArgs from relevant KotlinCompile task
