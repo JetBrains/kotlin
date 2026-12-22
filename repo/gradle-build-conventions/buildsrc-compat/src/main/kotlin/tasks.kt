@@ -28,6 +28,7 @@ val kotlinGradlePluginAndItsRequired = arrayOf(
     ":kotlin-compiler-embeddable",
     ":native:kotlin-native-utils",
     ":native:kotlin-konan-targets",
+    ":build-tools:libraries:native-host",
     ":kotlin-util-klib",
     ":kotlin-util-io",
     ":kotlin-compiler-runner",
