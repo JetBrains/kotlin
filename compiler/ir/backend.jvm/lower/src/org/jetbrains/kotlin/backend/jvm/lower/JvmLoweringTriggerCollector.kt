@@ -33,6 +33,8 @@ import org.jetbrains.kotlin.ir.defaultArgumentsDispatchFunction
 import org.jetbrains.kotlin.ir.defaultArgumentsOriginalFunction
 import org.jetbrains.kotlin.ir.evaluation.IrConstFieldInliner.Companion.getInlinableConstField
 import org.jetbrains.kotlin.ir.expressions.*
+import org.jetbrains.kotlin.ir.symbols.IrConstructorSymbol
+import org.jetbrains.kotlin.ir.symbols.IrFunctionSymbol
 import org.jetbrains.kotlin.ir.types.*
 import org.jetbrains.kotlin.ir.util.*
 import org.jetbrains.kotlin.ir.visitors.IrVisitorVoid
@@ -320,6 +322,9 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
         override fun visitConstructorCall(expression: IrConstructorCall) {
             collect(JVM_ANNOTATION_IMPLEMENTATION) { expression.type.classOrNull?.owner?.isAnnotationClass == true }
             collect(STATIC_CALLABLE_REFERENCE) { expression.symbol.owner.constructedClass.isSyntheticSingleton }
+            collect(JVM_INNER_CLASS_CONSTRUCTOR_CALLS) {
+                expression.symbol.owner.constructedClass.isInner && expression.receiverIfPresent != null
+            }
             collect(ARRAY_CONSTRUCTOR) {
                 val constructor = expression.symbol.owner
                 val owner = constructor.constructedClass
@@ -327,6 +332,11 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
                         (owner.symbol == context.irBuiltIns.arrayClass || owner.symbol in context.irBuiltIns.primitiveArraysToPrimitiveTypes)
             }
             super.visitConstructorCall(expression)
+        }
+
+        override fun visitDelegatingConstructorCall(expression: IrDelegatingConstructorCall) {
+            collect(JVM_INNER_CLASS_CONSTRUCTOR_CALLS) { expression.symbol.isInnerConstructor() && expression.receiverIfPresent != null }
+            super.visitDelegatingConstructorCall(expression)
         }
 
         override fun visitCall(expression: IrCall) {
@@ -469,6 +479,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
 
         override fun visitRawFunctionReference(expression: IrRawFunctionReference) {
             collect(ADD_CONTINUATION) { expression.symbol.isSuspend }
+            collect(JVM_INNER_CLASS_CONSTRUCTOR_CALLS) { expression.symbol.isInnerConstructor() }
             super.visitRawFunctionReference(expression)
         }
 
@@ -484,6 +495,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
 
         override fun visitFunctionReference(expression: IrFunctionReference) {
             collect(JVM_INVENT_NAMES_FOR_LOCAL_CLASSES)
+            collect(JVM_INNER_CLASS_CONSTRUCTOR_CALLS) { expression.symbol.isInnerConstructor() }
             super.visitFunctionReference(expression)
         }
 
@@ -527,6 +539,9 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             collect(JVM_STRING_CONCATENATION)
             super.visitStringConcatenation(expression)
         }
+
+        private fun IrFunctionSymbol.isInnerConstructor(): Boolean =
+            this is IrConstructorSymbol && (owner.parent as? IrClass)?.isInner == true
     }
 }
 
