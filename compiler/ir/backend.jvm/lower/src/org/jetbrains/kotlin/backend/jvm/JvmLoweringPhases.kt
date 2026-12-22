@@ -17,6 +17,7 @@ import org.jetbrains.kotlin.config.phaser.NamedCompilerPhase
 import org.jetbrains.kotlin.config.phaser.PhaseConfig
 import org.jetbrains.kotlin.config.phaser.PhaserState
 import org.jetbrains.kotlin.ir.declarations.IrFile
+import java.util.EnumSet
 
 private val jvmModulePhases1 = createModulePhases(
     ::JvmUpgradeCallableReferences,
@@ -156,25 +157,31 @@ private val triggerByLowering = JvmLoweringTrigger.entries.associateBy { it.lowe
 
 internal fun runJvmFilePhases(
     phaseConfig: PhaseConfig,
-    collectTriggers: () -> Set<JvmLoweringTrigger>,
+    collectTriggers: (Set<JvmLoweringTrigger>) -> Set<JvmLoweringTrigger>,
     runPhase: (NamedCompilerPhase<JvmBackendContext, IrFile, IrFile>) -> Unit,
 ) {
-    var triggers = collectTriggers()
-    for (phase in jvmFilePhases) {
-        if (!phaseConfig.isEnabled(phase)) continue
+    val enabledPhases = jvmFilePhases.filter(phaseConfig::isEnabled)
+    val remaining = enabledPhases.mapNotNullTo(EnumSet.noneOf(JvmLoweringTrigger::class.java)) { triggerByLowering[it.loweringClass] }
+    var triggers: Set<JvmLoweringTrigger>? = null
+    for (phase in enabledPhases) {
         val required = triggerByLowering[phase.loweringClass]
-        if (required != null && required !in triggers) continue
+        if (required != null) {
+            if (triggers == null) triggers = collectTriggers(remaining)
+            val shouldRun = required in triggers
+            remaining.remove(required)
+            if (!shouldRun) continue
+        }
 
         runPhase(phase)
-        // Any executed lowering can introduce or remove triggers for subsequent phases.
-        triggers = collectTriggers()
+        // Any lowering can change the IR. Defer the next scan until a phase needs it.
+        triggers = null
     }
 }
 
 private object JvmFileLowerings : PerformByIrFilePhase<JvmBackendContext>(jvmFilePhases) {
     override fun lowerFile(phaseConfig: PhaseConfig, phaserState: PhaserState, context: JvmBackendContext, irFile: IrFile) {
         val collector = JvmLoweringTriggerCollector(context)
-        runJvmFilePhases(phaseConfig, { collector.collect(irFile) }) { phase ->
+        runJvmFilePhases(phaseConfig, { collector.collect(irFile, it) }) { phase ->
             phase.invoke(phaseConfig, phaserState, context, irFile)
         }
     }

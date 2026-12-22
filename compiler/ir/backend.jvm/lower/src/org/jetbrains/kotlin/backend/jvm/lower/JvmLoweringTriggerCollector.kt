@@ -53,81 +53,74 @@ import org.jetbrains.org.objectweb.asm.Opcodes
 import java.util.EnumSet
 
 internal class JvmLoweringTriggerCollector(private val context: JvmBackendContext) {
-    /** Collect a fresh set for the current file state. It expires as soon as a lowering runs. */
-    fun collect(irFile: IrFile): Set<JvmLoweringTrigger> {
-        val visitor = Visitor(context)
+    /** Collect the requested triggers for the current file state. The result expires as soon as a lowering runs. */
+    fun collect(irFile: IrFile, requested: Set<JvmLoweringTrigger>): Set<JvmLoweringTrigger> {
+        val visitor = Visitor(context, requested)
         irFile.acceptVoid(visitor)
         return visitor.triggers
     }
 
-    private class Visitor(private val context: JvmBackendContext) : IrVisitorVoid() {
+    private class Visitor(private val context: JvmBackendContext, requested: Set<JvmLoweringTrigger>) : IrVisitorVoid() {
         val triggers: EnumSet<JvmLoweringTrigger> = EnumSet.noneOf(JvmLoweringTrigger::class.java)
+
+        // This lookup is on the hot path for every IR node. Keep the flags local to this traversal.
+        private val pending = BooleanArray(JvmLoweringTrigger.entries.size).apply {
+            for (trigger in requested) this[trigger.ordinal] = true
+        }
+
+        private fun isPending(trigger: JvmLoweringTrigger): Boolean = pending[trigger.ordinal]
+
+        // A predicate runs only until the first match for a requested trigger.
+        private inline fun collect(trigger: JvmLoweringTrigger, matches: () -> Boolean = { true }) {
+            if (isPending(trigger) && matches()) {
+                pending[trigger.ordinal] = false
+                triggers.add(trigger)
+            }
+        }
 
         override fun visitElement(element: IrElement) {
             element.acceptChildrenVoid(this)
         }
 
         override fun visitFile(declaration: IrFile) {
-            if (context.evaluatorData != null) {
-                triggers.add(SPECIAL_ACCESS)
-                // The evaluator may reuse declarations transformed in another file.
-                triggers.add(JVM_LOCAL_DECLARATIONS)
-            }
+            collect(SPECIAL_ACCESS) { context.evaluatorData != null }
+            // The evaluator may reuse declarations transformed in another file.
+            collect(JVM_LOCAL_DECLARATIONS) { context.evaluatorData != null }
             super.visitFile(declaration)
         }
 
         override fun visitClass(declaration: IrClass) {
-            if (declaration.isInner) {
-                triggers.add(JVM_INNER_CLASSES)
-                triggers.add(JVM_INNER_CLASSES_MEMBER_BODY)
-            } else if (declaration.visibility == DescriptorVisibilities.LOCAL) {
-                triggers.add(JVM_LOCAL_DECLARATIONS)
+            collect(JVM_INNER_CLASSES) { declaration.isInner }
+            collect(JVM_INNER_CLASSES_MEMBER_BODY) { declaration.isInner }
+            collect(JVM_LOCAL_DECLARATIONS) { !declaration.isInner && declaration.visibility == DescriptorVisibilities.LOCAL }
+            collect(ENUM_CLASS) { declaration.isEnumClass }
+            collect(STATIC_CALLABLE_REFERENCE) { declaration.isSyntheticSingleton }
+            collect(JVM_INLINE_CLASS) {
+                declaration.isInlineClass || declaration.hasAnnotation(JvmStandardClassIds.JVM_EXPOSE_BOXED_ANNOTATION_FQ_NAME)
             }
-            if (declaration.isEnumClass) triggers.add(ENUM_CLASS)
-            if (declaration.isSyntheticSingleton) triggers.add(STATIC_CALLABLE_REFERENCE)
-            if (JVM_INLINE_CLASS !in triggers &&
-                (declaration.isInlineClass || declaration.hasAnnotation(JvmStandardClassIds.JVM_EXPOSE_BOXED_ANNOTATION_FQ_NAME))
-            ) {
-                triggers.add(JVM_INLINE_CLASS)
+            collect(ADDITIONAL_CLASS_ANNOTATION) { declaration.isAnnotationClass }
+            collect(ANNOTATION) { declaration.isAnnotationClass && declaration.declarations.any { it is IrConstructor } }
+            collect(JVM_ANNOTATION_IMPLEMENTATION) {
+                declaration.isAnnotationClass && declaration.constructors.singleOrNull()?.let { it.body == null } == true
             }
-
-            if (declaration.isAnnotationClass) declaration.checkAnnotationClass()
-            if (declaration.isObject || declaration.isCompanion) declaration.checkObjectFields()
+            collect(OBJECT_CLASS) { declaration.isObject }
+            collect(MOVE_OR_COPY_COMPANION_OBJECT_FIELDS) {
+                (declaration.isObject || declaration.isCompanion) && declaration.declarations.any {
+                    it is IrAnonymousInitializer || it is IrProperty && !it.isFakeOverride && it.backingField != null
+                }
+            }
             declaration.checkInterfacesAndCollections()
             declaration.checkClassMembers()
             super.visitClass(declaration)
         }
 
-        private fun IrClass.checkAnnotationClass() {
-            triggers.add(ADDITIONAL_CLASS_ANNOTATION)
-            if (declarations.any { it is IrConstructor }) triggers.add(ANNOTATION)
-            if (constructors.singleOrNull()?.let { it.body == null } == true) {
-                triggers.add(JVM_ANNOTATION_IMPLEMENTATION)
-            }
-        }
-
-        private fun IrClass.checkObjectFields() {
-            if (isObject) triggers.add(OBJECT_CLASS)
-            if (MOVE_OR_COPY_COMPANION_OBJECT_FIELDS !in triggers && declarations.any {
-                    it is IrAnonymousInitializer || it is IrProperty && !it.isFakeOverride && it.backingField != null
-                }
-            ) {
-                triggers.add(MOVE_OR_COPY_COMPANION_OBJECT_FIELDS)
-            }
-        }
-
         private fun IrClass.checkInterfacesAndCollections() {
-            if (!isInterface) triggers.add(COLLECTION_STUB_METHOD)
-            if (isJvmInterface) {
-                triggers.add(INTERFACE)
-                if (JVM_INTERFACE_PRIVATE_FIELDS !in triggers && declarations.any { it is IrField && it.needsMoving() }) {
-                    triggers.add(JVM_INTERFACE_PRIVATE_FIELDS)
-                }
-            } else if (TO_ARRAY !in triggers && isCollectionSubClass) {
-                triggers.add(TO_ARRAY)
-            }
-            if (FUNCTION_N_VARARG_BRIDGE !in triggers && superTypes.any { it is IrSimpleType && it.arguments.size > BuiltInFunctionArity.BIG_ARITY }) {
-                triggers.add(FUNCTION_N_VARARG_BRIDGE)
+            collect(COLLECTION_STUB_METHOD) { !isInterface }
+            collect(INTERFACE) { isJvmInterface }
+            collect(JVM_INTERFACE_PRIVATE_FIELDS) { isJvmInterface && declarations.any { it is IrField && it.needsMoving() } }
+            collect(TO_ARRAY) { !isJvmInterface && isCollectionSubClass }
+            collect(FUNCTION_N_VARARG_BRIDGE) {
+                superTypes.any { it is IrSimpleType && it.arguments.size > BuiltInFunctionArity.BIG_ARITY }
             }
         }
 
@@ -135,21 +128,18 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             isStatic && AsmUtil.getVisibilityAccessFlag(visibility.delegate) != Opcodes.ACC_PUBLIC && !belongsToDefaultImpls(context)
 
         private fun IrClass.checkClassMembers() {
-            if (JVM_DEFAULT_CONSTRUCTOR !in triggers && needsDefaultConstructor()) triggers.add(JVM_DEFAULT_CONSTRUCTOR)
-            if (RENAME_FIELDS !in triggers && hasFieldNameConflict()) triggers.add(RENAME_FIELDS)
-            if (MAIN_METHOD_GENERATION !in triggers && isFileClass && functions.any { it.isMainCandidate() }) {
-                triggers.add(MAIN_METHOD_GENERATION)
-            }
-            if (JVM_OVERLOADS_ANNOTATION !in triggers && declarations.any {
-                    it is IrFunction && it.hasAnnotation(JVM_OVERLOADS_FQ_NAME) && it.parameters.any { parameter -> parameter.defaultValue != null }
+            collect(JVM_DEFAULT_CONSTRUCTOR) { needsDefaultConstructor() }
+            collect(RENAME_FIELDS) { hasFieldNameConflict() }
+            collect(MAIN_METHOD_GENERATION) { isFileClass && functions.any { it.isMainCandidate() } }
+            collect(JVM_OVERLOADS_ANNOTATION) {
+                declarations.any {
+                    it is IrFunction && it.hasAnnotation(JVM_OVERLOADS_FQ_NAME) &&
+                            it.parameters.any { parameter -> parameter.defaultValue != null }
                 }
-            ) {
-                triggers.add(JVM_OVERLOADS_ANNOTATION)
             }
-            if (BRIDGE !in triggers && origin != JvmLoweredDeclarationOrigin.DEFAULT_IMPLS && !isAnnotationClass &&
-                declarations.any { it is IrSimpleFunction && it.mayNeedBridge(this) }
-            ) {
-                triggers.add(BRIDGE)
+            collect(BRIDGE) {
+                origin != JvmLoweredDeclarationOrigin.DEFAULT_IMPLS && !isAnnotationClass &&
+                        declarations.any { it is IrSimpleFunction && it.mayNeedBridge(this) }
             }
         }
 
@@ -181,52 +171,39 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
                     !isMethodOfAny() && !(isFakeOverride && owner.isJvmInterface)
 
         override fun visitSimpleFunction(declaration: IrSimpleFunction) {
-            if (declaration.isTailrec) {
-                triggers.add(JVM_TAILREC_CHECKER)
-                if (declaration.body is IrBlockBody) triggers.add(JVM_TAILREC)
+            collect(JVM_TAILREC_CHECKER) { declaration.isTailrec }
+            collect(JVM_TAILREC) { declaration.isTailrec && declaration.body is IrBlockBody }
+            collect(ADD_CONTINUATION) { declaration.isSuspend }
+            collect(JVM_LOCAL_DECLARATIONS) { declaration.visibility == DescriptorVisibilities.LOCAL }
+            collect(JVM_INVENT_NAMES_FOR_LOCAL_FUNCTIONS) { declaration.visibility == DescriptorVisibilities.LOCAL }
+            collect(INHERITED_DEFAULT_METHODS_ON_CLASSES) { declaration.isClassFakeOverride() }
+            collect(GENERATE_JVM_DEFAULT_COMPATIBILITY_BRIDGES) {
+                declaration.isClassFakeOverride() && context.config.jvmDefaultMode.isEnabled &&
+                        declaration.cachedClassFakeOverrideReplacement.let {
+                            it == null || it is ClassFakeOverrideReplacement.DefaultCompatibilityBridge
+                        }
             }
-            if (declaration.isSuspend) triggers.add(ADD_CONTINUATION)
-            if (declaration.visibility == DescriptorVisibilities.LOCAL) {
-                triggers.add(JVM_LOCAL_DECLARATIONS)
-                triggers.add(JVM_INVENT_NAMES_FOR_LOCAL_FUNCTIONS)
+            collect(JVM_STATIC_IN_COMPANION) { declaration.isStaticInCompanion() }
+            collect(STATIC_DEFAULT_FUNCTION) {
+                declaration.origin == IrDeclarationOrigin.FUNCTION_FOR_DEFAULT_PARAMETER && declaration.dispatchReceiverParameter != null
             }
-            if (declaration.isFakeOverride && declaration.parentClassOrNull?.isJvmInterface != true) {
-                declaration.checkFakeOverride()
-            }
-            if (JVM_STATIC_IN_COMPANION !in triggers && declaration.isStaticInCompanion()) triggers.add(JVM_STATIC_IN_COMPANION)
-            if (declaration.dispatchReceiverParameter != null) {
-                if (declaration.origin == IrDeclarationOrigin.FUNCTION_FOR_DEFAULT_PARAMETER) triggers.add(STATIC_DEFAULT_FUNCTION)
-                if (declaration.isDelegateMethod()) triggers.add(MAKE_PROPERTY_DELEGATE_METHODS_STATIC)
+            collect(MAKE_PROPERTY_DELEGATE_METHODS_STATIC) {
+                declaration.isDelegateMethod() && declaration.dispatchReceiverParameter != null
             }
             super.visitSimpleFunction(declaration)
         }
 
-        private fun IrSimpleFunction.checkFakeOverride() {
-            triggers.add(INHERITED_DEFAULT_METHODS_ON_CLASSES)
-            if (GENERATE_JVM_DEFAULT_COMPATIBILITY_BRIDGES !in triggers && context.config.jvmDefaultMode.isEnabled) {
-                val cached = cachedClassFakeOverrideReplacement
-                if (cached == null || cached is ClassFakeOverrideReplacement.DefaultCompatibilityBridge) {
-                    triggers.add(GENERATE_JVM_DEFAULT_COMPATIBILITY_BRIDGES)
-                }
-            }
-        }
+        private fun IrSimpleFunction.isClassFakeOverride(): Boolean =
+            isFakeOverride && parentClassOrNull?.isJvmInterface != true
 
         override fun visitFunction(declaration: IrFunction) {
-            if (JVM_VERSION_OVERLOADS !in triggers &&
-                declaration.parameters.any { it.hasAnnotation(StandardNames.FqNames.introducedAt) }
-            ) {
-                triggers.add(JVM_VERSION_OVERLOADS)
+            collect(JVM_VERSION_OVERLOADS) { declaration.parameters.any { it.hasAnnotation(StandardNames.FqNames.introducedAt) } }
+            collect(JVM_INLINE_CLASS)
+            collect(JVM_DEFAULT_ARGUMENT_STUB_GENERATOR) { declaration.mayNeedDefaultArgumentStub() }
+            collect(FAKE_LOCAL_VARIABLES_FOR_BYTECODE_INLINER) {
+                declaration.isInline && !declaration.origin.isSynthetic && declaration.origin != IrDeclarationOrigin.INLINE_LAMBDA &&
+                        declaration.body != null && !declaration.isInlineOnly()
             }
-            triggers.add(JVM_INLINE_CLASS)
-            if (JVM_DEFAULT_ARGUMENT_STUB_GENERATOR !in triggers && declaration.mayNeedDefaultArgumentStub()) {
-                triggers.add(JVM_DEFAULT_ARGUMENT_STUB_GENERATOR)
-            }
-            if (declaration.isInline && !declaration.origin.isSynthetic && declaration.origin != IrDeclarationOrigin.INLINE_LAMBDA &&
-                declaration.body != null && !declaration.isInlineOnly()
-            ) {
-                triggers.add(FAKE_LOCAL_VARIABLES_FOR_BYTECODE_INLINER)
-            }
-
             super.visitFunction(declaration)
         }
 
@@ -238,204 +215,192 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             }
 
         override fun visitProperty(declaration: IrProperty) {
-            if (declaration.isLateinit && !declaration.isFakeOverride && declaration.backingField?.type?.isMarkedNullable() != true) {
-                triggers.add(JVM_LATEINIT)
+            collect(JVM_LATEINIT) {
+                declaration.isLateinit && !declaration.isFakeOverride && declaration.backingField?.type?.isMarkedNullable() != true
             }
-            if (PROPERTY_REFERENCE_DELEGATION !in triggers &&
+            collect(PROPERTY_REFERENCE_DELEGATION) {
                 declaration.getRichPropertyReferenceForOptimizableDelegatedProperty()?.contextParametersCount == 0
-            ) {
-                triggers.add(PROPERTY_REFERENCE_DELEGATION)
             }
-            if (SINGLETON_OR_CONSTANT_DELEGATION !in triggers && declaration.getSingletonOrConstantForOptimizableDelegatedProperty() != null) {
-                triggers.add(SINGLETON_OR_CONSTANT_DELEGATION)
-            }
+            collect(SINGLETON_OR_CONSTANT_DELEGATION) { declaration.getSingletonOrConstantForOptimizableDelegatedProperty() != null }
             super.visitProperty(declaration)
         }
 
         override fun visitLocalDelegatedProperty(declaration: IrLocalDelegatedProperty) {
-            triggers.add(PROPERTY_REFERENCE)
-            val reference = declaration.delegate?.initializer as? IrRichPropertyReference
-            if (reference != null && reference.contextParametersCount == 0 &&
-                declaration.getter.returnsResultOfStdlibCall && declaration.setter?.returnsResultOfStdlibCall != false
-            ) {
-                triggers.add(PROPERTY_REFERENCE_DELEGATION)
+            collect(PROPERTY_REFERENCE)
+            collect(PROPERTY_REFERENCE_DELEGATION) {
+                val reference = declaration.delegate?.initializer as? IrRichPropertyReference
+                reference != null && reference.contextParametersCount == 0 &&
+                        declaration.getter.returnsResultOfStdlibCall && declaration.setter?.returnsResultOfStdlibCall != false
             }
             super.visitLocalDelegatedProperty(declaration)
         }
 
         override fun visitField(declaration: IrField) {
-            if (declaration.initializer != null) {
-                if (declaration.parent is IrClass) triggers.add(JVM_INITIALIZERS_CLEANUP)
-                if (declaration.isStatic && declaration.constantValue() == null) triggers.add(STATIC_INITIALIZERS)
-            }
+            collect(JVM_INITIALIZERS_CLEANUP) { declaration.initializer != null && declaration.parent is IrClass }
+            collect(STATIC_INITIALIZERS) { declaration.initializer != null && declaration.isStatic && declaration.constantValue() == null }
             super.visitField(declaration)
         }
 
         override fun visitAnonymousInitializer(declaration: IrAnonymousInitializer) {
-            triggers.add(JVM_INITIALIZERS_CLEANUP)
-            if (declaration.isStatic) triggers.add(STATIC_INITIALIZERS)
+            collect(JVM_INITIALIZERS_CLEANUP)
+            collect(STATIC_INITIALIZERS) { declaration.isStatic }
             super.visitAnonymousInitializer(declaration)
         }
 
         override fun visitVariable(declaration: IrVariable) {
-            triggers.add(JVM_INLINE_CLASS)
-            if (declaration.isLateinit && !declaration.type.isMarkedNullable()) triggers.add(JVM_LATEINIT)
+            collect(JVM_INLINE_CLASS)
+            collect(JVM_LATEINIT) { declaration.isLateinit && !declaration.type.isMarkedNullable() }
             super.visitVariable(declaration)
         }
 
         override fun visitValueParameter(declaration: IrValueParameter) {
-            val defaultValue = declaration.defaultValue
-            if (defaultValue != null) {
-                if ((declaration.parent as? IrFunction)?.defaultArgumentsOriginalFunction == null) {
-                    triggers.add(JVM_DEFAULT_PARAMETER_CLEANER)
-                }
-                if (defaultValue.expression is IrRichFunctionReference && declaration.isInlineSuspendParameter()) {
-                    triggers.add(PREPARE_CALLABLE_REFERENCES_FOR_INLINING)
-                }
+            collect(JVM_DEFAULT_PARAMETER_CLEANER) {
+                declaration.defaultValue != null && (declaration.parent as? IrFunction)?.defaultArgumentsOriginalFunction == null
+            }
+            collect(PREPARE_CALLABLE_REFERENCES_FOR_INLINING) {
+                declaration.defaultValue?.expression is IrRichFunctionReference && declaration.isInlineSuspendParameter()
             }
             super.visitValueParameter(declaration)
         }
 
         override fun visitTypeAlias(declaration: IrTypeAlias) {
-            if (declaration.annotations.isNotEmpty()) triggers.add(TYPE_ALIAS_ANNOTATION_METHODS)
+            collect(TYPE_ALIAS_ANNOTATION_METHODS) { declaration.annotations.isNotEmpty() }
             super.visitTypeAlias(declaration)
         }
 
         override fun visitFunctionAccess(expression: IrFunctionAccessExpression) {
-            val callee = expression.symbol.owner
-            if (expression.arguments.size >= BuiltInFunctionArity.BIG_ARITY && callee.name == OperatorNameConventions.INVOKE) {
-                triggers.add(FUNCTION_N_VARARG_BRIDGE)
+            if (isPending(JVM_DEFAULT_PARAMETER_INJECTOR) || isPending(VARARG) || isPending(PREPARE_CALLABLE_REFERENCES_FOR_INLINING)) {
+                expression.checkArguments()
             }
-            for (index in expression.arguments.indices) {
-                when (expression.arguments[index]) {
+            super.visitFunctionAccess(expression)
+        }
+
+        private fun IrFunctionAccessExpression.checkArguments() {
+            for (index in arguments.indices) {
+                when (arguments[index]) {
                     null -> {
-                        triggers.add(JVM_DEFAULT_PARAMETER_INJECTOR)
-                        if (VARARG in triggers) continue
-                        val parameter = callee.parameters.getOrNull(index) ?: continue
-                        if (parameter.varargElementType != null && !parameter.hasDefaultValue()) triggers.add(VARARG)
-                    }
-                    is IrRichFunctionReference, is IrRichPropertyReference -> {
-                        if (PREPARE_CALLABLE_REFERENCES_FOR_INLINING !in triggers &&
-                            callee.resolveFakeOverrideOrSelf().isInlineFunctionCall(context) &&
-                            callee.parameters.getOrNull(index)?.isInlineParameter() == true
-                        ) {
-                            triggers.add(PREPARE_CALLABLE_REFERENCES_FOR_INLINING)
+                        collect(JVM_DEFAULT_PARAMETER_INJECTOR)
+                        collect(VARARG) {
+                            val parameter = symbol.owner.parameters.getOrNull(index)
+                            parameter?.varargElementType != null && !parameter.hasDefaultValue()
                         }
+                    }
+                    is IrRichFunctionReference, is IrRichPropertyReference -> collect(PREPARE_CALLABLE_REFERENCES_FOR_INLINING) {
+                        val callee = symbol.owner
+                        callee.resolveFakeOverrideOrSelf().isInlineFunctionCall(context) &&
+                                callee.parameters.getOrNull(index)?.isInlineParameter() == true
                     }
                 }
             }
-            super.visitFunctionAccess(expression)
         }
 
         private val IrFunctionAccessExpression.receiverIfPresent: IrExpression?
             get() = if (arguments.isEmpty()) null else dispatchReceiver
 
         override fun visitConstructorCall(expression: IrConstructorCall) {
-            val constructor = expression.symbol.owner
-            val owner = constructor.constructedClass
-            if (expression.type.classOrNull?.owner?.isAnnotationClass == true) triggers.add(JVM_ANNOTATION_IMPLEMENTATION)
-            if (owner.isSyntheticSingleton) triggers.add(STATIC_CALLABLE_REFERENCE)
-            if (owner.isInner && expression.receiverIfPresent != null) triggers.add(JVM_INNER_CLASS_CONSTRUCTOR_CALLS)
-            if (constructor.parameters.size == 2 &&
-                (owner.symbol == context.irBuiltIns.arrayClass || owner.symbol in context.irBuiltIns.primitiveArraysToPrimitiveTypes)
-            ) {
-                triggers.add(ARRAY_CONSTRUCTOR)
+            collect(JVM_ANNOTATION_IMPLEMENTATION) { expression.type.classOrNull?.owner?.isAnnotationClass == true }
+            collect(STATIC_CALLABLE_REFERENCE) { expression.symbol.owner.constructedClass.isSyntheticSingleton }
+            collect(JVM_INNER_CLASS_CONSTRUCTOR_CALLS) {
+                expression.symbol.owner.constructedClass.isInner && expression.receiverIfPresent != null
+            }
+            collect(ARRAY_CONSTRUCTOR) {
+                val constructor = expression.symbol.owner
+                val owner = constructor.constructedClass
+                constructor.parameters.size == 2 &&
+                        (owner.symbol == context.irBuiltIns.arrayClass || owner.symbol in context.irBuiltIns.primitiveArraysToPrimitiveTypes)
             }
             super.visitConstructorCall(expression)
         }
 
         override fun visitDelegatingConstructorCall(expression: IrDelegatingConstructorCall) {
-            if (expression.symbol.isInnerConstructor() && expression.receiverIfPresent != null) {
-                triggers.add(JVM_INNER_CLASS_CONSTRUCTOR_CALLS)
-            }
+            collect(JVM_INNER_CLASS_CONSTRUCTOR_CALLS) { expression.symbol.isInnerConstructor() && expression.receiverIfPresent != null }
             super.visitDelegatingConstructorCall(expression)
         }
 
+        private val needsCalleeName = FUNCTION_N_VARARG_BRIDGE in requested || DIRECT_INVOKE in requested ||
+                REPLACE_KFUNCTION_INVOKE_WITH_FUNCTION_INVOKE in requested || INTERFACE_OBJECT_CALLS in requested ||
+                ENUM_EXTERNAL_ENTRIES in requested || JVM_BUILT_INS in requested || FLATTEN_STRING_CONCATENATION in requested ||
+                REPLACE_NUMBER_TO_CHAR_CALL_SITES in requested || ASSERTION in requested || JVM_LATEINIT in requested
+
         override fun visitCall(expression: IrCall) {
-            val callee = expression.symbol.owner
-            if (callee.isSuspend) {
-                triggers.add(TAIL_CALL_OPTIMIZATION)
-                triggers.add(ADD_CONTINUATION)
+            collect(TAIL_CALL_OPTIMIZATION) { expression.symbol.owner.isSuspend }
+            collect(ADD_CONTINUATION) { expression.symbol.owner.isSuspend }
+            collect(JVM_KOTLIN_NOTHING_VALUE_EXCEPTION) { expression.type.isNothing() }
+            collect(RANGE_CONTAINS) { expression.origin == IrStatementOrigin.IN || expression.origin == IrStatementOrigin.NOT_IN }
+            collect(POLYMORPHIC_SIGNATURE) {
+                val callee = expression.symbol.owner
+                callee.isExternal && callee.hasPolymorphicSignature()
             }
-            if (expression.type.isNothing()) triggers.add(JVM_KOTLIN_NOTHING_VALUE_EXCEPTION)
-            if (expression.origin == IrStatementOrigin.IN || expression.origin == IrStatementOrigin.NOT_IN) {
-                triggers.add(RANGE_CONTAINS)
+            collect(RECORD_ENCLOSING_METHODS) {
+                // The implementation handle need not be present yet when collecting before indy lowering.
+                IndyLambdaMetafactoryLowering.isLambdaMetafactoryIndy(context.symbols, expression)
             }
-            if (callee.isExternal && callee.hasPolymorphicSignature()) triggers.add(POLYMORPHIC_SIGNATURE)
-            collectCallableReferenceCalls(expression, callee)
-            collectMemberCalls(expression, callee)
-            collectStandardLibraryCalls(expression, callee)
+            collectMemberCalls(expression)
+            if (needsCalleeName) {
+                val callee = expression.symbol.owner
+                // Lazy property accessors construct a new Name on every read.
+                val calleeName = callee.name
+                collectNamedCalls(expression, callee, calleeName)
+                collectStandardLibraryCalls(expression, callee, calleeName)
+            }
             super.visitCall(expression)
         }
 
-        private fun collectCallableReferenceCalls(call: IrCall, callee: IrSimpleFunction) {
-            if (call.receiverIfPresent is IrRichFunctionReference && call.symbol.isFunctionalTypeInvoke) triggers.add(DIRECT_INVOKE)
-            if (callee.name == OperatorNameConventions.INVOKE && REPLACE_KFUNCTION_INVOKE_WITH_FUNCTION_INVOKE !in triggers) {
-                val owner = callee.parent as? IrClass
-                if (owner != null && (owner.defaultType.isReflective() || call.receiverIfPresent?.type?.isReflective() == true)) {
-                    triggers.add(REPLACE_KFUNCTION_INVOKE_WITH_FUNCTION_INVOKE)
+        private fun collectMemberCalls(call: IrCall) {
+            collect(STATIC_DEFAULT_FUNCTION) {
+                call.symbol.owner.origin == IrDeclarationOrigin.FUNCTION_FOR_DEFAULT_PARAMETER && call.receiverIfPresent != null
+            }
+            collect(INTERFACE_DEFAULT_CALLS) {
+                val callee = call.symbol.owner
+                callee.origin == IrDeclarationOrigin.FUNCTION_FOR_DEFAULT_PARAMETER && !callee.isStatic && callee.hasInterfaceParent() &&
+                        !callee.isSimpleFunctionCompiledToJvmDefault(context.config.jvmDefaultMode)
+            }
+            collect(JVM_STATIC_IN_COMPANION) {
+                val callee = call.symbol.owner
+                callee.visibility == DescriptorVisibilities.PROTECTED && callee.isStaticInCompanion()
+            }
+            collect(MAKE_PROPERTY_DELEGATE_METHODS_STATIC) { call.symbol.owner.isDelegateMethod() }
+        }
+
+        private fun collectNamedCalls(call: IrCall, callee: IrSimpleFunction, calleeName: Name) {
+            if (calleeName == OperatorNameConventions.INVOKE) {
+                collect(FUNCTION_N_VARARG_BRIDGE) { call.arguments.size >= BuiltInFunctionArity.BIG_ARITY }
+                collect(DIRECT_INVOKE) { call.receiverIfPresent is IrRichFunctionReference && call.symbol.isFunctionalTypeInvoke }
+                collect(REPLACE_KFUNCTION_INVOKE_WITH_FUNCTION_INVOKE) {
+                    val owner = callee.parent as? IrClass
+                    owner != null && (owner.defaultType.isReflective() || call.receiverIfPresent?.type?.isReflective() == true)
                 }
             }
-            if (RECORD_ENCLOSING_METHODS !in triggers &&
-                IndyLambdaMetafactoryLowering.isLambdaMetafactoryIndy(context.symbols, call)
-            ) {
-                // The implementation handle need not be present yet when collecting before indy lowering.
-                triggers.add(RECORD_ENCLOSING_METHODS)
+            collect(INTERFACE_OBJECT_CALLS) {
+                !calleeName.isSpecial && callee.isMethodOfAny() && (call.superQualifierSymbol == null || call.isSuperToAny()) &&
+                        (callee.hasInterfaceParent() || call.receiverIfPresent?.type?.erasedUpperBound?.isJvmInterface == true)
+            }
+            collect(ENUM_EXTERNAL_ENTRIES) {
+                calleeName == SpecialNames.ENUM_GET_ENTRIES &&
+                        (callee.parent as? IrClass)?.isEnumClassWhichRequiresExternalEntries() == true
             }
         }
 
         private fun IrType.isReflective(): Boolean = isKFunction() || isKSuspendFunction()
 
-        private fun collectMemberCalls(call: IrCall, callee: IrSimpleFunction) {
-            if (callee.origin == IrDeclarationOrigin.FUNCTION_FOR_DEFAULT_PARAMETER) {
-                if (call.receiverIfPresent != null) triggers.add(STATIC_DEFAULT_FUNCTION)
-                if (!callee.isStatic && callee.hasInterfaceParent() &&
-                    !callee.isSimpleFunctionCompiledToJvmDefault(context.config.jvmDefaultMode)
-                ) {
-                    triggers.add(INTERFACE_DEFAULT_CALLS)
-                }
+        private fun collectStandardLibraryCalls(call: IrCall, callee: IrSimpleFunction, calleeName: Name) {
+            collect(JVM_BUILT_INS) { callee.isJvmBuiltInCandidate(calleeName.asString()) }
+            collect(FLATTEN_STRING_CONCATENATION) { call.mayConcatenateStrings(callee, calleeName) }
+            collect(REPLACE_NUMBER_TO_CHAR_CALL_SITES) {
+                calleeName == OperatorConventions.CHAR && call.receiverIfPresent != null &&
+                        (callee.resolveFakeOverride() ?: callee).dispatchReceiverParameter?.type?.isNumber() == true
             }
-            if (INTERFACE_OBJECT_CALLS !in triggers && callee.isMethodOfAny() &&
-                (call.superQualifierSymbol == null || call.isSuperToAny()) &&
-                (callee.hasInterfaceParent() || call.receiverIfPresent?.type?.erasedUpperBound?.isJvmInterface == true)
-            ) {
-                triggers.add(INTERFACE_OBJECT_CALLS)
+            collect(ASSERTION) {
+                calleeName.asString() == "assert" && context.config.assertionsMode != JVMAssertionsMode.LEGACY &&
+                        callee.getPackageFragment().packageFqName == StandardNames.BUILT_INS_PACKAGE_FQ_NAME
             }
-            if (callee.visibility == DescriptorVisibilities.PROTECTED && callee.isStaticInCompanion()) {
-                triggers.add(JVM_STATIC_IN_COMPANION)
-            }
-            if (callee.isDelegateMethod()) triggers.add(MAKE_PROPERTY_DELEGATE_METHODS_STATIC)
-            if (callee.name == SpecialNames.ENUM_GET_ENTRIES &&
-                (callee.parent as? IrClass)?.isEnumClassWhichRequiresExternalEntries() == true
-            ) {
-                triggers.add(ENUM_EXTERNAL_ENTRIES)
+            collect(JVM_LATEINIT) {
+                calleeName.asString() == "<get-isInitialized>" && callee.isTopLevel &&
+                        callee.getPackageFragment().packageFqName == StandardNames.BUILT_INS_PACKAGE_FQ_NAME
             }
         }
 
-        private fun collectStandardLibraryCalls(call: IrCall, callee: IrSimpleFunction) {
-            val name = callee.name.asString()
-            if (JVM_BUILT_INS !in triggers && callee.isJvmBuiltInCandidate(name)) triggers.add(JVM_BUILT_INS)
-            if (FLATTEN_STRING_CONCATENATION !in triggers && call.mayConcatenateStrings(callee)) {
-                triggers.add(FLATTEN_STRING_CONCATENATION)
-            }
-            if (callee.name == OperatorConventions.CHAR && call.receiverIfPresent != null &&
-                (callee.resolveFakeOverride() ?: callee).dispatchReceiverParameter?.type?.isNumber() == true
-            ) {
-                triggers.add(REPLACE_NUMBER_TO_CHAR_CALL_SITES)
-            }
-            if (name == "assert" && context.config.assertionsMode != JVMAssertionsMode.LEGACY &&
-                callee.getPackageFragment().packageFqName == StandardNames.BUILT_INS_PACKAGE_FQ_NAME
-            ) {
-                triggers.add(ASSERTION)
-            }
-            if (name == "<get-isInitialized>" && callee.isTopLevel &&
-                callee.getPackageFragment().packageFqName == StandardNames.BUILT_INS_PACKAGE_FQ_NAME
-            ) {
-                triggers.add(JVM_LATEINIT)
-            }
-        }
-
-        private fun IrCall.mayConcatenateStrings(callee: IrSimpleFunction): Boolean = when (callee.name) {
+        private fun IrCall.mayConcatenateStrings(callee: IrSimpleFunction, calleeName: Name): Boolean = when (calleeName) {
             OperatorNameConventions.PLUS ->
                 callee.returnType.isStringClassType() && callee.parameters.firstOrNull()?.type?.isStringClassType() == true
             OperatorNameConventions.TO_STRING -> superQualifierSymbol == null && receiverIfPresent?.type?.isPrimitiveType() != false
@@ -453,8 +418,12 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             }
             return unsigned || methodName == "emptyArray" && isEmptyArray() ||
                     parameters.singleOrNull()?.isVararg == true && isArrayOfOrArrayDotOf() ||
-                    dispatchReceiverParameter == null && (parent as? IrClass)?.classId in context.symbols.mappedCollectionStaticMembers
+                    dispatchReceiverParameter == null && (parent as? IrClass)?.isMappedCollection() == true
         }
+
+        // Compare against the few known IDs without constructing a ClassId for every static call.
+        private fun IrClass.isMappedCollection(): Boolean =
+            context.symbols.mappedCollectionStaticMembers.keys.any { hasEqualClassId(it) }
 
         private fun IrSimpleFunction.hasPolymorphicSignature(): Boolean {
             if (parameters.size != 2) return false
@@ -468,69 +437,67 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
         }
 
         override fun visitVararg(expression: IrVararg) {
-            triggers.add(VARARG)
+            collect(VARARG)
             super.visitVararg(expression)
         }
 
         override fun visitExpression(expression: IrExpression) {
-            triggers.add(JVM_INLINE_CLASS)
+            collect(JVM_INLINE_CLASS)
             super.visitExpression(expression)
         }
 
         override fun visitGetField(expression: IrGetField) {
-            val property = expression.symbol.owner.correspondingPropertySymbol?.owner
-            if (property != null && property.isLateinit && !property.isFakeOverride) triggers.add(JVM_LATEINIT)
+            collect(JVM_LATEINIT) {
+                val property = expression.symbol.owner.correspondingPropertySymbol?.owner
+                property != null && property.isLateinit && !property.isFakeOverride
+            }
             super.visitGetField(expression)
         }
 
         override fun visitFieldAccess(expression: IrFieldAccessExpression) {
-            val property = expression.symbol.owner.correspondingPropertySymbol?.owner
-            if (property != null && !property.isFakeOverride && property.backingField != null && (property.parent as? IrClass)?.isObject == true) {
-                triggers.add(REMAP_OBJECT_FIELD_ACCESSES)
+            collect(REMAP_OBJECT_FIELD_ACCESSES) {
+                val property = expression.symbol.owner.correspondingPropertySymbol?.owner
+                property != null && !property.isFakeOverride && property.backingField != null &&
+                        (property.parent as? IrClass)?.isObject == true
             }
             super.visitFieldAccess(expression)
         }
 
         override fun visitRichFunctionReference(expression: IrRichFunctionReference) {
-            triggers.add(RECORD_ENCLOSING_METHODS)
-            triggers.add(FAKE_LOCAL_VARIABLES_FOR_BYTECODE_INLINER)
-            if (expression.origin == IrStatementOrigin.LAMBDA) triggers.add(PATCH_LAMBDA_OFFSETS)
-            if (expression.invokeFunction.isSuspend && expression.origin.isLambda) triggers.add(SUSPEND_LAMBDA)
-            if (expression.indyCallData != null) triggers.add(INDY_LAMBDA_METAFACTORY)
+            collect(RECORD_ENCLOSING_METHODS)
+            collect(FAKE_LOCAL_VARIABLES_FOR_BYTECODE_INLINER)
+            collect(PATCH_LAMBDA_OFFSETS) { expression.origin == IrStatementOrigin.LAMBDA }
+            collect(SUSPEND_LAMBDA) { expression.invokeFunction.isSuspend && expression.origin.isLambda }
+            collect(INDY_LAMBDA_METAFACTORY) { expression.indyCallData != null }
             super.visitRichFunctionReference(expression)
         }
 
         override fun visitRichPropertyReference(expression: IrRichPropertyReference) {
-            triggers.add(PROPERTY_REFERENCE)
+            collect(PROPERTY_REFERENCE)
             super.visitRichPropertyReference(expression)
         }
 
         override fun visitRawFunctionReference(expression: IrRawFunctionReference) {
-            if (expression.symbol.isSuspend) triggers.add(ADD_CONTINUATION)
-            if (expression.symbol.isInnerConstructor()) triggers.add(JVM_INNER_CLASS_CONSTRUCTOR_CALLS)
+            collect(ADD_CONTINUATION) { expression.symbol.isSuspend }
+            collect(JVM_INNER_CLASS_CONSTRUCTOR_CALLS) { expression.symbol.isInnerConstructor() }
             super.visitRawFunctionReference(expression)
         }
 
         override fun visitFunctionReference(expression: IrFunctionReference) {
-            if (expression.symbol.isInnerConstructor()) triggers.add(JVM_INNER_CLASS_CONSTRUCTOR_CALLS)
+            collect(JVM_INNER_CLASS_CONSTRUCTOR_CALLS) { expression.symbol.isInnerConstructor() }
             super.visitFunctionReference(expression)
         }
 
         override fun visitBlock(expression: IrBlock) {
-            when (expression.origin) {
-                IrStatementOrigin.OBJECT_LITERAL -> {
-                    if (!context.configuration.languageVersionSettings.getFlag(AnalysisFlags.headerMode)) {
-                        triggers.add(ANONYMOUS_OBJECT_SUPER_CONSTRUCTOR)
-                    }
-                }
-                IrStatementOrigin.FOR_LOOP -> triggers.add(FOR_LOOPS)
-                IrStatementOrigin.WHEN -> if (expression.isEnumWhen()) triggers.add(MAPPED_ENUM_WHEN)
+            collect(ANONYMOUS_OBJECT_SUPER_CONSTRUCTOR) {
+                expression.origin == IrStatementOrigin.OBJECT_LITERAL &&
+                        !context.configuration.languageVersionSettings.getFlag(AnalysisFlags.headerMode)
             }
-            if (JVM_SAFE_CALL_CHAIN_FOLDING !in triggers &&
-                (expression.origin == JvmLoweredStatementOrigin.FOLDED_SAFE_CALL ||
-                        expression.parseSafeCall(context.irBuiltIns) != null || expression.parseElvis(context.irBuiltIns) != null)
-            ) {
-                triggers.add(JVM_SAFE_CALL_CHAIN_FOLDING)
+            collect(FOR_LOOPS) { expression.origin == IrStatementOrigin.FOR_LOOP }
+            collect(MAPPED_ENUM_WHEN) { expression.origin == IrStatementOrigin.WHEN && expression.isEnumWhen() }
+            collect(JVM_SAFE_CALL_CHAIN_FOLDING) {
+                expression.origin == JvmLoweredStatementOrigin.FOLDED_SAFE_CALL ||
+                        expression.parseSafeCall(context.irBuiltIns) != null || expression.parseElvis(context.irBuiltIns) != null
             }
             super.visitBlock(expression)
         }
@@ -543,53 +510,51 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
         }
 
         override fun visitTypeOperator(expression: IrTypeOperatorCall) {
-            when (expression.operator) {
-                IrTypeOperator.SAM_CONVERSION -> triggers.add(JVM_SINGLE_ABSTRACT_METHOD)
-                IrTypeOperator.IMPLICIT_NOTNULL -> {
-                    triggers.add(JVM_ARGUMENT_NULLABILITY_ASSERTIONS)
-                    triggers.add(TYPE_OPERATOR)
+            collect(JVM_SINGLE_ABSTRACT_METHOD) { expression.operator == IrTypeOperator.SAM_CONVERSION }
+            collect(JVM_ARGUMENT_NULLABILITY_ASSERTIONS) { expression.operator == IrTypeOperator.IMPLICIT_NOTNULL }
+            collect(TYPE_SWITCH) {
+                expression.operator == IrTypeOperator.INSTANCEOF && context.config.whenGenerationScheme == JvmWhenGenerationScheme.INDY
+            }
+            collect(TYPE_OPERATOR) {
+                when (expression.operator) {
+                    IrTypeOperator.IMPLICIT_NOTNULL, IrTypeOperator.INSTANCEOF,
+                    IrTypeOperator.IMPLICIT_COERCION_TO_UNIT, IrTypeOperator.IMPLICIT_INTEGER_COERCION,
+                    IrTypeOperator.CAST, IrTypeOperator.SAFE_CAST, IrTypeOperator.NOT_INSTANCEOF,
+                        -> true
+                    else -> false
                 }
-                IrTypeOperator.INSTANCEOF -> {
-                    if (context.config.whenGenerationScheme == JvmWhenGenerationScheme.INDY) triggers.add(TYPE_SWITCH)
-                    triggers.add(TYPE_OPERATOR)
-                }
-                IrTypeOperator.IMPLICIT_COERCION_TO_UNIT, IrTypeOperator.IMPLICIT_INTEGER_COERCION,
-                IrTypeOperator.CAST, IrTypeOperator.SAFE_CAST, IrTypeOperator.NOT_INSTANCEOF,
-                    -> triggers.add(TYPE_OPERATOR)
-                else -> {}
             }
             super.visitTypeOperator(expression)
         }
 
         override fun visitReturnableBlock(expression: IrReturnableBlock) {
-            triggers.add(JVM_RETURNABLE_BLOCK)
+            collect(JVM_RETURNABLE_BLOCK)
             super.visitReturnableBlock(expression)
         }
 
         override fun visitSingletonReference(expression: IrGetSingletonValue) {
-            triggers.add(SINGLETON_REFERENCES)
+            collect(SINGLETON_REFERENCES)
             super.visitSingletonReference(expression)
         }
 
         override fun visitStringConcatenation(expression: IrStringConcatenation) {
-            triggers.add(FLATTEN_STRING_CONCATENATION)
-            triggers.add(JVM_STRING_CONCATENATION)
+            collect(FLATTEN_STRING_CONCATENATION)
+            collect(JVM_STRING_CONCATENATION)
             super.visitStringConcatenation(expression)
         }
 
         override fun visitLoop(loop: IrLoop) {
-            triggers.add(UNIQUE_LOOP_LABELS)
+            collect(UNIQUE_LOOP_LABELS)
             super.visitLoop(loop)
         }
 
         override fun visitInstanceInitializerCall(expression: IrInstanceInitializerCall) {
-            triggers.add(JVM_INITIALIZERS)
+            collect(JVM_INITIALIZERS)
             super.visitInstanceInitializerCall(expression)
         }
 
         override fun visitReturn(expression: IrReturn) {
-            val target = expression.returnTargetSymbol.owner as? IrSimpleFunction
-            if (target?.staticDefaultStub != null) triggers.add(STATIC_DEFAULT_FUNCTION)
+            collect(STATIC_DEFAULT_FUNCTION) { (expression.returnTargetSymbol.owner as? IrSimpleFunction)?.staticDefaultStub != null }
             super.visitReturn(expression)
         }
 

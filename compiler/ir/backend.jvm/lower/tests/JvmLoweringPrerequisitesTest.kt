@@ -15,6 +15,7 @@ import org.jetbrains.kotlin.config.phaser.PhaseConfig
 import org.jetbrains.kotlin.config.phaser.PhaseSet
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class JvmLoweringPrerequisitesTest : LoweringPrerequisitesTest() {
     private val filePhases = getJvmLoweringPhaseListsForTests()[1].map { it as LoweringPhase<*, *, *> }
@@ -77,20 +78,43 @@ class JvmLoweringPrerequisitesTest : LoweringPrerequisitesTest() {
         }
     }
 
+    @Test
+    fun collectsOnlyForRemainingEnabledPhases() {
+        val enabled = setOf(
+            "ConstEvaluationLowering", "TypeAliasAnnotationMethodsLowering", "JvmVersionOverloadsLowering",
+            "JvmOverloadsAnnotationLowering", "MarkEscapingPrivateInlineFunctions", "TypeSwitchLowering",
+        )
+        val disabled = PhaseSet.Enum(filePhases.map { it.name }.toSet() - enabled)
+        val requests = mutableListOf<Set<JvmLoweringTrigger>>()
+        runJvmFilePhases(PhaseConfig(disabled), collectTriggers = { remaining ->
+            requests += remaining.toSet()
+            remaining - TYPE_ALIAS_ANNOTATION_METHODS
+        }) {}
+
+        assertEquals(
+            listOf(
+                setOf(TYPE_ALIAS_ANNOTATION_METHODS, JVM_VERSION_OVERLOADS, JVM_OVERLOADS_ANNOTATION, TYPE_SWITCH),
+                setOf(JVM_OVERLOADS_ANNOTATION, TYPE_SWITCH),
+                setOf(TYPE_SWITCH),
+            ),
+            requests
+        )
+    }
+
     private fun assertRun(
         expected: List<String>,
         config: PhaseConfig = PhaseConfig(),
         triggersAfter: (String?) -> Set<JvmLoweringTrigger>,
     ) {
-        val events = mutableListOf<String>()
-        var previous: String? = null
+        val executed = mutableListOf<String>()
+        val collectedAfter = mutableSetOf<String?>()
         runJvmFilePhases(config, collectTriggers = {
-            events += "collect"
+            val previous = executed.lastOrNull()
+            assertTrue(collectedAfter.add(previous), "Repeated collection after $previous")
             triggersAfter(previous)
         }) { phase ->
-            events += phase.name
-            previous = phase.name
+            executed += phase.name
         }
-        assertEquals(listOf("collect") + expected.flatMap { listOf(it, "collect") }, events)
+        assertEquals(expected, executed)
     }
 }
