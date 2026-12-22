@@ -6,15 +6,28 @@ package org.jetbrains.dokka.base.transformers.documentables
 
 import org.jetbrains.dokka.model.Annotations
 import org.jetbrains.dokka.model.Documentable
-import org.jetbrains.kotlin.documentation.analyzer.ids.declarationIdToClassNames
-import org.jetbrains.kotlin.documentation.analyzer.ids.declarationIdToPackageName
 import org.jetbrains.dokka.model.properties.WithExtraProperties
 import org.jetbrains.dokka.plugability.DokkaContext
 import org.jetbrains.dokka.transformers.documentation.sourceSet
+import org.jetbrains.kotlin.documentation.KdElementId
+import org.jetbrains.kotlin.documentation.analyzer.ids.unescapeName
 
 internal class SuppressedByAnnotationsDocumentableFilterTransformer(
     context: DokkaContext
 ) : SuppressedByConditionDocumentableFilterTransformer(context) {
+
+    private fun declarationIdToPackageName(declarationId: KdElementId): String {
+        val packageId = declarationId.value.substringBefore('/').substringBefore('#')
+            .let { if (it.isEmpty()) return "" else it }
+        return packageId.split('.').joinToString(".") { unescapeName(it) }
+    }
+
+    private fun declarationIdToClassNames(declarationId: KdElementId): String? {
+        val relative = declarationId.value.substringBefore('#').substringAfter('/', "")
+        if (relative.isEmpty()) return null
+        return relative.split('.').joinToString(".") { unescapeName(it) }
+    }
+
 
     override fun shouldBeSuppressed(d: Documentable): Boolean {
         val suppressAnnotatedWith = sourceSet(d).suppressAnnotatedWith

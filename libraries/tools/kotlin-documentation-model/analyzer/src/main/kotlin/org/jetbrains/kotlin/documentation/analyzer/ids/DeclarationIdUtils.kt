@@ -9,9 +9,7 @@ import org.jetbrains.kotlin.documentation.KdElementId
 import java.net.URLDecoder
 
 
-
-internal val MODULE_DECLARATION_ID = KdElementId("#module")
-
+internal val MODULE_DECLARATION_ID = KdElementId("<MODULE>")
 
 internal fun ownerDeclarationIdOf(declarationId: KdElementId): KdElementId =
     KdElementId(declarationId.value.substringBefore('#'))
@@ -25,14 +23,3 @@ internal fun reownDeclarationId(declarationId: KdElementId, newOwner: KdElementI
 
 internal fun unescapeName(name: String): String = URLDecoder.decode(name, Charsets.UTF_8.name())
 
-internal fun declarationIdToPackageName(declarationId: KdElementId): String {
-    val packageId = declarationId.value.substringBefore('/').substringBefore('#')
-        .let { if (it.isEmpty()) return "" else it }
-    return packageId.split('.').joinToString(".") { unescapeName(it) }
-}
-
-internal fun declarationIdToClassNames(declarationId: KdElementId): String? {
-    val relative = declarationId.value.substringBefore('#').substringAfter('/', "")
-    if (relative.isEmpty()) return null
-    return relative.split('.').joinToString(".") { unescapeName(it) }
-}

@@ -10,8 +10,8 @@ import org.jetbrains.dokka.model.AnnotationTarget
 import org.jetbrains.dokka.model.properties.PropertyContainer
 import org.jetbrains.kotlin.documentation.*
 import org.jetbrains.kotlin.documentation.KdElementId
-import org.jetbrains.kotlin.documentation.analyzer.ids.declarationIdToClassNames
 import org.jetbrains.kotlin.documentation.KdAnnotationArgumentValue.*
+import org.jetbrains.kotlin.documentation.analyzer.ids.unescapeName
 
 // region Annotations
 
@@ -128,6 +128,14 @@ private fun toClassLikeType(
     annotations: List<KdAnnotation>,
     sourceSet: DokkaSourceSet,
 ): KdClassLikeType {
+    // TODO  KT-92726 type qualifiers for "nested" declarations in Documentable model
+    fun declarationIdToClassNames(declarationId: KdElementId): String? {
+        val relative = declarationId.value.substringBefore('#').substringAfter('/', "")
+        if (relative.isEmpty()) return null
+        return relative.split('.').joinToString(".") { unescapeName(it) }
+    }
+
+
     val simpleName = declarationIdToClassNames(declarationId)?.substringAfterLast('.')
         ?: declarationId.value.substringAfterLast('/')
     return KdClassLikeType(
