@@ -6,11 +6,11 @@
 annotation class Ann(val i: Int)
 
 fun onReturnType() {
-    fun foo(): @Ann(<!ANNOTATION_ARGUMENT_MUST_BE_CONST, TYPECHECKER_HAS_RUN_INTO_RECURSIVE_PROBLEM!>foo()<!>) Int = 1
+    fun foo(): @Ann(<!ANNOTATION_ARGUMENT_MUST_BE_CONST!>foo()<!>) Int = 1
 }
 
 fun onFunction() {
-    @Ann(<!ANNOTATION_ARGUMENT_MUST_BE_CONST, TYPECHECKER_HAS_RUN_INTO_RECURSIVE_PROBLEM!>foo()<!>) fun foo(): Int = 1
+    @Ann(<!ANNOTATION_ARGUMENT_MUST_BE_CONST!>foo()<!>) fun foo(): Int = 1
 }
 
 fun onFunctionWithImplicitReturnType() {
@@ -18,7 +18,7 @@ fun onFunctionWithImplicitReturnType() {
 }
 
 fun withDefaultValue() {
-    fun foo(x: Int = 0): @Ann(<!ANNOTATION_ARGUMENT_MUST_BE_CONST, TYPECHECKER_HAS_RUN_INTO_RECURSIVE_PROBLEM!>foo()<!>) Int = x
+    fun foo(x: Int = 0): @Ann(<!ANNOTATION_ARGUMENT_MUST_BE_CONST!>foo()<!>) Int = x
 }
 
 /* GENERATED_FIR_TAGS: annotationDeclaration, callableReference, functionDeclaration, integerLiteral, localFunction,

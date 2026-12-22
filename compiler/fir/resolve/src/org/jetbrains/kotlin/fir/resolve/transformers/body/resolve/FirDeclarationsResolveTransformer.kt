@@ -43,7 +43,7 @@ import org.jetbrains.kotlin.fir.resolve.substitution.ChainedSubstitutor
 import org.jetbrains.kotlin.fir.resolve.substitution.asCone
 import org.jetbrains.kotlin.fir.resolve.transformers.FirStatusResolver
 import org.jetbrains.kotlin.fir.resolve.transformers.contracts.runContractResolveForFunction
-import org.jetbrains.kotlin.fir.resolve.transformers.transformVarargTypeToArrayType
+import org.jetbrains.kotlin.fir.resolve.transformers.runTypeResolvePhaseForLocalDeclaration
 import org.jetbrains.kotlin.fir.symbols.id.symbolIdFactory
 import org.jetbrains.kotlin.fir.symbols.impl.FirAnonymousObjectSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
@@ -94,22 +94,6 @@ open class FirDeclarationsResolveTransformer(
         return ((data as? ResolutionMode.WithStatus)?.status ?: declarationStatus)
     }
 
-    private fun prepareSignatureForBodyResolve(callableMember: FirCallableDeclaration) {
-        callableMember.transformReturnTypeRef(transformer, ResolutionMode.ContextIndependent)
-        callableMember.transformReceiverParameter(transformer, ResolutionMode.ContextIndependent)
-
-        callableMember.contextParameters.forEach {
-            it.transformReturnTypeRef(transformer, ResolutionMode.ContextIndependent)
-        }
-
-        if (callableMember is FirFunction) {
-            callableMember.valueParameters.forEach {
-                it.transformReturnTypeRef(transformer, ResolutionMode.ContextIndependent)
-                it.transformVarargTypeToArrayType(transformer.session)
-            }
-        }
-    }
-
     protected fun doTransformTypeParameters(declaration: FirMemberDeclaration) {
         for (typeParameter in declaration.typeParameters) {
             typeParameter.transformChildren(transformer, ResolutionMode.ContextIndependent)
@@ -157,7 +141,11 @@ open class FirDeclarationsResolveTransformer(
             // There are plans to make it work in the future though, see KT-75302
             val returnTypeRequiresApproximation =
                 property.returnTypeRef is FirImplicitTypeRef && context.containerIfAny is FirReplSnippet
-            prepareSignatureForBodyResolve(property)
+            property.transformReturnTypeRef(transformer, ResolutionMode.ContextIndependent)
+            property.transformReceiverParameter(transformer, ResolutionMode.ContextIndependent)
+            property.contextParameters.forEach {
+                it.transformReturnTypeRef(transformer, ResolutionMode.ContextIndependent)
+            }
             property.transformStatus(this, property.resolveStatus().mode())
             property.getter?.let { it.transformStatus(this, it.resolveStatus(containingProperty = property).mode()) }
             property.setter?.let { it.transformStatus(this, it.resolveStatus(containingProperty = property).mode()) }
@@ -1033,22 +1021,29 @@ open class FirDeclarationsResolveTransformer(
             return namedFunction
         }
 
-        val containingDeclaration = context.containerIfAny
         return context.withNamedFunction(namedFunction, session) {
-            if (shouldResolveEverything) {
-                namedFunction.resolveLocalFunctionAnnotations()
-            }
-
-            // A local function may still have a class or a file as the container, e.g., inside their annotation arguments
-            val isLocal = namedFunction.status.visibility == Visibilities.Local
-            if (containingDeclaration != null && isLocal) {
-                // For class members everything should be already prepared
-                prepareSignatureForBodyResolve(namedFunction)
+            // Members of local classes don't have Local visibility, so this only applies to local non-member functions.
+            // Types, status and contracts of local class members are already resolved by runAllPhasesForLocalClassLikeDeclarations.
+            if (namedFunction.status.visibility == Visibilities.Local) {
+                namedFunction.runTypeResolvePhaseForLocalDeclaration(
+                    session,
+                    scopeSession,
+                    components.createCurrentScopeList(),
+                    context.file,
+                    context.containingClassDeclarations,
+                    context.topContainerForTypeResolution,
+                )
                 namedFunction.transformStatus(this, namedFunction.resolveStatus().mode())
 
                 if (namedFunction.contractDescription != null) {
                     namedFunction.runContractResolveForFunction(session, scopeSession, context)
                 }
+            }
+
+            // Annotation arguments of local class members aren't resolved yet either.
+            // They can refer to the function itself, so its types must be resolved before them.
+            if (shouldResolveEverything) {
+                namedFunction.resolveLocalFunctionAnnotations()
             }
 
             context.forFunctionBody(namedFunction) {

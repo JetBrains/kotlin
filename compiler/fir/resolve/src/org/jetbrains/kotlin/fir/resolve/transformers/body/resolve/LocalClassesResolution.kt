@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.fir.resolve.transformers.body.resolve
 
 import org.jetbrains.kotlin.fir.declarations.FirClassLikeDeclaration
 import org.jetbrains.kotlin.fir.declarations.FirRegularClass
+import org.jetbrains.kotlin.fir.declarations.FirResolvePhase
 import org.jetbrains.kotlin.fir.declarations.FirResolvedDeclarationStatus
 import org.jetbrains.kotlin.fir.declarations.FirTypeAlias
 import org.jetbrains.kotlin.fir.resolve.ResolutionMode
@@ -15,9 +16,13 @@ import org.jetbrains.kotlin.fir.resolve.transformers.plugin.runCompanionGenerati
 import org.jetbrains.kotlin.fir.resolve.transformers.plugin.runCompilerRequiredAnnotationsResolvePhaseForLocalClass
 import org.jetbrains.kotlin.fir.resolve.transformers.runStatusResolveForLocalClass
 import org.jetbrains.kotlin.fir.resolve.transformers.runSupertypeResolvePhaseForLocalClass
-import org.jetbrains.kotlin.fir.resolve.transformers.runTypeResolvePhaseForLocalClass
+import org.jetbrains.kotlin.fir.resolve.transformers.runTypeResolvePhaseForLocalDeclaration
 
-/** @see org.jetbrains.kotlin.fir.resolve.transformers.FirJumpingPhaseComputationSessionForLocalClassesProvider */
+/**
+ * Note that [FirResolvePhase.ANNOTATION_ARGUMENTS] is not run here. Annotation arguments are resolved during body resolution instead.
+ *
+ * @see org.jetbrains.kotlin.fir.resolve.transformers.FirJumpingPhaseComputationSessionForLocalClassesProvider
+ */
 fun <F : FirClassLikeDeclaration> F.runAllPhasesForLocalClassLikeDeclarations(
     components: FirAbstractBodyResolveTransformer.BodyResolveTransformerComponents,
     resolutionMode: ResolutionMode,
@@ -51,7 +56,7 @@ fun <F : FirClassLikeDeclaration> F.runAllPhasesForLocalClassLikeDeclarations(
         components.file,
         components.containingDeclarations,
     )
-    runTypeResolvePhaseForLocalClass(
+    runTypeResolvePhaseForLocalDeclaration(
         components.session,
         components.scopeSession,
         currentScopeList,
