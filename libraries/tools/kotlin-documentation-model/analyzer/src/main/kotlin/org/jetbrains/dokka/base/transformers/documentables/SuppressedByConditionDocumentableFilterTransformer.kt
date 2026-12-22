@@ -50,9 +50,8 @@ internal abstract class SuppressedByConditionDocumentableFilterTransformer(
         val classlikes = classlike.classlikes.map { processClassLike(it) }
         val typealiases = (classlike as? WithTypealiases)?.typealiases?.map { processMember(it) }.orEmpty()
         val properties = classlike.properties.map { processProperty(it) }
-        val companion = (classlike as? WithCompanion)?.companion?.let { processClassLike(it) }
 
-        val wasClasslikeChanged = (functions + classlikes + properties + typealiases).any { it.changed } || companion?.changed == true
+        val wasClasslikeChanged = (functions + classlikes + properties + typealiases).any { it.changed }
         return when (classlike) {
             is DClass -> {
                 val constructors = classlike.constructors.map { processMember(it) }
@@ -63,16 +62,14 @@ internal abstract class SuppressedByConditionDocumentableFilterTransformer(
                     classlikes = classlikes.mapNotNull { it.documentable },
                     typealiases = typealiases.mapNotNull { it.documentable },
                     properties = properties.mapNotNull { it.documentable },
-                    constructors = constructors.mapNotNull { it.documentable },
-                    companion = companion?.documentable as? DObject
+                    constructors = constructors.mapNotNull { it.documentable }
                 )).let { DocumentableWithChanges(it, wasClassChange) }
             }
             is DInterface -> (classlike.takeIf { !wasClasslikeChanged } ?: classlike.copy(
                 functions = functions.mapNotNull { it.documentable },
                 classlikes = classlikes.mapNotNull { it.documentable },
                 typealiases = typealiases.mapNotNull { it.documentable },
-                properties = properties.mapNotNull { it.documentable },
-                companion = companion?.documentable as? DObject
+                properties = properties.mapNotNull { it.documentable }
             )).let { DocumentableWithChanges(it, wasClasslikeChanged) }
             is DObject -> (classlike.takeIf { !wasClasslikeChanged } ?: classlike.copy(
                 functions = functions.mapNotNull { it.documentable },
@@ -88,8 +85,7 @@ internal abstract class SuppressedByConditionDocumentableFilterTransformer(
                     functions = functions.mapNotNull { it.documentable },
                     classlikes = classlikes.mapNotNull { it.documentable },
                     properties = properties.mapNotNull { it.documentable },
-                    constructors = constructors.mapNotNull { it.documentable },
-                    companion = companion?.documentable as? DObject
+                    constructors = constructors.mapNotNull { it.documentable }
                 )).let { DocumentableWithChanges(it, wasClassChange) }
             }
             is DEnum -> {
@@ -103,7 +99,6 @@ internal abstract class SuppressedByConditionDocumentableFilterTransformer(
                     properties = properties.mapNotNull { it.documentable },
                     constructors = constructors.mapNotNull { it.documentable },
                     typealiases = typealiases.mapNotNull { it.documentable },
-                    companion = companion?.documentable as? DObject,
                     entries = entries.mapNotNull { it.documentable }
                 )).let { DocumentableWithChanges(it, wasClassChange) }
             }

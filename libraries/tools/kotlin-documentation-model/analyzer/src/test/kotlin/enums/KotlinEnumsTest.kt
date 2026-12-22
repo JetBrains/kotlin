@@ -5,7 +5,10 @@
 package enums
 
 import org.jetbrains.dokka.base.testApi.testRunner.BaseAbstractTest
+import org.jetbrains.dokka.model.AdditionalModifiers
 import org.jetbrains.dokka.model.DEnum
+import org.jetbrains.dokka.model.DObject
+import org.jetbrains.dokka.model.ExtraModifiers
 import org.jetbrains.dokka.model.dfs
 import org.jetbrains.kotlin.testFederation.MustRunOnChangesInAnalysisApi
 import kotlin.test.Test
@@ -102,7 +105,9 @@ class KotlinEnumsTest : BaseAbstractTest() {
                         assertTrue(c.isNotEmpty(), "Classlikes list cannot be empty")
 
                         val enum = c.first() as DEnum
-                        assertNotNull(enum.companion)
+                        val companion = enum.classlikes.single() as DObject
+                        val modifiers = companion.extra[AdditionalModifiers]?.content?.values?.single()
+                        assertEquals(setOf(ExtraModifiers.KotlinOnlyModifiers.Companion), modifiers)
                     }
                 }
             }

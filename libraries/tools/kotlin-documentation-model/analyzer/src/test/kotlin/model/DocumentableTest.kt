@@ -22,7 +22,6 @@ class DocumentableTest {
             constructors = emptyList(),
             classlikes = emptyList(),
             typealiases = emptyList(),
-            companion = null,
             documentation = emptyMap(),
             expectPresentInSet = null,
             extra = PropertyContainer.empty(),

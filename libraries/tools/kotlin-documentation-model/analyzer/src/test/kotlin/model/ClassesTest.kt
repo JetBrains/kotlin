@@ -123,21 +123,10 @@ class ClassesTest : AbstractModelTest("/src/main/kotlin/classes/Test.kt", "class
                 with((this / "Companion").cast<DObject>()) {
                     name equals "Companion"
                     children counts 5
-
-                    with((this / "x").cast<DProperty>()) {
-                        name equals "x"
+                    with(extra[AdditionalModifiers]!!.content.entries.single().value.assertNotNull("AdditionalModifiers")) {
+                        this counts 1
+                        first() equals ExtraModifiers.KotlinOnlyModifiers.Companion
                     }
-
-                    with((this / "foo").cast<DFunction>()) {
-                        name equals "foo"
-                        parameters counts 0
-                        type.name equals "Unit"
-                    }
-                }
-
-                with((this.companion).cast<DObject>()) {
-                    name equals "Companion"
-                    children counts 5
 
                     with((this / "x").cast<DProperty>()) {
                         name equals "x"
@@ -385,7 +374,7 @@ class ClassesTest : AbstractModelTest("/src/main/kotlin/classes/Test.kt", "class
         ) {
             with((this / "classes" / "Klass").cast<DClass>()) {
                 name equals "Klass"
-                assertNull(companion, "Companion should not be visible by default")
+                assertNull(classlikes.find { it.name == "Companion" }, "Companion should not be visible by default")
             }
         }
     }
