@@ -460,6 +460,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             // IrExpressionEvaluator.visitStringConcatenation
             collect(CONST_EVALUATION) { expression.arguments.all { it.asConstantOperand() != null } }
             collect(FLATTEN_STRING_CONCATENATION)
+            collect(JVM_STRING_CONCATENATION)
             super.visitStringConcatenation(expression)
         }
     }
