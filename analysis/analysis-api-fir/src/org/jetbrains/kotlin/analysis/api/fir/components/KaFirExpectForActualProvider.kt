@@ -33,6 +33,7 @@ import org.jetbrains.kotlin.fir.scopes.impl.declaredMemberScope
 import org.jetbrains.kotlin.fir.symbols.impl.*
 import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.name.ClassIdBasedLocality
+import org.jetbrains.kotlin.psi.KtDeclaration
 import org.jetbrains.kotlin.psi.psiUtil.hasExpectModifier
 import org.jetbrains.kotlin.psi.psiUtil.isExpectDeclaration
 import org.jetbrains.kotlin.resolve.calls.mpp.AbstractExpectActualMatcher
@@ -143,7 +144,7 @@ private fun computeExpectsForLibraryClass(
     val implementingPlatform = actualModule.targetPlatform
 
     // Even for a type alias, the 'expect' counterpart will be a class ('expect typealias' is prohibited)
-    val declarations = expectDeclarationProvider.getAllClassesByClassId(actualSymbol.classId)
+    val declarations = expectDeclarationProvider.getAllClassesByClassId(actualSymbol.classId).filterLibraryDeclarations()
 
     return buildList {
         for (declaration in declarations) {
@@ -243,7 +244,7 @@ private fun computeExpectsForLibraryCallable(
             is FirFunctionSymbol -> expectDeclarationProvider.getTopLevelFunctions(callableId)
             is FirPropertySymbol -> expectDeclarationProvider.getTopLevelProperties(callableId)
             else -> emptyList()
-        }
+        }.filterLibraryDeclarations()
 
         for (candidate in candidates) {
             if (!candidate.hasExpectModifier() || candidate.hasModifier(KtTokens.PRIVATE_KEYWORD)) {
@@ -258,3 +259,17 @@ private fun computeExpectsForLibraryCallable(
 
     return result
 }
+
+/**
+ * Keeps only declarations which belong to a library module.
+ *
+ * The libraries scope covers all files under library roots, including files which are excluded from the content scope of their library
+ * module, such as `.kotlin_metadata` files in a JVM library. The restriction depends on the platform of the containing library, so it
+ * cannot be expressed as a single scope for the whole search.
+ */
+context(analysisSession: KaFirSession)
+private fun <D : KtDeclaration> Collection<D>.filterLibraryDeclarations(): List<D> =
+    filter { declaration ->
+        val module = resolutionFacade.getModule(declaration)
+        module is KaLibraryModule || module is KaLibrarySourceModule
+    }
