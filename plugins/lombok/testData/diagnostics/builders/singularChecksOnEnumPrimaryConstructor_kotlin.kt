@@ -5,15 +5,23 @@
 import lombok.Builder
 import lombok.Singular
 
-enum class Kind @Builder constructor(<!UNSUPPORTED_SINGULAR_TYPE!>@Singular("number")<!> val numbers: IntArray) {
+enum class Kind <!ANNOTATION_IS_NOT_SUPPORTED_ON_CLASS!>@Builder<!> constructor(@Singular("number") val numbers: IntArray) {
     A(IntArray(0));
 }
 
 enum class OtherKind {
     B(IntArray(0));
 
-    @Builder
-    constructor(<!UNSUPPORTED_SINGULAR_TYPE!>@Singular("number")<!> numbers: IntArray)
+    <!ANNOTATION_IS_NOT_SUPPORTED_ON_CLASS!>@Builder<!>
+    constructor(@Singular("number") numbers: IntArray)
+}
+
+enum class WithFactory(val numbers: IntArray) {
+    C(IntArray(0));
+
+    companion object {
+        @Builder fun create(<!UNSUPPORTED_SINGULAR_TYPE!>@Singular("number")<!> numbers: IntArray): WithFactory = C
+    }
 }
 
 /* GENERATED_FIR_TAGS: enumDeclaration, enumEntry, primaryConstructor, propertyDeclaration, secondaryConstructor,

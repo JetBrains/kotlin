@@ -96,7 +96,8 @@ object FirLombokBuilderFunctionChecker : FirFunctionChecker(MppCheckerKind.Platf
     private val UNINSTANTIABLE_CLASS_MODIFIERS = setOf(
         KotlinSyntaxTokenIds.INNER_MODIFIER,
         KotlinSyntaxTokenIds.ABSTRACT_MODIFIER,
-        KotlinSyntaxTokenIds.SEALED_MODIFIER
+        KotlinSyntaxTokenIds.SEALED_MODIFIER,
+        KotlinSyntaxTokenIds.ENUM_MODIFIER,
     )
 
     context(context: CheckerContext, reporter: DiagnosticReporter)

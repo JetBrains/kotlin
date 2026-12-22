@@ -824,7 +824,7 @@ abstract class AbstractBuilderGenerator<T : AbstractBuilder>(session: FirSession
      * [canHostClassLevelBuilder] for the two shapes that fail and why.
      */
     protected val FirClassSymbol<*>.canBeInstantiatedByBuilder: Boolean
-        get() = !isInner &&
+        get() = classKind != ClassKind.ENUM_CLASS && !isInner &&
                 (getBuilderModality(this) == Modality.ABSTRACT || rawStatus.modality.let { it != Modality.ABSTRACT && it != Modality.SEALED })
 
     /**
