@@ -283,11 +283,13 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
         }
 
         override fun visitField(declaration: IrField) {
+            collect(JVM_INITIALIZERS_CLEANUP) { declaration.initializer != null && declaration.parent is IrClass }
             collect(STATIC_INITIALIZERS) { declaration.initializer != null && declaration.isStatic && declaration.constantValue() == null }
             visitInitializer(declaration.isStatic) { super.visitField(declaration) }
         }
 
         override fun visitAnonymousInitializer(declaration: IrAnonymousInitializer) {
+            collect(JVM_INITIALIZERS_CLEANUP)
             collect(STATIC_INITIALIZERS) { declaration.isStatic }
             visitInitializer(declaration.isStatic) { super.visitAnonymousInitializer(declaration) }
         }
