@@ -154,7 +154,19 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             collect(JVM_LATEINIT) {
                 declaration.isLateinit && !declaration.isFakeOverride && declaration.backingField?.type?.isMarkedNullable() != true
             }
+            collect(PROPERTY_REFERENCE_DELEGATION) {
+                declaration.getRichPropertyReferenceForOptimizableDelegatedProperty()?.contextParametersCount == 0
+            }
             super.visitProperty(declaration)
+        }
+
+        override fun visitLocalDelegatedProperty(declaration: IrLocalDelegatedProperty) {
+            collect(PROPERTY_REFERENCE_DELEGATION) {
+                val reference = declaration.delegate?.initializer as? IrRichPropertyReference
+                reference != null && reference.contextParametersCount == 0 &&
+                        declaration.getter.returnsResultOfStdlibCall && declaration.setter?.returnsResultOfStdlibCall != false
+            }
+            super.visitLocalDelegatedProperty(declaration)
         }
 
         override fun visitVariable(declaration: IrVariable) {
