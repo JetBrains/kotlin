@@ -43,12 +43,15 @@ import org.jetbrains.kotlin.cli.common.CLIConfigurationKeys
 import org.jetbrains.kotlin.cli.common.environment.setIdeaIoUseFallback
 import org.jetbrains.kotlin.cli.extensionsStorage
 import org.jetbrains.kotlin.cli.jvm.config.JvmClasspathRoot
+import org.jetbrains.kotlin.cli.parseTreeKind
 import org.jetbrains.kotlin.cli.report
 import org.jetbrains.kotlin.cli.reportInfo
 import org.jetbrains.kotlin.compiler.plugin.*
 import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.config.JVMConfigurationKeys
 import org.jetbrains.kotlin.config.useFastJarFileSystem
+import org.jetbrains.kotlin.config.useJavaDirect
+import org.jetbrains.kotlin.config.useNioJvmDependenciesIndex
 import org.jetbrains.kotlin.config.usePsiClassFilesReading
 import org.jetbrains.kotlin.extensions.CompilerConfigurationExtension
 import org.jetbrains.kotlin.load.java.structure.impl.source.JavaElementSourceFactory
@@ -165,6 +168,20 @@ class KotlinCoreProjectEnvironment(
     }
 }
 
+/**
+ * Whether a compilation may read the classpath jars through a `JarArchiveCache` of its own, without the application: the KMP parse
+ * tree, java-direct and the NIO classpath index need no PSI, and [jarFileSystemFor] would select the fast JAR reading as well.
+ */
+val CompilerConfiguration.canReadJarsWithoutApplication: Boolean
+    get() = parseTreeKind.isKmp && useJavaDirect && useNioJvmDependenciesIndex &&
+            useFastJarFileSystem && !usePsiClassFilesReading && !isOutputJarOnClasspath
+
+private val CompilerConfiguration.isOutputJarOnClasspath: Boolean
+    get() {
+        val outputJar = get(JVMConfigurationKeys.OUTPUT_JAR) ?: return false
+        return get(CLIConfigurationKeys.CONTENT_ROOTS)?.any { it is JvmClasspathRoot && it.file.path == outputJar.path } == true
+    }
+
 fun KotlinCoreApplicationEnvironment.jarFileSystemFor(configuration: CompilerConfiguration): VirtualFileSystem {
     val useFastJarFS: Boolean = configuration.useFastJarFileSystem
     if (!useFastJarFS) {
@@ -181,23 +198,16 @@ fun KotlinCoreApplicationEnvironment.jarFileSystemFor(configuration: CompilerCon
                     "Your JDK doesn't seem to support mapped buffer unmapping, so the slower (old) version of JAR FS will be used"
                 )
                 jarFileSystem
+            } else if (configuration.isOutputJarOnClasspath) {
+                // See KT-61883
+                configuration.report(
+                    INITIALIZATION_WARNING,
+                    "JAR from the classpath ${configuration.get(JVMConfigurationKeys.OUTPUT_JAR)!!.path} is reused as output JAR, " +
+                            "so the slower (old) version of JAR FS will be used"
+                )
+                jarFileSystem
             } else {
-                val outputJar = configuration.get(JVMConfigurationKeys.OUTPUT_JAR)
-                if (outputJar == null) {
-                    fastJarFs
-                } else {
-                    val contentRoots = configuration.get(CLIConfigurationKeys.CONTENT_ROOTS)
-                    if (contentRoots?.any { it is JvmClasspathRoot && it.file.path == outputJar.path } == true) {
-                        // See KT-61883
-                        configuration.report(
-                            INITIALIZATION_WARNING,
-                            "JAR from the classpath ${outputJar.path} is reused as output JAR, so the slower (old) version of JAR FS will be used"
-                        )
-                        jarFileSystem
-                    } else {
-                        fastJarFs
-                    }
-                }
+                fastJarFs
             }
         }
 

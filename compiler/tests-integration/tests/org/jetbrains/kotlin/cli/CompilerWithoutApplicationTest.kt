@@ -7,21 +7,41 @@ package org.jetbrains.kotlin.cli
 
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.project.Project
+import org.jetbrains.kotlin.backend.common.phaser.then
 import org.jetbrains.kotlin.cli.common.CLICompiler
 import org.jetbrains.kotlin.cli.common.CompilerSystemProperties
 import org.jetbrains.kotlin.cli.common.arguments.CommonCompilerArguments
 import org.jetbrains.kotlin.cli.common.arguments.K2JSCompilerArguments
+import org.jetbrains.kotlin.cli.common.arguments.K2JVMCompilerArguments
 import org.jetbrains.kotlin.cli.common.arguments.KotlinWasmCompilerArguments
 import org.jetbrains.kotlin.cli.common.arguments.cliArgument
+import org.jetbrains.kotlin.cli.common.arguments.parseCommandLineArguments
+import org.jetbrains.kotlin.cli.common.messages.MessageRenderer
+import org.jetbrains.kotlin.cli.common.messages.PrintingMessageCollector
 import org.jetbrains.kotlin.cli.js.K2JSCompiler
 import org.jetbrains.kotlin.cli.js.KotlinWasmCompiler
+import org.jetbrains.kotlin.cli.jvm.K2JVMCompiler
+import org.jetbrains.kotlin.cli.jvm.compiler.jarfs.FastJarFileSystem
+import org.jetbrains.kotlin.cli.pipeline.AbstractCliPipeline
+import org.jetbrains.kotlin.cli.pipeline.ArgumentsPipelineArtifact
+import org.jetbrains.kotlin.cli.pipeline.PipelineContext
+import org.jetbrains.kotlin.cli.pipeline.jvm.JvmConfigurationPipelinePhase
+import org.jetbrains.kotlin.cli.pipeline.jvm.JvmFrontendPipelinePhase
+import org.jetbrains.kotlin.codegen.forTestCompile.ForTestCompileRuntime
 import org.jetbrains.kotlin.compiler.plugin.CompilerPluginRegistrar
 import org.jetbrains.kotlin.config.CompilerConfiguration
+import org.jetbrains.kotlin.config.Services
+import org.jetbrains.kotlin.config.phaser.CompilerPhase
+import org.jetbrains.kotlin.config.useFastJarFileSystem
+import org.jetbrains.kotlin.config.useJavaDirect
+import org.jetbrains.kotlin.config.useNioJvmDependenciesIndex
 import org.jetbrains.kotlin.extensions.CompilerConfigurationExtension
 import org.jetbrains.kotlin.extensions.ProjectIndependentCompilerConfigurationExtension
 import org.jetbrains.kotlin.syntax.LightTreeParseTreeKind
 import org.jetbrains.kotlin.test.TestCaseWithTmpdir
+import org.jetbrains.kotlin.util.PerformanceManager
 import org.jetbrains.kotlin.utils.PathUtil
+import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.Test
 import java.io.File
 import java.nio.file.Files
@@ -49,16 +69,51 @@ class CompilerWithoutApplicationTest : TestCaseWithTmpdir() {
     }
 
     @Test
+    fun testJvmFrontendCreatesNoApplication() {
+        assumeUnmappingPossible()
+        assertApplication(created = false, JVM_FRONTEND, jvmArguments(), useKmpParser = true)
+    }
+
+    @Test
+    fun testJvmFrontendWithLightTreeCreatesApplication() {
+        assertApplication(created = true, JVM_FRONTEND, jvmArguments(), useKmpParser = false)
+    }
+
+    @Test
+    fun testJvmFrontendWithoutFastJarCreatesApplication() {
+        val arguments = jvmArguments() + K2JVMCompilerArguments::useFastJarFileSystem.cliArgument("false")
+        assertApplication(created = true, JVM_FRONTEND, arguments, useKmpParser = true)
+    }
+
+    @Test
     fun testPluginDisposedOnce() {
         for (useKmpParser in listOf(true, false)) {
+            assertPluginDisposedOnce(K2JVMCompiler::class.java, jvmArguments(), useKmpParser)
             assertPluginDisposedOnce(K2JSCompiler::class.java, jsArguments(), useKmpParser)
             assertPluginDisposedOnce(KotlinWasmCompiler::class.java, wasmArguments(), useKmpParser)
         }
     }
 
     @Test
+    fun testPluginDisposedOnceOnCompilationError() {
+        writeSource("fun main() { unresolved() }")
+        assertPluginDisposedOnce(K2JVMCompiler::class.java, jvmArguments(), useKmpParser = true, expectedExitCode = "COMPILATION_ERROR")
+    }
+
+    @Test
+    fun testPluginDisposedOnceOnPluginFailure() {
+        assertPluginDisposedOnce(
+            K2JVMCompiler::class.java, jvmArguments(), useKmpParser = true, pluginMode = PluginMode.FAIL, expectedExitCode = "INTERNAL_ERROR",
+        )
+    }
+
+    @Test
     fun testPluginDisposedOnceWithProjectDependentPlugin() {
-        for ([compiler, arguments] in listOf(K2JSCompiler::class.java to jsArguments(), KotlinWasmCompiler::class.java to wasmArguments())) {
+        for ([compiler, arguments] in listOf(
+            K2JVMCompiler::class.java to jvmArguments(),
+            K2JSCompiler::class.java to jsArguments(),
+            KotlinWasmCompiler::class.java to wasmArguments(),
+        )) {
             val output = assertPluginDisposedOnce(compiler, arguments, useKmpParser = true, pluginMode = PluginMode.PROJECT)
             assertApplicationCreated(output)
         }
@@ -71,6 +126,44 @@ class CompilerWithoutApplicationTest : TestCaseWithTmpdir() {
             assertApplicationCreated(output)
         }
     }
+
+    @Test
+    fun testPluginDisablingJavaDirect() {
+        val output = assertPluginDisposedOnce(
+            K2JVMCompiler::class.java, jvmArguments(), useKmpParser = true, pluginMode = PluginMode.DISABLE_JAVA_DIRECT,
+        )
+        assertApplicationCreated(output)
+    }
+
+    @Test
+    fun testPluginDisablingFastJar() {
+        val output = assertPluginDisposedOnce(
+            K2JVMCompiler::class.java, jvmArguments(), useKmpParser = true, pluginMode = PluginMode.DISABLE_FAST_JAR,
+        )
+        assertApplicationCreated(output)
+    }
+
+    @Test
+    fun testPluginDisablingNioIndex() {
+        val output = assertPluginDisposedOnce(
+            K2JVMCompiler::class.java, jvmArguments(), useKmpParser = true, pluginMode = PluginMode.DISABLE_NIO_INDEX,
+        )
+        assertApplicationCreated(output)
+    }
+
+    private fun assumeUnmappingPossible() {
+        val archives = FastJarFileSystem.createArchiveCacheIfUnmappingPossible()
+        // without unmapping, the classpath environment reads the jars through the application's file system
+        assumeTrue(archives != null, "Mapped buffers cannot be unmapped on this runtime")
+        archives?.clear()
+    }
+
+    private fun jvmArguments(): List<String> = listOf(
+        K2JVMCompilerArguments::noStdlib.cliArgument,
+        K2JVMCompilerArguments::classpath.cliArgument, ForTestCompileRuntime.runtimeJarForTests().absolutePath,
+        K2JVMCompilerArguments::destination.cliArgument, tmpdir.resolve("classes").absolutePath,
+        writeSource().absolutePath,
+    )
 
     private fun jsArguments(): List<String> = listOf(
         K2JSCompilerArguments::libraries.cliArgument, PathUtil.kotlinPathsForCompiler.jsStdLibKlibPath.absolutePath,
@@ -92,6 +185,11 @@ class CompilerWithoutApplicationTest : TestCaseWithTmpdir() {
     }
 
     private fun assertApplication(created: Boolean, compiler: Class<out CLICompiler<*>>, arguments: List<String>, useKmpParser: Boolean) {
+        assertApplication(created, compiler.name, arguments, useKmpParser)
+    }
+
+    /** [compiler] is the class name of the compiler or [JVM_FRONTEND]. */
+    private fun assertApplication(created: Boolean, compiler: String, arguments: List<String>, useKmpParser: Boolean) {
         val output = runCompiler(compiler, arguments, useKmpParser)
         assertEquals("exitCode=OK, application=$created", output.lines().last { it.isNotBlank() }, output)
     }
@@ -114,7 +212,7 @@ class CompilerWithoutApplicationTest : TestCaseWithTmpdir() {
             writeText(CompilerWithoutApplicationTestRegistrar::class.java.name)
         }
         val output = runCompiler(
-            compiler,
+            compiler.name,
             arguments + CommonCompilerArguments::pluginClasspaths.cliArgument(pluginDirectory.absolutePath),
             useKmpParser,
             jvmArguments = listOf("-D$PLUGIN_MODE_PROPERTY=${pluginMode.name}"),
@@ -129,7 +227,7 @@ class CompilerWithoutApplicationTest : TestCaseWithTmpdir() {
     }
 
     private fun runCompiler(
-        compiler: Class<out CLICompiler<*>>,
+        compiler: String,
         arguments: List<String>,
         useKmpParser: Boolean,
         jvmArguments: List<String> = emptyList(),
@@ -146,7 +244,7 @@ class CompilerWithoutApplicationTest : TestCaseWithTmpdir() {
                     "-D${CompilerSystemProperties.KOTLIN_COMPILER_ENVIRONMENT_KEEPALIVE_PROPERTY.property}=true",
                     "-cp", System.getProperty("java.class.path"),
                     CompilerWithoutApplicationMain::class.java.name,
-                    compiler.name,
+                    compiler,
                 ) + compilerArguments)
                     .joinToString("\n") { "\"" + it.replace("\\", "\\\\").replace("\"", "\\\"") + "\"" }
             )
@@ -167,11 +265,30 @@ class CompilerWithoutApplicationTest : TestCaseWithTmpdir() {
     }
 }
 
+private const val JVM_FRONTEND = "jvm-frontend"
+
+/** The JVM pipeline up to the frontend: the backend still creates the project environment. */
+private class JvmFrontendOnlyPipeline(
+    override val defaultPerformanceManager: PerformanceManager,
+) : AbstractCliPipeline<K2JVMCompilerArguments>() {
+    override fun createCompoundPhase(
+        arguments: K2JVMCompilerArguments,
+    ): CompilerPhase<PipelineContext, ArgumentsPipelineArtifact<K2JVMCompilerArguments>, *> =
+        JvmConfigurationPipelinePhase then JvmFrontendPipelinePhase
+}
+
 object CompilerWithoutApplicationMain {
     @JvmStatic
     fun main(args: Array<String>) {
-        val compiler = Class.forName(args.first()).getDeclaredConstructor().newInstance() as CLICompiler<*>
-        val exitCode = compiler.exec(System.out, *args.drop(1).toTypedArray())
+        val compilerArguments = args.drop(1)
+        val exitCode = if (args.first() == JVM_FRONTEND) {
+            val arguments = K2JVMCompilerArguments().also { parseCommandLineArguments(compilerArguments, it) }
+            val messageCollector = PrintingMessageCollector(System.out, MessageRenderer.PLAIN_RELATIVE_PATHS, false)
+            JvmFrontendOnlyPipeline(K2JVMCompiler().defaultPerformanceManager).execute(arguments, Services.EMPTY, messageCollector)
+        } else {
+            val compiler = Class.forName(args.first()).getDeclaredConstructor().newInstance() as CLICompiler<*>
+            compiler.exec(System.out, *compilerArguments.toTypedArray())
+        }
         println("exitCode=$exitCode, application=${ApplicationManager.getApplication() != null}")
     }
 }
@@ -180,7 +297,7 @@ private const val PLUGIN_MODE_PROPERTY = "compilerWithoutApplication.pluginMode"
 private const val PLUGIN_REGISTERED = "compilerWithoutApplication: plugin registered"
 private const val PLUGIN_DISPOSED = "compilerWithoutApplication: plugin disposed"
 
-private enum class PluginMode { NONE, PROJECT, LIGHT_TREE }
+private enum class PluginMode { NONE, FAIL, PROJECT, LIGHT_TREE, DISABLE_JAVA_DIRECT, DISABLE_FAST_JAR, DISABLE_NIO_INDEX }
 
 /** Loaded by the child JVM from a plugin classpath with only the service file; [PLUGIN_MODE_PROPERTY] selects what else it does. */
 class CompilerWithoutApplicationTestRegistrar : CompilerPluginRegistrar() {
@@ -192,6 +309,7 @@ class CompilerWithoutApplicationTestRegistrar : CompilerPluginRegistrar() {
         registerDisposable { println(PLUGIN_DISPOSED) }
         when (val mode = PluginMode.valueOf(System.getProperty(PLUGIN_MODE_PROPERTY))) {
             PluginMode.NONE -> {}
+            PluginMode.FAIL -> error("The test plugin fails after registering its disposable")
             PluginMode.PROJECT -> CompilerConfigurationExtension.registerExtension(ProjectDependentUpdate())
             else -> CompilerConfigurationExtension.registerExtension(ProjectIndependentUpdate(mode))
         }
@@ -205,6 +323,9 @@ class CompilerWithoutApplicationTestRegistrar : CompilerPluginRegistrar() {
         override fun updateConfiguration(configuration: CompilerConfiguration) {
             when (mode) {
                 PluginMode.LIGHT_TREE -> configuration.parseTreeKind = LightTreeParseTreeKind
+                PluginMode.DISABLE_JAVA_DIRECT -> configuration.useJavaDirect = false
+                PluginMode.DISABLE_FAST_JAR -> configuration.useFastJarFileSystem = false
+                PluginMode.DISABLE_NIO_INDEX -> configuration.useNioJvmDependenciesIndex = false
                 else -> error("Unexpected $mode")
             }
         }

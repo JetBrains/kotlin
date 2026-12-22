@@ -18,6 +18,7 @@ import org.jetbrains.kotlin.KtPsiSourceFile
 import org.jetbrains.kotlin.KtSourceFile
 import org.jetbrains.kotlin.KtVirtualFileSourceFile
 import org.jetbrains.kotlin.cli.CliDiagnostics
+import org.jetbrains.kotlin.cli.jvm.compiler.JvmClasspathEnvironment
 import org.jetbrains.kotlin.cli.jvm.compiler.VfsBasedProjectEnvironment
 import org.jetbrains.kotlin.cli.jvm.compiler.allSourceFilesSequence
 import org.jetbrains.kotlin.cli.jvm.compiler.findFileByPath
@@ -157,6 +158,15 @@ private fun VfsBasedProjectEnvironment.findVirtualFile(file: File): VirtualFile?
 fun VfsBasedProjectEnvironment.additionalSourceFilesInput(configuration: CompilerConfiguration): AdditionalSourceFilesInput =
     CliAdditionalSourceFilesInput(configuration, this)
 
+/**
+ * The input of [CollectAdditionalSourceFilesExtension] for a tree-based parse kind of a JVM compilation without a project: sources are
+ * looked up by path, and the classpath grows through this classpath environment.
+ */
+fun JvmClasspathEnvironment.additionalSourceFilesInput(configuration: CompilerConfiguration): AdditionalSourceFilesInput {
+    check(!configuration.parseTreeKind.isPsi) { "The PSI parse kind looks up sources through the project environment" }
+    return IoFileAdditionalSourceFilesInput(configuration, this)
+}
+
 private class CliAdditionalSourceFilesInput(
     override val configuration: CompilerConfiguration,
     private val projectEnvironment: VfsBasedProjectEnvironment,
@@ -173,6 +183,20 @@ private class CliAdditionalSourceFilesInput(
     override fun findSourceFile(file: Path): KtSourceFile? =
         if (isPsi) projectEnvironment.findVirtualFile(file.toFile())?.let(::KtVirtualFileSourceFile)
         else findIoSourceFile(file)
+}
+
+private class IoFileAdditionalSourceFilesInput(
+    override val configuration: CompilerConfiguration,
+    private val classpathEnvironment: JvmClasspathEnvironment,
+) : AdditionalSourceFilesInput {
+    override val compilationEnvironment: JvmCompilationEnvironment
+        get() = classpathEnvironment
+
+    override fun updateClasspath(classpath: List<Path>) {
+        classpathEnvironment.updateClasspath(classpath.map { JvmClasspathRoot(it.toFile()) })
+    }
+
+    override fun findSourceFile(file: Path): KtSourceFile? = findIoSourceFile(file)
 }
 
 private fun findIoSourceFile(file: Path): KtSourceFile? =

@@ -31,9 +31,13 @@ data class JvmScriptPipelineArtifact(
 data class JvmFrontendPipelineArtifact(
     override val frontendOutput: AllModulesFrontendOutput,
     override val configuration: CompilerConfiguration,
-    val environment: VfsBasedProjectEnvironment,
+    val environmentFactory: JvmCompilerEnvironmentFactory,
     val sourceFiles: List<KtSourceFile>,
 ) : FrontendPipelineArtifact() {
+    /** The project environment of the compilation, created on the first request if the frontend did not need it. */
+    val environment: VfsBasedProjectEnvironment
+        get() = environmentFactory.projectEnvironment
+
     @CliPipelineInternals(OPT_IN_MESSAGE)
     override fun withCompilerConfiguration(newConfiguration: CompilerConfiguration): JvmFrontendPipelineArtifact {
         return copy(configuration = newConfiguration)
