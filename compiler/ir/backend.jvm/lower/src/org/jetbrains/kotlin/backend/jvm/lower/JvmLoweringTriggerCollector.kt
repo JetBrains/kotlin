@@ -21,6 +21,7 @@ import org.jetbrains.kotlin.config.JVMAssertionsMode
 import org.jetbrains.kotlin.config.languageVersionSettings
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
+import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.ir.IrBuiltIns
 import org.jetbrains.kotlin.ir.IrElement
 import org.jetbrains.kotlin.ir.declarations.*
@@ -147,6 +148,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
         }
 
         private fun IrClass.checkClassMembers() {
+            collect(JVM_DEFAULT_CONSTRUCTOR) { needsDefaultConstructor() }
             collect(MAIN_METHOD_GENERATION) { isFileClass && functions.any { it.isMainCandidate() } }
             collect(JVM_OVERLOADS_ANNOTATION) {
                 declarations.any {
@@ -154,6 +156,20 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
                             it.parameters.any { parameter -> parameter.defaultValue != null }
                 }
             }
+        }
+
+        private fun IrClass.needsDefaultConstructor(): Boolean {
+            if (kind != ClassKind.CLASS || visibility == DescriptorVisibilities.LOCAL || isInlineClass || isInner || modality == Modality.SEALED) {
+                return false
+            }
+            var primary: IrConstructor? = null
+            for (declaration in declarations) {
+                if (declaration !is IrConstructor) continue
+                if (declaration.parameters.isEmpty()) return false
+                if (primary == null && declaration.isPrimary) primary = declaration
+            }
+            primary ?: return false
+            return !DescriptorVisibilities.isPrivate(primary.visibility) && primary.parameters.all { it.hasDefaultValue() }
         }
 
         private fun IrSimpleFunction.isMainCandidate(): Boolean =
