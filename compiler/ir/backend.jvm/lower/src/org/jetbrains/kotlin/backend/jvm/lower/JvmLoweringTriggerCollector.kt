@@ -103,7 +103,8 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
                     isPending(ENUM_EXTERNAL_ENTRIES) || isPending(FUNCTION_N_VARARG_BRIDGE)
             needsCallee = needsCalleeName || isPending(CONST_EVALUATION) || isPending(MARK_ESCAPING_PRIVATE_INLINE_FUNCTIONS) ||
                     isPending(POLYMORPHIC_SIGNATURE) || isPending(JVM_PROPERTIES) || isPending(INTERFACE_DEFAULT_CALLS) ||
-                    isPending(TAIL_CALL_OPTIMIZATION) || isPending(ADD_CONTINUATION) || isPending(JVM_STATIC_IN_COMPANION)
+                    isPending(TAIL_CALL_OPTIMIZATION) || isPending(ADD_CONTINUATION) || isPending(JVM_STATIC_IN_COMPANION) ||
+                    isPending(STATIC_DEFAULT_FUNCTION)
         }
     }
 
@@ -221,6 +222,9 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
                         }
             }
             collect(JVM_STATIC_IN_COMPANION) { declaration.isStaticInCompanion() }
+            collect(STATIC_DEFAULT_FUNCTION) {
+                defaultParameterOrigin == declaration.origin && declaration.dispatchReceiverParameter != null
+            }
             super.visitSimpleFunction(declaration)
         }
 
@@ -370,7 +374,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
                 collect(ADD_CONTINUATION)
             }
             collect(POLYMORPHIC_SIGNATURE) { callee.isExternal && callee.hasPolymorphicSignature() }
-            collectMemberCalls(callee)
+            collectMemberCalls(call, callee)
             if (state.needsCalleeName) {
                 val calleeName = if (callee.correspondingPropertySymbol != null && callee is IrLazyFunctionBase) {
                     lazyAccessorNames.getOrPut(callee) { callee.name }
@@ -382,8 +386,11 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             }
         }
 
-        private fun collectMemberCalls(callee: IrSimpleFunction) {
-            if (isPending(INTERFACE_DEFAULT_CALLS) && defaultParameterOrigin == callee.origin) {
+        private fun collectMemberCalls(call: IrCall, callee: IrSimpleFunction) {
+            if ((isPending(STATIC_DEFAULT_FUNCTION) || isPending(INTERFACE_DEFAULT_CALLS)) &&
+                defaultParameterOrigin == callee.origin
+            ) {
+                collect(STATIC_DEFAULT_FUNCTION) { call.receiverIfPresent != null }
                 collect(INTERFACE_DEFAULT_CALLS) {
                     !callee.isStatic && callee.hasInterfaceParent() &&
                             !callee.isSimpleFunctionCompiledToJvmDefault(context.config.jvmDefaultMode)
@@ -572,6 +579,11 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
         override fun visitInstanceInitializerCall(expression: IrInstanceInitializerCall) {
             collect(JVM_INITIALIZERS)
             super.visitInstanceInitializerCall(expression)
+        }
+
+        override fun visitReturn(expression: IrReturn) {
+            collect(STATIC_DEFAULT_FUNCTION) { (expression.returnTargetSymbol.owner as? IrSimpleFunction)?.staticDefaultStub != null }
+            super.visitReturn(expression)
         }
 
         private fun IrFunctionSymbol.isInnerConstructor(): Boolean =
