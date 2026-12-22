@@ -169,6 +169,9 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             collect(COLLECTION_STUB_METHOD) { !isInterface }
             collect(INTERFACE) { isJvmInterface }
             collect(JVM_INTERFACE_PRIVATE_FIELDS) { isJvmInterface && declarations.any { it is IrField && it.needsMoving() } }
+            collect(TO_ARRAY) {
+                !isJvmInterface && superTypes.singleOrNull()?.classOrNull != context.irBuiltIns.anyClass && isCollectionSubClass
+            }
             collect(FUNCTION_N_VARARG_BRIDGE) {
                 superTypes.any { it is IrSimpleType && it.arguments.size > BuiltInFunctionArity.BIG_ARITY }
             }
