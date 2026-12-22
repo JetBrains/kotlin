@@ -534,7 +534,7 @@ class CallAndReferenceGenerator(
                             valueArgumentsCount = firSymbol.valueParametersSize(),
                             contextParameterCount = constructor.contextParameters.size,
                             constructorTypeArgumentsCount = constructorTypeParametersCount,
-                            hasDispatchReceiver = firSymbol.dispatchReceiverType != null,
+                            hasDispatchReceiver = firSymbol.hasDispatchReceiver(),
                             hasExtensionReceiver = firSymbol.isInstanceExtension,
                         )
                     } else {
@@ -547,7 +547,7 @@ class CallAndReferenceGenerator(
                             valueArgumentsCount = firSymbol.valueParametersSize(),
                             contextParameterCount = constructor.contextParameters.size,
                             constructorTypeArgumentsCount = constructorTypeParametersCount,
-                            hasDispatchReceiver = firSymbol.dispatchReceiverType != null,
+                            hasDispatchReceiver = firSymbol.hasDispatchReceiver(),
                             hasExtensionReceiver = firSymbol.isInstanceExtension,
                         )
                     }
@@ -572,7 +572,7 @@ class CallAndReferenceGenerator(
                         typeArgumentsCount = firSymbol.typeParameterSymbols.size,
                         valueArgumentsCount = firSymbol.valueParametersSize(),
                         contextParameterCount = firSymbol.fir.contextParameters.size,
-                        hasDispatchReceiver = firSymbol.dispatchReceiverType != null,
+                        hasDispatchReceiver = firSymbol.hasDispatchReceiver(),
                         hasExtensionReceiver = firSymbol.isInstanceExtension,
                         origin = callOrigin,
                         superQualifierSymbol = dispatchReceiver?.superQualifierSymbolForFunctionAndPropertyAccess()
@@ -621,7 +621,7 @@ class CallAndReferenceGenerator(
                                 typeArgumentsCount = property.typeParameters.size,
                                 valueArgumentsCount = property.contextParameters.size,
                                 contextParameterCount = property.contextParameters.size,
-                                hasDispatchReceiver = property.dispatchReceiverType != null,
+                                hasDispatchReceiver = property.symbol.hasDispatchReceiver(),
                                 hasExtensionReceiver = property.isInstanceExtension,
                                 origin = qualifiedAccess.source?.kind?.incOrDecSourceKindToIrStatementOrigin()
                                     ?: augmentedAssignSourceKindToIrStatementOrigin[qualifiedAccess.source?.kind]
@@ -674,6 +674,21 @@ class CallAndReferenceGenerator(
             is FirFunctionSymbol<*> -> fir.valueParameters.size
             else -> error("Illegal symbol: ${this::class}")
         }
+    }
+
+    // TODO: consider inlining this function to `dispatchReceiverType != null` after fix of KT-93077
+    private fun FirCallableSymbol<*>.hasDispatchReceiver(): Boolean {
+        // Normally, return dispatchReceiverType != null should be enough here.
+        // However, plugins may change isStatic to true or isInner to false without making dispatchReceiverType null,
+        // and that's why we have to perform additional checks.
+        if (isStatic || dispatchReceiverType == null) return false
+
+        if (this !is FirConstructorSymbol) return true
+
+        val containingClass = getContainingClassSymbol() as? FirClassSymbol<*> ?: return true
+
+        // Again, plugin-specific check actual for constructors of static nested classes.
+        return containingClass.isInner
     }
 
     private fun convertToIrSetCallForDynamic(
@@ -810,7 +825,7 @@ class CallAndReferenceGenerator(
                             typeArgumentsCount = firProperty.typeParameters.size,
                             valueArgumentsCount = 1 + firProperty.contextParameters.size,
                             contextParameterCount = firProperty.contextParameters.size,
-                            hasDispatchReceiver = firProperty.dispatchReceiverType != null,
+                            hasDispatchReceiver = firProperty.symbol.hasDispatchReceiver(),
                             hasExtensionReceiver = firProperty.isInstanceExtension,
                             origin = origin,
                             superQualifierSymbol = variableAssignment.dispatchReceiver?.superQualifierSymbolForFunctionAndPropertyAccess()
@@ -966,7 +981,7 @@ class CallAndReferenceGenerator(
                         // See KT-58294
                         valueArgumentsCount = firConstructorSymbol.valueParameterSymbols.size,
                         contextParameterCount = firConstructorSymbol.contextParameterSymbols.size,
-                        hasDispatchReceiver = firConstructorSymbol.dispatchReceiverType != null,
+                        hasDispatchReceiver = firConstructorSymbol.hasDispatchReceiver(),
                         hasExtensionReceiver = firConstructorSymbol.isExtension,
                         typeArgumentsCount = fullyExpandedConstructorSymbol.typeParameterSymbols.size,
                         constructorTypeArgumentsCount = 0,
@@ -1436,7 +1451,7 @@ class CallAndReferenceGenerator(
         var hasExtensionReceiver = false
         when (this) {
             is IrMemberAccessExpression<*> if statement is FirQualifiedAccessExpression -> {
-                if (declarationSiteSymbol?.dispatchReceiverType != null) {
+                if (declarationSiteSymbol?.hasDispatchReceiver() == true) {
                     // Although type alias constructors with inner RHS work as extension functions
                     // (https://github.com/Kotlin/KEEP/blob/master/proposals/type-aliases.md#type-alias-constructors-for-inner-classes),
                     // They should work as real constructors with initialized `dispatchReceiver` instead of `extensionReceiver` on IR level.
