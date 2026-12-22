@@ -9,9 +9,6 @@ import org.jetbrains.kotlin.backend.common.serialization.SerializedIrFileFingerp
 import org.jetbrains.kotlin.backend.common.serialization.SerializedKlibFingerprint
 import org.jetbrains.kotlin.backend.konan.KonanFqNames
 import org.jetbrains.kotlin.backend.konan.NativeGenerationState
-import org.jetbrains.kotlin.backend.konan.serialization.InlineFunctionSerializer
-import org.jetbrains.kotlin.backend.konan.isCalledFromExportedInlineFunction
-import org.jetbrains.kotlin.backend.konan.isConstructedFromExportedInlineFunctions
 import org.jetbrains.kotlin.backend.konan.serialization.KonanManglerIr
 import org.jetbrains.kotlin.backend.konan.serialization.KonanPartialModuleDeserializer
 import org.jetbrains.kotlin.backend.konan.serialization.SerializedEagerInitializedFile
@@ -23,8 +20,6 @@ import org.jetbrains.kotlin.ir.IrBasedFunctionFactory
 import org.jetbrains.kotlin.ir.IrBasedFunctionFactory.Companion.isFunctionInterfaceFile
 import org.jetbrains.kotlin.ir.IrElement
 import org.jetbrains.kotlin.ir.declarations.*
-import org.jetbrains.kotlin.ir.expressions.*
-import org.jetbrains.kotlin.ir.objcinterop.isExternalObjCClass
 import org.jetbrains.kotlin.ir.util.*
 import org.jetbrains.kotlin.ir.visitors.IrVisitorVoid
 import org.jetbrains.kotlin.ir.visitors.acceptChildrenVoid
@@ -34,17 +29,6 @@ private fun IrDeclarationWithVisibility.isExportedFromCompilerCache(moduleDeseri
         return false // Private declarations are not visible outside the compiler cache
     }
     return with(KonanManglerIr) {
-        isExported(compatibleMode = moduleDeserializer.compatibilityMode.legacySignaturesForPrivateAndLocalDeclarations)
-    }
-}
-
-private fun IrFunction.isInlineFunctionExportedFromCompilerCache(moduleDeserializer: KonanPartialModuleDeserializer): Boolean {
-    // For older klibs (without the first-stage inliner) we need to export even private inline functions:
-    // private inline foo() = ...
-    // internal inline bar() = foo()
-    // When `bar()` is used in a different module (e.g. a friend module), that module also needs access to the private `foo`.
-    // TODO(KT-91880): remove inline function bodies from caches altogether.
-    return isInline && with(KonanManglerIr) {
         isExported(compatibleMode = moduleDeserializer.compatibilityMode.legacySignaturesForPrivateAndLocalDeclarations)
     }
 }
@@ -74,17 +58,6 @@ internal class PreLoweringsCacheInfoBuilder(
                     element.acceptChildrenVoid(this)
                 }
 
-                override fun visitFunction(declaration: IrFunction) {
-                    // Don't need to visit the children here: classes would be all local and wouldn't be handled anyway,
-                    // as for functions - both their callees will be handled and inline bodies will be built for the top function.
-
-                    if (!declaration.isFakeOverride && declaration.isInlineFunctionExportedFromCompilerCache(moduleDeserializer)) {
-                        val inlineFunctionSerializer = InlineFunctionSerializer(moduleDeserializer)
-                        generationState.inlineFunctionBodies.add(inlineFunctionSerializer.buildInlineFunctionReference(declaration))
-                        trackCallees(declaration)
-                    }
-                }
-
                 override fun visitProperty(declaration: IrProperty) {
                     declaration.acceptChildrenVoid(this)
 
@@ -106,71 +79,6 @@ internal class PreLoweringsCacheInfoBuilder(
             if (generationState.config.producePerFileCache && !irFile.isFunctionInterfaceFile)
                 generationState.klibHash = SerializedIrFileFingerprint(moduleDeserializer.klib, moduleDeserializer.getKlibFileIndexOf(irFile)).fileFingerprint
         }
-    }
-
-    private val visitedInlineFunctions = mutableSetOf<IrFunction>()
-
-    private fun trackCallees(irFunction: IrFunction) {
-        if (irFunction in visitedInlineFunctions) return
-        visitedInlineFunctions += irFunction
-
-        irFunction.acceptChildrenVoid(object : IrVisitorVoid() {
-            override fun visitElement(element: IrElement) {
-                element.acceptChildrenVoid(this)
-            }
-
-            private fun processFunction(function: IrFunction) {
-                if (generationState.context.moduleDeserializerProvider.getDeserializerOrNull(function) == null) {
-                    function.isCalledFromExportedInlineFunction = true
-                    (function as? IrConstructor)?.constructedClass?.isConstructedFromExportedInlineFunctions = true
-                    if (function.isInline && !function.isInlineFunctionExportedFromCompilerCache(moduleDeserializer)) {
-                        // An exported inline function calls a non-exported inline function:
-                        // should track its callees as well as it won't be handled by the main visitor.
-                        trackCallees(function)
-                    }
-                }
-            }
-
-            override fun visitGetObjectValue(expression: IrGetObjectValue) {
-                expression.acceptChildrenVoid(this)
-                val singleton = expression.symbol.owner
-                val isExternalObjCCompanion = singleton.isCompanion && (singleton.parent as IrClass).isExternalObjCClass()
-                if (!isExternalObjCCompanion) {
-                    processFunction(generationState.context.getObjectClassInstanceFunction(singleton))
-                }
-            }
-
-            override fun visitGetEnumValue(expression: IrGetEnumValue) {
-                expression.acceptChildrenVoid(this)
-
-                processFunction(generationState.context.enumsSupport.getValueGetter(expression.symbol.owner.parentAsClass))
-            }
-
-            override fun visitCall(expression: IrCall) {
-                expression.acceptChildrenVoid(this)
-
-                processFunction(expression.symbol.owner)
-            }
-
-            override fun visitConstructorCall(expression: IrConstructorCall) {
-                expression.acceptChildrenVoid(this)
-
-                processFunction(expression.symbol.owner)
-            }
-
-            override fun visitFunctionReference(expression: IrFunctionReference) {
-                expression.acceptChildrenVoid(this)
-
-                processFunction(expression.symbol.owner)
-            }
-
-            override fun visitPropertyReference(expression: IrPropertyReference) {
-                expression.acceptChildrenVoid(this)
-
-                expression.getter?.owner?.let { processFunction(it) }
-                expression.setter?.owner?.let { processFunction(it) }
-            }
-        })
     }
 }
 
