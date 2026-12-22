@@ -21,4 +21,5 @@ internal enum class JvmLoweringTrigger(val loweringClass: Class<out FileLowering
     JVM_ANNOTATION_IMPLEMENTATION(JvmAnnotationImplementationLowering::class.java),
     POLYMORPHIC_SIGNATURE(PolymorphicSignatureLowering::class.java),
     VARARG(VarargLowering::class.java),
+    JVM_LATEINIT(JvmLateinitLowering::class.java),
 }
