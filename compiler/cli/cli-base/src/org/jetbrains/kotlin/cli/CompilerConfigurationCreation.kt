@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.cli
 import org.jetbrains.kotlin.cli.common.diagnosticsCollector
 import org.jetbrains.kotlin.cli.common.messages.MessageCollector
 import org.jetbrains.kotlin.compiler.plugin.CompilerPluginRegistrar
+import org.jetbrains.kotlin.compiler.plugin.createPluginRegistration
 import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.config.MessageCollectorAccess
 import org.jetbrains.kotlin.config.messageCollector
@@ -45,7 +46,9 @@ fun CompilerConfiguration.Companion.create(
 
 @CompilerConfiguration.Internals("Consider using `CompilerConfiguration.Companion.create()` which registers default services")
 fun CompilerConfiguration.registerExtensionStorage() {
-    extensionsStorage = CompilerPluginRegistrar.ExtensionStorage()
+    val storage = CompilerPluginRegistrar.ExtensionStorage()
+    extensionsStorage = storage
+    createPluginRegistration(storage)
 }
 
 private fun CompilerConfiguration.initializeDiagnosticFactoriesStorageForCli() {

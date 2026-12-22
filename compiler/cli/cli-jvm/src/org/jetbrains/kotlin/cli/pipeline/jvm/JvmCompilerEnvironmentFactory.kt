@@ -18,6 +18,7 @@ import org.jetbrains.kotlin.cli.jvm.config.JvmClasspathRoot
 import org.jetbrains.kotlin.cli.jvm.index.JavaRoot
 import org.jetbrains.kotlin.cli.jvm.index.SingleJavaFileRootsIndex
 import org.jetbrains.kotlin.cli.jvm.index.findVirtualFile
+import org.jetbrains.kotlin.compiler.plugin.tryApplyPluginConfigurationUpdates
 import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.config.perfManager
 import org.jetbrains.kotlin.config.usePsiClassFilesReading
@@ -29,10 +30,9 @@ import java.io.File
  * asks for [classpathEnvironment] only; the PSI Java view (`-Xjava-direct=false`), the PSI parse kind, the light-tree parser and
  * plugins which read the project area ask for [projectEnvironment].
  *
- * The project environment registers the compiler plugins and, unless their configuration updates are already applied (see
- * `tryApplyPluginConfigurationUpdates`), runs `CompilerConfigurationExtension.updateConfiguration`, which may change the content
- * roots. A compilation whose plugins do so must request the project environment before the classpath: creating it after the
- * classpath fails if the content roots change, since the classpath is already built from them.
+ * [applyPluginConfigurationUpdates] applies the plugin configuration updates without a project if no plugin needs one, otherwise
+ * through the project environment. The updates may change the content roots, so they must run before the classpath is created:
+ * creating the project environment after the classpath fails if the content roots change, since the classpath is built from them.
  *
  * The factory owns the environments it created: [close] disposes the project environment and, unless the runtime is held through the given
  * [runtime] handle, releases its own handle on the runtime (which is disposed when no other compilation holds it).
@@ -98,6 +98,12 @@ class JvmCompilerEnvironmentFactory(
 
     val projectEnvironmentIfCreated: VfsBasedProjectEnvironment?
         get() = if (projectEnvironmentDelegate.isInitialized()) projectEnvironmentDelegate.value else null
+
+    fun applyPluginConfigurationUpdates() {
+        if (!configuration.tryApplyPluginConfigurationUpdates(open(disposable))) {
+            coreProjectEnvironment
+        }
+    }
 
     override fun close() {
         Disposer.dispose(disposable)
