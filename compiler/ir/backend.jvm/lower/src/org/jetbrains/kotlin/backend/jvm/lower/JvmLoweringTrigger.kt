@@ -16,4 +16,5 @@ internal enum class JvmLoweringTrigger(val loweringClass: Class<out FileLowering
     JVM_OVERLOADS_ANNOTATION(JvmOverloadsAnnotationLowering::class.java),
     MAIN_METHOD_GENERATION(MainMethodGenerationLowering::class.java),
     PREPARE_CALLABLE_REFERENCES_FOR_INLINING(PrepareCallableReferencesForInlining::class.java),
+    MARK_ESCAPING_PRIVATE_INLINE_FUNCTIONS(MarkEscapingPrivateInlineFunctions::class.java),
 }

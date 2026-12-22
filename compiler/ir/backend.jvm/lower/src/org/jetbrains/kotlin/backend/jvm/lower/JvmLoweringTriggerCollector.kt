@@ -14,6 +14,7 @@ import org.jetbrains.kotlin.backend.jvm.ir.getJvmNameFromAnnotation
 import org.jetbrains.kotlin.backend.jvm.ir.isInlineFunctionCall
 import org.jetbrains.kotlin.backend.jvm.lower.JvmLoweringTrigger.*
 import org.jetbrains.kotlin.builtins.StandardNames
+import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
 import org.jetbrains.kotlin.ir.IrBuiltIns
 import org.jetbrains.kotlin.ir.IrElement
 import org.jetbrains.kotlin.ir.declarations.*
@@ -54,6 +55,8 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
 
         var needsArguments = false
             private set
+        var needsCallee = false
+            private set
 
         init {
             updateCallChecks()
@@ -61,6 +64,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
 
         private fun updateCallChecks() {
             needsArguments = isPending(PREPARE_CALLABLE_REFERENCES_FOR_INLINING)
+            needsCallee = isPending(CONST_EVALUATION) || isPending(MARK_ESCAPING_PRIVATE_INLINE_FUNCTIONS)
         }
     }
 
@@ -134,8 +138,13 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
         }
 
         override fun visitCall(expression: IrCall) {
-            collect(CONST_EVALUATION) { ConstEvaluationUtils.mayEvaluateToConstant(expression, context.irBuiltIns) }
+            if (state.needsCallee) collectCallee(expression, expression.symbol.owner)
             super.visitCall(expression)
+        }
+
+        private fun collectCallee(call: IrCall, callee: IrSimpleFunction) {
+            collect(CONST_EVALUATION) { ConstEvaluationUtils.mayEvaluateToConstant(call, context.irBuiltIns) }
+            collect(MARK_ESCAPING_PRIVATE_INLINE_FUNCTIONS) { callee.isInline && DescriptorVisibilities.isPrivate(callee.visibility) }
         }
 
         override fun visitGetField(expression: IrGetField) {
