@@ -23,4 +23,4 @@ class UnionTypesAmbiguousOverloads {
 
 // DECLARATIONS_NO_LIGHT_ELEMENTS: UnionTypesAmbiguousOverloads.class[returnType;unionAndStringArray]
 
-// LIGHT_ELEMENTS_NO_DECLARATION: UnionTypesAmbiguousOverloads.class[returnType-AgL7voA]
+// LIGHT_ELEMENTS_NO_DECLARATION: UnionTypesAmbiguousOverloads.class[returnType-CRrTtCE]
