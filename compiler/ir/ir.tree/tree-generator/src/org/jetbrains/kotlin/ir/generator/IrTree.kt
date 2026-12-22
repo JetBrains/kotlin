@@ -324,49 +324,6 @@ object IrTree : AbstractTreeBuilder() {
             See [KT-54028](https://youtrack.jetbrains.com/issue/KT-54028).
             """.trimIndent()
         }
-
-        addImport(ArbitraryImportable("org.jetbrains.kotlin", "DeprecatedCompilerApi"))
-        addImport(ArbitraryImportable("org.jetbrains.kotlin", "CompilerVersionOfApiDeprecation"))
-        addImport(ArbitraryImportable("org.jetbrains.kotlin.descriptors", "ValueClassRepresentation"))
-        addImport(irSimpleTypeType)
-        generationCallback = {
-            // Not extensions, to keep source and binary compatibility with the compiler plugins that use the former fields.
-            printlnMultiLine(
-                """
-
-                @DeprecatedCompilerApi(
-                    CompilerVersionOfApiDeprecation._2_5_20,
-                    message = "Use `valueClassKind` instead: setting `isValue` to `true` corresponds to " +
-                            "`IrValueClassKind.Inline` for a regular class",
-                    replaceWith = "valueClassKind != IrValueClassKind.NonValue",
-                )
-                var isValue: Boolean
-                    get() = valueClassKind != IrValueClassKind.NonValue
-                    set(value) {
-                        valueClassKind = valueClassKind.withIsValue(value)
-                    }
-
-                /**
-                 * The underlying property of this class if it is an inline class, see [ValueClassRepresentation].
-                 *
-                 * It is `null` for a full value class: its underlying properties are the parameters of its primary constructor.
-                 *
-                 * Setting a non-null representation also sets the matching [valueClassKind].
-                 */
-                @DeprecatedCompilerApi(
-                    CompilerVersionOfApiDeprecation._2_5_20,
-                    message = "Use `valueClassKind` instead: it stores the underlying property of an inline class. " +
-                            "The underlying properties of a full value class are the parameters of its primary constructor",
-                    replaceWith = "inlineClassRepresentation",
-                )
-                var valueClassRepresentation: ValueClassRepresentation<IrSimpleType>?
-                    get() = inlineClassRepresentation
-                    set(value) {
-                        valueClassKind = valueClassKind.withRepresentation(value)
-                    }
-                """
-            )
-        }
     }
     val mutableAnnotationContainer: Element by element(Declaration) {
         parent(type(Packages.declarations, "IrAnnotationContainer"))

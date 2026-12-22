@@ -8,14 +8,10 @@
 
 package org.jetbrains.kotlin.ir.declarations
 
-import org.jetbrains.kotlin.CompilerVersionOfApiDeprecation
-import org.jetbrains.kotlin.DeprecatedCompilerApi
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.descriptors.SourceElement
-import org.jetbrains.kotlin.descriptors.ValueClassRepresentation
 import org.jetbrains.kotlin.ir.symbols.IrClassSymbol
-import org.jetbrains.kotlin.ir.types.IrSimpleType
 import org.jetbrains.kotlin.ir.types.IrType
 import org.jetbrains.kotlin.ir.util.transformIfNeeded
 import org.jetbrains.kotlin.ir.util.transformInPlace
@@ -74,37 +70,6 @@ abstract class IrClass : IrDeclarationBase(), IrPossiblyExternalDeclaration, IrD
      * See [KT-54028](https://youtrack.jetbrains.com/issue/KT-54028).
      */
     abstract var sealedSubclasses: List<IrClassSymbol>
-
-    @DeprecatedCompilerApi(
-        CompilerVersionOfApiDeprecation._2_5_20,
-        message = "Use `valueClassKind` instead: setting `isValue` to `true` corresponds to " +
-                "`IrValueClassKind.Inline` for a regular class",
-        replaceWith = "valueClassKind != IrValueClassKind.NonValue",
-    )
-    var isValue: Boolean
-        get() = valueClassKind != IrValueClassKind.NonValue
-        set(value) {
-            valueClassKind = valueClassKind.withIsValue(value)
-        }
-
-    /**
-     * The underlying property of this class if it is an inline class, see [ValueClassRepresentation].
-     *
-     * It is `null` for a full value class: its underlying properties are the parameters of its primary constructor.
-     *
-     * Setting a non-null representation also sets the matching [valueClassKind].
-     */
-    @DeprecatedCompilerApi(
-        CompilerVersionOfApiDeprecation._2_5_20,
-        message = "Use `valueClassKind` instead: it stores the underlying property of an inline class. " +
-                "The underlying properties of a full value class are the parameters of its primary constructor",
-        replaceWith = "inlineClassRepresentation",
-    )
-    var valueClassRepresentation: ValueClassRepresentation<IrSimpleType>?
-        get() = inlineClassRepresentation
-        set(value) {
-            valueClassKind = valueClassKind.withRepresentation(value)
-        }
 
     override fun <R, D> accept(visitor: IrVisitor<R, D>, data: D): R =
         visitor.visitClass(this, data)

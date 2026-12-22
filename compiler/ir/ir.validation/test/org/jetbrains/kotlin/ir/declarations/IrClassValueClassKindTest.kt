@@ -8,7 +8,6 @@ package org.jetbrains.kotlin.ir.declarations
 import org.jetbrains.kotlin.DeprecatedCompilerApi
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
-import org.jetbrains.kotlin.descriptors.FullValueClassRepresentation
 import org.jetbrains.kotlin.descriptors.InlineClassRepresentation
 import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.descriptors.SourceElement
@@ -16,6 +15,7 @@ import org.jetbrains.kotlin.descriptors.SourceFile
 import org.jetbrains.kotlin.ir.TestIrBuiltins
 import org.jetbrains.kotlin.ir.builders.declarations.IrClassBuilder
 import org.jetbrains.kotlin.ir.builders.declarations.buildClass
+import org.jetbrains.kotlin.ir.builders.declarations.isValue
 import org.jetbrains.kotlin.ir.declarations.impl.IrFactoryImpl
 import org.jetbrains.kotlin.ir.symbols.impl.IrClassSymbolImpl
 import org.jetbrains.kotlin.ir.types.IrSimpleType
@@ -31,12 +31,7 @@ class IrClassValueClassKindTest {
     private val inlineRepresentation =
         InlineClassRepresentation(Name.identifier("value"), TestIrBuiltins.intType as IrSimpleType)
 
-    private val fullRepresentation =
-        FullValueClassRepresentation(listOf(Name.identifier("value") to TestIrBuiltins.intType as IrSimpleType))
-
     private val kindWithRepresentation = IrValueClassKind.Inline(inlineRepresentation)
-
-    private val kindsOfRepresentations = listOf(inlineRepresentation to kindWithRepresentation, fullRepresentation to IrValueClassKind.Full)
 
     private val allKinds = listOf(IrValueClassKind.NonValue, IrValueClassKind.Inline(null), kindWithRepresentation, IrValueClassKind.Full)
 
@@ -133,59 +128,9 @@ class IrClassValueClassKindTest {
     }
 
     @Test
-    fun `setting non-null representation sets matching kind`() {
-        for (kind in allKinds) {
-            for ([representation, expectedKind] in kindsOfRepresentations) {
-                val klass = buildClass(kind).apply { valueClassRepresentation = representation }
-                assertSameKind(expectedKind, klass.valueClassKind)
-            }
-        }
-    }
-
-    @Test
-    fun `setting representation to null keeps kind`() {
-        for (kind in allKinds) {
-            val klass = buildClass(kind).apply { valueClassRepresentation = null }
-            val expectedKind = if (kind is IrValueClassKind.Inline) IrValueClassKind.Inline(null) else kind
-            assertSameKind(expectedKind, klass.valueClassKind)
-        }
-    }
-
-    @Test
-    fun `isValue getter is true for value class of any kind`() {
+    fun `isValue is true for value class of any kind`() {
         for (kind in allKinds) {
             assertEquals(kind != IrValueClassKind.NonValue, buildClass(kind).isValue)
-        }
-    }
-
-    @Test
-    fun `setting isValue to true makes regular class inline and keeps kind of value class`() {
-        for (kind in allKinds) {
-            val klass = buildClass(kind).apply { isValue = true }
-            val expectedKind = if (kind == IrValueClassKind.NonValue) IrValueClassKind.Inline(null) else kind
-            assertSameKind(expectedKind, klass.valueClassKind)
-        }
-    }
-
-    @Test
-    fun `representation set after isValue defines kind`() {
-        for ([representation, kind] in kindsOfRepresentations) {
-            val klass = buildClass().apply { isValue = true }
-            val builtWithIsValue = IrFactoryImpl.buildClass {
-                name = Name.identifier("Test")
-                isValue = true
-            }
-            for (valueClass in listOf(klass, builtWithIsValue, createClass(isValue = true))) {
-                valueClass.valueClassRepresentation = representation
-                assertSameKind(kind, valueClass.valueClassKind)
-            }
-        }
-    }
-
-    @Test
-    fun `setting isValue to false makes class regular`() {
-        for (kind in allKinds) {
-            assertEquals(IrValueClassKind.NonValue, buildClass(kind).apply { isValue = false }.valueClassKind)
         }
     }
 
@@ -193,12 +138,7 @@ class IrClassValueClassKindTest {
     fun `isValue of class builder`() {
         assertEquals(false, IrClassBuilder().isValue)
         for (kind in allKinds) {
-            fun builder() = IrClassBuilder().apply { valueClassKind = kind }
-
-            assertEquals(kind != IrValueClassKind.NonValue, builder().isValue)
-            val expectedKind = if (kind == IrValueClassKind.NonValue) IrValueClassKind.Inline(null) else kind
-            assertSameKind(expectedKind, builder().apply { isValue = true }.valueClassKind)
-            assertEquals(IrValueClassKind.NonValue, builder().apply { isValue = false }.valueClassKind)
+            assertEquals(kind != IrValueClassKind.NonValue, IrClassBuilder().apply { valueClassKind = kind }.isValue)
         }
     }
 

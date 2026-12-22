@@ -130,7 +130,7 @@ open class IrFactory(
             isCompanion = isCompanion,
             isInner = isInner,
             isData = isData,
-            valueClassKind = IrValueClassKind.NonValue.withIsValue(isValue),
+            valueClassKind = if (isValue) IrValueClassKind.Inline(null) else IrValueClassKind.NonValue,
             isExpect = isExpect,
             isFun = isFun,
             isError = isError,

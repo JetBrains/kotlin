@@ -5,9 +5,7 @@
 
 package org.jetbrains.kotlin.ir.declarations
 
-import org.jetbrains.kotlin.descriptors.FullValueClassRepresentation
 import org.jetbrains.kotlin.descriptors.InlineClassRepresentation
-import org.jetbrains.kotlin.descriptors.ValueClassRepresentation
 import org.jetbrains.kotlin.ir.types.IrSimpleType
 
 sealed interface IrValueClassKind {
@@ -51,17 +49,3 @@ fun IrValueClassKind.mapUnderlyingType(transform: (IrSimpleType) -> IrSimpleType
         InlineClassRepresentation(representation.underlyingPropertyName, transform(representation.underlyingType))
     )
 }
-
-internal fun IrValueClassKind.withRepresentation(representation: ValueClassRepresentation<IrSimpleType>?): IrValueClassKind =
-    when (representation) {
-        is InlineClassRepresentation -> IrValueClassKind.Inline(representation)
-        is FullValueClassRepresentation -> IrValueClassKind.Full
-        null -> if (this is IrValueClassKind.Inline) IrValueClassKind.Inline(null) else this
-    }
-
-internal fun IrValueClassKind.withIsValue(isValue: Boolean): IrValueClassKind =
-    when {
-        !isValue -> IrValueClassKind.NonValue
-        this == IrValueClassKind.NonValue -> IrValueClassKind.Inline(null)
-        else -> this
-    }
