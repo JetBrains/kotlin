@@ -13,6 +13,10 @@ import org.jetbrains.kotlin.backend.common.phaser.createFilePhases
 import org.jetbrains.kotlin.backend.common.phaser.createModulePhases
 import org.jetbrains.kotlin.backend.jvm.lower.*
 import org.jetbrains.kotlin.config.phaser.AnyNamedPhase
+import org.jetbrains.kotlin.config.phaser.NamedCompilerPhase
+import org.jetbrains.kotlin.config.phaser.PhaseConfig
+import org.jetbrains.kotlin.ir.declarations.IrFile
+import java.util.EnumSet
 
 private val jvmModulePhases1 = createModulePhases(
     ::JvmUpgradeCallableReferences,
@@ -147,6 +151,38 @@ private val jvmModulePhases2 = createModulePhases(
     ::ResolveInlineCalls,
     ::JvmIrValidationAfterLoweringPhase,
 )
+
+// Only the prefix with registered triggers needs a scan. The remaining phases run unconditionally.
+private val filePhasesWithoutTriggers = jvmFilePhases.drop(JvmLoweringTrigger.entries.size)
+private val filePhasesWithTriggers = jvmFilePhases.take(JvmLoweringTrigger.entries.size).map { phase ->
+    phase to JvmLoweringTrigger.entries.single { it.loweringClass == phase.loweringClass }
+}
+
+internal fun runJvmFilePhases(
+    phaseConfig: PhaseConfig,
+    collectTriggers: (Set<JvmLoweringTrigger>) -> Set<JvmLoweringTrigger>,
+    runPhase: (NamedCompilerPhase<JvmBackendContext, IrFile, IrFile>) -> Unit,
+) {
+    val remaining = EnumSet.noneOf(JvmLoweringTrigger::class.java)
+    for ([phase, trigger] in filePhasesWithTriggers) {
+        if (phaseConfig.isEnabled(phase)) remaining.add(trigger)
+    }
+    var triggers: Set<JvmLoweringTrigger>? = null
+    for ([phase, trigger] in filePhasesWithTriggers) {
+        if (trigger !in remaining) continue
+        if (triggers == null) triggers = collectTriggers(remaining)
+        val shouldRun = trigger in triggers
+        remaining.remove(trigger)
+        if (!shouldRun) continue
+
+        runPhase(phase)
+        // Any lowering can change the IR. Defer the next scan until a phase needs it.
+        triggers = null
+    }
+    for (phase in filePhasesWithoutTriggers) {
+        if (phaseConfig.isEnabled(phase)) runPhase(phase)
+    }
+}
 
 val jvmLoweringPhases = jvmModulePhases1 + PerformByIrFilePhase(jvmFilePhases) + jvmModulePhases2
 
