@@ -27,7 +27,6 @@ internal class SwiftExportRunMetricsReporter(
 
     private var runMetricsCollected = false
 
-    @Synchronized
     override fun getMetrics(): BuildMetrics<BuildTimeMetric, BuildPerformanceMetric> {
         if (!runMetricsCollected) {
             runMetricsCollected = true
