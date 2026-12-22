@@ -133,6 +133,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
         }
 
         override fun visitFile(declaration: IrFile) {
+            collect(SPECIAL_ACCESS) { context.evaluatorData != null }
             collect(JVM_LOCAL_DECLARATIONS) { context.evaluatorData != null }
             collect(JVM_OPTIMIZATION) { context.evaluatorData != null }
             super.visitFile(declaration)
