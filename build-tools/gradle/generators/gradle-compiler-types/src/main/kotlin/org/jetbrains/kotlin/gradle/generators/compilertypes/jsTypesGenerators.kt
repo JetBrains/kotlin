@@ -5,8 +5,10 @@
 
 package org.jetbrains.kotlin.gradle.generators.compilertypes
 
-import org.jetbrains.kotlin.cli.common.arguments.K2JsArgumentConstants
-import org.jetbrains.kotlin.name.FqName
+import org.jetbrains.kotlin.arguments.dsl.types.JsMainCallMode
+import org.jetbrains.kotlin.arguments.dsl.types.JsModuleKind
+import org.jetbrains.kotlin.arguments.dsl.types.SourceMapEmbedSources
+import org.jetbrains.kotlin.arguments.dsl.types.SourceMapNamesPolicy
 import org.jetbrains.kotlin.utils.Printer
 import java.io.File
 
@@ -14,7 +16,7 @@ internal fun generateJsMainFunctionExecutionMode(
     apiDir: File,
     filePrinter: (targetFile: File, Printer.() -> Unit) -> Unit
 ) {
-    val modeFqName = FqName("org.jetbrains.kotlin.gradle.dsl.JsMainFunctionExecutionMode")
+    val modeFqName = "org.jetbrains.kotlin.gradle.dsl.JsMainFunctionExecutionMode"
     filePrinter(fileFromFqName(apiDir, modeFqName)) {
         generateDeclaration(
             modifiers = "enum class",
@@ -22,10 +24,7 @@ internal fun generateJsMainFunctionExecutionMode(
             afterType = "(val mode: String)",
             declarationKDoc = "@param mode",
         ) {
-            val modes = hashMapOf(
-                K2JsArgumentConstants::CALL.name to K2JsArgumentConstants.CALL,
-                K2JsArgumentConstants::NO_CALL.name to K2JsArgumentConstants.NO_CALL
-            )
+            val modes = hashMapOf(*JsMainCallMode.entries.map { it.name to it.modeName }.toTypedArray())
 
             for ([key, value] in modes) {
                 println("/***/")
@@ -55,7 +54,7 @@ internal fun generateJsModuleKind(
     apiDir: File,
     filePrinter: (targetFile: File, Printer.() -> Unit) -> Unit
 ) {
-    val jsModuleKindFqName = FqName("org.jetbrains.kotlin.gradle.dsl.JsModuleKind")
+    val jsModuleKindFqName = "org.jetbrains.kotlin.gradle.dsl.JsModuleKind"
     filePrinter(fileFromFqName(apiDir, jsModuleKindFqName)) {
         generateDeclaration(
             modifiers = "enum class",
@@ -63,13 +62,7 @@ internal fun generateJsModuleKind(
             afterType = "(val kind: String)",
             declarationKDoc = "@param kind",
         ) {
-            val kinds = hashMapOf(
-                K2JsArgumentConstants::MODULE_PLAIN.name to K2JsArgumentConstants.MODULE_PLAIN,
-                K2JsArgumentConstants::MODULE_AMD.name to K2JsArgumentConstants.MODULE_AMD,
-                K2JsArgumentConstants::MODULE_COMMONJS.name to K2JsArgumentConstants.MODULE_COMMONJS,
-                K2JsArgumentConstants::MODULE_UMD.name to K2JsArgumentConstants.MODULE_UMD,
-                K2JsArgumentConstants::MODULE_ES.name to K2JsArgumentConstants.MODULE_ES
-            )
+            val kinds = hashMapOf(*JsModuleKind.entries.map { "MODULE_${it.name}" to it.kindName }.toTypedArray())
 
             for ([key, value] in kinds) {
                 println("/***/")
@@ -99,7 +92,7 @@ internal fun generateJsSourceMapEmbedMode(
     apiDir: File,
     filePrinter: (targetFile: File, Printer.() -> Unit) -> Unit
 ) {
-    val jsSourceMapEmbedKindFqName = FqName("org.jetbrains.kotlin.gradle.dsl.JsSourceMapEmbedMode")
+    val jsSourceMapEmbedKindFqName = "org.jetbrains.kotlin.gradle.dsl.JsSourceMapEmbedMode"
     filePrinter(fileFromFqName(apiDir, jsSourceMapEmbedKindFqName)) {
         generateDeclaration(
             modifiers = "enum class",
@@ -107,11 +100,7 @@ internal fun generateJsSourceMapEmbedMode(
             afterType = "(val mode: String)",
             declarationKDoc = "@param mode",
         ) {
-            val modes = hashMapOf(
-                K2JsArgumentConstants::SOURCE_MAP_SOURCE_CONTENT_ALWAYS.name to K2JsArgumentConstants.SOURCE_MAP_SOURCE_CONTENT_ALWAYS,
-                K2JsArgumentConstants::SOURCE_MAP_SOURCE_CONTENT_NEVER.name to K2JsArgumentConstants.SOURCE_MAP_SOURCE_CONTENT_NEVER,
-                K2JsArgumentConstants::SOURCE_MAP_SOURCE_CONTENT_INLINING.name to K2JsArgumentConstants.SOURCE_MAP_SOURCE_CONTENT_INLINING,
-            )
+            val modes = hashMapOf(*SourceMapEmbedSources.entries.map { "SOURCE_MAP_SOURCE_CONTENT_${it.name}" to it.modeName }.toTypedArray())
 
             for ([key, value] in modes) {
                 println("/***/")
@@ -141,7 +130,7 @@ internal fun generateJsSourceMapNamesPolicy(
     apiDir: File,
     filePrinter: (targetFile: File, Printer.() -> Unit) -> Unit
 ) {
-    val jsSourceMapNamesPolicyFqName = FqName("org.jetbrains.kotlin.gradle.dsl.JsSourceMapNamesPolicy")
+    val jsSourceMapNamesPolicyFqName = "org.jetbrains.kotlin.gradle.dsl.JsSourceMapNamesPolicy"
     filePrinter(fileFromFqName(apiDir, jsSourceMapNamesPolicyFqName)) {
         generateDeclaration(
             modifiers = "enum class",
@@ -149,11 +138,11 @@ internal fun generateJsSourceMapNamesPolicy(
             afterType = "(val policy: String)",
             declarationKDoc = "@param policy",
         ) {
-            val modes = hashMapOf(
-                K2JsArgumentConstants::SOURCE_MAP_NAMES_POLICY_NO.name to K2JsArgumentConstants.SOURCE_MAP_NAMES_POLICY_NO,
-                K2JsArgumentConstants::SOURCE_MAP_NAMES_POLICY_SIMPLE_NAMES.name to K2JsArgumentConstants.SOURCE_MAP_NAMES_POLICY_SIMPLE_NAMES,
-                K2JsArgumentConstants::SOURCE_MAP_NAMES_POLICY_FQ_NAMES.name to K2JsArgumentConstants.SOURCE_MAP_NAMES_POLICY_FQ_NAMES,
-            )
+            val modes = hashMapOf(*SourceMapNamesPolicy.entries.map {
+                // Keep constant names the same as in the previously used 'K2JsArgumentConstants'
+                val suffix = if (it == SourceMapNamesPolicy.FULLY_QUALIFIED_NAMES) "FQ_NAMES" else it.name
+                "SOURCE_MAP_NAMES_POLICY_$suffix" to it.policyName
+            }.toTypedArray())
 
             for ([key, value] in modes) {
                 println("/***/")

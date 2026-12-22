@@ -10,14 +10,9 @@ plugins {
 
 dependencies {
     implementation(project(":generators"))
-    implementation(project(":core:names"))
-    implementation(project(":core:util.runtime"))
-    implementation(project(":core:language.version-settings"))
-    implementation(project(":core:language.targets.jvm"))
-    implementation(project(":compiler:cli-arguments"))
-    implementation(commonDependency("org.jetbrains.kotlin:kotlin-reflect"))
     implementation(project(":core:util.runtime"))
     implementation(project(":kotlin-stdlib"))
+    implementation(project(":compiler:arguments"))
 
     testImplementation(kotlinTest("junit5"))
 }

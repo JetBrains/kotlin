@@ -5,8 +5,7 @@
 
 package org.jetbrains.kotlin.gradle.generators.compilertypes
 
-import org.jetbrains.kotlin.config.LanguageVersion
-import org.jetbrains.kotlin.name.FqName
+import org.jetbrains.kotlin.arguments.dsl.types.KotlinVersion
 import org.jetbrains.kotlin.utils.Printer
 import java.io.File
 
@@ -20,8 +19,10 @@ internal fun generateKotlinVersion(
     apiDir: File,
     filePrinter: (targetFile: File, Printer.() -> Unit) -> Unit
 ) {
-    val kotlinVersionFqName = FqName("org.jetbrains.kotlin.gradle.dsl.KotlinVersion")
-    val latestStableSuffix = "${LanguageVersion.LATEST_STABLE.major}_${LanguageVersion.LATEST_STABLE.minor}"
+    val kotlinVersionFqName = "org.jetbrains.kotlin.gradle.dsl.KotlinVersion"
+    val latestStable = latestStableKotlinVersion()
+    val latestStableRelease = latestStable.releaseVersionsMetadata.stabilizedVersion!!
+    val latestStableSuffix = latestStable.versionName.replace('.', '_')
     filePrinter(fileFromFqName(apiDir, kotlinVersionFqName)) {
         generateDeclaration(
             modifiers = "@Deprecated(\"Use '$BTA_KOTLIN_VERSION' instead, " +
@@ -36,15 +37,16 @@ internal fun generateKotlinVersion(
             afterType = "(val version: String)",
             declarationKDoc = "@param version",
         ) {
-            for (languageVersion in LanguageVersion.entries) {
+            for (languageVersion in KotlinVersion.entries) {
+                val lifecycle = languageVersion.releaseVersionsMetadata
                 val prefix = when {
-                    languageVersion.isUnsupported -> "@Deprecated(\"Unsupported by the default compiler ${LanguageVersion.LATEST_STABLE.versionString}. Requires a 'kotlin.compilerVersion' that supports it.\") "
-                    languageVersion.isDeprecated -> "@Deprecated(\"Will be removed soon\") "
+                    lifecycle.removedVersion.isReachedBy(latestStableRelease) -> "@Deprecated(\"Unsupported by the default compiler ${latestStable.versionName}. Requires a 'kotlin.compilerVersion' that supports it.\") "
+                    lifecycle.deprecatedVersion.isReachedBy(latestStableRelease) -> "@Deprecated(\"Will be removed soon\") "
                     else -> ""
                 }
 
                 println("/***/")
-                println("${prefix}KOTLIN_${languageVersion.major}_${languageVersion.minor}(\"${languageVersion.versionString}\"),")
+                println("${prefix}KOTLIN_${languageVersion.versionName.replace('.', '_')}(\"${languageVersion.versionName}\"),")
             }
             println(";")
 
