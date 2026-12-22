@@ -98,6 +98,12 @@ public class FirStandaloneNormalAnalysisSourceModuleLegacyRenderingTestGenerated
     public void testAnnotationUseSiteTargets() {
       run("annotationUseSiteTargets.kt");
     }
+
+    @Test
+    @TestMetadata("unresolvedAnnotation.kt")
+    public void testUnresolvedAnnotation() {
+      run("unresolvedAnnotation.kt");
+    }
   }
 
   @Nested
