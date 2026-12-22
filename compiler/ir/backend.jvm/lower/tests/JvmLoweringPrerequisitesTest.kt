@@ -31,7 +31,7 @@ class JvmLoweringPrerequisitesTest : LoweringPrerequisitesTest() {
     @Test
     fun triggersFollowFilePhaseOrder() {
         assertEquals(88, filePhases.size)
-        assertEquals(23, JvmLoweringTrigger.entries.size)
+        assertEquals(24, JvmLoweringTrigger.entries.size)
         assertEquals(filePhases.map { it.loweringClass.simpleName }, filePhases.map { it.name })
         val gated = filePhases.take(JvmLoweringTrigger.entries.size)
         assertEquals(gated.map { it.loweringClass }, JvmLoweringTrigger.entries.map { it.loweringClass })
@@ -47,14 +47,27 @@ class JvmLoweringPrerequisitesTest : LoweringPrerequisitesTest() {
         assertRun(emptyList(), PhaseConfig(disabled)) { error("No enabled triggers") }
     }
 
-
     @Test
-    fun firstMatchDiscardsLaterCandidates() {
-        val search = TriggerSearch(setOf(CONST_EVALUATION, TYPE_ALIAS_ANNOTATION_METHODS), firstOnly = true)
-        search.recordMatch(TYPE_ALIAS_ANNOTATION_METHODS)
-        assertTrue(search.isPending(CONST_EVALUATION))
-        search.recordMatch(CONST_EVALUATION)
-        assertEquals(setOf(CONST_EVALUATION), search.matches)
+    fun firstMatchFollowsPhaseOrderAcrossDisabledPhases() {
+        val requested = setOf(REMAP_OBJECT_FIELD_ACCESSES, JVM_PROPERTIES, VARARG, POLYMORPHIC_SIGNATURE, JVM_LATEINIT)
+        val search = TriggerSearch(requested, firstOnly = true)
+        search.recordMatch(JVM_PROPERTIES)
+        assertEquals(setOf(JVM_PROPERTIES), search.matches)
+        assertFalse(search.isPending(REMAP_OBJECT_FIELD_ACCESSES))
+        assertFalse(search.isPending(CONST_EVALUATION))
+        assertTrue(search.needsCalleeName)
+
+        search.recordMatch(VARARG)
+        assertEquals(setOf(VARARG), search.matches)
+        assertFalse(search.isPending(JVM_LATEINIT))
+        assertFalse(search.needsCalleeName)
+        assertFalse(search.needsArguments)
+        assertTrue(search.needsCallee)
+        assertFalse(search.canStop)
+
+        search.recordMatch(POLYMORPHIC_SIGNATURE)
+        assertEquals(setOf(POLYMORPHIC_SIGNATURE), search.matches)
+        assertFalse(search.needsCallee)
         assertTrue(search.canStop)
     }
 
