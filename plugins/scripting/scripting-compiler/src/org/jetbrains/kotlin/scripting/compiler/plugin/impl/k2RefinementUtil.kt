@@ -9,6 +9,7 @@ import org.jetbrains.kotlin.diagnostics.impl.BaseDiagnosticsCollector
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.declarations.FirFile
 import org.jetbrains.kotlin.fir.syntax.parseTreeKind
+import org.jetbrains.kotlin.scripting.compiler.plugin.dependencies.isIdentifiedByContent
 import org.jetbrains.kotlin.scripting.compiler.plugin.dependencies.uniqueLocationId
 import org.jetbrains.kotlin.scripting.resolve.InvalidScriptResolverAnnotation
 import org.jetbrains.kotlin.scripting.resolve.resolvedImportScripts
@@ -121,9 +122,12 @@ private fun ScriptCompilationConfiguration.withResolvedImportScripts(
                 val absoluteFile = imported.file.normalize().absoluteFile
                 if (imported.file == absoluteFile) imported else FileScriptSource(absoluteFile)
             }
-            // the compiled imports are found again by their location, so a source without one gets its content-based id
-            else -> imported.takeIf { it.locationId != null }
-                ?: StringScriptSource(imported.text, imported.name, imported.uniqueLocationId())
+            // the compiled imports are found again by their location, so a source without a reliable one gets its content-based id
+            // an unnamed one gets the name from that id as well, since the script class name is derived from the name
+            else -> if (imported.isIdentifiedByContent) {
+                val id = imported.uniqueLocationId()
+                StringScriptSource(imported.text, imported.name ?: "import_${id.removePrefix("$")}.kts", id)
+            } else imported
         }
     }?.distinctBy { it.uniqueLocationId() } // a script imported several times is compiled and passed to the importing script once
     return if (resolvedScripts.isNullOrEmpty()) asSuccess()

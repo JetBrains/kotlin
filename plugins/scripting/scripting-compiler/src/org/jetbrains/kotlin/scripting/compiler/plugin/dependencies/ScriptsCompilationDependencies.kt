@@ -19,6 +19,7 @@ import kotlin.script.experimental.api.asSuccess
 import kotlin.script.experimental.api.dependencies
 import kotlin.script.experimental.api.valueOrNull
 import kotlin.script.experimental.host.FileScriptSource
+import kotlin.script.experimental.host.StringScriptSource
 import kotlin.script.experimental.jvm.util.toClassPathOrEmpty
 
 data class ScriptsCompilationDependencies(
@@ -169,7 +170,14 @@ internal fun SourceCode.uniqueLocationId(): String =
     when (this) {
         is FileScriptSource -> file.normalize().absolutePath.toSystemIndependentScriptPath()
         is VirtualFileScriptSource -> (virtualFile.originalFile() ?: virtualFile).path.toSystemIndependentScriptPath()
-        else -> locationId ?: "\$${MessageDigest.getInstance("SHA-256").digest(text.toByteArray()).toHexString()}"
+        else -> locationId.takeUnless { isIdentifiedByContent }
+            ?: "\$${MessageDigest.getInstance("SHA-256").digest(text.toByteArray()).toHexString()}"
     }
+
+/**
+ * A source without a location, or an unnamed string source whose default location is its hash code, which may collide.
+ */
+internal val SourceCode.isIdentifiedByContent: Boolean
+    get() = locationId == null || (this is StringScriptSource && name == null)
 
 internal fun String.toSystemIndependentScriptPath(): String = replace('\\', '/')
