@@ -16,12 +16,12 @@ FILE: nonErrorOrRichErrorSupertype.kt
     public final fun takeNullableAny(x: R|union(kotlin/NonError? | kotlin/RichError)|): R|kotlin/Unit| {
     }
     public final fun test(s: R|kotlin/String|, e: R|E1|, n: R|kotlin/String?|, se: R|union(kotlin/String | E1)|): R|kotlin/Unit| {
-        R|/takeAny<Inapplicable(INAPPLICABLE): /takeAny>#|(R|/materialize|<<ERROR TYPE REF: Cannot infer argument for type parameter T>>())
+        R|/takeAny|(R|/materialize|<R|union(kotlin/NonError | kotlin/RichError)|>())
         R|/takeAny|(R|/id|<R|kotlin/String|>(R|<local>/s|))
         R|/takeAny|(R|/id|<R|E1|>(R|<local>/e|))
         R|/takeAny|(R|/id|<R|union(kotlin/String | E1)|>(R|<local>/se|))
         R|/takeAny<Inapplicable(UNSAFE_CALL): /takeAny>#|(R|/id|<R|kotlin/String?|>(R|<local>/n|))
-        R|/takeNullableAny|(R|/materialize|<R|kotlin/NonError?|>())
+        R|/takeNullableAny|(R|/materialize|<R|union(kotlin/NonError? | kotlin/RichError)|>())
         R|/takeNullableAny|(R|/id|<R|kotlin/String?|>(R|<local>/n|))
         R|/takeNullableAny|(R|/id|<R|union(kotlin/String | E1)|>(R|<local>/se|))
     }

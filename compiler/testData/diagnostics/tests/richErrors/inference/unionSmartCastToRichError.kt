@@ -10,12 +10,12 @@ fun test(x: String | E1 | E2, y: String | E1, z: String? | E1) {
     if (x is RichError) {
         val a = id(x)
         val b: String = <!INITIALIZER_TYPE_MISMATCH!>x<!>
-        val c: E1 | E2 = <!INITIALIZER_TYPE_MISMATCH!>x<!>
+        val c: E1 | E2 = x
     }
     if (y is RichError) {
         val d = id(y)
         val e: String = <!INITIALIZER_TYPE_MISMATCH!>y<!>
-        val f: E1 = <!INITIALIZER_TYPE_MISMATCH!>y<!>
+        val f: E1 = y
     }
     if (z is RichError) {
         val g = id(z)

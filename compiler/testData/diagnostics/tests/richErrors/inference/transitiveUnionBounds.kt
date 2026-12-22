@@ -12,20 +12,20 @@ fun <E : RichError> onlyErrors(x: E): E = TODO()
 fun <T : Any> notNull(x: T): T = TODO()
 
 fun <H : E1 | E2, F : H, G : F> errorBounds(h: H, f: F, g: G, outF: Out<F>, outG: Out<G>) {
-    val a: RichError = <!INITIALIZER_TYPE_MISMATCH!>h<!>
-    val b: RichError = <!INITIALIZER_TYPE_MISMATCH!>f<!>
-    val c: RichError = <!INITIALIZER_TYPE_MISMATCH!>g<!>
+    val a: RichError = h
+    val b: RichError = f
+    val c: RichError = g
     val d: Any = f
     val e: Any = g
-    val i: E1 | E2 = <!INITIALIZER_TYPE_MISMATCH!>f<!>
-    val j: E1 | E2 | E3 = <!INITIALIZER_TYPE_MISMATCH!>g<!>
-    val k: Out<RichError> = <!INITIALIZER_TYPE_MISMATCH!>outF<!>
-    val l: Out<RichError> = <!INITIALIZER_TYPE_MISMATCH!>outG<!>
+    val i: E1 | E2 = f
+    val j: E1 | E2 | E3 = g
+    val k: Out<RichError> = outF
+    val l: Out<RichError> = outG
     val m: H = g
 
-    <!CANNOT_INFER_PARAMETER_TYPE!>onlyErrors<!>(<!ARGUMENT_TYPE_MISMATCH!>h<!>)
-    <!CANNOT_INFER_PARAMETER_TYPE!>onlyErrors<!>(<!ARGUMENT_TYPE_MISMATCH!>f<!>)
-    <!CANNOT_INFER_PARAMETER_TYPE!>onlyErrors<!>(<!ARGUMENT_TYPE_MISMATCH!>g<!>)
+    onlyErrors(h)
+    onlyErrors(f)
+    onlyErrors(g)
     notNull(f)
     notNull(g)
 
@@ -35,16 +35,16 @@ fun <H : E1 | E2, F : H, G : F> errorBounds(h: H, f: F, g: G, outF: Out<F>, outG
 }
 
 fun <H : E1 | E2, F : H?, G : F> nullableErrorBounds(f: F, g: G, fn: F?) {
-    val a: RichError? = <!INITIALIZER_TYPE_MISMATCH!>f<!>
-    val b: RichError? = <!INITIALIZER_TYPE_MISMATCH!>g<!>
-    val c: RichError? = <!INITIALIZER_TYPE_MISMATCH!>fn<!>
+    val a: RichError? = f
+    val b: RichError? = g
+    val c: RichError? = fn
     val d: Any? = g
 
     val i: RichError = <!INITIALIZER_TYPE_MISMATCH!>f<!>
     val j: RichError = <!INITIALIZER_TYPE_MISMATCH!>g<!>
     val k: Any = <!INITIALIZER_TYPE_MISMATCH!>g<!>
     if (g != null) {
-        val l: RichError = <!INITIALIZER_TYPE_MISMATCH!>g<!>
+        val l: RichError = g
         val m: Any = g
     }
 }
@@ -52,15 +52,15 @@ fun <H : E1 | E2, F : H?, G : F> nullableErrorBounds(f: F, g: G, fn: F?) {
 fun <H : String | E1, F : H, G : F> mixedBounds(f: F, g: G) {
     val a: Any = f
     val b: Any = g
-    val c: String | E1 = <!INITIALIZER_TYPE_MISMATCH!>g<!>
-    val d: String | RichError = <!INITIALIZER_TYPE_MISMATCH!>g<!>
+    val c: String | E1 = g
+    val d: String | RichError = g
     if (g is RichError) {
         val i: RichError = g
-        val j: E1 = <!INITIALIZER_TYPE_MISMATCH!>g<!>
+        val j: E1 = g
         val k: Any = g
     } else {
-        val i: String = <!INITIALIZER_TYPE_MISMATCH!>g<!>
-        val j: CharSequence = <!INITIALIZER_TYPE_MISMATCH!>g<!>
+        val i: String = g
+        val j: CharSequence = g
         val k: NonError = g
     }
 

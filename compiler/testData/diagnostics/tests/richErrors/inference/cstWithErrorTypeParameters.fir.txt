@@ -21,29 +21,29 @@ FILE: cstWithErrorTypeParameters.kt
         ^select R|kotlin/TODO|()
     }
     public final fun <F : R|union(E1 | E2)|, H : R|union(F | E3)|> dependentErrorBounds(f: R|F|, h: R|H|, e1: R|E1|, e2: R|E2|, e3: R|E3|): R|kotlin/Unit| {
-        lval a: R|kotlin/Any| = R|/select|<R|kotlin/Any|>(vararg(R|<local>/f|, R|<local>/e1|, R|<local>/e2|, R|<local>/e3|, R|<local>/h|))
-        lval b: R|kotlin/Any| = R|/select|<R|kotlin/Any|>(vararg(R|<local>/h|, R|<local>/e3|, R|<local>/f|, R|<local>/e2|, R|<local>/e1|))
-        lval c: R|kotlin/Any| = R|/select|<R|kotlin/Any|>(vararg(R|<local>/h|, R|<local>/e1|, R|<local>/e2|, R|<local>/e3|))
-        lval d: R|kotlin/Any| = R|/select|<R|kotlin/Any|>(vararg(R|<local>/f|, R|<local>/e1|, R|<local>/e2|))
-        lval e: R|kotlin/Any| = R|/select|<R|kotlin/Any|>(vararg(R|<local>/f|, R|<local>/e1|))
-        lval g: R|kotlin/Any| = R|/select|<R|kotlin/Any|>(vararg(R|<local>/h|, R|<local>/e3|))
-        lval i: R|kotlin/Any| = R|/select|<R|kotlin/Any|>(vararg(R|<local>/f|, R|<local>/h|))
-        lval i1: R|union(F | E3)| = R|/select|<R|kotlin/Any|>(vararg(R|<local>/f|, R|<local>/h|))
-        lval j: R|kotlin/Any| = R|/select|<R|kotlin/Any|>(vararg(R|<local>/f|, R|<local>/h|, R|<local>/e3|))
+        lval a: R|union(E3 | E1 | E2)| = R|/select|<R|union(E3 | E1 | E2)|>(vararg(R|<local>/f|, R|<local>/e1|, R|<local>/e2|, R|<local>/e3|, R|<local>/h|))
+        lval b: R|union(E3 | E2 | E1)| = R|/select|<R|union(E3 | E2 | E1)|>(vararg(R|<local>/h|, R|<local>/e3|, R|<local>/f|, R|<local>/e2|, R|<local>/e1|))
+        lval c: R|union(E1 | E2 | E3)| = R|/select|<R|union(E1 | E2 | E3)|>(vararg(R|<local>/h|, R|<local>/e1|, R|<local>/e2|, R|<local>/e3|))
+        lval d: R|union(E1 | E2)| = R|/select|<R|union(E1 | E2)|>(vararg(R|<local>/f|, R|<local>/e1|, R|<local>/e2|))
+        lval e: R|union(F | E1)| = R|/select|<R|union(F | E1)|>(vararg(R|<local>/f|, R|<local>/e1|))
+        lval g: R|union(H | E3)| = R|/select|<R|union(H | E3)|>(vararg(R|<local>/h|, R|<local>/e3|))
+        lval i: R|union(F | E3)| = R|/select|<R|union(F | E3)|>(vararg(R|<local>/f|, R|<local>/h|))
+        lval i1: R|union(F | E3)| = R|/select|<R|union(F | E3)|>(vararg(R|<local>/f|, R|<local>/h|))
+        lval j: R|union(F | E3)| = R|/select|<R|union(F | E3)|>(vararg(R|<local>/f|, R|<local>/h|, R|<local>/e3|))
     }
     public final fun <F : R|E1?|, G : R|E1?|> nullableErrorBounds(f: R|F|, g: R|G|, e1: R|E1|, e2: R|E2|): R|kotlin/Unit| {
         lval a: R|E1?| = R|/select|<R|E1?|>(vararg(R|<local>/f|, R|<local>/g|))
-        lval b: R|E1?| = R|/select|<R|E1?|>(vararg(R|<local>/f|, R|<local>/e1|))
-        lval c: R|kotlin/RichError?| = R|/select|<R|kotlin/RichError?|>(vararg(R|<local>/f|, R|<local>/e2|))
+        lval b: R|union(F | E1)| = R|/select|<R|union(F | E1)|>(vararg(R|<local>/f|, R|<local>/e1|))
+        lval c: R|union(F | E2)| = R|/select|<R|union(F | E2)|>(vararg(R|<local>/f|, R|<local>/e2|))
         when () {
             !=(R|<local>/f|, Null(null)) && !=(R|<local>/g|, Null(null)) ->  {
-                lval d: R|E1| = R|/select|<R|E1|>(vararg(R|<local>/f|, R|<local>/g|))
+                lval d: R|union(F & Any | E1)| = R|/select|<R|union(F & Any | E1)|>(vararg(R|<local>/f|, R|<local>/g|))
             }
         }
 
     }
     public final fun <F : <ERROR TYPE REF: Type parameter F has cyclic bounds>, G : R|F|, H : R|union(E1 | E2)|> cyclicBounds(f: R|F|, g: R|G|, h: R|H|, e1: R|E1|): R|kotlin/Unit| {
-        lval a: R|kotlin/Any| = R|/select|<R|kotlin/Any|>(vararg(R|<local>/f|, R|<local>/e1|))
-        lval b: R|kotlin/Any| = R|/select|<R|kotlin/Any|>(vararg(R|<local>/f|, R|<local>/g|, R|<local>/e1|))
-        lval c: R|kotlin/Any| = R|/select|<R|kotlin/Any|>(vararg(R|<local>/f|, R|<local>/h|))
+        lval a: R|union(F | E1)| = R|/select|<R|union(F | E1)|>(vararg(R|<local>/f|, R|<local>/e1|))
+        lval b: R|union(F | E1)| = R|/select|<R|union(F | E1)|>(vararg(R|<local>/f|, R|<local>/g|, R|<local>/e1|))
+        lval c: R|union(F | H)| = R|/select|<R|union(F | H)|>(vararg(R|<local>/f|, R|<local>/h|))
     }

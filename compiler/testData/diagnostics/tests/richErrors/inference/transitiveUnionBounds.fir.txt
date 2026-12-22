@@ -40,9 +40,9 @@ FILE: transitiveUnionBounds.kt
         lval k: R|Out<kotlin/RichError>| = R|<local>/outF|
         lval l: R|Out<kotlin/RichError>| = R|<local>/outG|
         lval m: R|H| = R|<local>/g|
-        R|/onlyErrors<Inapplicable(INAPPLICABLE): /onlyErrors>#|<<ERROR TYPE REF: Cannot infer argument for type parameter E>>(R|<local>/h|)
-        R|/onlyErrors<Inapplicable(INAPPLICABLE): /onlyErrors>#|<<ERROR TYPE REF: Cannot infer argument for type parameter E>>(R|<local>/f|)
-        R|/onlyErrors<Inapplicable(INAPPLICABLE): /onlyErrors>#|<<ERROR TYPE REF: Cannot infer argument for type parameter E>>(R|<local>/g|)
+        R|/onlyErrors|<R|H|>(R|<local>/h|)
+        R|/onlyErrors|<R|F|>(R|<local>/f|)
+        R|/onlyErrors|<R|G|>(R|<local>/g|)
         R|/notNull|<R|F|>(R|<local>/f|)
         R|/notNull|<R|G|>(R|<local>/g|)
         lval n: R|kotlin/NonError| = R|<local>/f|

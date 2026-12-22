@@ -51,65 +51,65 @@ FILE: svIntersectionWithTypeParameters.kt
         ^errorOf Null(null)!!
     }
     public final fun <T : R|union(kotlin/CharSequence | E1)|, A : R|kotlin/Any|, N, R : R|kotlin/RichError|> test(inT: R|In<T>|, inA: R|In<A>|, inN: R|In<N>|, inR: R|In<R>|, inS12: R|In<union(kotlin/String | E1 | E2)>|): R|kotlin/Unit| {
-        lval a: R|T| = R|/twoIns<Inapplicable(INAPPLICABLE): /twoIns>#|<R|T|>(R|<local>/inT|, R|<local>/inS12|)
-        lval a1: R|union(kotlin/String | E1)| = R|/twoIns<Inapplicable(INAPPLICABLE): /twoIns>#|<R|T|>(R|<local>/inT|, R|<local>/inS12|)
-        lval a2: R|T| = R|/twoIns<Inapplicable(INAPPLICABLE): /twoIns>#|<R|T|>(R|<local>/inT|, R|<local>/inS12|)
-        lval b: R|A| = R|/twoIns<Inapplicable(INAPPLICABLE): /twoIns>#|<R|A|>(R|<local>/inA|, R|<local>/inS12|)
-        lval b1: R|union(kotlin/String | E1 | E2)| = R|/twoIns<Inapplicable(INAPPLICABLE): /twoIns>#|<R|A|>(R|<local>/inA|, R|<local>/inS12|)
-        lval b2: R|A| = R|/twoIns<Inapplicable(INAPPLICABLE): /twoIns>#|<R|A|>(R|<local>/inA|, R|<local>/inS12|)
-        lval c: R|N| = R|/twoIns<Inapplicable(INAPPLICABLE): /twoIns>#|<R|N|>(R|<local>/inN|, R|<local>/inS12|)
-        lval c1: R|union(kotlin/String | E1 | E2)| = R|/twoIns<Inapplicable(INAPPLICABLE): /twoIns>#|<R|N|>(R|<local>/inN|, R|<local>/inS12|)
-        lval c2: R|N| = R|/twoIns<Inapplicable(INAPPLICABLE): /twoIns>#|<R|N|>(R|<local>/inN|, R|<local>/inS12|)
-        lval d: R|R| = R|/twoIns<Inapplicable(INAPPLICABLE): /twoIns>#|<R|R|>(R|<local>/inR|, R|<local>/inS12|)
-        lval d1: R|union(E1 | E2)| = R|/twoIns<Inapplicable(INAPPLICABLE): /twoIns>#|<R|R|>(R|<local>/inR|, R|<local>/inS12|)
-        lval d2: R|R| = R|/twoIns<Inapplicable(INAPPLICABLE): /twoIns>#|<R|R|>(R|<local>/inR|, R|<local>/inS12|)
+        lval a: R|union(it(T & kotlin/String) | T & RichError)| = R|/twoIns|<R|union(it(T & kotlin/String) | T & RichError)|>(R|<local>/inT|, R|<local>/inS12|)
+        lval a1: R|union(kotlin/String | E1)| = R|/twoIns|<R|union(it(T & kotlin/String) | T & RichError)|>(R|<local>/inT|, R|<local>/inS12|)
+        lval a2: R|T| = R|/twoIns|<R|union(it(T & kotlin/String) | T & RichError)|>(R|<local>/inT|, R|<local>/inS12|)
+        lval b: R|union(it(A & kotlin/String) | it(A & union(E1 | E2)))| = R|/twoIns|<R|union(it(A & kotlin/String) | it(A & union(E1 | E2)))|>(R|<local>/inA|, R|<local>/inS12|)
+        lval b1: R|union(kotlin/String | E1 | E2)| = R|/twoIns|<R|union(it(A & kotlin/String) | it(A & union(E1 | E2)))|>(R|<local>/inA|, R|<local>/inS12|)
+        lval b2: R|A| = R|/twoIns|<R|union(it(A & kotlin/String) | it(A & union(E1 | E2)))|>(R|<local>/inA|, R|<local>/inS12|)
+        lval c: R|union(it(N & Any & kotlin/String) | it(N & Any & union(E1 | E2)))| = R|/twoIns|<R|union(it(N & Any & kotlin/String) | it(N & Any & union(E1 | E2)))|>(R|<local>/inN|, R|<local>/inS12|)
+        lval c1: R|union(kotlin/String | E1 | E2)| = R|/twoIns|<R|union(it(N & Any & kotlin/String) | it(N & Any & union(E1 | E2)))|>(R|<local>/inN|, R|<local>/inS12|)
+        lval c2: R|N| = R|/twoIns|<R|union(it(N & Any & kotlin/String) | it(N & Any & union(E1 | E2)))|>(R|<local>/inN|, R|<local>/inS12|)
+        lval d: R|it(R & union(E1 | E2))| = R|/twoIns|<R|it(R & union(E1 | E2))|>(R|<local>/inR|, R|<local>/inS12|)
+        lval d1: R|union(E1 | E2)| = R|/twoIns|<R|it(R & union(E1 | E2))|>(R|<local>/inR|, R|<local>/inS12|)
+        lval d2: R|R| = R|/twoIns|<R|it(R & union(E1 | E2))|>(R|<local>/inR|, R|<local>/inS12|)
     }
     public final fun <T : R|union(kotlin/CharSequence | E1)|> unionsWithTypeParameters(inT: R|In<T>|, inT2: R|In<union(T | E2)>|, inS1: R|In<union(kotlin/String | E1)>|, inS2: R|In<union(kotlin/String | E2)>|, inAny: R|In<kotlin/Any>|): R|kotlin/Unit| {
-        lval a: <ERROR TYPE REF: Cannot infer argument for type parameter K> = R|/twoIns<Inapplicable(INAPPLICABLE): /twoIns>#|<<ERROR TYPE REF: Cannot infer argument for type parameter K>>(R|<local>/inT2|, R|<local>/inS1|)
-        lval a1: R|T| = R|/twoIns<Inapplicable(INAPPLICABLE): /twoIns>#|<R|T|>(R|<local>/inT2|, R|<local>/inS1|)
-        lval a2: R|union(kotlin/String | E1)| = R|/twoIns<Inapplicable(INAPPLICABLE): /twoIns>#|<<ERROR TYPE REF: Cannot infer argument for type parameter K>>(R|<local>/inT2|, R|<local>/inS1|)
-        lval b: <ERROR TYPE REF: Cannot infer argument for type parameter K> = R|/twoIns<Inapplicable(INAPPLICABLE): /twoIns>#|<<ERROR TYPE REF: Cannot infer argument for type parameter K>>(R|<local>/inT2|, R|<local>/inS2|)
-        lval b1: R|union(T | E2)| = R|/twoIns<Inapplicable(INAPPLICABLE): /twoIns>#|<<ERROR TYPE REF: Cannot infer argument for type parameter K>>(R|<local>/inT2|, R|<local>/inS2|)
-        lval b2: R|union(kotlin/String | E2)| = R|/twoIns<Inapplicable(INAPPLICABLE): /twoIns>#|<<ERROR TYPE REF: Cannot infer argument for type parameter K>>(R|<local>/inT2|, R|<local>/inS2|)
-        lval c: R|T| = R|/twoIns<Inapplicable(INAPPLICABLE): /twoIns>#|<R|T|>(R|<local>/inT2|, R|<local>/inT|)
-        lval d: R|kotlin/Any| = R|/twoIns<Inapplicable(INAPPLICABLE): /twoIns>#|<R|kotlin/Any|>(R|<local>/inT2|, R|<local>/inAny|)
+        lval a: R|union(it(T & kotlin/String) | T & RichError)| = R|/twoIns|<R|union(it(T & kotlin/String) | T & RichError)|>(R|<local>/inT2|, R|<local>/inS1|)
+        lval a1: R|T| = R|/twoIns|<R|union(it(T & kotlin/String) | T & RichError)|>(R|<local>/inT2|, R|<local>/inS1|)
+        lval a2: R|union(kotlin/String | E1)| = R|/twoIns|<R|union(it(T & kotlin/String) | T & RichError)|>(R|<local>/inT2|, R|<local>/inS1|)
+        lval b: R|union(it(T & kotlin/String) | E2)| = R|/twoIns|<R|union(it(T & kotlin/String) | E2)|>(R|<local>/inT2|, R|<local>/inS2|)
+        lval b1: R|union(T | E2)| = R|/twoIns|<R|union(it(T & kotlin/String) | E2)|>(R|<local>/inT2|, R|<local>/inS2|)
+        lval b2: R|union(kotlin/String | E2)| = R|/twoIns|<R|union(it(T & kotlin/String) | E2)|>(R|<local>/inT2|, R|<local>/inS2|)
+        lval c: R|T| = R|/twoIns|<R|T|>(R|<local>/inT2|, R|<local>/inT|)
+        lval d: R|union(T | E2)| = R|/twoIns|<R|union(T | E2)|>(R|<local>/inT2|, R|<local>/inAny|)
     }
     public final fun <R : R|kotlin/RichError|, T : R|union(kotlin/CharSequence | R)|> errorTypeParameterInBound(inT: R|In<T>|, inS1: R|In<union(kotlin/String | E1)>|): R|kotlin/Unit| {
-        lval a: R|T| = R|/twoIns<Inapplicable(INAPPLICABLE): /twoIns>#|<R|T|>(R|<local>/inT|, R|<local>/inS1|)
-        lval a1: R|union(kotlin/String | E1)| = R|/twoIns<Inapplicable(INAPPLICABLE): /twoIns>#|<R|T|>(R|<local>/inT|, R|<local>/inS1|)
+        lval a: R|union(it(T & kotlin/String) | it(T & E1))| = R|/twoIns|<R|union(it(T & kotlin/String) | it(T & E1))|>(R|<local>/inT|, R|<local>/inS1|)
+        lval a1: R|union(kotlin/String | E1)| = R|/twoIns|<R|union(it(T & kotlin/String) | it(T & E1))|>(R|<local>/inT|, R|<local>/inS1|)
     }
     public final fun <F : R|union(E1 | E2)|, G : R|union(E2 | E3)|, H : R|union(E1 | E3)|, D : R|union(E3 | E4)|> typeParametersWithErrorBounds(inF: R|In<union(kotlin/String | F)>|, inG: R|In<union(kotlin/String | G)>|, inH: R|In<union(kotlin/String | H)>|, inD: R|In<union(kotlin/String | D)>|): R|kotlin/Unit| {
-        lval a: <ERROR TYPE REF: Cannot infer argument for type parameter K> = R|/twoIns<Inapplicable(INAPPLICABLE): /twoIns>#|<<ERROR TYPE REF: Cannot infer argument for type parameter K>>(R|<local>/inF|, R|<local>/inG|)
-        lval b: <ERROR TYPE REF: Cannot infer argument for type parameter K> = R|/twoIns<Inapplicable(INAPPLICABLE): /twoIns>#|<<ERROR TYPE REF: Cannot infer argument for type parameter K>>(R|<local>/inF|, R|<local>/inD|)
-        lval c: <ERROR TYPE REF: Cannot infer argument for type parameter K> = R|/threeIns<Inapplicable(INAPPLICABLE): /threeIns>#|<<ERROR TYPE REF: Cannot infer argument for type parameter K>>(R|<local>/inF|, R|<local>/inG|, R|<local>/inH|)
+        lval a: R|union(kotlin/String | it(F & G))| = R|/twoIns|<R|union(kotlin/String | it(F & G))|>(R|<local>/inF|, R|<local>/inG|)
+        lval b: R|kotlin/String| = R|/twoIns|<R|kotlin/String|>(R|<local>/inF|, R|<local>/inD|)
+        lval c: R|kotlin/String| = R|/threeIns|<R|kotlin/String|>(R|<local>/inF|, R|<local>/inG|, R|<local>/inH|)
     }
     public final fun <A : R|kotlin/RichError|, B : R|kotlin/RichError|, C : R|kotlin/RichError|> sharedError(inA: R|In<union(A | E1)>|, inB: R|In<union(B | E1)>|, inC: R|In<union(C | E1)>|): R|kotlin/Unit| {
-        lval a: <ERROR TYPE REF: Cannot infer argument for type parameter K> = R|/twoIns<Inapplicable(INAPPLICABLE): /twoIns>#|<<ERROR TYPE REF: Cannot infer argument for type parameter K>>(R|<local>/inA|, R|<local>/inB|)
-        lval b: <ERROR TYPE REF: Cannot infer argument for type parameter K> = R|/threeIns<Inapplicable(INAPPLICABLE): /threeIns>#|<<ERROR TYPE REF: Cannot infer argument for type parameter K>>(R|<local>/inA|, R|<local>/inB|, R|<local>/inC|)
+        lval a: R|union(it(A & B) | E1)| = R|/twoIns|<R|union(it(A & B) | E1)|>(R|<local>/inA|, R|<local>/inB|)
+        lval b: R|union(it(A & B & C) | E1)| = R|/threeIns|<R|union(it(A & B & C) | E1)|>(R|<local>/inA|, R|<local>/inB|, R|<local>/inC|)
     }
     public final fun <A : R|kotlin/RichError|, B : R|kotlin/RichError|, C : R|kotlin/RichError|> severalSharedErrors(inA: R|In<union(A | E1 | E3)>|, inB: R|In<union(B | E1 | E3)>|, inC: R|In<union(C | E2 | E3)>|): R|kotlin/Unit| {
-        lval a: <ERROR TYPE REF: Cannot infer argument for type parameter K> = R|/threeIns<Inapplicable(INAPPLICABLE): /threeIns>#|<<ERROR TYPE REF: Cannot infer argument for type parameter K>>(R|<local>/inA|, R|<local>/inB|, R|<local>/inC|)
+        lval a: R|it(union(A | E1 | E3) & union(B | E1 | E3) & union(C | E2 | E3))| = R|/threeIns|<R|it(union(A | E1 | E3) & union(B | E1 | E3) & union(C | E2 | E3))|>(R|<local>/inA|, R|<local>/inB|, R|<local>/inC|)
     }
     public final fun <R : R|kotlin/RichError|, T : R|kotlin/Any|> singleHead(inR: R|In<R>|, inT: R|In<T>|, inS12: R|In<union(kotlin/String | E1 | E2)>|, inE1: R|In<E1>|, inE4: R|In<E4>|, e3: R|E3|): R|kotlin/Unit| {
-        lval a: R|R| = R|/twoIns<Inapplicable(INAPPLICABLE): /twoIns>#|<R|R|>(R|<local>/inR|, R|<local>/inS12|)
+        lval a: R|it(R & union(E1 | E2))| = R|/twoIns|<R|it(R & union(E1 | E2))|>(R|<local>/inR|, R|<local>/inS12|)
         lval a1: R|R| = R|<local>/a|
         lval a2: R|union(E1 | E2)| = R|<local>/a|
-        lval b: R|T| = R|/twoIns<Inapplicable(INAPPLICABLE): /twoIns>#|<R|T|>(R|<local>/inT|, R|<local>/inS12|)
-        lval c: R|R| = R|/errorOf|<R|R|>(R|<local>/a|)
-        lval d: R|R| = R|/withoutE1|<R|R|>(R|<local>/a|)
-        lval f: R|kotlin/RichError| = R|/select|<R|kotlin/RichError|>(R|<local>/a|, R|<local>/e3|)
-        lval g: R|E1| = R|/twoIns|<R|E1|>(R|/inOf|<R|kotlin/RichError|>(R|<local>/f|), R|<local>/inE1|)
-        lval h: R|E4| = R|/twoIns|<R|E4|>(R|/inOf|<R|kotlin/RichError|>(R|<local>/f|), R|<local>/inE4|)
+        lval b: R|union(it(T & kotlin/String) | it(T & union(E1 | E2)))| = R|/twoIns|<R|union(it(T & kotlin/String) | it(T & union(E1 | E2)))|>(R|<local>/inT|, R|<local>/inS12|)
+        lval c: R|it(R & union(E1 | E2))| = R|/errorOf|<R|it(R & union(E1 | E2))|>(R|<local>/a|)
+        lval d: R|it(R & union(E1 | E2))| = R|/withoutE1|<R|it(R & union(E1 | E2))|>(R|<local>/a|)
+        lval f: R|union(it(R & union(E1 | E2)) | E3)| = R|/select|<R|union(it(R & union(E1 | E2)) | E3)|>(R|<local>/a|, R|<local>/e3|)
+        lval g: R|it(R & E1)| = R|/twoIns|<R|it(R & E1)|>(R|/inOf|<R|union(it(R & union(E1 | E2)) | E3)|>(R|<local>/f|), R|<local>/inE1|)
+        lval h: R|kotlin/Nothing| = R|/twoIns|<R|kotlin/Nothing|>(R|/inOf|<R|union(it(R & union(E1 | E2)) | E3)|>(R|<local>/f|), R|<local>/inE4|)
     }
     public final fun <R1 : R|kotlin/RichError|, R2 : R|kotlin/RichError|, R3 : R|kotlin/RichError|, R4 : R|kotlin/RichError|, R5 : R|kotlin/RichError|, R6 : R|kotlin/RichError|, R7 : R|kotlin/RichError|, R8 : R|kotlin/RichError|, R9 : R|kotlin/RichError|, R10 : R|kotlin/RichError|, R11 : R|kotlin/RichError|, R12 : R|kotlin/RichError|, R13 : R|kotlin/RichError|, R14 : R|kotlin/RichError|, R15 : R|kotlin/RichError|, R16 : R|kotlin/RichError|, R17 : R|kotlin/RichError|, R18 : R|kotlin/RichError|, R19 : R|kotlin/RichError|, R20 : R|kotlin/RichError|> manySharedErrors(in1: R|In<union(R1 | E1)>|, in2: R|In<union(R2 | E1)>|, in3: R|In<union(R3 | E1)>|, in4: R|In<union(R4 | E1)>|, in5: R|In<union(R5 | E1)>|, in6: R|In<union(R6 | E1)>|, in7: R|In<union(R7 | E1)>|, in8: R|In<union(R8 | E1)>|, in9: R|In<union(R9 | E1)>|, in10: R|In<union(R10 | E1)>|, in11: R|In<union(R11 | E1)>|, in12: R|In<union(R12 | E1)>|, in13: R|In<union(R13 | E1)>|, in14: R|In<union(R14 | E1)>|, in15: R|In<union(R15 | E1)>|, in16: R|In<union(R16 | E1)>|, in17: R|In<union(R17 | E1)>|, in18: R|In<union(R18 | E1)>|, in19: R|In<union(R19 | E1)>|, in20: R|In<union(R20 | E1)>|): R|kotlin/Unit| {
-        lval a: <ERROR TYPE REF: Cannot infer argument for type parameter K> = R|/manyIns<Inapplicable(INAPPLICABLE): /manyIns>#|<<ERROR TYPE REF: Cannot infer argument for type parameter K>>(vararg(R|<local>/in1|, R|<local>/in2|, R|<local>/in3|, R|<local>/in4|, R|<local>/in5|, R|<local>/in6|, R|<local>/in7|, R|<local>/in8|, R|<local>/in9|, R|<local>/in10|, R|<local>/in11|, R|<local>/in12|, R|<local>/in13|, R|<local>/in14|, R|<local>/in15|, R|<local>/in16|, R|<local>/in17|, R|<local>/in18|, R|<local>/in19|, R|<local>/in20|))
+        lval a: R|union(it(R1 & R2 & R3 & R4 & R5 & R6 & R7 & R8 & R9 & R10 & R11 & R12 & R13 & R14 & R15 & R16 & R17 & R18 & R19 & R20) | E1)| = R|/manyIns|<R|union(it(R1 & R2 & R3 & R4 & R5 & R6 & R7 & R8 & R9 & R10 & R11 & R12 & R13 & R14 & R15 & R16 & R17 & R18 & R19 & R20) | E1)|>(vararg(R|<local>/in1|, R|<local>/in2|, R|<local>/in3|, R|<local>/in4|, R|<local>/in5|, R|<local>/in6|, R|<local>/in7|, R|<local>/in8|, R|<local>/in9|, R|<local>/in10|, R|<local>/in11|, R|<local>/in12|, R|<local>/in13|, R|<local>/in14|, R|<local>/in15|, R|<local>/in16|, R|<local>/in17|, R|<local>/in18|, R|<local>/in19|, R|<local>/in20|))
     }
     public final fun <R : R|kotlin/RichError|, Q : R|kotlin/RichError|> keptIntersections(inR: R|In<R>|, inQ: R|In<Q>|, inS12: R|In<union(kotlin/String | E1 | E2)>|, inS23: R|In<union(kotlin/String | E2 | E3)>|, s: R|kotlin/String|): R|kotlin/Unit| {
-        lval r: R|R| = R|/twoIns<Inapplicable(INAPPLICABLE): /twoIns>#|<R|R|>(R|<local>/inR|, R|<local>/inS12|)
-        lval q: R|Q| = R|/twoIns<Inapplicable(INAPPLICABLE): /twoIns>#|<R|Q|>(R|<local>/inQ|, R|<local>/inS23|)
-        lval a: R|kotlin/Any| = R|/select|<R|kotlin/Any|>(R|<local>/s|, R|<local>/r|)
-        lval b: R|kotlin/Any| = R|/select|<R|kotlin/Any|>(R|<local>/s|, R|<local>/q|)
-        lval c: R|kotlin/Any| = R|/twoIns|<R|kotlin/Any|>(R|/inOf|<R|kotlin/Any|>(R|<local>/a|), R|/inOf|<R|kotlin/Any|>(R|<local>/b|))
+        lval r: R|it(R & union(E1 | E2))| = R|/twoIns|<R|it(R & union(E1 | E2))|>(R|<local>/inR|, R|<local>/inS12|)
+        lval q: R|it(Q & union(E2 | E3))| = R|/twoIns|<R|it(Q & union(E2 | E3))|>(R|<local>/inQ|, R|<local>/inS23|)
+        lval a: R|union(kotlin/String | it(R & union(E1 | E2)))| = R|/select|<R|union(kotlin/String | it(R & union(E1 | E2)))|>(R|<local>/s|, R|<local>/r|)
+        lval b: R|union(kotlin/String | it(Q & union(E2 | E3)))| = R|/select|<R|union(kotlin/String | it(Q & union(E2 | E3)))|>(R|<local>/s|, R|<local>/q|)
+        lval c: R|union(kotlin/String | it(R & Q & E2))| = R|/twoIns|<R|union(kotlin/String | it(R & Q & E2))|>(R|/inOf|<R|union(kotlin/String | it(R & union(E1 | E2)))|>(R|<local>/a|), R|/inOf|<R|union(kotlin/String | it(Q & union(E2 | E3)))|>(R|<local>/b|))
     }
     public final fun <T : R|union(kotlin/CharSequence | E1)|> smartCast(x: R|union(kotlin/String | E1 | E2)|, t: R|T|): R|kotlin/Unit| {
         when () {

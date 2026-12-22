@@ -44,7 +44,7 @@ FILE: svLambdas.kt
     public final fun <T> consume(x: R|T|, block: R|(T) -> kotlin/Unit|): R|kotlin/Unit| {
     }
     public final fun testDifferentErrorsOnPaths(i: R|kotlin/Int|, s: R|kotlin/String|, e1: R|E1|, e2: R|E2|, u1: R|union(kotlin/String | E1)|): R|kotlin/Unit| {
-        lval a: R|kotlin/Any| = R|/myRun|<R|kotlin/Any|>(<L> = myRun@fun <anonymous>(): R|kotlin/Any| <inline=NoInline>  {
+        lval a: R|union(kotlin/String | E1 | E2)| = R|/myRun|<R|union(kotlin/String | E1 | E2)|>(<L> = myRun@fun <anonymous>(): R|union(kotlin/String | E1 | E2)| <inline=NoInline>  {
             when () {
                 ==(R|<local>/i|, Int(0)) ->  {
                     ^@myRun R|<local>/e1|
@@ -60,7 +60,7 @@ FILE: svLambdas.kt
             ^ R|<local>/s|
         }
         )
-        lval a1: R|union(kotlin/String | E1 | E2)| = R|/myRun|<R|kotlin/Any|>(<L> = myRun@fun <anonymous>(): R|kotlin/Any| <inline=NoInline>  {
+        lval a1: R|union(kotlin/String | E1 | E2)| = R|/myRun|<R|union(kotlin/String | E1 | E2)|>(<L> = myRun@fun <anonymous>(): R|union(kotlin/String | E1 | E2)| <inline=NoInline>  {
             when () {
                 ==(R|<local>/i|, Int(0)) ->  {
                     ^@myRun R|<local>/e1|
@@ -76,7 +76,7 @@ FILE: svLambdas.kt
             ^ R|<local>/s|
         }
         )
-        lval b: R|kotlin/RichError| = R|/myRun|<R|kotlin/RichError|>(<L> = myRun@fun <anonymous>(): R|kotlin/RichError| <inline=NoInline>  {
+        lval b: R|union(E1 | E2)| = R|/myRun|<R|union(E1 | E2)|>(<L> = myRun@fun <anonymous>(): R|union(E1 | E2)| <inline=NoInline>  {
             when () {
                 ==(R|<local>/i|, Int(0)) ->  {
                     ^@myRun R|<local>/e1|
@@ -86,7 +86,7 @@ FILE: svLambdas.kt
             ^ R|<local>/e2|
         }
         )
-        lval c: R|kotlin/Any?| = R|/myRun|<R|kotlin/Any?|>(<L> = myRun@fun <anonymous>(): R|kotlin/Any?| <inline=NoInline>  {
+        lval c: R|union(kotlin/String? | E1 | E2)| = R|/myRun|<R|union(kotlin/String? | E1 | E2)|>(<L> = myRun@fun <anonymous>(): R|union(kotlin/String? | E1 | E2)| <inline=NoInline>  {
             when () {
                 ==(R|<local>/i|, Int(0)) ->  {
                     ^@myRun R|<local>/u1|
@@ -102,7 +102,7 @@ FILE: svLambdas.kt
             ^ Null(null)
         }
         )
-        lval d: R|union(kotlin/Any | E3)| = R|/runOrError|<R|kotlin/Any|>(<L> = runOrError@fun <anonymous>(): R|kotlin/Any| <inline=NoInline>  {
+        lval d: R|union(kotlin/String | E1 | E3)| = R|/runOrError|<R|union(kotlin/String | E1)|>(<L> = runOrError@fun <anonymous>(): R|union(kotlin/String | E1)| <inline=NoInline>  {
             when () {
                 ==(R|<local>/i|, Int(0)) ->  {
                     ^@runOrError R|<local>/e1|
@@ -112,29 +112,29 @@ FILE: svLambdas.kt
             ^ R|<local>/s|
         }
         )
-        lval f: R|union(E3 | E3)| = R|/runOrError|<R|E3|>(<L> = runOrError@fun <anonymous>(): R|E3| <inline=NoInline>  {
+        lval f: R|E3| = R|/runOrError|<R|E3|>(<L> = runOrError@fun <anonymous>(): R|E3| <inline=NoInline>  {
             ^ R|/E3.E3|()
         }
         )
-        lval g: R|kotlin/Any| = R|/runTwice|<R|kotlin/Any|>(runTwice@fun <anonymous>(): R|kotlin/Any| <inline=NoInline>  {
+        lval g: R|union(kotlin/String | E1)| = R|/runTwice|<R|union(kotlin/String | E1)|>(runTwice@fun <anonymous>(): R|union(kotlin/String | E1)| <inline=NoInline>  {
             ^ R|<local>/s|
         }
-        , runTwice@fun <anonymous>(): R|kotlin/Any| <inline=NoInline>  {
+        , runTwice@fun <anonymous>(): R|union(kotlin/String | E1)| <inline=NoInline>  {
             ^ R|<local>/e1|
         }
         )
-        lval h: R|kotlin/Any| = R|/runTwice|<R|kotlin/Any|>(runTwice@fun <anonymous>(): R|kotlin/Any| <inline=NoInline>  {
+        lval h: R|union(kotlin/String | E1 | E2)| = R|/runTwice|<R|union(kotlin/String | E1 | E2)|>(runTwice@fun <anonymous>(): R|union(kotlin/String | E1 | E2)| <inline=NoInline>  {
             ^ R|<local>/u1|
         }
-        , runTwice@fun <anonymous>(): R|kotlin/Any| <inline=NoInline>  {
+        , runTwice@fun <anonymous>(): R|union(kotlin/String | E1 | E2)| <inline=NoInline>  {
             ^ R|<local>/e2|
         }
         )
-        lval j: R|kotlin/Any| = R|/runWithDefault|<R|kotlin/Any|>(R|<local>/s|, <L> = runWithDefault@fun <anonymous>(): R|kotlin/Any| <inline=NoInline>  {
+        lval j: R|union(kotlin/String | E1)| = R|/runWithDefault|<R|union(kotlin/String | E1)|>(R|<local>/s|, <L> = runWithDefault@fun <anonymous>(): R|union(kotlin/String | E1)| <inline=NoInline>  {
             ^ R|<local>/e1|
         }
         )
-        lval k: R|kotlin/Any| = R|/runWithDefault|<R|kotlin/Any|>(R|<local>/e1|, <L> = runWithDefault@fun <anonymous>(): R|kotlin/Any| <inline=NoInline>  {
+        lval k: R|union(kotlin/String | E1 | E2)| = R|/runWithDefault|<R|union(kotlin/String | E1 | E2)|>(R|<local>/e1|, <L> = runWithDefault@fun <anonymous>(): R|union(kotlin/String | E1 | E2)| <inline=NoInline>  {
             ^ when () {
                 ==(R|<local>/i|, Int(0)) ->  {
                     R|<local>/e2|
@@ -148,8 +148,8 @@ FILE: svLambdas.kt
         )
     }
     public final fun testNested(i: R|kotlin/Int|, s: R|kotlin/String|, e1: R|E1|, e2: R|E2|, u1: R|union(kotlin/String | E1)|): R|kotlin/Unit| {
-        lval a: R|kotlin/Any| = R|/myRun|<R|kotlin/Any|>(<L> = myRun@fun <anonymous>(): R|kotlin/Any| <inline=NoInline>  {
-            ^ R|/myRun|<R|kotlin/Any|>(<L> = myRun@fun <anonymous>(): R|kotlin/Any| <inline=NoInline>  {
+        lval a: R|union(kotlin/String | E1)| = R|/myRun|<R|union(kotlin/String | E1)|>(<L> = myRun@fun <anonymous>(): R|union(kotlin/String | E1)| <inline=NoInline>  {
+            ^ R|/myRun|<R|union(kotlin/String | E1)|>(<L> = myRun@fun <anonymous>(): R|union(kotlin/String | E1)| <inline=NoInline>  {
                 when () {
                     ==(R|<local>/i|, Int(0)) ->  {
                         ^@myRun R|<local>/e1|
@@ -161,14 +161,14 @@ FILE: svLambdas.kt
             )
         }
         )
-        lval b: R|kotlin/Any| = R|/myRun|<R|kotlin/Any|>(<L> = myRun@fun <anonymous>(): R|kotlin/Any| <inline=NoInline>  {
+        lval b: R|union(kotlin/String | E2 | E1)| = R|/myRun|<R|union(kotlin/String | E2 | E1)|>(<L> = myRun@fun <anonymous>(): R|union(kotlin/String | E2 | E1)| <inline=NoInline>  {
             when () {
                 ==(R|<local>/i|, Int(0)) ->  {
                     ^@myRun R|<local>/e2|
                 }
             }
 
-            ^ R|/myRun|<R|kotlin/Any|>(<L> = myRun@fun <anonymous>(): R|kotlin/Any| <inline=NoInline>  {
+            ^ R|/myRun|<R|union(kotlin/String | E1)|>(<L> = myRun@fun <anonymous>(): R|union(kotlin/String | E1)| <inline=NoInline>  {
                 when () {
                     ==(R|<local>/i|, Int(1)) ->  {
                         ^@myRun R|<local>/e1|
@@ -180,7 +180,7 @@ FILE: svLambdas.kt
             )
         }
         )
-        lval c: R|union(kotlin/String | E1)| = R|/myRun<CS errors: /myRun>#|<R|union(kotlin/String | E1)|>(<L> = myRun@fun <anonymous>(): R|union(kotlin/String | E1)| <inline=NoInline>  {
+        lval c: R|union(kotlin/String | E1)| = R|/myRun|<R|union(kotlin/String | E1)|>(<L> = myRun@fun <anonymous>(): R|union(kotlin/String | E1)| <inline=NoInline>  {
             ^ R|/myLet|<R|union(kotlin/String | E1)|, R|union(kotlin/String | E1)|>(R|<local>/u1|, <L> = myLet@fun <anonymous>(it: R|union(kotlin/String | E1)|): R|union(kotlin/String | E1)| <inline=NoInline>  {
                 ^ R|<local>/it|
             }
@@ -189,23 +189,23 @@ FILE: svLambdas.kt
         )
     }
     public final fun testMap(i: R|kotlin/Int|, s: R|kotlin/String|, e2: R|E2|, u1: R|union(kotlin/String | E1)|, u12: R|union(kotlin/String | E1 | E2)|): R|kotlin/Unit| {
-        lval a: R|union(ERROR CLASS: Cannot infer argument for type parameter R | E1)| = R|<local>/u1|.R|/mapOrE1<Inapplicable(INAPPLICABLE): /mapOrE1>#|<R|kotlin/Any|, <ERROR TYPE REF: Cannot infer argument for type parameter R>>(<L> = mapOrE1@fun <anonymous>(it: R|kotlin/Any|): <ERROR TYPE REF: Unresolved name: length> <inline=NoInline>  {
-            ^ R|<local>/it|.<Unresolved name: length>#
+        lval a: R|union(kotlin/Int | E1)| = R|<local>/u1|.R|/mapOrE1|<R|kotlin/String|, R|kotlin/Int|>(<L> = mapOrE1@fun <anonymous>(it: R|kotlin/String|): R|kotlin/Int| <inline=NoInline>  {
+            ^ R|<local>/it|.R|kotlin/String.length|
         }
         )
-        lval b: R|union(E2 | E1)| = R|<local>/u1|.R|/mapOrE1|<R|kotlin/Any|, R|E2|>(<L> = mapOrE1@fun <anonymous>(it: R|kotlin/Any|): R|E2| <inline=NoInline>  {
+        lval b: R|union(kotlin/Int | E2 | E1)| = R|<local>/u1|.R|/mapOrE1|<R|kotlin/String|, R|union(kotlin/Int | E2)|>(<L> = mapOrE1@fun <anonymous>(it: R|kotlin/String|): R|union(kotlin/Int | E2)| <inline=NoInline>  {
             ^ when () {
                 ==(R|<local>/i|, Int(0)) ->  {
                     R|<local>/e2|
                 }
                 else ->  {
-                    R|<local>/it|.<Unresolved name: length>#
+                    R|<local>/it|.R|kotlin/String.length|
                 }
             }
 
         }
         )
-        lval c: R|union(kotlin/Any | E1)| = R|<local>/u12|.R|/mapOrE1|<R|kotlin/Any|, R|kotlin/Any|>(<L> = mapOrE1@fun <anonymous>(it: R|kotlin/Any|): R|kotlin/Any| <inline=NoInline>  {
+        lval c: R|union(kotlin/String | E2 | E1)| = R|<local>/u12|.R|/mapOrE1|<R|union(kotlin/String | E2)|, R|union(kotlin/String | E2)|>(<L> = mapOrE1@fun <anonymous>(it: R|union(kotlin/String | E2)|): R|union(kotlin/String | E2)| <inline=NoInline>  {
             ^ R|<local>/it|
         }
         )
@@ -213,15 +213,15 @@ FILE: svLambdas.kt
             ^ R|<local>/it|.R|kotlin/String.length|
         }
         )
-        lval f: <ERROR TYPE REF: Cannot infer argument for type parameter E> = R|<local>/u1|.R|/mapNonError<Inapplicable(UNSAFE_CALL): /mapNonError>#|<R|kotlin/String|, <ERROR TYPE REF: Cannot infer argument for type parameter E>, R|kotlin/Int|>(<L> = mapNonError@fun <anonymous>(it: R|kotlin/String|): R|kotlin/Int| <inline=Unknown>  {
+        lval f: R|union(kotlin/Int | E1)| = R|<local>/u1|.R|/mapNonError|<R|kotlin/String|, R|E1|, R|kotlin/Int|>(<L> = mapNonError@fun <anonymous>(it: R|kotlin/String|): R|kotlin/Int| <inline=NoInline>  {
             ^ R|<local>/it|.R|kotlin/String.length|
         }
         )
-        lval g: <ERROR TYPE REF: Cannot infer argument for type parameter E> = R|<local>/u12|.R|/mapNonError<Inapplicable(UNSAFE_CALL): /mapNonError>#|<R|kotlin/String|, <ERROR TYPE REF: Cannot infer argument for type parameter E>, R|kotlin/Int|>(<L> = mapNonError@fun <anonymous>(it: R|kotlin/String|): R|kotlin/Int| <inline=Unknown>  {
+        lval g: R|union(kotlin/Int | E1 | E2)| = R|<local>/u12|.R|/mapNonError|<R|kotlin/String|, R|union(E1 | E2)|, R|kotlin/Int|>(<L> = mapNonError@fun <anonymous>(it: R|kotlin/String|): R|kotlin/Int| <inline=NoInline>  {
             ^ R|<local>/it|.R|kotlin/String.length|
         }
         )
-        lval h: <ERROR TYPE REF: Cannot infer argument for type parameter E> = R|<local>/u12|.R|/mapNonError<Inapplicable(UNSAFE_CALL): /mapNonError>#|<R|kotlin/String|, <ERROR TYPE REF: Cannot infer argument for type parameter E>, R|kotlin/Any|>(<L> = mapNonError@fun <anonymous>(it: R|kotlin/String|): R|kotlin/Any| <inline=Unknown>  {
+        lval h: R|union(kotlin/Int | E3 | E1 | E2)| = R|<local>/u12|.R|/mapNonError|<R|kotlin/String|, R|union(E1 | E2)|, R|union(kotlin/Int | E3)|>(<L> = mapNonError@fun <anonymous>(it: R|kotlin/String|): R|union(kotlin/Int | E3)| <inline=NoInline>  {
             ^ when () {
                 ==(R|<local>/i|, Int(0)) ->  {
                     R|/E3.E3|()
@@ -233,15 +233,15 @@ FILE: svLambdas.kt
 
         }
         )
-        lval j: <ERROR TYPE REF: Cannot infer argument for type parameter E> = R|<local>/s|.R|/mapNonError<CS errors: /mapNonError>#|<R|kotlin/String|, <ERROR TYPE REF: Cannot infer argument for type parameter E>, R|kotlin/Int|>(<L> = mapNonError@fun <anonymous>(it: R|kotlin/String|): R|kotlin/Int| <inline=NoInline>  {
+        lval j: R|kotlin/Int| = R|<local>/s|.R|/mapNonError|<R|kotlin/String|, R|kotlin/Nothing|, R|kotlin/Int|>(<L> = mapNonError@fun <anonymous>(it: R|kotlin/String|): R|kotlin/Int| <inline=NoInline>  {
             ^ R|<local>/it|.R|kotlin/String.length|
         }
         )
-        lval k: <ERROR TYPE REF: Cannot infer argument for type parameter E> = R|<local>/u1|.R|/mapUnbounded<CS errors: /mapUnbounded>#|<R|kotlin/Any|, <ERROR TYPE REF: Cannot infer argument for type parameter E>, R|kotlin/Any|>(<L> = mapUnbounded@fun <anonymous>(it: R|kotlin/Any|): R|kotlin/Any| <inline=NoInline>  {
+        lval k: R|union(kotlin/String | E1)| = R|<local>/u1|.R|/mapUnbounded|<R|kotlin/String|, R|E1|, R|kotlin/String|>(<L> = mapUnbounded@fun <anonymous>(it: R|kotlin/String|): R|kotlin/String| <inline=NoInline>  {
             ^ R|<local>/it|
         }
         )
-        lval l: <ERROR TYPE REF: Cannot infer argument for type parameter E> = R|<local>/u12|.R|/mapUnbounded<CS errors: /mapUnbounded>#|<R|kotlin/Any|, <ERROR TYPE REF: Cannot infer argument for type parameter E>, R|kotlin/Any|>(<L> = mapUnbounded@fun <anonymous>(it: R|kotlin/Any|): R|kotlin/Any| <inline=NoInline>  {
+        lval l: R|union(kotlin/String | E1 | E2)| = R|<local>/u12|.R|/mapUnbounded|<R|kotlin/String|, R|union(E1 | E2)|, R|kotlin/String|>(<L> = mapUnbounded@fun <anonymous>(it: R|kotlin/String|): R|kotlin/String| <inline=NoInline>  {
             ^ R|<local>/it|
         }
         )
@@ -259,7 +259,7 @@ FILE: svLambdas.kt
             ^@consume Unit
         }
         )
-        R|/consume<Inapplicable(INAPPLICABLE): /consume>#|<R|kotlin/String|>(R|<local>/s|, <L> = consume@fun <anonymous>(x: R|union(kotlin/String | E1)|): R|kotlin/Unit| <inline=Unknown>  {
+        R|/consume|<R|kotlin/String|>(R|<local>/s|, <L> = consume@fun <anonymous>(x: R|union(kotlin/String | E1)|): R|kotlin/Unit| <inline=NoInline>  {
             ^@consume Unit
         }
         )

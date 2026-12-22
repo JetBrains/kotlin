@@ -21,7 +21,7 @@ fun testDifferentErrorsOnPaths(i: Int, s: String, e1: E1, e2: E2, u1: String | E
         if (i == 1) return@myRun e2
         s
     }
-    val a1: String | E1 | E2 = <!INITIALIZER_TYPE_MISMATCH!>myRun<!> {
+    val a1: String | E1 | E2 = myRun {
         if (i == 0) return@myRun e1
         if (i == 1) return@myRun e2
         s
@@ -60,29 +60,29 @@ fun testNested(i: Int, s: String, e1: E1, e2: E2, u1: String | E1) {
             s
         }
     }
-    val c = <!TYPE_MISMATCH!>myRun { myLet(u1) { it } }<!>
+    val c = myRun { myLet(u1) { it } }
 }
 
 fun testMap(i: Int, s: String, e2: E2, u1: String | E1, u12: String | E1 | E2) {
-    val a = u1.<!CANNOT_INFER_PARAMETER_TYPE!>mapOrE1<!> { it.<!UNRESOLVED_REFERENCE!>length<!> }
-    val b = u1.mapOrE1 { if (i == 0) e2 else it.<!UNRESOLVED_REFERENCE!>length<!> }
+    val a = u1.mapOrE1 { it.length }
+    val b = u1.mapOrE1 { if (i == 0) e2 else it.length }
     val c = u12.mapOrE1 { it }
     val d = s.mapOrE1 { it.length }
 
-    val f = u1<!UNSAFE_CALL!>.<!><!CANNOT_INFER_PARAMETER_TYPE!>mapNonError<!> { it.length }
-    val g = u12<!UNSAFE_CALL!>.<!><!CANNOT_INFER_PARAMETER_TYPE!>mapNonError<!> { it.length }
-    val h = u12<!UNSAFE_CALL!>.<!><!CANNOT_INFER_PARAMETER_TYPE!>mapNonError<!> { if (i == 0) E3() else it.length }
-    val j = s.<!CANNOT_INFER_PARAMETER_TYPE!>mapNonError<!> { it.length }
+    val f = u1.mapNonError { it.length }
+    val g = u12.mapNonError { it.length }
+    val h = u12.mapNonError { if (i == 0) E3() else it.length }
+    val j = s.mapNonError { it.length }
 
-    val k = u1.<!CANNOT_INFER_PARAMETER_TYPE!>mapUnbounded<!> { it }
-    val l = u12.<!CANNOT_INFER_PARAMETER_TYPE!>mapUnbounded<!> { it }
+    val k = u1.mapUnbounded { it }
+    val l = u12.mapUnbounded { it }
 }
 
 fun testConsume(u1: String | E1, e1: E1, s: String) {
     consume(u1) { val x: String | E1 = it }
     consume(e1) { val x: E1 = it }
     consume(u1) { x: Any? -> }
-    consume(s) { <!EXPECTED_PARAMETER_TYPE_MISMATCH!>x: String | E1<!> -> }
+    consume(s) { x: String | E1 -> }
 }
 
 /* GENERATED_FIR_TAGS: checkNotNullCall, classDeclaration, equalityExpression, funWithExtensionReceiver,

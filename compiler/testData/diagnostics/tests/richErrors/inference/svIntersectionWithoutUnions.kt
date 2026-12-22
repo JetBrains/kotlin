@@ -1,4 +1,5 @@
-// RUN_PIPELINE_TILL: FRONTEND
+// RUN_PIPELINE_TILL: CODEGEN
+// FIR_DUMP
 error class E1
 error class E2
 error class E3
@@ -19,7 +20,7 @@ fun <F : E1 | E2, D : E3 | E4, T : CharSequence | E1, U> withoutUnions(
     }
     if (c) {
         // E1 & E2: the intersection of classes is left as it is, so that it's reported
-        val a = twoIns(inE1, inE2)
+        val a = <!INFERRED_TYPE_VARIABLE_INTO_EMPTY_INTERSECTION_WARNING!>twoIns<!>(inE1, inE2)
     }
     if (c) {
         // Nothing: `E2` doesn't fit the bound of `T`
@@ -42,11 +43,11 @@ fun withDimensionClasses(
 ) {
     if (c) {
         // String & RichError: the intersection of classes is left as it is, so that it's reported
-        val a = twoIns(inString, inRichError)
+        val a = <!INFERRED_TYPE_VARIABLE_INTO_EMPTY_INTERSECTION_WARNING!>twoIns<!>(inString, inRichError)
     }
     if (c) {
         // E1 & NonError: the same
-        val a = twoIns(inE1, inNonError)
+        val a = <!INFERRED_TYPE_VARIABLE_INTO_POSSIBLE_EMPTY_INTERSECTION!>twoIns<!>(inE1, inNonError)
     }
     if (c) {
         // NonError & RichError: left as it is too, but it's not reported
@@ -57,3 +58,6 @@ fun withDimensionClasses(
     // E1
     val d = twoIns(inE1, inRichError)
 }
+
+/* GENERATED_FIR_TAGS: checkNotNullCall, classDeclaration, functionDeclaration, ifExpression, in, intersectionType,
+localProperty, nullableType, propertyDeclaration, typeConstraint, typeParameter */

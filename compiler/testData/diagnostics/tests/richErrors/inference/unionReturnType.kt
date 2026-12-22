@@ -55,9 +55,9 @@ fun testNestedCalls(strings: List<String>) {
 }
 
 fun testMaterialize() {
-    val a: String | NoSuchElement = <!CANNOT_INFER_PARAMETER_TYPE!>materialize<!>()
-    val b: NoSuchElement | NotPresent = <!CANNOT_INFER_PARAMETER_TYPE!>materialize<!>()
-    val c: String | NoSuchElement = <!CANNOT_INFER_PARAMETER_TYPE!>id<!>(<!CANNOT_INFER_PARAMETER_TYPE!>materialize<!>())
+    val a: String | NoSuchElement = materialize()
+    val b: NoSuchElement | NotPresent = materialize()
+    val c: String | NoSuchElement = id(materialize())
 }
 
 // The unions are the same whether they come from the substitution of type variables or from the common supertype
@@ -73,7 +73,7 @@ fun <F : InvalidFormat | NotPresent> testNormalization(
     val b1 = select(nonError, richError)
 
     // String | InvalidFormat | NotPresent
-    val c = <!CANNOT_INFER_PARAMETER_TYPE!>widen<!>(<!ARGUMENT_TYPE_MISMATCH!>f<!>)
+    val c = widen(f)
     val c1 = select(s, f, invalidFormat, notPresent)
 }
 
@@ -85,5 +85,5 @@ fun testWhen(strings: List<String>): Int {
 }
 
 /* GENERATED_FIR_TAGS: checkNotNullCall, funWithExtensionReceiver, functionDeclaration, integerLiteral, isExpression,
-localProperty, nullableType, objectDeclaration, propertyDeclaration, smartcast, stringLiteral, typeConstraint,
-typeParameter, vararg, whenExpression, whenWithSubject */
+localProperty, nullableType, objectDeclaration, propertyDeclaration, smartcast, stringLiteral, typeParameter,
+whenExpression, whenWithSubject */

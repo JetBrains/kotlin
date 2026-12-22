@@ -16,9 +16,9 @@ FILE: main.kt
     }
     public final fun flexibleVariable(u: R|union(kotlin/String | E1)|): R|kotlin/Unit| {
         R|/take|(Q|J|.R|/J.id*s|<R|ft<union(kotlin/String | E1), union(kotlin/String? | E1)>|>(R|<local>/u|))
-        R|/take<Inapplicable(INAPPLICABLE): /take>#|(Q|J|.R|/J.materialize*s|<<ERROR TYPE REF: Cannot infer argument for type parameter T>>())
+        R|/take|(Q|J|.R|/J.materialize*s|<R|union(kotlin/String | E1)!|>())
         R|/takeString|(Q|J|.R|/J.materialize*s|<R|kotlin/String!|>())
     }
     public final fun capturedVariable(): R|kotlin/Unit| {
-        R|/takeArray<Inapplicable(INAPPLICABLE): /takeArray>#|(R|/arrayOfOut|<<ERROR TYPE REF: Cannot infer argument for type parameter U>>())
+        R|/takeArray|(R|/arrayOfOut|<R|union(kotlin/String | E1)|>())
     }

@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: FRONTEND
+// RUN_PIPELINE_TILL: CODEGEN
 // FIR_DUMP
 error class E1
 error class E2
@@ -31,7 +31,7 @@ fun testWhen(i: Int, s: String, e1: E1, e2: E2, u1: String | E1) {
         1 -> e2
         else -> fail()
     }
-    val c: String | E1 | E2 <!INITIALIZER_TYPE_MISMATCH!>=<!> when (i) {
+    val c: String | E1 | E2 = when (i) {
         0 -> materialize()
         1 -> e2
         else -> u1
@@ -40,9 +40,9 @@ fun testWhen(i: Int, s: String, e1: E1, e2: E2, u1: String | E1) {
 
 fun testElvis(s: String, ns: String?, e1: E1, e2: E2, u1: String | E1, n: String? | E1, ne: E1?) {
     val a = ns ?: e1
-    val a1: String | E1 <!INITIALIZER_TYPE_MISMATCH!>=<!> ns ?: e1
+    val a1: String | E1 = ns ?: e1
     val b = n ?: e2
-    val b1: String | E1 | E2 <!INITIALIZER_TYPE_MISMATCH!>=<!> n ?: e2
+    val b1: String | E1 | E2 = n ?: e2
     val c = n ?: s
     val c1: String | E1 = n ?: s
     val d = ne ?: s

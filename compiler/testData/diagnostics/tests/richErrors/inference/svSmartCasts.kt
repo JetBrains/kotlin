@@ -1,4 +1,5 @@
 // RUN_PIPELINE_TILL: FRONTEND
+// FIR_DUMP
 error class E1
 error class E2
 error class E3
@@ -23,7 +24,7 @@ fun testAfterInference(c: Boolean, s: String, e1: E1, e2: E2, u1: String | E1, u
 
     val f = select(u1, e2)
     if (f is E1) return
-    f.length
+    f<!UNSAFE_CALL!>.<!>length
     if (f is E2) return
     f.length
 }
@@ -80,7 +81,7 @@ fun <G : CharSequence | E1> testTypeParameter(g: G, e2: E2) {
 fun <A : RichError, B : RichError, C : RichError> testIdentity(
     x: A | E1 | E3, y: B | E1 | E3, z: C | E2 | E3, e3: E3,
 ): A | E3 {
-    if (x === y && x === z) return x
+    if (x === y && x === z) return <!RETURN_TYPE_MISMATCH!>x<!>
     return e3
 }
 

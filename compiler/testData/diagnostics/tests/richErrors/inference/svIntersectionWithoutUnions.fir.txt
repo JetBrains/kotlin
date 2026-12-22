@@ -1,0 +1,91 @@
+FILE: svIntersectionWithoutUnions.kt
+    public final error class E1 : R|kotlin/RichError| {
+        public constructor(): R|E1| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public final error class E2 : R|kotlin/RichError| {
+        public constructor(): R|E2| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public final error class E3 : R|kotlin/RichError| {
+        public constructor(): R|E3| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public final error class E4 : R|kotlin/RichError| {
+        public constructor(): R|E4| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public final class In<in C> : R|kotlin/Any| {
+        public constructor<in C>(): R|In<C>| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final fun <K> twoIns(a: R|In<K>|, b: R|In<K>|): R|K| {
+        ^twoIns Null(null)!!
+    }
+    public final fun <K> inOf(k: R|K|): R|In<K>| {
+        ^inOf R|/In.In|<R|K|>()
+    }
+    public final fun <T> withoutE1(x: R|union(T | E1)|): R|T| {
+        ^withoutE1 Null(null)!!
+    }
+    public final fun <F : R|union(E1 | E2)|, D : R|union(E3 | E4)|, T : R|union(kotlin/CharSequence | E1)|, U> withoutUnions(inF: R|In<F>|, inD: R|In<D>|, inT: R|In<T>|, inU: R|In<U>|, inE1: R|In<E1>|, inE2: R|In<E2>|, t: R|T|, c: R|kotlin/Boolean|): R|kotlin/Unit| {
+        when () {
+            R|<local>/c| ->  {
+                lval a: R|kotlin/Nothing| = R|/twoIns|<R|kotlin/Nothing|>(R|<local>/inF|, R|<local>/inD|)
+            }
+        }
+
+        when () {
+            R|<local>/c| ->  {
+                lval a: R|it(E1 & E2)| = R|/twoIns<CS errors: /twoIns>#|<R|it(E1 & E2)|>(R|<local>/inE1|, R|<local>/inE2|)
+            }
+        }
+
+        when () {
+            R|<local>/c| ->  {
+                lval a: R|kotlin/Nothing| = R|/twoIns|<R|kotlin/Nothing|>(R|<local>/inT|, R|<local>/inE2|)
+            }
+        }
+
+        when () {
+            R|<local>/c| ->  {
+                lval a: R|kotlin/Nothing| = R|/twoIns|<R|kotlin/Nothing|>(R|/inOf|<R|T & NonError?|>(R|/withoutE1|<R|T & NonError?|>(R|<local>/t|)), R|<local>/inE1|)
+            }
+        }
+
+        lval b: R|T & RichError| = R|/twoIns|<R|T & RichError|>(R|<local>/inT|, R|<local>/inE1|)
+        lval d: R|it(U & Any & E1)| = R|/twoIns|<R|it(U & Any & E1)|>(R|<local>/inU|, R|<local>/inE1|)
+        lval f: R|it(T & U & Any)| = R|/twoIns|<R|it(T & U & Any)|>(R|<local>/inT|, R|<local>/inU|)
+    }
+    public final fun withDimensionClasses(inString: R|In<kotlin/String>|, inRichError: R|In<kotlin/RichError>|, inNonError: R|In<kotlin/NonError>|, inE1: R|In<E1>|, c: R|kotlin/Boolean|): R|kotlin/Unit| {
+        when () {
+            R|<local>/c| ->  {
+                lval a: R|it(kotlin/String & kotlin/RichError)| = R|/twoIns<CS errors: /twoIns>#|<R|it(kotlin/String & kotlin/RichError)|>(R|<local>/inString|, R|<local>/inRichError|)
+            }
+        }
+
+        when () {
+            R|<local>/c| ->  {
+                lval a: R|it(E1 & kotlin/NonError)| = R|/twoIns<CS errors: /twoIns>#|<R|it(E1 & kotlin/NonError)|>(R|<local>/inE1|, R|<local>/inNonError|)
+            }
+        }
+
+        when () {
+            R|<local>/c| ->  {
+                lval a: R|it(kotlin/NonError & kotlin/RichError)| = R|/twoIns|<R|it(kotlin/NonError & kotlin/RichError)|>(R|<local>/inNonError|, R|<local>/inRichError|)
+            }
+        }
+
+        lval b: R|kotlin/String| = R|/twoIns|<R|kotlin/String|>(R|<local>/inString|, R|<local>/inNonError|)
+        lval d: R|E1| = R|/twoIns|<R|E1|>(R|<local>/inE1|, R|<local>/inRichError|)
+    }

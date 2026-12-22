@@ -10,7 +10,7 @@ fun takeAny(x: NonError | RichError) {}
 fun takeNullableAny(x: NonError? | RichError) {}
 
 fun test(s: String, e: E1, n: String?, se: String | E1) {
-    takeAny(<!ARGUMENT_TYPE_MISMATCH!><!CANNOT_INFER_PARAMETER_TYPE!>materialize<!>()<!>)
+    takeAny(materialize())
     takeAny(id(s))
     takeAny(id(e))
     takeAny(id(se))

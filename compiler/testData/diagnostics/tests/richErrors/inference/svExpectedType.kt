@@ -22,48 +22,48 @@ fun takeUnion(x: String | E1) {}
 fun takeErrors(x: E1 | E2) {}
 
 fun testMaterialize() {
-    val a: String | E1 = <!CANNOT_INFER_PARAMETER_TYPE!>materialize<!>()
-    val b: E1 | E2 = <!CANNOT_INFER_PARAMETER_TYPE!>materialize<!>()
+    val a: String | E1 = materialize()
+    val b: E1 | E2 = materialize()
     val c: E1 = materialize()
     val d: String? | E1 = materialize()
-    val f: Inv<String | E1> = <!CANNOT_INFER_PARAMETER_TYPE!>materializeInv<!>()
-    val g: Out<String | E1> = <!CANNOT_INFER_PARAMETER_TYPE!>materializeOut<!>()
-    val h: String | E1 = <!CANNOT_INFER_PARAMETER_TYPE!>id<!>(<!CANNOT_INFER_PARAMETER_TYPE!>materialize<!>())
-    takeUnion(<!ARGUMENT_TYPE_MISMATCH!><!CANNOT_INFER_PARAMETER_TYPE!>materialize<!>()<!>)
-    takeErrors(<!ARGUMENT_TYPE_MISMATCH!><!CANNOT_INFER_PARAMETER_TYPE!>materialize<!>()<!>)
+    val f: Inv<String | E1> = materializeInv()
+    val g: Out<String | E1> = materializeOut()
+    val h: String | E1 = id(materialize())
+    takeUnion(materialize())
+    takeErrors(materialize())
 }
 
 fun testMaterializeOrError() {
-    val a: String | E1 = <!CANNOT_INFER_PARAMETER_TYPE!>materializeOrError<!>()
-    val b: String | E1 | E2 = <!CANNOT_INFER_PARAMETER_TYPE!>materializeOrError<!>()
+    val a: String | E1 = materializeOrError()
+    val b: String | E1 | E2 = materializeOrError()
     val c: E1 = materializeOrError()
-    val d: E1 | E2 = <!CANNOT_INFER_PARAMETER_TYPE!>materializeOrError<!>()
+    val d: E1 | E2 = materializeOrError()
     val f: String = <!CANNOT_INFER_PARAMETER_TYPE, INITIALIZER_TYPE_MISMATCH!>materializeOrError<!>()
     val g = <!CANNOT_INFER_PARAMETER_TYPE!>materializeOrError<!>()
 }
 
 fun testBounded() {
-    val a: String | E1 = <!CANNOT_INFER_PARAMETER_TYPE!>materializeNonError<!>()
-    val b: String | E1 = <!CANNOT_INFER_PARAMETER_TYPE!>materializeError<!>()
-    val c: E1 | E2 = <!CANNOT_INFER_PARAMETER_TYPE!>materializeError<!>()
-    val d: E1 | E2 = <!CANNOT_INFER_PARAMETER_TYPE!>materializeNonError<!>()
+    val a: String | E1 = materializeNonError()
+    val b: String | E1 = materializeError()
+    val c: E1 | E2 = materializeError()
+    val d: E1 | E2 = materializeNonError()
     val f: String = materializeNonError()
     val g: E1 = materializeError()
 }
 
 fun testNothingPrimary(e1: E1, e2: E2, es: E1 | E2) {
     val a = errorOnly(e1)
-    val a1: Nothing = <!INITIALIZER_TYPE_MISMATCH!>errorOnly<!>(e1)
+    val a1: Nothing = errorOnly(e1)
     val b = errorOnly(es)
-    val b1: E2 = <!INITIALIZER_TYPE_MISMATCH!>errorOnly<!>(es)
-    val c = <!CANNOT_INFER_PARAMETER_TYPE!>split<!>(e1)
-    val d = <!CANNOT_INFER_PARAMETER_TYPE!>split<!>(es)
-    val f = <!CANNOT_INFER_PARAMETER_TYPE, CANNOT_INFER_PARAMETER_TYPE!>splitNonError<!>(<!ARGUMENT_TYPE_MISMATCH!>e1<!>)
-    val g = <!CANNOT_INFER_PARAMETER_TYPE, CANNOT_INFER_PARAMETER_TYPE!>splitNonError<!>(<!ARGUMENT_TYPE_MISMATCH!>es<!>)
+    val b1: E2 = errorOnly(es)
+    val c = split(e1)
+    val d = split(es)
+    val f = splitNonError(e1)
+    val g = splitNonError(es)
     val h = select(e1, null!!)
     val i = select(es, e1)
     val i1: E1 | E2 = select(es, e1)
 }
 
-/* GENERATED_FIR_TAGS: checkNotNullCall, classDeclaration, functionDeclaration, localProperty, nullableType, out,
-propertyDeclaration, typeConstraint, typeParameter */
+/* GENERATED_FIR_TAGS: checkNotNullCall, classDeclaration, functionDeclaration, intersectionType, localProperty,
+nullableType, out, propertyDeclaration, typeConstraint, typeParameter */

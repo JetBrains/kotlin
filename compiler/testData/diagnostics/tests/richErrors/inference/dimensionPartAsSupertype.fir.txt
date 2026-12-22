@@ -12,8 +12,8 @@ FILE: dimensionPartAsSupertype.kt
         ^errorPart Null(null)!!
     }
     public final fun <F> testNonErrorPart(f: R|F|, other: R|F|, e1: R|E1|): R|kotlin/Unit| {
-        lvar a: <ERROR TYPE REF: Cannot infer argument for type parameter T> = R|/nonErrorPart<Inapplicable(INAPPLICABLE): /nonErrorPart>#|<<ERROR TYPE REF: Cannot infer argument for type parameter T>, <ERROR TYPE REF: Cannot infer argument for type parameter E>>(R|<local>/f|)
-        R|<local>/a| = R|/nonErrorPart<Inapplicable(INAPPLICABLE): /nonErrorPart>#|<<ERROR TYPE REF: Cannot infer argument for type parameter T>, <ERROR TYPE REF: Cannot infer argument for type parameter E>>(R|<local>/other|)
+        lvar a: R|F & NonError?| = R|/nonErrorPart|<R|F & NonError?|, R|F & RichError|>(R|<local>/f|)
+        R|<local>/a| = R|/nonErrorPart|<R|F & NonError?|, R|F & RichError|>(R|<local>/other|)
         when () {
             (R|<local>/other| is R|kotlin/String|) ->  {
                 R|<local>/a| = R|<local>/other|
@@ -44,8 +44,8 @@ FILE: dimensionPartAsSupertype.kt
         R|<local>/a| = Null(null)
     }
     public final fun <F> testErrorPart(f: R|F|, other: R|F|, e1: R|E1|): R|kotlin/Unit| {
-        lvar a: <ERROR TYPE REF: Cannot infer argument for type parameter E> = R|/errorPart<Inapplicable(INAPPLICABLE): /errorPart>#|<<ERROR TYPE REF: Cannot infer argument for type parameter T>, <ERROR TYPE REF: Cannot infer argument for type parameter E>>(R|<local>/f|)
-        R|<local>/a| = R|/errorPart<Inapplicable(INAPPLICABLE): /errorPart>#|<<ERROR TYPE REF: Cannot infer argument for type parameter T>, <ERROR TYPE REF: Cannot infer argument for type parameter E>>(R|<local>/other|)
+        lvar a: R|F & RichError| = R|/errorPart|<R|F & NonError?|, R|F & RichError|>(R|<local>/f|)
+        R|<local>/a| = R|/errorPart|<R|F & NonError?|, R|F & RichError|>(R|<local>/other|)
         when () {
             (R|<local>/other| is R|E1|) ->  {
                 R|<local>/a| = R|<local>/other|
@@ -74,8 +74,8 @@ FILE: dimensionPartAsSupertype.kt
         R|<local>/a| = R|<local>/e1|
     }
     public final fun <F, G : R|F|> testDependent(f: R|F|, g: R|G|): R|kotlin/Unit| {
-        lvar a: <ERROR TYPE REF: Cannot infer argument for type parameter T> = R|/nonErrorPart<Inapplicable(INAPPLICABLE): /nonErrorPart>#|<<ERROR TYPE REF: Cannot infer argument for type parameter T>, <ERROR TYPE REF: Cannot infer argument for type parameter E>>(R|<local>/f|)
-        R|<local>/a| = R|/nonErrorPart<Inapplicable(INAPPLICABLE): /nonErrorPart>#|<<ERROR TYPE REF: Cannot infer argument for type parameter T>, <ERROR TYPE REF: Cannot infer argument for type parameter E>>(R|<local>/g|)
+        lvar a: R|F & NonError?| = R|/nonErrorPart|<R|F & NonError?|, R|F & RichError|>(R|<local>/f|)
+        R|<local>/a| = R|/nonErrorPart|<R|G & NonError?|, R|G & RichError|>(R|<local>/g|)
         R|<local>/a| = R|<local>/g|
         when () {
             (R|<local>/g| is R|kotlin/String|) ->  {
@@ -83,8 +83,8 @@ FILE: dimensionPartAsSupertype.kt
             }
         }
 
-        lvar b: <ERROR TYPE REF: Cannot infer argument for type parameter E> = R|/errorPart<Inapplicable(INAPPLICABLE): /errorPart>#|<<ERROR TYPE REF: Cannot infer argument for type parameter T>, <ERROR TYPE REF: Cannot infer argument for type parameter E>>(R|<local>/f|)
-        R|<local>/b| = R|/errorPart<Inapplicable(INAPPLICABLE): /errorPart>#|<<ERROR TYPE REF: Cannot infer argument for type parameter T>, <ERROR TYPE REF: Cannot infer argument for type parameter E>>(R|<local>/g|)
+        lvar b: R|F & RichError| = R|/errorPart|<R|F & NonError?|, R|F & RichError|>(R|<local>/f|)
+        R|<local>/b| = R|/errorPart|<R|G & NonError?|, R|G & RichError|>(R|<local>/g|)
         R|<local>/b| = R|<local>/g|
         when () {
             (R|<local>/g| is R|E1|) ->  {
@@ -94,8 +94,8 @@ FILE: dimensionPartAsSupertype.kt
 
     }
     public final fun <F : R|kotlin/Any|> testNotNull(f: R|F|, n: R|F?|): R|kotlin/Unit| {
-        lvar a: <ERROR TYPE REF: Cannot infer argument for type parameter T> = R|/nonErrorPart<Inapplicable(INAPPLICABLE): /nonErrorPart>#|<<ERROR TYPE REF: Cannot infer argument for type parameter T>, <ERROR TYPE REF: Cannot infer argument for type parameter E>>(R|<local>/f|)
-        R|<local>/a| = R|/nonErrorPart<Inapplicable(INAPPLICABLE): /nonErrorPart>#|<<ERROR TYPE REF: Cannot infer argument for type parameter T>, <ERROR TYPE REF: Cannot infer argument for type parameter E>>(R|<local>/n|)
+        lvar a: R|F & NonError?| = R|/nonErrorPart|<R|F & NonError?|, R|F & RichError|>(R|<local>/f|)
+        R|<local>/a| = R|/nonErrorPart|<R|F? & NonError?|, R|F & RichError|>(R|<local>/n|)
         R|<local>/a| = Null(null)
         when () {
             (R|<local>/n| is R|kotlin/String?|) ->  {
@@ -103,8 +103,8 @@ FILE: dimensionPartAsSupertype.kt
             }
         }
 
-        lvar b: <ERROR TYPE REF: Cannot infer argument for type parameter T> = R|/nonErrorPart<Inapplicable(INAPPLICABLE): /nonErrorPart>#|<<ERROR TYPE REF: Cannot infer argument for type parameter T>, <ERROR TYPE REF: Cannot infer argument for type parameter E>>(R|<local>/n|)
-        R|<local>/b| = R|/nonErrorPart<Inapplicable(INAPPLICABLE): /nonErrorPart>#|<<ERROR TYPE REF: Cannot infer argument for type parameter T>, <ERROR TYPE REF: Cannot infer argument for type parameter E>>(R|<local>/f|)
+        lvar b: R|F? & NonError?| = R|/nonErrorPart|<R|F? & NonError?|, R|F & RichError|>(R|<local>/n|)
+        R|<local>/b| = R|/nonErrorPart|<R|F & NonError?|, R|F & RichError|>(R|<local>/f|)
         R|<local>/b| = Null(null)
         when () {
             (R|<local>/n| is R|kotlin/String?|) ->  {

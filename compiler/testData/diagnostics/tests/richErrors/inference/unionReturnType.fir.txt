@@ -46,8 +46,8 @@ FILE: unionReturnType.kt
         lval a1: R|union(kotlin/String | NoSuchElement)| = R|<local>/strings|.R|/firstOrError|<R|kotlin/String|>()
         lval a2: R|union(kotlin/CharSequence | NoSuchElement)| = R|<local>/strings|.R|/firstOrError|<R|kotlin/String|>()
         lval a3: R|kotlin/String| = R|<local>/strings|.R|/firstOrError|<R|kotlin/String|>()
-        lval b: R|union(kotlin/Any | NoSuchElement)| = R|<local>/anys|.R|/firstOrError|<R|kotlin/Any|>()
-        lval c: R|union(kotlin/Int | NoSuchElement | NoSuchElement)| = R|<local>/unions|.R|/firstOrError|<R|union(kotlin/Int | NoSuchElement)|>()
+        lval b: R|kotlin/Any| = R|<local>/anys|.R|/firstOrError|<R|kotlin/Any|>()
+        lval c: R|union(kotlin/Int | NoSuchElement)| = R|<local>/unions|.R|/firstOrError|<R|union(kotlin/Int | NoSuchElement)|>()
         lval c1: R|union(kotlin/Int | NoSuchElement)| = R|<local>/unions|.R|/firstOrError|<R|union(kotlin/Int | NoSuchElement)|>()
         lval d: R|union(InvalidFormat | NoSuchElement)| = R|<local>/errors|.R|/firstOrError|<R|InvalidFormat|>()
         lval d1: R|union(InvalidFormat | NoSuchElement)| = R|<local>/errors|.R|/firstOrError|<R|InvalidFormat|>()
@@ -68,17 +68,17 @@ FILE: unionReturnType.kt
         lval b: R|union(kotlin/Int | InvalidFormat)| = R|/id|<R|union(kotlin/Int | InvalidFormat)|>(String().R|/toIntOrError|())
     }
     public final fun testMaterialize(): R|kotlin/Unit| {
-        lval a: R|union(kotlin/String | NoSuchElement)| = R|/materialize<CS errors: /materialize>#|<<ERROR TYPE REF: Cannot infer argument for type parameter M>>()
-        lval b: R|union(NoSuchElement | NotPresent)| = R|/materialize<CS errors: /materialize>#|<<ERROR TYPE REF: Cannot infer argument for type parameter M>>()
-        lval c: R|union(kotlin/String | NoSuchElement)| = R|/id<CS errors: /id>#|<<ERROR TYPE REF: Cannot infer argument for type parameter T>>(R|/materialize|<<ERROR TYPE REF: Cannot infer argument for type parameter M>>())
+        lval a: R|union(kotlin/String | NoSuchElement)| = R|/materialize|<R|union(kotlin/String | NoSuchElement)|>()
+        lval b: R|union(NoSuchElement | NotPresent)| = R|/materialize|<R|union(NoSuchElement | NotPresent)|>()
+        lval c: R|union(kotlin/String | NoSuchElement)| = R|/id|<R|union(kotlin/String | NoSuchElement)|>(R|/materialize|<R|union(kotlin/String | NoSuchElement)|>())
     }
     public final fun <F : R|union(InvalidFormat | NotPresent)|> testNormalization(richError: R|kotlin/RichError|, nonError: R|kotlin/NonError|, s: R|kotlin/String|, invalidFormat: R|InvalidFormat|, notPresent: R|NotPresent|, f: R|F|): R|kotlin/Unit| {
-        lval a: R|union(kotlin/String | kotlin/RichError | InvalidFormat | NotPresent)| = R|/widen|<R|kotlin/RichError|>(R|<local>/richError|)
-        lval a1: R|kotlin/Any| = R|/select|<R|kotlin/Any|>(vararg(R|<local>/s|, R|<local>/richError|, R|<local>/invalidFormat|))
-        lval b: R|union(kotlin/NonError | kotlin/RichError)| = R|/wrap|<R|kotlin/NonError|, R|kotlin/RichError|>(R|<local>/nonError|, R|<local>/richError|)
+        lval a: R|union(kotlin/String | kotlin/RichError)| = R|/widen|<R|kotlin/RichError|>(R|<local>/richError|)
+        lval a1: R|union(kotlin/String | kotlin/RichError)| = R|/select|<R|union(kotlin/String | kotlin/RichError)|>(vararg(R|<local>/s|, R|<local>/richError|, R|<local>/invalidFormat|))
+        lval b: R|kotlin/Any| = R|/wrap|<R|kotlin/NonError|, R|kotlin/RichError|>(R|<local>/nonError|, R|<local>/richError|)
         lval b1: R|kotlin/Any| = R|/select|<R|kotlin/Any|>(vararg(R|<local>/nonError|, R|<local>/richError|))
-        lval c: <ERROR TYPE REF: Cannot infer argument for type parameter E> = R|/widen<Inapplicable(INAPPLICABLE): /widen>#|<<ERROR TYPE REF: Cannot infer argument for type parameter E>>(R|<local>/f|)
-        lval c1: R|kotlin/Any| = R|/select|<R|kotlin/Any|>(vararg(R|<local>/s|, R|<local>/f|, R|<local>/invalidFormat|, R|<local>/notPresent|))
+        lval c: R|union(kotlin/String | InvalidFormat | NotPresent)| = R|/widen|<R|F|>(R|<local>/f|)
+        lval c1: R|union(kotlin/String | InvalidFormat | NotPresent)| = R|/select|<R|union(kotlin/String | InvalidFormat | NotPresent)|>(vararg(R|<local>/s|, R|<local>/f|, R|<local>/invalidFormat|, R|<local>/notPresent|))
     }
     public final fun testWhen(strings: R|kotlin/collections/List<kotlin/String>|): R|kotlin/Int| {
         ^testWhen when (lval x: R|union(kotlin/String | NoSuchElement)| = R|<local>/strings|.R|/firstOrError|<R|kotlin/String|>()) {
