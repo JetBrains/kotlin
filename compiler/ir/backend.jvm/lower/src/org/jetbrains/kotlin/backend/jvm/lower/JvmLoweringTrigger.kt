@@ -11,4 +11,5 @@ import org.jetbrains.kotlin.backend.common.lower.*
 internal enum class JvmLoweringTrigger(val loweringClass: Class<out FileLoweringPass>) {
     CONST_EVALUATION(ConstEvaluationLowering::class.java),
     TYPE_ALIAS_ANNOTATION_METHODS(TypeAliasAnnotationMethodsLowering::class.java),
+    PATCH_LAMBDA_OFFSETS(PatchLambdaOffsetsLowering::class.java),
 }

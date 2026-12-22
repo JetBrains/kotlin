@@ -80,6 +80,11 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             super.visitGetField(expression)
         }
 
+        override fun visitRichFunctionReference(expression: IrRichFunctionReference) {
+            collect(PATCH_LAMBDA_OFFSETS) { expression.isLambdaButNotSamConversion() }
+            super.visitRichFunctionReference(expression)
+        }
+
         override fun visitStringConcatenation(expression: IrStringConcatenation) {
             // IrExpressionEvaluator.visitStringConcatenation
             collect(CONST_EVALUATION) { expression.arguments.all { it.asConstantOperand() != null } }

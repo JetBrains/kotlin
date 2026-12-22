@@ -84,7 +84,7 @@ class PatchLambdaOffsetsLowering(@Suppress("UNUSED_PARAMETER", "unused") context
          *
          *  The proper offset is already set by [org.jetbrains.kotlin.backend.common.lower.UpgradeCallableReferences], we keep it.
          */
-        if (expression.origin == IrStatementOrigin.LAMBDA && data.startOffset != null && !expression.isSamConversion()) {
+        if (data.startOffset != null && expression.isLambdaButNotSamConversion()) {
             require(data.endOffset != null) { "end offset must not be null, as start offset was set" }
             expression.startOffset = data.startOffset
             expression.endOffset = data.endOffset
@@ -92,6 +92,10 @@ class PatchLambdaOffsetsLowering(@Suppress("UNUSED_PARAMETER", "unused") context
         return super.visitRichFunctionReference(expression, data)
     }
 }
+
+internal fun IrRichFunctionReference.isLambdaButNotSamConversion(): Boolean =
+    origin == IrStatementOrigin.LAMBDA && !isSamConversion()
+
 
 class PatchLambdaOffsetsLoweringContext(
     val startOffset: Int? = null,
