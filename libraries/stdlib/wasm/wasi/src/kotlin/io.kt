@@ -106,7 +106,6 @@ public actual fun print(message: Any?) {
     printImpl(message?.toString(), useErrorStream = false, newLine = false)
 }
 
-@OptIn(ExperimentalWasmInterop::class)
 private fun wasiReadLineImpl(): ByteArray? {
     // use a linked list of fixed-size buffers to avoid too many copies
     val arrayBuffers = mutableListOf<ByteArray>()
