@@ -12,6 +12,7 @@ import org.jetbrains.kotlin.fir.analysis.checkers.fullyExpandedClassId
 import org.jetbrains.kotlin.fir.analysis.checkers.typeParameterSymbols
 import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.declarations.builder.buildAnonymousFunction
+import org.jetbrains.kotlin.fir.declarations.builder.buildNamedFunctionCopy
 import org.jetbrains.kotlin.fir.declarations.builder.buildRegularClass
 import org.jetbrains.kotlin.fir.declarations.builder.buildValueParameter
 import org.jetbrains.kotlin.fir.declarations.impl.FirResolvedCallableDeclarationStatusImpl
@@ -343,6 +344,7 @@ class FunctionCallTransformer(
         val callExplicitReceiver = call.explicitReceiver
         val callDispatchReceiver = call.dispatchReceiver
         val callExtensionReceiver = call.extensionReceiver
+        val scopeFunctionSymbol = scopeFunctionSymbolFor(scopeFunction, originalSymbol)
 
         val allLocalClasses = buildList {
             dataSchemaApis.asReversed().forEach {
@@ -481,10 +483,26 @@ class FunctionCallTransformer(
                 // so both need a source to produce valid IR offsets
                 source = call.calleeReference.source?.fakeElement(KtFakeSourceElementKind.PluginGenerated.Default)
                 this.name = scopeFunction.name
-                resolvedSymbol = scopeFunction
+                resolvedSymbol = scopeFunctionSymbol
             }
         }
         return newCall1
+    }
+
+    private fun scopeFunctionSymbolFor(
+        scopeFunction: FirFunctionSymbol<*>,
+        originalSymbol: FirNamedFunctionSymbol,
+    ): FirNamedFunctionSymbol {
+        val namedScopeFunction = scopeFunction as FirNamedFunctionSymbol
+        val symbol = FirNamedFunctionSymbol(namedScopeFunction.callableId)
+        buildNamedFunctionCopy(namedScopeFunction.fir) {
+            this.symbol = symbol
+            status = status.copy(returnValueStatus = originalSymbol.resolvedStatus.returnValueStatus)
+            contractDescription = null
+            annotations.clear()
+            annotations += originalSymbol.fir.annotations
+        }
+        return symbol
     }
 
     private fun materialize(
