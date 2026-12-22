@@ -480,7 +480,8 @@ class ComposableAnnotationRemover : ModuleLoweringPass {
         }
 
         override fun remapAnnotations(annotations: List<IrAnnotation>): List<IrAnnotation>? {
-            return annotations.filterNot { it.isComposableAnnotation() }.takeIf { it.size != annotations.size }
+            if (annotations.none { it.isComposableAnnotation() }) return null
+            return annotations.filterNot { it.isComposableAnnotation() }
         }
     }
 }
