@@ -14,6 +14,8 @@ import org.jetbrains.kotlin.backend.jvm.ir.getJvmNameFromAnnotation
 import org.jetbrains.kotlin.backend.jvm.ir.isInlineFunctionCall
 import org.jetbrains.kotlin.backend.jvm.lower.JvmLoweringTrigger.*
 import org.jetbrains.kotlin.builtins.StandardNames
+import org.jetbrains.kotlin.config.AnalysisFlags
+import org.jetbrains.kotlin.config.languageVersionSettings
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
 import org.jetbrains.kotlin.ir.IrBuiltIns
@@ -316,6 +318,14 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
         override fun visitFunctionReference(expression: IrFunctionReference) {
             collect(JVM_INVENT_NAMES_FOR_LOCAL_CLASSES)
             super.visitFunctionReference(expression)
+        }
+
+        override fun visitBlock(expression: IrBlock) {
+            collect(ANONYMOUS_OBJECT_SUPER_CONSTRUCTOR) {
+                expression.origin == IrStatementOrigin.OBJECT_LITERAL &&
+                        !context.configuration.languageVersionSettings.getFlag(AnalysisFlags.headerMode)
+            }
+            super.visitBlock(expression)
         }
 
         override fun visitTypeOperator(expression: IrTypeOperatorCall) {
