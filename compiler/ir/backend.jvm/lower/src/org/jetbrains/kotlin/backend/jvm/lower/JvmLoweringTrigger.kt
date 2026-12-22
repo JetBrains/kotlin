@@ -13,4 +13,5 @@ internal enum class JvmLoweringTrigger(val loweringClass: Class<out FileLowering
     TYPE_ALIAS_ANNOTATION_METHODS(TypeAliasAnnotationMethodsLowering::class.java),
     PATCH_LAMBDA_OFFSETS(PatchLambdaOffsetsLowering::class.java),
     JVM_VERSION_OVERLOADS(JvmVersionOverloadsLowering::class.java),
+    JVM_OVERLOADS_ANNOTATION(JvmOverloadsAnnotationLowering::class.java),
 }

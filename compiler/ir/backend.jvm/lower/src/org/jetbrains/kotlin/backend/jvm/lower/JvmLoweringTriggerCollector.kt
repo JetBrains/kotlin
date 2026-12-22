@@ -22,6 +22,7 @@ import org.jetbrains.kotlin.ir.util.*
 import org.jetbrains.kotlin.ir.visitors.IrVisitorVoid
 import org.jetbrains.kotlin.ir.visitors.acceptChildrenVoid
 import org.jetbrains.kotlin.ir.visitors.acceptVoid
+import org.jetbrains.kotlin.name.JvmStandardClassIds.JVM_OVERLOADS_FQ_NAME
 
 internal class JvmLoweringTriggerCollector(private val context: JvmBackendContext) {
     fun collect(irFile: IrFile, firstPhaseIndex: Int): Int? {
@@ -64,6 +65,20 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
 
         override fun visitElement(element: IrElement) {
             if (!state.canStop) element.acceptChildrenVoid(this)
+        }
+
+        override fun visitClass(declaration: IrClass) {
+            declaration.checkClassMembers()
+            super.visitClass(declaration)
+        }
+
+        private fun IrClass.checkClassMembers() {
+            collect(JVM_OVERLOADS_ANNOTATION) {
+                declarations.any {
+                    it is IrFunction && it.hasAnnotation(JVM_OVERLOADS_FQ_NAME) &&
+                            it.parameters.any { parameter -> parameter.defaultValue != null }
+                }
+            }
         }
 
         override fun visitFunction(declaration: IrFunction) {
