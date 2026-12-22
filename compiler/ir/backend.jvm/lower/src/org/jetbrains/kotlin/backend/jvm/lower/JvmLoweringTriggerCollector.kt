@@ -112,7 +112,8 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
                     isPending(JVM_DEFAULT_PARAMETER_INJECTOR)
             needsCalleeName = isPending(JVM_LATEINIT) || isPending(DIRECT_INVOKE) || isPending(JVM_BUILT_INS) ||
                     isPending(ASSERTION) || isPending(FLATTEN_STRING_CONCATENATION) || isPending(INTERFACE_OBJECT_CALLS) ||
-                    isPending(ENUM_EXTERNAL_ENTRIES) || isPending(FUNCTION_N_VARARG_BRIDGE) || isPending(JVM_OPTIMIZATION)
+                    isPending(ENUM_EXTERNAL_ENTRIES) || isPending(FUNCTION_N_VARARG_BRIDGE) || isPending(JVM_OPTIMIZATION) ||
+                    isPending(REPLACE_KFUNCTION_INVOKE_WITH_FUNCTION_INVOKE)
             needsCallee = needsCalleeName || isPending(CONST_EVALUATION) || isPending(MARK_ESCAPING_PRIVATE_INLINE_FUNCTIONS) ||
                     isPending(POLYMORPHIC_SIGNATURE) || isPending(JVM_PROPERTIES) || isPending(INTERFACE_DEFAULT_CALLS) ||
                     isPending(TAIL_CALL_OPTIMIZATION) || isPending(ADD_CONTINUATION) || isPending(JVM_STATIC_IN_COMPANION) ||
@@ -476,6 +477,10 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             if (calleeName == OperatorNameConventions.INVOKE) {
                 collect(FUNCTION_N_VARARG_BRIDGE) { call.arguments.size >= BuiltInFunctionArity.BIG_ARITY }
                 collect(DIRECT_INVOKE) { call.receiverIfPresent is IrRichFunctionReference && call.symbol.isFunctionalTypeInvoke }
+                collect(REPLACE_KFUNCTION_INVOKE_WITH_FUNCTION_INVOKE) {
+                    val owner = callee.parent as? IrClass
+                    owner != null && (owner.defaultType.isReflective() || call.receiverIfPresent?.type?.isReflective() == true)
+                }
             }
             collect(INTERFACE_OBJECT_CALLS) {
                 !calleeName.isSpecial && callee.isMethodOfAny() && (call.superQualifierSymbol == null || call.isSuperToAny()) &&
@@ -486,6 +491,8 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
                         (callee.parent as? IrClass)?.isEnumClassWhichRequiresExternalEntries() == true
             }
         }
+
+        private fun IrType.isReflective(): Boolean = isKFunction() || isKSuspendFunction()
 
         private fun collectStandardLibraryCalls(call: IrCall, callee: IrSimpleFunction, calleeName: Name) {
             collect(JVM_BUILT_INS) { callee.isJvmBuiltInCandidate(calleeName.asString()) }
