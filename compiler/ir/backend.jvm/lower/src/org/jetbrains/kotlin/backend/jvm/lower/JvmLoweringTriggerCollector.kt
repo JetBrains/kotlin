@@ -259,6 +259,17 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             super.visitFunction(declaration)
         }
 
+        override fun visitConstructor(declaration: IrConstructor) {
+            collect(SYNTHETIC_ACCESSOR) { declaration.mayNeedConstructorAccessor() }
+            super.visitConstructor(declaration)
+        }
+
+        // Constructors can need accessors even when there are no calls to them in this file.
+        private fun IrConstructor.mayNeedConstructorAccessor(): Boolean =
+            hiddenConstructorMangledParams != null || hiddenConstructorOfSealedClass != null ||
+                    constructedClass.modality == Modality.SEALED ||
+                    !DescriptorVisibilities.isPrivate(visibility) && !constructedClass.isInlineClass && hasMangledParameters()
+
         private fun IrFunction.mayNeedDefaultArgumentStub(): Boolean =
             defaultArgumentsDispatchFunction != null || parameters.any { it.defaultValue != null } ||
                     this is IrSimpleFunction && !isStatic && overriddenSymbols.any {
@@ -334,7 +345,14 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             super.visitTypeAlias(declaration)
         }
 
+        private fun IrDeclarationWithVisibility.isPublicOnJvm(): Boolean =
+            visibility == DescriptorVisibilities.PUBLIC || AsmUtil.getVisibilityAccessFlag(visibility.delegate) == Opcodes.ACC_PUBLIC
+
         override fun visitFunctionAccess(expression: IrFunctionAccessExpression) {
+            collect(SYNTHETIC_ACCESSOR) {
+                val callee = expression.symbol.owner
+                !callee.isPublicOnJvm() || callee is IrConstructor && callee.mayNeedConstructorAccessor()
+            }
             if (search.needsArguments) expression.checkArguments()
             super.visitFunctionAccess(expression)
         }
@@ -383,6 +401,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
 
         override fun visitCall(expression: IrCall) {
             collect(INTERFACE_SUPER_CALLS) { expression.superQualifierSymbol?.owner?.isInterface == true }
+            collect(SYNTHETIC_ACCESSOR) { expression.superQualifierSymbol != null }
             collect(RANGE_CONTAINS) { expression.origin == IrStatementOrigin.IN || expression.origin == IrStatementOrigin.NOT_IN }
             if (search.needsCallee) collectCallee(expression, expression.symbol.owner)
             super.visitCall(expression)
@@ -523,6 +542,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
         }
 
         override fun visitFieldAccess(expression: IrFieldAccessExpression) {
+            collect(SYNTHETIC_ACCESSOR) { !expression.symbol.owner.isPublicOnJvm() }
             collect(REMAP_OBJECT_FIELD_ACCESSES) {
                 val property = expression.symbol.owner.correspondingPropertySymbol?.owner
                 property != null && !property.isFakeOverride && property.backingField != null &&
@@ -548,6 +568,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
 
         override fun visitRawFunctionReference(expression: IrRawFunctionReference) {
             // The implementation handle of an indy lambda can need an accessor.
+            collect(SYNTHETIC_ACCESSOR)
             collect(ADD_CONTINUATION) { expression.symbol.isSuspend }
             collect(JVM_INNER_CLASS_CONSTRUCTOR_CALLS) { expression.symbol.isInnerConstructor() }
             super.visitRawFunctionReference(expression)
