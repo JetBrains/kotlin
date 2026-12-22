@@ -435,6 +435,12 @@ public class FirIdeNormalAnalysisSourceLikeModuleSymbolByPsiTestGenerated extend
   }
 
   @Test
+  @TestMetadata("interfaceCompanionBlockProperties.kt")
+  public void testInterfaceCompanionBlockProperties() {
+    run("interfaceCompanionBlockProperties.kt");
+  }
+
+  @Test
   @TestMetadata("interfaceMemberWithRedundantOpen.kt")
   public void testInterfaceMemberWithRedundantOpen() {
     run("interfaceMemberWithRedundantOpen.kt");
