@@ -46,4 +46,5 @@ internal enum class JvmLoweringTrigger(val loweringClass: Class<out FileLowering
     MAPPED_ENUM_WHEN(MappedEnumWhenLowering::class.java),
     ASSERTION(AssertionLowering::class.java),
     JVM_RETURNABLE_BLOCK(JvmReturnableBlockLowering::class.java),
+    SINGLETON_REFERENCES(SingletonReferencesLowering::class.java),
 }

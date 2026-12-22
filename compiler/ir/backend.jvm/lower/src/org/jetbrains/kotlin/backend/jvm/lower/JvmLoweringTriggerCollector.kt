@@ -392,6 +392,11 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             super.visitReturnableBlock(expression)
         }
 
+        override fun visitSingletonReference(expression: IrGetSingletonValue) {
+            collect(SINGLETON_REFERENCES)
+            super.visitSingletonReference(expression)
+        }
+
         override fun visitStringConcatenation(expression: IrStringConcatenation) {
             // IrExpressionEvaluator.visitStringConcatenation
             collect(CONST_EVALUATION) { expression.arguments.all { it.asConstantOperand() != null } }
