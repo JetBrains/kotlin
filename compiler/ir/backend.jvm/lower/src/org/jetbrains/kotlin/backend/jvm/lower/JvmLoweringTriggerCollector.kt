@@ -146,6 +146,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             collect(PROPERTY_REFERENCE_DELEGATION) {
                 declaration.getRichPropertyReferenceForOptimizableDelegatedProperty()?.contextParametersCount == 0
             }
+            collect(SINGLETON_OR_CONSTANT_DELEGATION) { declaration.getSingletonOrConstantForOptimizableDelegatedProperty() != null }
             super.visitProperty(declaration)
         }
 
