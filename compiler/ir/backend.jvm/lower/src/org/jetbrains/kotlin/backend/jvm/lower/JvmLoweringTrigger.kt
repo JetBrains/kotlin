@@ -92,4 +92,5 @@ internal enum class JvmLoweringTrigger(val loweringClass: Class<out FileLowering
     TYPE_OPERATOR(TypeOperatorLowering::class.java),
     REPLACE_KFUNCTION_INVOKE_WITH_FUNCTION_INVOKE(ReplaceKFunctionInvokeWithFunctionInvoke::class.java),
     JVM_KOTLIN_NOTHING_VALUE_EXCEPTION(JvmKotlinNothingValueExceptionLowering::class.java),
+    MAKE_PROPERTY_DELEGATE_METHODS_STATIC(MakePropertyDelegateMethodsStaticLowering::class.java),
 }

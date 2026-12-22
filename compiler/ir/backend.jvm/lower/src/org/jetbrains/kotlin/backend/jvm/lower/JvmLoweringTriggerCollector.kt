@@ -45,6 +45,7 @@ import org.jetbrains.kotlin.ir.util.*
 import org.jetbrains.kotlin.ir.visitors.IrVisitorVoid
 import org.jetbrains.kotlin.ir.visitors.acceptChildrenVoid
 import org.jetbrains.kotlin.ir.visitors.acceptVoid
+import org.jetbrains.kotlin.load.java.JvmAbi
 import org.jetbrains.kotlin.name.JvmStandardClassIds
 import org.jetbrains.kotlin.name.JvmStandardClassIds.JVM_OVERLOADS_FQ_NAME
 import org.jetbrains.kotlin.name.Name
@@ -56,6 +57,7 @@ import org.jetbrains.org.objectweb.asm.Opcodes
 import java.util.IdentityHashMap
 
 private val defaultParameterOrigin = IrDeclarationOrigin.FUNCTION_FOR_DEFAULT_PARAMETER
+private val propertyDelegateOrigin = IrDeclarationOrigin.PROPERTY_DELEGATE
 
 internal class JvmLoweringTriggerCollector(private val context: JvmBackendContext) {
     private val lazyAccessorNames = IdentityHashMap<IrSimpleFunction, Name>()
@@ -107,7 +109,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             needsCallee = needsCalleeName || isPending(CONST_EVALUATION) || isPending(MARK_ESCAPING_PRIVATE_INLINE_FUNCTIONS) ||
                     isPending(POLYMORPHIC_SIGNATURE) || isPending(JVM_PROPERTIES) || isPending(INTERFACE_DEFAULT_CALLS) ||
                     isPending(TAIL_CALL_OPTIMIZATION) || isPending(ADD_CONTINUATION) || isPending(JVM_STATIC_IN_COMPANION) ||
-                    isPending(STATIC_DEFAULT_FUNCTION)
+                    isPending(STATIC_DEFAULT_FUNCTION) || isPending(MAKE_PROPERTY_DELEGATE_METHODS_STATIC)
         }
     }
 
@@ -240,6 +242,9 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             collect(JVM_STATIC_IN_COMPANION) { declaration.isStaticInCompanion() }
             collect(STATIC_DEFAULT_FUNCTION) {
                 defaultParameterOrigin == declaration.origin && declaration.dispatchReceiverParameter != null
+            }
+            collect(MAKE_PROPERTY_DELEGATE_METHODS_STATIC) {
+                declaration.isDelegateMethod() && declaration.dispatchReceiverParameter != null
             }
             super.visitSimpleFunction(declaration)
         }
@@ -438,6 +443,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             collect(JVM_STATIC_IN_COMPANION) {
                 callee.visibility == DescriptorVisibilities.PROTECTED && callee.isStaticInCompanion()
             }
+            collect(MAKE_PROPERTY_DELEGATE_METHODS_STATIC) { callee.isDelegateMethod() }
         }
 
         private fun collectNamedCalls(call: IrCall, callee: IrSimpleFunction, calleeName: Name) {
@@ -685,6 +691,9 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             (parent as? IrClass)?.isCompanion == true &&
                     (hasAnnotation(JvmStandardClassIds.Annotations.JvmStatic) ||
                             correspondingPropertySymbol?.owner?.hasAnnotation(JvmStandardClassIds.Annotations.JvmStatic) == true)
+
+        private fun IrSimpleFunction.isDelegateMethod(): Boolean =
+            propertyDelegateOrigin == origin && name.asString().endsWith(JvmAbi.DELEGATED_PROPERTY_NAME_SUFFIX)
     }
 }
 
