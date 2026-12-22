@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.backend.jvm.lower
 
+import org.jetbrains.kotlin.backend.common.ir.isArrayOfOrArrayDotOf
 import org.jetbrains.kotlin.backend.jvm.*
 import org.jetbrains.kotlin.backend.jvm.ir.getJvmNameFromAnnotation
 import org.jetbrains.kotlin.backend.jvm.ir.isInlineFunctionCall
@@ -87,7 +88,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
 
         private fun updateCallChecks() {
             needsArguments = isPending(PREPARE_CALLABLE_REFERENCES_FOR_INLINING) || isPending(VARARG)
-            needsCalleeName = isPending(JVM_LATEINIT) || isPending(DIRECT_INVOKE)
+            needsCalleeName = isPending(JVM_LATEINIT) || isPending(DIRECT_INVOKE) || isPending(JVM_BUILT_INS)
             needsCallee = needsCalleeName || isPending(CONST_EVALUATION) || isPending(MARK_ESCAPING_PRIVATE_INLINE_FUNCTIONS) ||
                     isPending(POLYMORPHIC_SIGNATURE) || isPending(JVM_PROPERTIES)
         }
@@ -272,11 +273,30 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
         }
 
         private fun collectStandardLibraryCalls(callee: IrSimpleFunction, calleeName: Name) {
+            collect(JVM_BUILT_INS) { callee.isJvmBuiltInCandidate(calleeName.asString()) }
             collect(JVM_LATEINIT) {
                 calleeName.asString() == "<get-isInitialized>" && callee.isTopLevel &&
                         callee.getPackageFragment().packageFqName == StandardNames.BUILT_INS_PACKAGE_FQ_NAME
             }
         }
+
+        private fun IrSimpleFunction.isJvmBuiltInCandidate(methodName: String): Boolean {
+            val unsigned = when (methodName) {
+                "compareTo", "div", "rem", "toString" -> when (parent.fqNameForIrSerialization.asString()) {
+                    "kotlin.UInt", "kotlin.ULong" -> true
+                    "kotlin.CompareToKt" -> methodName == "compareTo"
+                    else -> false
+                }
+                else -> false
+            }
+            return unsigned || methodName == "emptyArray" && isEmptyArray() ||
+                    parameters.singleOrNull()?.isVararg == true && isArrayOfOrArrayDotOf() ||
+                    dispatchReceiverParameter == null && (parent as? IrClass)?.isMappedCollection() == true
+        }
+
+        // Compare against the few known IDs without constructing a ClassId for every static call.
+        private fun IrClass.isMappedCollection(): Boolean =
+            context.symbols.mappedCollectionStaticMembers.keys.any { hasEqualClassId(it) }
 
         private fun IrSimpleFunction.hasPolymorphicSignature(): Boolean {
             if (parameters.size != 2) return false
