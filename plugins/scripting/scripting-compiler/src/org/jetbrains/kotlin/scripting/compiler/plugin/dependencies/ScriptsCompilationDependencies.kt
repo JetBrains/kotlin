@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.scripting.compiler.plugin.dependencies
 
-import com.intellij.openapi.vfs.originalFile
 import org.jetbrains.kotlin.scripting.resolve.VirtualFileScriptSource
 import org.jetbrains.kotlin.scripting.resolve.resolvedImportScripts
 import org.jetbrains.kotlin.utils.topologicalSort
@@ -111,10 +110,14 @@ fun collectScriptsCompilationDependenciesRecursively(
     }
 }
 
+/**
+ * The imported scripts are found in the FIR provider by this id, so it matches the path of the script's source file for the resolved
+ * imports (see `withResolvedImportScripts`).
+ */
 internal fun SourceCode.uniqueLocationId(): String =
     when (this) {
         is FileScriptSource -> file.normalize().absolutePath.toSystemIndependentScriptPath()
-        is VirtualFileScriptSource -> (virtualFile.originalFile() ?: virtualFile).path.toSystemIndependentScriptPath()
+        is VirtualFileScriptSource -> virtualFile.path.toSystemIndependentScriptPath()
         else -> locationId.takeUnless { isIdentifiedByContent }
             ?: "\$${MessageDigest.getInstance("SHA-256").digest(text.toByteArray()).toHexString()}"
     }

@@ -193,6 +193,51 @@ class ScriptTest {
         assertEquals("middle-leaf,text,nullId,virtual", (evaluationResult.returnValue as ResultValue.Value).value)
     }
 
+    @Test
+    fun testImportedLightVirtualFileWithOriginalFile(@TempDir tmpDir: File) {
+        tmpDir.resolve("main.req1.kts").writeText("fromLight\n")
+        val result = compileAndEvaluateWithImports(tmpDir.resolve("main.req1.kts")) {
+            val lightFile = ScriptLightVirtualFile("light.req1.kts", "/mem/light.req1.kts", "val fromLight = 1\n")
+            lightFile.originalFile = ScriptLightVirtualFile("orig.req1.kts", "/mem/orig.req1.kts", "val fromOrig = 2\n")
+            listOf(VirtualFileScriptSource(lightFile))
+        }
+        assertEquals(1, result.valueOrThrow())
+    }
+
+    @Test
+    fun testUnnamedStringImportsWithCollidingHashCodes(@TempDir tmpDir: File) {
+        val firstText = "val xAa = 1\n"
+        val secondText = "val xBB = 1\n"
+        assertEquals(firstText.hashCode(), secondText.hashCode())
+        tmpDir.resolve("main.req1.kts").writeText("xAa + xBB\n")
+        val result = compileAndEvaluateWithImports(tmpDir.resolve("main.req1.kts")) {
+            listOf(firstText.toScriptSource(), secondText.toScriptSource())
+        }
+        assertEquals(2, result.valueOrThrow())
+    }
+
+    private fun compileAndEvaluateWithImports(script: File, imports: () -> List<SourceCode>): ResultWithDiagnostics<Any?> {
+        val definition = ScriptDefinition.FromConfigurations(
+            ScriptingHostConfiguration(defaultJvmScriptingHostConfiguration),
+            ScriptCompilationConfiguration(TestScriptWithRequireConfiguration) {
+                refineConfiguration {
+                    beforeCompiling { context ->
+                        if (context.script.name != script.name) return@beforeCompiling context.compilationConfiguration.asSuccess()
+                        context.compilationConfiguration.with {
+                            importScripts.append(imports())
+                        }.asSuccess()
+                    }
+                }
+            },
+            null
+        )
+        return compileScriptWithDefinition(script, definition).onSuccess { compiledScript ->
+            runBlocking { BasicJvmScriptEvaluator()(compiledScript, ScriptEvaluationConfiguration()) }
+        }.onSuccess { evaluationResult ->
+            (evaluationResult.returnValue as ResultValue.Value).value.asSuccess()
+        }
+    }
+
     private val defaultDefinition = ScriptDefinition.getDefault(defaultJvmScriptingHostConfiguration)
 
     // the script classes see only the script's own dependencies, not the test's class loader
