@@ -111,6 +111,11 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             collect(JVM_ANNOTATION_IMPLEMENTATION) {
                 declaration.isAnnotationClass && declaration.constructors.singleOrNull()?.let { it.body == null } == true
             }
+            collect(MOVE_OR_COPY_COMPANION_OBJECT_FIELDS) {
+                (declaration.isObject || declaration.isCompanion) && declaration.declarations.any {
+                    it is IrAnonymousInitializer || it is IrProperty && !it.isFakeOverride && it.backingField != null
+                }
+            }
             declaration.checkClassMembers()
             super.visitClass(declaration)
         }
