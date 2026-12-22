@@ -8,19 +8,24 @@
 package org.jetbrains.kotlin.analysis.api.standalone.fir.test.cases.session.builder
 
 import com.intellij.mock.MockVirtualFileSystem
+import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.*
 import com.intellij.psi.impl.file.impl.JavaFileManager
 import com.intellij.psi.impl.source.PsiClassReferenceType
+import com.intellij.psi.javadoc.PsiInlineDocTag
 import com.intellij.psi.search.GlobalSearchScope
 import com.intellij.testFramework.LightVirtualFile
 import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.KaNonPublicApi
 import org.jetbrains.kotlin.analysis.api.diagnostics.diagnostics
 import org.jetbrains.kotlin.analysis.api.javaInterop.asPsiClass
+import org.jetbrains.kotlin.analysis.api.javaInterop.callableSymbol
+import org.jetbrains.kotlin.analysis.api.javaInterop.namedClassSymbol
 import org.jetbrains.kotlin.analysis.api.platform.java.KotlinJavaModuleAccessibilityChecker
 import org.jetbrains.kotlin.analysis.api.platform.java.KotlinJavaModuleAccessibilityError
 import org.jetbrains.kotlin.analysis.api.platform.modification.publishGlobalSourceOutOfBlockModificationEvent
+import org.jetbrains.kotlin.analysis.api.platform.projectStructure.KaModuleBase
 import org.jetbrains.kotlin.analysis.api.platform.projectStructure.KotlinProjectStructureProvider
 import org.jetbrains.kotlin.analysis.api.projectStructure.*
 import org.jetbrains.kotlin.analysis.api.resolution.*
@@ -64,6 +69,7 @@ import org.jetbrains.kotlin.storage.LockBasedStorageManager
 import org.jetbrains.kotlin.test.MockLibraryUtil
 import org.jetbrains.kotlin.test.testFramework.runWriteAction
 import org.jetbrains.kotlin.utils.addToStdlib.requireIsInstance
+import org.jetbrains.kotlin.utils.exceptions.KotlinIllegalArgumentExceptionWithAttachments
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.condition.DisabledOnOs
@@ -74,6 +80,7 @@ import java.nio.file.Paths
 import kotlin.io.path.createDirectory
 import kotlin.io.path.nameWithoutExtension
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 @OptIn(KaExperimentalApi::class)
@@ -147,6 +154,161 @@ class StandaloneSessionBuilderTest : AbstractStandaloneTest() {
             ktFile.diagnostics().map { "${it.factoryName}: ${it.defaultMessage}" }.toList()
         }
         assertEquals(emptyList(), diagnostics)
+    }
+
+    @Test
+    fun testJavadocReferenceToMemberOfUnregisteredJdk() {
+        lateinit var sdkModule: KaLibraryModule
+        lateinit var sourceModule: KaSourceModule
+        val session = buildStandaloneAnalysisAPISession(disposable) {
+            buildKtModuleProvider {
+                platform = JvmPlatforms.defaultJvmPlatform
+                sdkModule = buildKtSdkModule {
+                    addBinaryRootsFromJdkHome(Paths.get(System.getProperty("java.home")), isJre = true)
+                    platform = JvmPlatforms.defaultJvmPlatform
+                    libraryName = "JDK"
+                }
+                sourceModule = addModule(
+                    buildKtSourceModule {
+                        addSourceRoot(testDataPath("javadocJdkReference"))
+                        addRegularDependency(sdkModule)
+                        platform = JvmPlatforms.defaultJvmPlatform
+                        moduleName = "source"
+                    }
+                )
+            }
+        }
+
+        val javaFile = session.modulesWithFiles.getValue(sourceModule).single() as PsiJavaFile
+        val linkTag = javaFile.classes.single().docComment!!.descriptionElements.filterIsInstance<PsiInlineDocTag>().single()
+        val isEmptyMethod = linkTag.valueElement!!.reference!!.resolve() as PsiMethod
+
+        analyze(sourceModule) {
+            Assertions.assertInstanceOf(KaNotUnderContentRootModule::class.java, isEmptyMethod.kaModule)
+            assertFailsWithMissingClassSymbol { isEmptyMethod.callableSymbol }
+
+            val stringSymbol = isEmptyMethod.containingClass!!.namedClassSymbol!!
+            assertFailsWithMissingClassSymbol { stringSymbol.superTypes }
+        }
+    }
+
+    @Test
+    fun testClassOfTransitiveUnregisteredJdk() {
+        lateinit var sdkModule: KaLibraryModule
+        lateinit var sourceModule: KaSourceModule
+        val session = buildStandaloneAnalysisAPISession(disposable) {
+            buildKtModuleProvider {
+                platform = JvmPlatforms.defaultJvmPlatform
+                sdkModule = buildKtSdkModule {
+                    addBinaryRootsFromJdkHome(Paths.get(System.getProperty("java.home")), isJre = true)
+                    platform = JvmPlatforms.defaultJvmPlatform
+                    libraryName = "JDK"
+                }
+                val libraryModule = buildKtLibraryModule {
+                    addBinaryRoot(ForTestCompileRuntime.runtimeJarForTests().toPath())
+                    addRegularDependency(sdkModule)
+                    platform = JvmPlatforms.defaultJvmPlatform
+                    libraryName = "stdlib"
+                }
+                sourceModule = addModule(
+                    buildKtSourceModule {
+                        addSourceRoot(testDataPath("jdkClassUsage"))
+                        addRegularDependency(libraryModule)
+                        platform = JvmPlatforms.defaultJvmPlatform
+                        moduleName = "source"
+                    }
+                )
+            }
+        }
+
+        val threadClass = session.findLibraryClass("java.lang.Thread")!!
+
+        Assertions.assertInstanceOf(KaNotUnderContentRootModule::class.java, threadClass.kaModule(sourceModule))
+    }
+
+    @Test
+    fun testClassOfUnregisteredLibrarySharedByTwoSourceModules() {
+        val libraryRoot = testDataPath("kotlinSupertypesOfJavaLibraryClasses").resolve("library")
+        val libraryJar = MockLibraryUtil.compileJvmLibraryToJar(libraryRoot.toString(), "library").toPath()
+        lateinit var sourceModuleA: KaSourceModule
+        lateinit var sourceModuleB: KaSourceModule
+        val session = buildStandaloneAnalysisAPISession(disposable) {
+            buildKtModuleProvider {
+                platform = JvmPlatforms.defaultJvmPlatform
+
+                fun addSourceModuleWithOwnLibrary(name: String): KaSourceModule {
+                    val libraryModule = buildKtLibraryModule {
+                        addBinaryRoot(libraryJar)
+                        platform = JvmPlatforms.defaultJvmPlatform
+                        libraryName = "library-$name"
+                    }
+                    return addModule(
+                        buildKtSourceModule {
+                            addRegularDependency(libraryModule)
+                            platform = JvmPlatforms.defaultJvmPlatform
+                            moduleName = name
+                        }
+                    )
+                }
+
+                sourceModuleA = addSourceModuleWithOwnLibrary("a")
+                sourceModuleB = addSourceModuleWithOwnLibrary("b")
+            }
+        }
+
+        val javaClass = session.findLibraryClass("lib.JavaClass")!!
+
+        for (useSiteModule in listOf(sourceModuleA, sourceModuleB, null)) {
+            Assertions.assertInstanceOf(KaNotUnderContentRootModule::class.java, javaClass.kaModule(useSiteModule))
+        }
+    }
+
+    private fun assertFailsWithMissingClassSymbol(block: () -> Unit) {
+        val exception = assertFailsWith<KotlinIllegalArgumentExceptionWithAttachments>(block = block)
+        assertEquals("Class symbol not found for PSI class", exception.message)
+    }
+
+    @Test
+    fun testClassOfUnregisteredJdkCoveredByFallbackDependencies() {
+        lateinit var sdkModule: KaLibraryModule
+        lateinit var libraryUserModule: KaSourceModule
+        val session = buildStandaloneAnalysisAPISession(disposable) {
+            buildKtModuleProvider {
+                platform = JvmPlatforms.defaultJvmPlatform
+                sdkModule = buildKtSdkModule {
+                    addBinaryRootsFromJdkHome(Paths.get(System.getProperty("java.home")), isJre = true)
+                    platform = JvmPlatforms.defaultJvmPlatform
+                    libraryName = "JDK"
+                }
+                addModule(
+                    buildKtSourceModule {
+                        addRegularDependency(sdkModule)
+                        platform = JvmPlatforms.defaultJvmPlatform
+                        moduleName = "jdkUser"
+                    }
+                )
+
+                lateinit var libraryModule: KaLibraryModule
+                val fallbackDependenciesModule = FallbackDependenciesModule({ libraryModule }, coveredLibrary = sdkModule)
+                libraryModule = buildKtLibraryModule {
+                    addBinaryRoot(ForTestCompileRuntime.runtimeJarForTests().toPath())
+                    addRegularDependency(fallbackDependenciesModule)
+                    platform = JvmPlatforms.defaultJvmPlatform
+                    libraryName = "stdlib"
+                }
+                libraryUserModule = addModule(
+                    buildKtSourceModule {
+                        addRegularDependency(libraryModule)
+                        platform = JvmPlatforms.defaultJvmPlatform
+                        moduleName = "libraryUser"
+                    }
+                )
+            }
+        }
+
+        val threadClass = session.findLibraryClass("java.lang.Thread")!!
+
+        Assertions.assertInstanceOf(KaNotUnderContentRootModule::class.java, threadClass.kaModule(libraryUserModule))
     }
 
     @Test
@@ -1403,4 +1565,25 @@ class StandaloneSessionBuilderTest : AbstractStandaloneTest() {
         assert(fooReturnType.canonicalText == "java.lang.String")
         assert(fooReturnType.resolve() == null)
     }
+}
+
+/**
+ * Fallback dependencies of the library that [computeDependentLibrary] returns, covering the files of [coveredLibrary].
+ */
+private class FallbackDependenciesModule(
+    private val computeDependentLibrary: () -> KaLibraryModule,
+    private val coveredLibrary: KaLibraryModule,
+) : KaModuleBase(), KaLibraryFallbackDependenciesModule {
+    override val dependentLibrary: KaLibraryModule get() = computeDependentLibrary()
+    override val directRegularDependencies: List<KaModule> get() = emptyList()
+    override val directDependsOnDependencies: List<KaModule> get() = emptyList()
+    override val directFriendDependencies: List<KaModule> get() = emptyList()
+    override val baseContentScope: GlobalSearchScope get() = coveredLibrary.contentScope
+    override val contentScope: GlobalSearchScope get() = coveredLibrary.contentScope
+    override val targetPlatform: TargetPlatform get() = dependentLibrary.targetPlatform
+    override val project: Project get() = dependentLibrary.project
+
+    @KaExperimentalApi
+    override val moduleDescription: String
+        get() = "Fallback dependencies of '${dependentLibrary.libraryName}'"
 }
