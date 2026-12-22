@@ -1,0 +1,32 @@
+error object E1
+error object E2
+
+fun topLevelOrderChanged(x: Int | E2 | E1): String = "v2"
+fun topLevelErrorOnlyOrderChanged(x: E2 | E1): String = "v2"
+fun topLevelElementAdded(x: Int | E1 | E2): String = "v2"
+fun topLevelElementRemoved(x: Int | E1): String = "v2"
+fun topLevelElementChanged(x: Int | E2): String = "v2"
+fun topLevelPrimaryChanged(x: String | E1): String = "v2"
+fun topLevelNonUnionToUnion(x: Int | E1): String = "v2"
+fun topLevelUnionToNonUnion(x: Int): String = "v2"
+
+open class Base {
+    open fun orderChanged(x: Int | E2 | E1): String = "Base.v2"
+    open fun elementAdded(x: Int | E1 | E2): String = "Base.v2"
+    open fun elementChanged(x: Int | E2): String = "Base.v2"
+}
+
+open class MoveParent {
+    fun movedSameOrder(x: Int | E1 | E2): String = "Parent.v2"
+    fun movedOrderChanged(x: Int | E2 | E1): String = "Parent.v2"
+    fun movedElementAdded(x: Int | E1 | E2): String = "Parent.v2"
+    fun movedElementChanged(x: Int | E2): String = "Parent.v2"
+}
+
+open class MoveChild : MoveParent()
+
+open class GenericMoveParent<T> {
+    fun movedGeneric(x: T | E1): String = "GenericParent.v2"
+}
+
+open class GenericMoveChild : GenericMoveParent<Int | E2>()
