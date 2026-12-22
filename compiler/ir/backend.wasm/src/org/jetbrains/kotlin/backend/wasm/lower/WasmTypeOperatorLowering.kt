@@ -30,6 +30,7 @@ import org.jetbrains.kotlin.ir.declarations.IrSimpleFunction
 import org.jetbrains.kotlin.ir.declarations.IrTypeParameter
 import org.jetbrains.kotlin.ir.declarations.IrVariable
 import org.jetbrains.kotlin.ir.expressions.*
+import org.jetbrains.kotlin.ir.symbols.IrClassSymbol
 import org.jetbrains.kotlin.ir.types.*
 import org.jetbrains.kotlin.ir.util.*
 import org.jetbrains.kotlin.ir.util.isNullable
@@ -39,14 +40,11 @@ import org.jetbrains.kotlin.name.Name
 class WasmTypeOperatorLowering(val context: WasmBackendContext) : FileLoweringPass {
     override fun lower(irFile: IrFile) {
         val anchor = irFile.declarations.firstOrNull() ?: return
-        // A single restrictTo scope gives the per-file CCE helpers distinct, stable IC signatures.
+        val transformer = WasmBaseTypeOperatorTransformer(context)
         context.irFactory.stageController.restrictTo(anchor) {
-            irFile.transform(WasmBaseTypeOperatorTransformer(context), null)
+            irFile.transform(transformer, null)
         }
-        context.applyIfDefined(irFile) { fileContext ->
-            irFile.declarations += fileContext.cceHelpers.values
-            irFile.declarations += fileContext.nullableCceHelpers.values
-        }
+        irFile.declarations += transformer.newCceHelpers
     }
 }
 
@@ -56,6 +54,15 @@ class WasmBaseTypeOperatorTransformer(val context: WasmBackendContext) : IrEleme
     private val jsToKotlinAnyAdapter get() = symbols.jsRelatedSymbols.jsInteropAdapters.jsToKotlinAnyAdapter
     private val kotlinToJsAnyAdapter get() = symbols.jsRelatedSymbols.jsInteropAdapters.kotlinToJsAnyAdapter
     private val unitGetInstance by lazy { context.findUnitGetInstanceFunction() }
+
+    // Out-of-line failure paths of checked casts to interfaces and external classes, per target type, for non-nullable
+    // and nullable target types respectively.
+    private val cceHelpers = mutableMapOf<IrClassSymbol, IrSimpleFunction>()
+    private val nullableCceHelpers = mutableMapOf<IrClassSymbol, IrSimpleFunction>()
+
+    /** The helpers created while transforming the file, for the caller to add to it. */
+    val newCceHelpers: List<IrSimpleFunction>
+        get() = cceHelpers.values + nullableCceHelpers.values
 
     private lateinit var builder: DeclarationIrBuilder
 
@@ -138,11 +145,11 @@ class WasmBaseTypeOperatorTransformer(val context: WasmBackendContext) : IrEleme
         }
 
         // An interface's (or external class's) KClass has to be materialized from its TypeInfoData instead, which is
-        // per-type code. Move it out of the cast site into a helper shared per target type within the file.
-        val fileContext = context.getFileContext(currentFile)
-        val helpers = if (isNullable) fileContext.nullableCceHelpers else fileContext.cceHelpers
+        // per-type code (including name strings). Move it out of the cast site into a helper shared per target type
+        // within the file; Binaryen merges identical helpers across files.
+        val helpers = if (isNullable) nullableCceHelpers else cceHelpers
         val helper = helpers.getOrPut(klass.symbol) {
-            createCceHelper(klass, isNullable, index = fileContext.cceHelpers.size + fileContext.nullableCceHelpers.size)
+            createCceHelper(klass, isNullable, index = cceHelpers.size + nullableCceHelpers.size)
         }
 
         return builder.irCall(helper).also { it.arguments[0] = value }
