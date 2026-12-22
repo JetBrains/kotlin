@@ -100,10 +100,23 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             collect(SPECIAL_ACCESS) { context.evaluatorData != null }
             // The evaluator may reuse declarations transformed in another file.
             collect(JVM_LOCAL_DECLARATIONS) { context.evaluatorData != null }
+            collect(JVM_OPTIMIZATION) { context.evaluatorData != null }
             super.visitFile(declaration)
         }
 
         override fun visitClass(declaration: IrClass) {
+            collect(JVM_INVENT_NAMES_FOR_LOCAL_CLASSES) {
+                declaration.visibility == DescriptorVisibilities.LOCAL || declaration.isAnonymousObject ||
+                        declaration.kind == ClassKind.ENUM_ENTRY || declaration.parent !is IrClass && declaration.parent !is IrFile
+            }
+            collect(FUNCTION_REFERENCE) {
+                // FunctionReferenceLowering also snapshots the declarations of these classes.
+                declaration.isFun || declaration.symbol.isSuspendFunction() || declaration.symbol.isKSuspendFunction()
+            }
+            collect(JVM_LOCAL_DECLARATION_POPUP) {
+                inInstanceInitializer && (declaration.isOriginallyLocalDeclaration || declaration.isGeneratedLambdaClass ||
+                        declaration.visibility == DescriptorVisibilities.LOCAL && !declaration.isInner)
+            }
             collect(JVM_INNER_CLASSES) { declaration.isInner }
             collect(JVM_INNER_CLASSES_MEMBER_BODY) { declaration.isInner }
             collect(JVM_LOCAL_DECLARATIONS) { !declaration.isInner && declaration.visibility == DescriptorVisibilities.LOCAL }
@@ -193,6 +206,8 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
                     !isMethodOfAny() && !(isFakeOverride && owner.isJvmInterface)
 
         override fun visitSimpleFunction(declaration: IrSimpleFunction) {
+            collect(JVM_INVENT_NAMES_FOR_LOCAL_CLASSES) { declaration.isSuspend && declaration.body != null }
+            collect(JVM_LOCAL_DECLARATION_POPUP) { declaration.isOriginallyLocalDeclaration }
             collect(JVM_TAILREC_CHECKER) { declaration.isTailrec }
             collect(JVM_TAILREC) { declaration.isTailrec && declaration.body is IrBlockBody }
             collect(ADD_CONTINUATION) { declaration.isSuspend }
@@ -229,6 +244,17 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             super.visitFunction(declaration)
         }
 
+        override fun visitConstructor(declaration: IrConstructor) {
+            collect(SYNTHETIC_ACCESSOR) { declaration.mayNeedConstructorAccessor() }
+            super.visitConstructor(declaration)
+        }
+
+        // Constructors can need accessors even when there are no calls to them in this file.
+        private fun IrConstructor.mayNeedConstructorAccessor(): Boolean =
+            hiddenConstructorMangledParams != null || hiddenConstructorOfSealedClass != null ||
+                    constructedClass.modality == Modality.SEALED ||
+                    !DescriptorVisibilities.isPrivate(visibility) && !constructedClass.isInlineClass && hasMangledParameters()
+
         private fun IrFunction.mayNeedDefaultArgumentStub(): Boolean =
             defaultArgumentsDispatchFunction != null || parameters.any { it.defaultValue != null } ||
                     this is IrSimpleFunction && !isStatic && overriddenSymbols.any {
@@ -237,6 +263,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             }
 
         override fun visitProperty(declaration: IrProperty) {
+            collect(JVM_PROPERTIES)
             collect(JVM_LATEINIT) {
                 declaration.isLateinit && !declaration.isFakeOverride && declaration.backingField?.type?.isMarkedNullable() != true
             }
@@ -248,6 +275,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
         }
 
         override fun visitLocalDelegatedProperty(declaration: IrLocalDelegatedProperty) {
+            collect(JVM_LOCAL_DECLARATION_POPUP)
             collect(PROPERTY_REFERENCE)
             collect(PROPERTY_REFERENCE_DELEGATION) {
                 val reference = declaration.delegate?.initializer as? IrRichPropertyReference
@@ -257,19 +285,32 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             super.visitLocalDelegatedProperty(declaration)
         }
 
+        // JVM only moves local classes out of instance initializers, including inline lambdas nested in them.
+        private var inInstanceInitializer = false
+
+        private inline fun visitInitializer(isStatic: Boolean, visitChildren: () -> Unit) {
+            val previous = inInstanceInitializer
+            inInstanceInitializer = previous || !isStatic
+            visitChildren()
+            inInstanceInitializer = previous
+        }
+
         override fun visitField(declaration: IrField) {
             collect(JVM_INITIALIZERS_CLEANUP) { declaration.initializer != null && declaration.parent is IrClass }
             collect(STATIC_INITIALIZERS) { declaration.initializer != null && declaration.isStatic && declaration.constantValue() == null }
-            super.visitField(declaration)
+            visitInitializer(declaration.isStatic) { super.visitField(declaration) }
         }
 
         override fun visitAnonymousInitializer(declaration: IrAnonymousInitializer) {
             collect(JVM_INITIALIZERS_CLEANUP)
             collect(STATIC_INITIALIZERS) { declaration.isStatic }
-            super.visitAnonymousInitializer(declaration)
+            visitInitializer(declaration.isStatic) { super.visitAnonymousInitializer(declaration) }
         }
 
         override fun visitVariable(declaration: IrVariable) {
+            // A val without an initializer can be assigned from a lambda with an EXACTLY_ONCE contract.
+            collect(JVM_SHARED_VARIABLES) { declaration.isVar || declaration.initializer == null }
+            collect(JVM_OPTIMIZATION) { declaration.origin == IrDeclarationOrigin.IR_TEMPORARY_VARIABLE }
             collect(JVM_INLINE_CLASS)
             collect(JVM_LATEINIT) { declaration.isLateinit && !declaration.type.isMarkedNullable() }
             super.visitVariable(declaration)
@@ -290,7 +331,14 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             super.visitTypeAlias(declaration)
         }
 
+        private fun IrDeclarationWithVisibility.isPublicOnJvm(): Boolean =
+            visibility == DescriptorVisibilities.PUBLIC || AsmUtil.getVisibilityAccessFlag(visibility.delegate) == Opcodes.ACC_PUBLIC
+
         override fun visitFunctionAccess(expression: IrFunctionAccessExpression) {
+            collect(SYNTHETIC_ACCESSOR) {
+                val callee = expression.symbol.owner
+                !callee.isPublicOnJvm() || callee is IrConstructor && callee.mayNeedConstructorAccessor()
+            }
             if (isPending(JVM_DEFAULT_PARAMETER_INJECTOR) || isPending(VARARG) || isPending(PREPARE_CALLABLE_REFERENCES_FOR_INLINING)) {
                 expression.checkArguments()
             }
@@ -342,13 +390,17 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
         private val needsCalleeName = FUNCTION_N_VARARG_BRIDGE in requested || DIRECT_INVOKE in requested ||
                 REPLACE_KFUNCTION_INVOKE_WITH_FUNCTION_INVOKE in requested || INTERFACE_OBJECT_CALLS in requested ||
                 ENUM_EXTERNAL_ENTRIES in requested || JVM_BUILT_INS in requested || FLATTEN_STRING_CONCATENATION in requested ||
-                REPLACE_NUMBER_TO_CHAR_CALL_SITES in requested || ASSERTION in requested || JVM_LATEINIT in requested
+                REPLACE_NUMBER_TO_CHAR_CALL_SITES in requested || ASSERTION in requested || JVM_LATEINIT in requested ||
+                JVM_OPTIMIZATION in requested
 
         private val needsCallee = needsCalleeName || TAIL_CALL_OPTIMIZATION in requested || ADD_CONTINUATION in requested ||
                 POLYMORPHIC_SIGNATURE in requested || STATIC_DEFAULT_FUNCTION in requested || INTERFACE_DEFAULT_CALLS in requested ||
-                JVM_STATIC_IN_COMPANION in requested || MAKE_PROPERTY_DELEGATE_METHODS_STATIC in requested
+                JVM_STATIC_IN_COMPANION in requested || MAKE_PROPERTY_DELEGATE_METHODS_STATIC in requested ||
+                CONST_EVALUATION in requested || MARK_ESCAPING_PRIVATE_INLINE_FUNCTIONS in requested || JVM_PROPERTIES in requested
 
         override fun visitCall(expression: IrCall) {
+            collect(INTERFACE_SUPER_CALLS) { expression.superQualifierSymbol?.owner?.isInterface == true }
+            collect(SYNTHETIC_ACCESSOR) { expression.superQualifierSymbol != null }
             collect(JVM_KOTLIN_NOTHING_VALUE_EXCEPTION) { expression.type.isNothing() }
             collect(RANGE_CONTAINS) { expression.origin == IrStatementOrigin.IN || expression.origin == IrStatementOrigin.NOT_IN }
             collect(RECORD_ENCLOSING_METHODS) {
@@ -360,6 +412,9 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
         }
 
         private fun collectCallee(call: IrCall, callee: IrSimpleFunction) {
+            collect(CONST_EVALUATION) { call.mayEvaluateToConstant(callee) }
+            collect(MARK_ESCAPING_PRIVATE_INLINE_FUNCTIONS) { callee.isInline && DescriptorVisibilities.isPrivate(callee.visibility) }
+            collect(JVM_PROPERTIES) { callee.correspondingPropertySymbol != null }
             if ((isPending(TAIL_CALL_OPTIMIZATION) || isPending(ADD_CONTINUATION)) && callee.isSuspend) {
                 collect(TAIL_CALL_OPTIMIZATION)
                 collect(ADD_CONTINUATION)
@@ -375,6 +430,17 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
                 collectNamedCalls(call, callee, calleeName)
                 collectStandardLibraryCalls(call, callee, calleeName)
             }
+        }
+
+        private fun IrCall.mayEvaluateToConstant(callee: IrSimpleFunction): Boolean {
+            if (callee.correspondingPropertySymbol?.owner?.backingField?.mayBeConstant() == true) return true
+            // Callable and enum names can be folded even if their receivers are not constants.
+            val receiver = arguments.firstOrNull()
+            if (receiver is IrRichCallableReference<*> || receiver is IrGetEnumValue) return true
+
+            // For nested expressions it suffices to find the innermost foldable built-in operation.
+            if (arguments.isEmpty() || arguments.any { it != null && it !is IrConst }) return false
+            return callee.getPackageFragment().packageFqName.startsWith(StandardNames.BUILT_INS_PACKAGE_NAME)
         }
 
         private fun collectMemberCalls(call: IrCall, callee: IrSimpleFunction) {
@@ -394,6 +460,12 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
         }
 
         private fun collectNamedCalls(call: IrCall, callee: IrSimpleFunction, calleeName: Name) {
+            collect(JVM_OPTIMIZATION) {
+                callee.origin == IrDeclarationOrigin.DEFAULT_PROPERTY_ACCESSOR && callee.modality == Modality.FINAL ||
+                        calleeName == OperatorNameConventions.NOT && call.receiverIfPresent is IrCall ||
+                        (calleeName == OperatorNameConventions.EQUALS || call.symbol == context.irBuiltIns.eqeqSymbol) &&
+                        call.arguments.size == 2 && call.arguments.all { it is IrConst }
+            }
             if (calleeName == OperatorNameConventions.INVOKE) {
                 collect(FUNCTION_N_VARARG_BRIDGE) { call.arguments.size >= BuiltInFunctionArity.BIG_ARITY }
                 collect(DIRECT_INVOKE) { call.receiverIfPresent is IrRichFunctionReference && call.symbol.isFunctionalTypeInvoke }
@@ -477,7 +549,12 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             super.visitExpression(expression)
         }
 
+        private fun IrField.mayBeConstant(): Boolean =
+            correspondingPropertySymbol?.owner?.isConst == true ||
+                    isFinal && isStatic && origin == IrDeclarationOrigin.IR_EXTERNAL_JAVA_DECLARATION_STUB
+
         override fun visitGetField(expression: IrGetField) {
+            collect(CONST_EVALUATION) { expression.symbol.owner.mayBeConstant() }
             collect(JVM_LATEINIT) {
                 val property = expression.symbol.owner.correspondingPropertySymbol?.owner
                 property != null && property.isLateinit && !property.isFakeOverride
@@ -486,6 +563,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
         }
 
         override fun visitFieldAccess(expression: IrFieldAccessExpression) {
+            collect(SYNTHETIC_ACCESSOR) { !expression.symbol.owner.isPublicOnJvm() }
             collect(REMAP_OBJECT_FIELD_ACCESSES) {
                 val property = expression.symbol.owner.correspondingPropertySymbol?.owner
                 property != null && !property.isFakeOverride && property.backingField != null &&
@@ -495,6 +573,8 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
         }
 
         override fun visitRichFunctionReference(expression: IrRichFunctionReference) {
+            collect(JVM_INVENT_NAMES_FOR_LOCAL_CLASSES)
+            collect(FUNCTION_REFERENCE) { expression.origin != IrStatementOrigin.INLINE_LAMBDA }
             collect(RECORD_ENCLOSING_METHODS)
             collect(FAKE_LOCAL_VARIABLES_FOR_BYTECODE_INLINER)
             collect(PATCH_LAMBDA_OFFSETS) { expression.origin == IrStatementOrigin.LAMBDA }
@@ -504,19 +584,54 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
         }
 
         override fun visitRichPropertyReference(expression: IrRichPropertyReference) {
+            collect(JVM_INVENT_NAMES_FOR_LOCAL_CLASSES)
             collect(PROPERTY_REFERENCE)
             super.visitRichPropertyReference(expression)
         }
 
         override fun visitRawFunctionReference(expression: IrRawFunctionReference) {
+            // The implementation handle of an indy lambda can need an accessor.
+            collect(SYNTHETIC_ACCESSOR)
             collect(ADD_CONTINUATION) { expression.symbol.isSuspend }
             collect(JVM_INNER_CLASS_CONSTRUCTOR_CALLS) { expression.symbol.isInnerConstructor() }
             super.visitRawFunctionReference(expression)
         }
 
+        override fun visitPropertyReference(expression: IrPropertyReference) {
+            collect(JVM_INVENT_NAMES_FOR_LOCAL_CLASSES)
+            super.visitPropertyReference(expression)
+        }
+
+        override fun visitFunctionExpression(expression: IrFunctionExpression) {
+            collect(JVM_INVENT_NAMES_FOR_LOCAL_CLASSES)
+            super.visitFunctionExpression(expression)
+        }
+
         override fun visitFunctionReference(expression: IrFunctionReference) {
+            collect(JVM_INVENT_NAMES_FOR_LOCAL_CLASSES)
             collect(JVM_INNER_CLASS_CONSTRUCTOR_CALLS) { expression.symbol.isInnerConstructor() }
             super.visitFunctionReference(expression)
+        }
+
+        override fun visitSetValue(expression: IrSetValue) {
+            collect(JVM_OPTIMIZATION) { expression.symbol.owner.type.isInt() }
+            super.visitSetValue(expression)
+        }
+
+        override fun visitWhen(expression: IrWhen) {
+            collect(JVM_OPTIMIZATION) {
+                expression.origin == null || expression.origin == IrStatementOrigin.ANDAND ||
+                        expression.origin == IrStatementOrigin.OROR || expression.branches.isEmpty()
+            }
+            super.visitWhen(expression)
+        }
+
+        override fun visitContainerExpression(expression: IrContainerExpression) {
+            collect(JVM_OPTIMIZATION) {
+                expression.origin == IrStatementOrigin.FOR_LOOP || expression.origin == IrStatementOrigin.POSTFIX_INCR ||
+                        expression.origin == IrStatementOrigin.POSTFIX_DECR
+            }
+            super.visitContainerExpression(expression)
         }
 
         override fun visitBlock(expression: IrBlock) {
@@ -541,6 +656,10 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
         }
 
         override fun visitTypeOperator(expression: IrTypeOperatorCall) {
+            collect(FUNCTION_REFERENCE) { expression.operator == IrTypeOperator.SAM_CONVERSION }
+            collect(JVM_OPTIMIZATION) {
+                expression.operator == IrTypeOperator.IMPLICIT_COERCION_TO_UNIT && expression.argument is IrGetField
+            }
             collect(JVM_SINGLE_ABSTRACT_METHOD) { expression.operator == IrTypeOperator.SAM_CONVERSION }
             collect(JVM_ARGUMENT_NULLABILITY_ASSERTIONS) { expression.operator == IrTypeOperator.IMPLICIT_NOTNULL }
             collect(TYPE_SWITCH) {
@@ -569,6 +688,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
         }
 
         override fun visitStringConcatenation(expression: IrStringConcatenation) {
+            collect(CONST_EVALUATION) { expression.arguments.all { it is IrConst } }
             collect(FLATTEN_STRING_CONCATENATION)
             collect(JVM_STRING_CONCATENATION)
             super.visitStringConcatenation(expression)
