@@ -54,15 +54,40 @@ class WasmFirstStageInvoker(
         regularDependencies: Set<String>,
         friendDependencies: Set<String>,
     ) {
-        val returnValueCheckerModes: List<ReturnValueCheckerMode> = module.directives[RETURN_VALUE_CHECKER_MODE]
+        compileSourcesToKlib(
+            wasmTarget = if (module.targetPlatform(testServices).isWasmWasi()) WasmTarget.WASI else WasmTarget.JS,
+            sources,
+            klibOutputFile,
+            languageVersion,
+            customOptIns,
+            allowKotlinPackage,
+            returnValueCheckerModes = module.directives[RETURN_VALUE_CHECKER_MODE],
+            regularDependencies,
+            friendDependencies,
+        )
+    }
+
+    /**
+     * Compiles the [sources] that belong to no test module, so nothing but the arguments tells how to compile them.
+     */
+    fun compileSourcesToKlib(
+        wasmTarget: WasmTarget,
+        sources: List<File>,
+        klibOutputFile: File,
+        languageVersion: LanguageVersion,
+        customOptIns: List<String>,
+        allowKotlinPackage: Boolean,
+        returnValueCheckerModes: List<ReturnValueCheckerMode>,
+        regularDependencies: Set<String>,
+        friendDependencies: Set<String>,
+    ) {
         val compilerXmlOutput = ByteArrayOutputStream()
         val exitCode = PrintStream(compilerXmlOutput).use { printStream ->
-            val isWasmWasi = module.targetPlatform(testServices).isWasmWasi()
             val regularAndFriendDependencies = regularDependencies + friendDependencies
             callCompiler(
                 output = printStream,
                 listOfNotNull(
-                    runIf(isWasmWasi) {
+                    runIf(wasmTarget == WasmTarget.WASI) {
                         KotlinWasmCompilerArguments::wasmTarget.cliArgument(WasmTarget.WASI.alias)
                     },
                     CommonCompilerArguments::languageVersion.cliArgument(languageVersion.versionString),
