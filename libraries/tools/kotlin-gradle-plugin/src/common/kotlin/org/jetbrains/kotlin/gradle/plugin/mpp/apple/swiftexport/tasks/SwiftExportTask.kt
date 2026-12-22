@@ -23,19 +23,18 @@ import org.jetbrains.kotlin.gradle.plugin.diagnostics.ToolingDiagnostic
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.UsesKotlinToolingDiagnostics
 import org.jetbrains.kotlin.gradle.plugin.internal.KotlinProjectSharedDataProvider
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.swiftexport.internal.SwiftExportAction
-import org.jetbrains.kotlin.gradle.plugin.mpp.apple.swiftexport.internal.SwiftExportRunMetricsReporter
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.swiftexport.internal.SwiftExportTaskParameters
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.swiftexport.internal.SwiftExportedDependency
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.swiftexport.internal.SwiftExportedModule
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.swiftexport.internal.collectModules
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.swiftexport.internal.createFullyExportedSwiftExportedModule
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.swiftexport.internal.createTransitiveSwiftExportedModule
-import org.jetbrains.kotlin.gradle.plugin.mpp.apple.swiftexport.internal.outputPath
+import org.jetbrains.kotlin.gradle.plugin.mpp.apple.swiftexport.internal.swiftExportWorkerMetrics
 import org.jetbrains.kotlin.gradle.plugin.mpp.export.internal.SwiftExportDeclaredModuleOptions
 import org.jetbrains.kotlin.gradle.plugin.mpp.export.internal.SwiftExportDependencySelector
 import org.jetbrains.kotlin.gradle.plugin.mpp.export.internal.SwiftExportMetadata
 import org.jetbrains.kotlin.gradle.report.UsesBuildMetricsService
-import org.jetbrains.kotlin.gradle.report.registerBuildMetricsReporter
+import org.jetbrains.kotlin.gradle.report.registerWorkerBuildMetrics
 import org.jetbrains.kotlin.gradle.targets.native.toolchain.KotlinNativeProvider
 import org.jetbrains.kotlin.gradle.utils.LazyResolvedConfigurationWithArtifacts
 import org.jetbrains.kotlin.gradle.utils.chainedFinalizeValueOnRead
@@ -304,12 +303,7 @@ internal abstract class SwiftExportTask @Inject constructor(
         }
 
         // Null when no build report is requested: the worker then writes no metrics.
-        val metricsFile = registerBuildMetricsReporter {
-            SwiftExportRunMetricsReporter(
-                metricsFile = temporaryDir.resolve(METRICS_FILE_NAME).also { it.delete() },
-                generatedSourcesDirectory = parameters.outputPath.getFile(),
-            )
-        }?.metricsFile
+        val metricsFile = registerWorkerBuildMetrics(swiftExportWorkerMetrics)
 
         swiftExportQueue.submit(SwiftExportAction::class.java) { workParameters ->
             workParameters.bridgeModuleName.set(parameters.bridgeModuleName)
@@ -355,7 +349,5 @@ internal abstract class SwiftExportTask @Inject constructor(
     private companion object {
         // Gradle gives worker processes 512 MB by default, which is too little for larger modules.
         const val DEFAULT_MAX_HEAP_SIZE = "-Xmx1g"
-
-        const val METRICS_FILE_NAME = "metrics.json"
     }
 }
