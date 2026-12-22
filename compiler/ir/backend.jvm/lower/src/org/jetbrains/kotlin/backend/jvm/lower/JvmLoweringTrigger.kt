@@ -77,4 +77,5 @@ internal enum class JvmLoweringTrigger(val loweringClass: Class<out FileLowering
     STATIC_INITIALIZERS(StaticInitializersLowering::class.java),
     UNIQUE_LOOP_LABELS(UniqueLoopLabelsLowering::class.java),
     JVM_INITIALIZERS(JvmInitializersLowering::class.java),
+    JVM_INITIALIZERS_CLEANUP(JvmInitializersCleanupLowering::class.java),
 }
