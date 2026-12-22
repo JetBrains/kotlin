@@ -30,7 +30,7 @@ class JvmLoweringPrerequisitesTest : LoweringPrerequisitesTest() {
     @Test
     fun triggersFollowFilePhaseOrder() {
         assertEquals(88, filePhases.size)
-        assertEquals(2, JvmLoweringTrigger.entries.size)
+        assertEquals(3, JvmLoweringTrigger.entries.size)
         assertEquals(filePhases.map { it.loweringClass.simpleName }, filePhases.map { it.name })
         val gated = filePhases.take(JvmLoweringTrigger.entries.size)
         assertEquals(gated.map { it.loweringClass }, JvmLoweringTrigger.entries.map { it.loweringClass })
@@ -62,6 +62,14 @@ class JvmLoweringPrerequisitesTest : LoweringPrerequisitesTest() {
         val all = JvmLoweringTrigger.entries.toSet()
         assertRun(filePhases.take(JvmLoweringTrigger.entries.size).map { it.name }) { all }
         assertRun(emptyList()) { emptySet() }
+    }
+
+    @Test
+    fun disabledAndSkippedPhasesDoNotRefreshTriggers() {
+        val disabled = PhaseSet.Enum(setOf("ConstEvaluationLowering", "TypeAliasAnnotationMethodsLowering"))
+        assertRun(listOf("PatchLambdaOffsetsLowering"), PhaseConfig(disabled)) {
+            setOf(TYPE_ALIAS_ANNOTATION_METHODS, PATCH_LAMBDA_OFFSETS)
+        }
     }
 
     @Test

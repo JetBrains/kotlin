@@ -117,6 +117,11 @@ internal class JvmLoweringTriggerCollector {
             super.visitGetField(expression)
         }
 
+        override fun visitRichFunctionReference(expression: IrRichFunctionReference) {
+            collect(PATCH_LAMBDA_OFFSETS) { expression.origin == IrStatementOrigin.LAMBDA }
+            super.visitRichFunctionReference(expression)
+        }
+
         override fun visitStringConcatenation(expression: IrStringConcatenation) {
             collect(CONST_EVALUATION) { expression.arguments.all { it is IrConst } }
             super.visitStringConcatenation(expression)
