@@ -51,7 +51,8 @@ sealed class Effects {
 
         private var cachedValue: EffectsKind? = null
 
-        private var frozen = false
+        var frozen = false
+            private set
 
         fun freeze() {
             frozen = true

@@ -16,11 +16,22 @@ import org.jetbrains.kotlin.ir.expressions.*
 import org.jetbrains.kotlin.ir.types.isUnit
 import org.jetbrains.kotlin.ir.util.*
 import org.jetbrains.kotlin.ir.visitors.IrVisitor
+import java.util.ArrayList
 
 class EffectAnalysisLowering(val context: JsCommonBackendContext) : BodyLoweringPass {
     override fun lower(irBody: IrBody, container: IrDeclaration) {
         if (container !is IrFunction) return
-        BodyVisitor().maybeVisit(container, 0)
+        val visitQueue = ArrayList<IrFunction>(256)
+        val visitor = BodyVisitor(visitQueue)
+        visitor.maybeVisit(container)
+        var i = 0
+        while (i < visitQueue.size) {
+            val function = visitQueue[i++]
+            val effects = function.effects as Effects.Lazy
+            if (effects.frozen) continue
+            function.accept(visitor, Visit(effects))
+            effects.freeze()
+        }
     }
 
     override fun lower(irFile: IrFile) {
@@ -31,13 +42,13 @@ class EffectAnalysisLowering(val context: JsCommonBackendContext) : BodyLowering
         context.effectAnalysisFinished = true
     }
 
-    private class Visit(val effects: Effects.Lazy, val depth: Int = 0) {
+    private class Visit(val effects: Effects.Lazy) {
         val function: IrFunction get() = effects.function
         fun dependOn(cell: Effects) = effects.dependOn(cell)
         fun setAtLeast(kind: EffectsKind) = effects.setAtLeast(kind)
     }
 
-    private inner class BodyVisitor : IrVisitor<Unit, Visit>() {
+    private inner class BodyVisitor(val visitQueue: MutableList<IrFunction>) : IrVisitor<Unit, Visit>() {
         fun IrFunction.getConstructedClass(): IrClass? = when {
             this is IrConstructor -> this.constructedClass
             isEs6ConstructorReplacement -> parent as IrClass
@@ -46,7 +57,7 @@ class EffectAnalysisLowering(val context: JsCommonBackendContext) : BodyLowering
 
         inline fun Visit.dependOnNew(other: IrElement, with: (Visit) -> Unit) =
             Effects.Lazy(context, function, other).also {
-                with(Visit(it, depth))
+                with(Visit(it))
                 // this can happen if the lowering is ran multiple times over the same code.
                 if (other.effects != null) throw IllegalStateException("element already has effects")
                 other.effects = it
@@ -54,7 +65,7 @@ class EffectAnalysisLowering(val context: JsCommonBackendContext) : BodyLowering
                 dependOn(it)
             }
 
-        fun maybeVisit(ownerOrFakeOverride: IrFunction, depth: Int): Effects {
+        fun maybeVisit(ownerOrFakeOverride: IrFunction): Effects {
             val owner = ownerOrFakeOverride.resolveFakeOverrideOrSelf()
             owner.effects?.let { return it }
             val effectsAnnotation = owner.getAnnotation(EffectAnalysisClassIds.annotation.asSingleFqName())
@@ -75,22 +86,15 @@ class EffectAnalysisLowering(val context: JsCommonBackendContext) : BodyLowering
                 if (klass.isObject) {
                     return Effects.Lazy(context, owner, owner).also {
                         owner.effects = it
-                        it.dependOn(maybeVisit(klass.primaryConstructor!!, depth + 1))
+                        it.dependOn(maybeVisit(klass.primaryConstructor!!))
                         it.freeze()
                     }
                 }
             }
 
-            if (depth > 256) return Effects.Lazy(context, owner, owner).also {
-                owner.effects = it
-                it.setAtLeast(EffectsKind.WRITE)
-                it.freeze()
-            }
-
             return Effects.Lazy(context, owner, owner).also {
                 owner.effects = it
-                owner.accept(this, Visit(it, depth + 1))
-                it.freeze()
+                visitQueue.add(owner)
             }
         }
 
@@ -177,7 +181,7 @@ class EffectAnalysisLowering(val context: JsCommonBackendContext) : BodyLowering
             }
             data.dependOnNew(expression) { effects ->
                 if (callee.isFinal) {
-                    effects.dependOn(maybeVisit(callee, data.depth))
+                    effects.dependOn(maybeVisit(callee))
                 } else {
                     effects.setAtLeast(EffectsKind.WRITE)
                 }
