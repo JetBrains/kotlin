@@ -29,6 +29,15 @@ fun IrType.asString(): String = when (this) {
     is IrErrorType -> "\$ErrorType\$"
     // TODO: should we prohibit user classes called dynamic?
     is IrDynamicType -> "dynamic"
+    is IrSimpleType if errorUnionElements.isNotEmpty() -> buildString {
+        append('(')
+        append(errorUnionElements.first().asString())
+        errorUnionElements.asSequence().drop(1).map { it.asString() }.sorted().forEach {
+            append('|')
+            append(it)
+        }
+        append(')')
+    }
     is IrSimpleType ->
         classifier.asString() +
                 when (nullability) {
