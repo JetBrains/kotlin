@@ -14,6 +14,7 @@ import org.jetbrains.kotlin.backend.jvm.*
 import org.jetbrains.kotlin.backend.jvm.ir.getJvmNameFromAnnotation
 import org.jetbrains.kotlin.backend.jvm.ir.isInlineFunctionCall
 import org.jetbrains.kotlin.backend.jvm.ir.isJvmInterface
+import org.jetbrains.kotlin.backend.jvm.ir.isSimpleFunctionCompiledToJvmDefault
 import org.jetbrains.kotlin.backend.jvm.ir.isSyntheticSingleton
 import org.jetbrains.kotlin.backend.jvm.lower.JvmLoweringTrigger.*
 import org.jetbrains.kotlin.builtins.StandardNames
@@ -45,6 +46,8 @@ import org.jetbrains.kotlin.resolve.jvm.JAVA_VAR_HANDLE_FQ_NAME
 import org.jetbrains.kotlin.util.OperatorNameConventions
 import org.jetbrains.org.objectweb.asm.Opcodes
 import java.util.IdentityHashMap
+
+private val defaultParameterOrigin = IrDeclarationOrigin.FUNCTION_FOR_DEFAULT_PARAMETER
 
 internal class JvmLoweringTriggerCollector(private val context: JvmBackendContext) {
     private val lazyAccessorNames = IdentityHashMap<IrSimpleFunction, Name>()
@@ -92,7 +95,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             needsCalleeName = isPending(JVM_LATEINIT) || isPending(DIRECT_INVOKE) || isPending(JVM_BUILT_INS) ||
                     isPending(ASSERTION) || isPending(FLATTEN_STRING_CONCATENATION)
             needsCallee = needsCalleeName || isPending(CONST_EVALUATION) || isPending(MARK_ESCAPING_PRIVATE_INLINE_FUNCTIONS) ||
-                    isPending(POLYMORPHIC_SIGNATURE) || isPending(JVM_PROPERTIES)
+                    isPending(POLYMORPHIC_SIGNATURE) || isPending(JVM_PROPERTIES) || isPending(INTERFACE_DEFAULT_CALLS)
         }
     }
 
@@ -334,6 +337,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             collect(MARK_ESCAPING_PRIVATE_INLINE_FUNCTIONS) { callee.isInline && DescriptorVisibilities.isPrivate(callee.visibility) }
             collect(JVM_PROPERTIES) { callee.correspondingPropertySymbol != null }
             collect(POLYMORPHIC_SIGNATURE) { callee.isExternal && callee.hasPolymorphicSignature() }
+            collectMemberCalls(callee)
             if (state.needsCalleeName) {
                 val calleeName = if (callee.correspondingPropertySymbol != null && callee is IrLazyFunctionBase) {
                     lazyAccessorNames.getOrPut(callee) { callee.name }
@@ -342,6 +346,15 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
                 }
                 collectNamedCalls(call, calleeName)
                 collectStandardLibraryCalls(call, callee, calleeName)
+            }
+        }
+
+        private fun collectMemberCalls(callee: IrSimpleFunction) {
+            if (isPending(INTERFACE_DEFAULT_CALLS) && defaultParameterOrigin == callee.origin) {
+                collect(INTERFACE_DEFAULT_CALLS) {
+                    !callee.isStatic && callee.hasInterfaceParent() &&
+                            !callee.isSimpleFunctionCompiledToJvmDefault(context.config.jvmDefaultMode)
+                }
             }
         }
 
