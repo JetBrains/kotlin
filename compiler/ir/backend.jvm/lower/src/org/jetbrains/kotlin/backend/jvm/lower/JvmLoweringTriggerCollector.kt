@@ -153,6 +153,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             collect(JVM_INLINE_CLASS) {
                 declaration.isInlineClass || declaration.hasAnnotation(JvmStandardClassIds.JVM_EXPOSE_BOXED_ANNOTATION_FQ_NAME)
             }
+            collect(ADDITIONAL_CLASS_ANNOTATION) { declaration.isAnnotationClass }
             collect(ANNOTATION) { declaration.isAnnotationClass && declaration.declarations.any { it is IrConstructor } }
             collect(JVM_ANNOTATION_IMPLEMENTATION) {
                 declaration.isAnnotationClass && declaration.constructors.singleOrNull()?.let { it.body == null } == true
