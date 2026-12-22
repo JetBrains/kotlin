@@ -11,6 +11,7 @@ import org.jetbrains.kotlin.backend.common.ir.evaluation.isEnumName
 import org.jetbrains.kotlin.backend.common.ir.evaluation.isInterpretableKCallableNameCall
 import org.jetbrains.kotlin.backend.common.ir.isArrayOfOrArrayDotOf
 import org.jetbrains.kotlin.backend.jvm.*
+import org.jetbrains.kotlin.backend.jvm.ir.constantValue
 import org.jetbrains.kotlin.backend.jvm.ir.getJvmNameFromAnnotation
 import org.jetbrains.kotlin.backend.jvm.ir.isEnumClassWhichRequiresExternalEntries
 import org.jetbrains.kotlin.backend.jvm.ir.isInlineFunctionCall
@@ -268,10 +269,12 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
         }
 
         override fun visitField(declaration: IrField) {
+            collect(STATIC_INITIALIZERS) { declaration.initializer != null && declaration.isStatic && declaration.constantValue() == null }
             visitInitializer(declaration.isStatic) { super.visitField(declaration) }
         }
 
         override fun visitAnonymousInitializer(declaration: IrAnonymousInitializer) {
+            collect(STATIC_INITIALIZERS) { declaration.isStatic }
             visitInitializer(declaration.isStatic) { super.visitAnonymousInitializer(declaration) }
         }
 
