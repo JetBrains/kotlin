@@ -195,6 +195,8 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
         }
 
         override fun visitVariable(declaration: IrVariable) {
+            // A val without an initializer can be assigned from a lambda with an EXACTLY_ONCE contract.
+            collect(JVM_SHARED_VARIABLES) { declaration.isVar || declaration.initializer == null }
             collect(JVM_INLINE_CLASS)
             collect(JVM_LATEINIT) { declaration.isLateinit && !declaration.type.isMarkedNullable() }
             super.visitVariable(declaration)
