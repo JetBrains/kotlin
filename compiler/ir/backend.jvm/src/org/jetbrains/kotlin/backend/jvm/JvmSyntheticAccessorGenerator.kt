@@ -211,9 +211,10 @@ class JvmSyntheticAccessorGenerator(context: JvmBackendContext) :
         return constructor.isOrShouldBeHiddenDueToOrigin &&
                 !DescriptorVisibilities.isPrivate(constructor.visibility) &&
                 !constructor.constructedClass.isInlineClass &&
-                constructor.hasMangledParameters() &&
+                (constructor.hasMangledParameters() || constructor.referencesUnionTypes()) &&
                 !constructor.hasIntroducedAtAnnotatedParameter() &&
-                !constructor.constructedClass.isAnonymousObject
+                !constructor.constructedClass.isAnonymousObject &&
+                constructor.constructedClass.origin != JvmLoweredDeclarationOrigin.CONTINUATION_CLASS
     }
 
     // @IntroducedAt already creates default constructor if some parameters are inline classes

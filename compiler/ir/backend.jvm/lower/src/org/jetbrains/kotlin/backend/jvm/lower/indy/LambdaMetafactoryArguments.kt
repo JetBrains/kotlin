@@ -617,7 +617,7 @@ internal class LambdaMetafactoryArgumentsBuilder(
 
         // TODO what if adapteeType and/or expectedType are type parameters with JVM primitive type upper bounds?
 
-        if (adapteeType.isNothing() || adapteeType.isNullableNothing())
+        if (adapteeType.isNothing() || adapteeType.isNullableNothing() || adapteeType.isUnion)
             return TypeAdaptationConstraint.CONFLICT
 
         // ** JVM primitives **
