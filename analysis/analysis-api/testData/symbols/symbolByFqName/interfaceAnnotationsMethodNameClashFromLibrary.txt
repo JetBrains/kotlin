@@ -71,7 +71,7 @@ KaKotlinPropertySymbol:
     deprecation: KaDeprecation(level=WARNING, isPropagatedToOverrides=true)
     javaMethodName: null
     importableFqName: null
-  hasBackingField: false
+  hasBackingField: true
   hasGetter: true
   hasSetter: false
   initializer: KaConstantInitializerValue(42)

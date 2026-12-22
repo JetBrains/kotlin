@@ -8,5 +8,8 @@ interface I {
 
     val propertyWithGetter: kotlin.Int
       get()
+
+    val propertyWithFieldInGetter: kotlin.Int
+      get()
   }
 }
