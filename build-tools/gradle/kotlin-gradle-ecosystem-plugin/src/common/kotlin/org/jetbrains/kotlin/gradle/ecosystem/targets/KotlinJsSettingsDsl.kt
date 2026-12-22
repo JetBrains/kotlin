@@ -7,7 +7,10 @@ package org.jetbrains.kotlin.gradle.ecosystem.targets
 
 import org.gradle.api.Action
 import org.gradle.api.model.ObjectFactory
+import org.gradle.api.provider.Property
+import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.ExperimentalNpmDependencyManagementDsl
+import org.jetbrains.kotlin.gradle.dsl.KotlinWebMaxParallelWorkersSettings
 import org.jetbrains.kotlin.gradle.ecosystem.KotlinEcosystemExtension
 import org.jetbrains.kotlin.gradle.ecosystem.npm.JsNpmDependencyManagementDsl
 import javax.inject.Inject
@@ -19,9 +22,11 @@ import javax.inject.Inject
  *
  * @since 2.5.20
  */
+@OptIn(ExperimentalKotlinGradlePluginApi::class)
 abstract class KotlinJsSettingsDsl @Inject internal constructor(
+    maxParallelWorkers: KotlinWebMaxParallelWorkersSettings,
     objects: ObjectFactory,
-) {
+) : KotlinWebMaxParallelWorkersSettings {
 
     /**
      * Configures how the npm dependencies of the Kotlin/JS targets of the build are installed.
@@ -56,4 +61,22 @@ abstract class KotlinJsSettingsDsl @Inject internal constructor(
             configure.execute(this)
         }
     }
+
+    /**
+     * Max Kotlin/JS compile tasks that run at once across the build. No limit when unset.
+     * Defaults to the `kotlin.js.compileMaxWorkers` Gradle property.
+     *
+     * @since 2.5.20
+     */
+    @ExperimentalKotlinGradlePluginApi
+    final override val compileMaxWorkers: Property<Int> = maxParallelWorkers.compileMaxWorkers
+
+    /**
+     * Max Kotlin/JS link tasks that run at once across the build. No limit when unset.
+     * Defaults to the `kotlin.js.linkMaxWorkers` Gradle property.
+     *
+     * @since 2.5.20
+     */
+    @ExperimentalKotlinGradlePluginApi
+    final override val linkMaxWorkers: Property<Int> = maxParallelWorkers.linkMaxWorkers
 }

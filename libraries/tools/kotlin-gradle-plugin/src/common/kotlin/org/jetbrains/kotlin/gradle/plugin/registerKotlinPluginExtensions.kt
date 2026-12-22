@@ -9,6 +9,7 @@ import org.gradle.api.Project
 import org.jetbrains.kotlin.gradle.artifacts.*
 import org.jetbrains.kotlin.gradle.dsl.*
 import org.jetbrains.kotlin.gradle.internal.CustomizeKotlinDependenciesSetupAction
+import org.jetbrains.kotlin.gradle.internal.parallelism.KotlinToolParallelismLimitSetupAction
 import org.jetbrains.kotlin.gradle.plugin.abi.internal.AbiValidationSetupAction
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinGradleProjectChecker
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.BlankFreeCompilerArgsSetupAction
@@ -62,7 +63,6 @@ import org.jetbrains.kotlin.gradle.targets.wasm.component.internal.WitTransformR
 import org.jetbrains.kotlin.gradle.targets.web.npm.shared.SetupNpmDependencyReportSideEffect
 import org.jetbrains.kotlin.gradle.tooling.RegisterBuildKotlinToolingMetadataTask
 import org.jetbrains.kotlin.gradle.utils.RegisterIsAllGradleProjectsEvaluatedListener
-import org.jetbrains.kotlin.internal.compilerRunner.native.KotlinNativeToolParallelismLimitSetupAction
 
 /**
  * Active Extensions (using the [KotlinGradlePluginExtensionPoint] infrastructure) will be registered here by the Kotlin Gradle Plugin.
@@ -134,7 +134,7 @@ internal fun Project.registerKotlinPluginExtensions() {
             register(project, NativeToolchainProjectSetupAction)
             register(project, KotlinMetadataCompilationTargetPlatformConfiguration)
             register(project, SetupKotlinArchiveAction)
-            register(project, KotlinNativeToolParallelismLimitSetupAction)
+            register(project, KotlinToolParallelismLimitSetupAction)
         }
 
     }
@@ -224,7 +224,7 @@ internal fun Project.registerKotlinPluginExtensions() {
             register(project, SwiftExportDslDeprecationChecker)
             register(project, CinteropCrossCompilationChecker)
             register(project, NativeBinaryConfigurationChecker)
-            register(project, KotlinNativeMaxWorkersChecker)
+            register(project, KotlinMaxWorkersChecker)
             register(project, KotlinCompilerVersionTargetsChecker)
         }
     }

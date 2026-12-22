@@ -7,13 +7,13 @@ package org.jetbrains.kotlin.gradle.util
 
 import org.gradle.api.Project
 import org.gradle.api.Task
-import org.jetbrains.kotlin.internal.compilerRunner.native.parallelismLimitServiceName
+import org.jetbrains.kotlin.gradle.internal.parallelism.parallelismLimitServiceName
 
 /**
  * Returns the [org.gradle.api.services.BuildServiceSpec.getMaxParallelUsages] configured for the
- * `KotlinNativeToolParallelismLimitService` registered for task type [T].
+ * `KotlinToolParallelismLimitService` registered for task type [T].
  */
-internal inline fun <reified T : Task> Project.maxParallelUsagesOf(): Int? =
+internal inline fun <reified T : Task> Project.maxParallelUsagesByLimitService(): Int? =
     gradle.sharedServices.registrations.getByName(parallelismLimitServiceName(T::class.java)).maxParallelUsages.orNull
 
 internal inline fun <reified T : Task> Project.isParallelismLimitServiceRegistered(): Boolean =

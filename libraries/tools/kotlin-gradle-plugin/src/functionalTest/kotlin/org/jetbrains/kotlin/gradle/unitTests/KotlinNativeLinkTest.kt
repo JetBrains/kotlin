@@ -5,8 +5,6 @@
 
 package org.jetbrains.kotlin.gradle.unitTests
 
-import org.gradle.api.internal.tasks.DefaultTaskContainer
-import org.gradle.api.tasks.TaskInstantiationException
 import org.jetbrains.kotlin.gradle.dependencyResolutionTests.mavenCentralCacheRedirector
 import org.jetbrains.kotlin.gradle.dependencyResolutionTests.kotlinBuildDeps
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.PropertyNames.KOTLIN_NATIVE_LINK_MAX_WORKERS
@@ -18,9 +16,8 @@ import org.jetbrains.kotlin.gradle.util.buildProject
 import org.jetbrains.kotlin.gradle.util.buildProjectWithMPP
 import org.jetbrains.kotlin.gradle.util.isParallelismLimitServiceRegistered
 import org.jetbrains.kotlin.gradle.util.kotlin
-import org.jetbrains.kotlin.gradle.util.maxParallelUsagesOf
+import org.jetbrains.kotlin.gradle.util.maxParallelUsagesByLimitService
 import org.jetbrains.kotlin.gradle.util.propertiesExtension
-import org.jetbrains.kotlin.util.assertThrows
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -168,7 +165,7 @@ class KotlinNativeLinkTest {
         }
         project.evaluate()
 
-        assertEquals(3, project.maxParallelUsagesOf<KotlinNativeLink>())
+        assertEquals(3, project.maxParallelUsagesByLimitService<KotlinNativeLink>())
     }
 
     @Test

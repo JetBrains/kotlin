@@ -16,6 +16,7 @@ import org.gradle.workers.WorkParameters
 import org.gradle.workers.WorkQueue
 import org.gradle.workers.WorkerExecutor
 import org.jetbrains.kotlin.build.report.metrics.*
+import org.jetbrains.kotlin.gradle.internal.parallelism.KotlinToolParallelismProbe
 import org.jetbrains.kotlin.gradle.logging.GradleKotlinLogger
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.UsesKotlinToolingDiagnosticsParameters
 import org.jetbrains.kotlin.gradle.tasks.*
@@ -38,6 +39,7 @@ internal class GradleCompilerRunnerWithWorkers(
         workArgs: GradleKotlinCompilerWorkArguments,
         taskOutputsBackup: TaskOutputsBackup?,
         diagnostics: UsesKotlinToolingDiagnosticsParameters,
+        parallelismProbe: Provider<out KotlinToolParallelismProbe>?,
     ): WorkQueue {
 
         buildMetrics.addTimeMetric(CALL_WORKER)
@@ -51,6 +53,7 @@ internal class GradleCompilerRunnerWithWorkers(
             }
             params.toolingDiagnosticsContext.set(diagnostics.toolingDiagnosticsContext)
             params.toolingDiagnosticsCollector.set(diagnostics.toolingDiagnosticsCollector)
+            parallelismProbe?.let { params.parallelismProbe.set(it) }
         }
         return workQueue
     }
@@ -62,6 +65,15 @@ internal class GradleCompilerRunnerWithWorkers(
         private val logger = GradleKotlinLogger(Logging.getLogger("kotlin-compile-worker"))
 
         override fun execute() {
+            try {
+                parameters.parallelismProbe.orNull?.workerStarted()
+                compile()
+            } finally {
+                parameters.parallelismProbe.orNull?.workerFinished()
+            }
+        }
+
+        private fun compile() {
             val taskOutputsBackup = if (parameters.snapshotsDir.isPresent) {
                 TaskOutputsBackup(
                     fileSystemOperations,
@@ -103,5 +115,6 @@ internal class GradleCompilerRunnerWithWorkers(
         val taskOutputsToRestore: ListProperty<File>
         val snapshotsDir: DirectoryProperty
         val metricsReporter: Property<BuildMetricsReporter<BuildTimeMetric, BuildPerformanceMetric>>
+        val parallelismProbe: Property<KotlinToolParallelismProbe>
     }
 }

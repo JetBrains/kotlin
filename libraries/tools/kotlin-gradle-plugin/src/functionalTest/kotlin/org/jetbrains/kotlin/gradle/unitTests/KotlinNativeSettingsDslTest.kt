@@ -9,13 +9,13 @@ import org.gradle.api.Project
 import org.jetbrains.kotlin.gradle.dsl.KotlinNativeSettingsDsl
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.PropertyNames.KOTLIN_NATIVE_COMPILE_MAX_WORKERS
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.PropertyNames.KOTLIN_NATIVE_LINK_MAX_WORKERS
-import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics.InvalidKotlinNativeMaxWorkers
+import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics.InvalidKotlinMaxWorkers
 import org.jetbrains.kotlin.gradle.tasks.KotlinNativeCompile
 import org.jetbrains.kotlin.gradle.tasks.KotlinNativeLink
 import org.jetbrains.kotlin.gradle.util.assertContainsDiagnostic
 import org.jetbrains.kotlin.gradle.util.buildProjectWithMPP
 import org.jetbrains.kotlin.gradle.util.isParallelismLimitServiceRegistered
-import org.jetbrains.kotlin.gradle.util.maxParallelUsagesOf
+import org.jetbrains.kotlin.gradle.util.maxParallelUsagesByLimitService
 import org.jetbrains.kotlin.gradle.util.propertiesExtension
 import org.jetbrains.kotlin.internal.compilerRunner.native.KotlinNativeSettingsDslImpl
 import kotlin.test.Test
@@ -28,7 +28,7 @@ class KotlinNativeSettingsDslTest {
     fun `settings DSL value overrides the Gradle property`() {
         val project = nativeProject(gradleProperties = mapOf(KOTLIN_NATIVE_LINK_MAX_WORKERS to "2")) { linkMaxWorkers.set(4) }
 
-        assertEquals(4, project.maxParallelUsagesOf<KotlinNativeLink>())
+        assertEquals(4, project.maxParallelUsagesByLimitService<KotlinNativeLink>())
     }
 
     @Test
@@ -39,8 +39,8 @@ class KotlinNativeSettingsDslTest {
             linkMaxWorkers.set(4)
         }
 
-        assertEquals(1, project.maxParallelUsagesOf<KotlinNativeCompile>())
-        assertEquals(4, project.maxParallelUsagesOf<KotlinNativeLink>())
+        assertEquals(1, project.maxParallelUsagesByLimitService<KotlinNativeCompile>())
+        assertEquals(4, project.maxParallelUsagesByLimitService<KotlinNativeLink>())
     }
 
     @Test
@@ -49,7 +49,7 @@ class KotlinNativeSettingsDslTest {
             linkMaxWorkers.set(project.providers.environmentVariable(UNSET_ENVIRONMENT_VARIABLE).map { 2 }.orElse(4))
         }
 
-        assertEquals(4, project.maxParallelUsagesOf<KotlinNativeLink>())
+        assertEquals(4, project.maxParallelUsagesByLimitService<KotlinNativeLink>())
     }
 
     @Test
@@ -68,8 +68,8 @@ class KotlinNativeSettingsDslTest {
 
         assertFalse(project.isParallelismLimitServiceRegistered<KotlinNativeCompile>())
         assertFalse(project.isParallelismLimitServiceRegistered<KotlinNativeLink>())
-        project.assertContainsDiagnostic(InvalidKotlinNativeMaxWorkers.gradleProperty(KOTLIN_NATIVE_COMPILE_MAX_WORKERS, "0"))
-        project.assertContainsDiagnostic(InvalidKotlinNativeMaxWorkers.gradleProperty(KOTLIN_NATIVE_LINK_MAX_WORKERS, "-1"))
+        project.assertContainsDiagnostic(InvalidKotlinMaxWorkers.gradleProperty("Kotlin/Native", KOTLIN_NATIVE_COMPILE_MAX_WORKERS, "0"))
+        project.assertContainsDiagnostic(InvalidKotlinMaxWorkers.gradleProperty("Kotlin/Native", KOTLIN_NATIVE_LINK_MAX_WORKERS, "-1"))
     }
 
     @Test
@@ -79,8 +79,8 @@ class KotlinNativeSettingsDslTest {
             linkMaxWorkers.set(-1)
         }
 
-        project.assertContainsDiagnostic(InvalidKotlinNativeMaxWorkers.settingsDsl("compileMaxWorkers", 0))
-        project.assertContainsDiagnostic(InvalidKotlinNativeMaxWorkers.settingsDsl("linkMaxWorkers", -1))
+        project.assertContainsDiagnostic(InvalidKotlinMaxWorkers.settingsDsl("Kotlin/Native", "native", "compileMaxWorkers", 0))
+        project.assertContainsDiagnostic(InvalidKotlinMaxWorkers.settingsDsl("Kotlin/Native", "native", "linkMaxWorkers", -1))
     }
 
     private fun nativeProject(

@@ -127,16 +127,18 @@ internal open class KotlinTasksProvider {
     fun registerKotlinJSTask(
         project: Project,
         taskName: String,
+        taskType: Class<out Kotlin2JsCompile>,
         compilerOptions: KotlinJsCompilerOptions,
         configuration: Kotlin2JsCompileConfig
     ): TaskProvider<out Kotlin2JsCompile> {
-        return project.registerTask(
+        @Suppress("UNCHECKED_CAST")
+        val task = project.registerTask(
             taskName,
-            Kotlin2JsCompile::class.java,
+            taskType,
             constructorArgs = listOf(compilerOptions)
-        ).also {
-            configuration.execute(it)
-        }
+        ) as TaskProvider<Kotlin2JsCompile>
+        configuration.execute(task)
+        return task
     }
 
     fun registerKotlinCommonTask(

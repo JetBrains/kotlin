@@ -3,21 +3,21 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
-package org.jetbrains.kotlin.internal.compilerRunner.native
+package org.jetbrains.kotlin.gradle.internal.parallelism
 
 import org.gradle.api.Task
 import org.gradle.api.provider.Property
 import org.gradle.api.tasks.Internal
 
 /**
- * Hook into Kotlin/Native tool workers. Only tests set it.
+ * Hook into Kotlin tool workers. Only tests set it.
  */
-internal interface KotlinNativeToolParallelismProbe {
+internal interface KotlinToolParallelismProbe {
     fun workerStarted()
     fun workerFinished()
 }
 
-internal interface UsesKotlinNativeToolParallelismProbe : Task {
+internal interface UsesKotlinToolParallelismProbe : Task {
     @get:Internal
-    val kotlinNativeToolParallelismProbe: Property<KotlinNativeToolParallelismProbe>
+    val kotlinToolParallelismProbe: Property<KotlinToolParallelismProbe>
 }

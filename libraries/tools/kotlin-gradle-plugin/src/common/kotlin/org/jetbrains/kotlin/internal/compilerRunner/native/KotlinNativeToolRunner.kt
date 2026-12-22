@@ -24,6 +24,7 @@ import org.jetbrains.kotlin.cli.common.arguments.argumentAnnotation
 import org.jetbrains.kotlin.compilerRunner.KotlinCompilerArgumentsLogLevel
 import org.jetbrains.kotlin.gradle.internal.ClassLoadersCachingBuildService
 import org.jetbrains.kotlin.gradle.internal.ParentClassLoaderProvider
+import org.jetbrains.kotlin.gradle.internal.parallelism.KotlinToolParallelismProbe
 import org.jetbrains.kotlin.gradle.logging.GradleErrorMessageCollector
 import org.jetbrains.kotlin.gradle.logging.gradleLogLevel
 import org.jetbrains.kotlin.gradle.plugin.internal.state.TaskExecutionResults
@@ -90,7 +91,7 @@ internal abstract class KotlinNativeToolRunner @Inject constructor(
     fun runToolWithWorkers(
         args: ToolArguments,
         taskPath: String,
-        parallelismProbe: Provider<out KotlinNativeToolParallelismProbe>,
+        parallelismProbe: Provider<out KotlinToolParallelismProbe>,
     ): WorkQueue =
         workerExecutor.noIsolation().apply {
             submit(KotlinNativeToolWorkAction::class.java) { executor ->
@@ -305,7 +306,7 @@ internal abstract class KotlinNativeToolRunner @Inject constructor(
         // Task path to report collected metrics back to via TaskExecutionResults, if any - see runToolWithWorkers.
         val taskPath: Property<String>
 
-        val parallelismProbe: Property<KotlinNativeToolParallelismProbe>
+        val parallelismProbe: Property<KotlinToolParallelismProbe>
     }
 
     /**

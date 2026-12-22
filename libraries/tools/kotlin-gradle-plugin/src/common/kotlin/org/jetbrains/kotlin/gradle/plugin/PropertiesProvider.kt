@@ -14,6 +14,7 @@ import org.jetbrains.kotlin.compilerRunner.KotlinCompilerArgumentsLogLevel
 import org.jetbrains.kotlin.gradle.ExperimentalNodeJsToolchainDsl
 import org.jetbrains.kotlin.gradle.dsl.jvm.JvmTargetValidationMode
 import org.jetbrains.kotlin.gradle.dsl.toolchain.nodejs.NodeJsVersion
+import org.jetbrains.kotlin.gradle.internal.parallelism.toParallelMaxWorkersOrNull
 import org.jetbrains.kotlin.gradle.internal.properties.PropertiesBuildService
 import org.jetbrains.kotlin.gradle.internal.testing.TCServiceMessageOutputStreamHandler.Companion.IGNORE_TCSM_OVERFLOW
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.PropertyNames.KOTLIN_ALLOW_INCOMPLETE_KOTLIN_ARCHIVE_PUBLICATION
@@ -69,7 +70,6 @@ import org.jetbrains.kotlin.gradle.tasks.KotlinCompilerExecutionStrategy
 import org.jetbrains.kotlin.gradle.utils.NativeCompilerDownloader
 import org.jetbrains.kotlin.gradle.utils.localProperties
 import org.jetbrains.kotlin.internal.KgpBuildConstants
-import org.jetbrains.kotlin.internal.compilerRunner.native.toNativeMaxWorkersOrNull
 import org.jetbrains.kotlin.util.capitalizeDecapitalize.toLowerCaseAsciiOnly
 import org.jetbrains.kotlin.util.capitalizeDecapitalize.toUpperCaseAsciiOnly
 import org.jetbrains.kotlin.util.prefixIfNot
@@ -405,17 +405,8 @@ internal class PropertiesProvider private constructor(private val project: Proje
     val nativeParallelThreads: Int?
         get() = this.property(PropertyNames.KOTLIN_NATIVE_PARALLEL_THREADS).orNull?.toInt()
 
-    val nativeCompileMaxWorkers: Int?
-        get() = nativeMaxWorkers(PropertyNames.KOTLIN_NATIVE_COMPILE_MAX_WORKERS)
-
-    val nativeLinkMaxWorkers: Int?
-        get() = nativeMaxWorkers(PropertyNames.KOTLIN_NATIVE_LINK_MAX_WORKERS)
-
-    val nativeCommonizeCInteropMaxWorkers: Int?
-        get() = nativeMaxWorkers(PropertyNames.KOTLIN_NATIVE_COMMONIZE_CINTEROP_MAX_WORKERS)
-
-    private fun nativeMaxWorkers(propertyName: String): Int? =
-        this.property(propertyName).orNull?.toNativeMaxWorkersOrNull()
+    fun maxWorkers(propertyName: String): Int? =
+        this.property(propertyName).orNull?.toParallelMaxWorkersOrNull()
 
     val nativeEnableReleaseBinaryCache: Boolean
         get() = booleanProperty(PropertyNames.KOTLIN_NATIVE_ENABLE_RELEASE_BINARY_CACHE) ?: false
@@ -972,6 +963,10 @@ internal class PropertiesProvider private constructor(private val project: Proje
         val KOTLIN_MPP_ENABLE_PLATFORM_INTEGER_COMMONIZATION = property("kotlin.mpp.enablePlatformIntegerCommonization")
         val KOTLIN_JS_KARMA_BROWSERS = property("kotlin.js.browser.karma.browsers")
         val KOTLIN_JS_GENERATE_RICH_TYPESCRIPT_DECLARATIONS = property("kotlin.js.generateRichTypeScriptDeclarations")
+        val KOTLIN_JS_COMPILE_MAX_WORKERS = property("kotlin.js.compileMaxWorkers")
+        val KOTLIN_JS_LINK_MAX_WORKERS = property("kotlin.js.linkMaxWorkers")
+        val KOTLIN_WASM_JS_COMPILE_MAX_WORKERS = property("kotlin.wasm.jsCompileMaxWorkers")
+        val KOTLIN_WASM_JS_LINK_MAX_WORKERS = property("kotlin.wasm.jsLinkMaxWorkers")
         val KOTLIN_PLAYWRIGHT_BROWSERS_PATH = property("kotlin.gradle.playwright.browsers.path")
         val KOTLIN_NODEJS_DEFAULT_VERSION = property("kotlin.defaultNodeJsVersion")
         val KOTLIN_JS_NODEJS_TOOLCHAIN_MODE = property("kotlin.js.nodeJsToolchainMode")

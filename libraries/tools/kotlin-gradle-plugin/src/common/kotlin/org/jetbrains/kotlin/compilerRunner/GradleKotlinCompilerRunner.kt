@@ -27,6 +27,7 @@ import org.jetbrains.kotlin.daemon.common.filterExtractProps
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 import org.jetbrains.kotlin.gradle.dsl.multiplatformExtensionOrNull
 import org.jetbrains.kotlin.gradle.internal.ClassLoadersCachingBuildService
+import org.jetbrains.kotlin.gradle.internal.parallelism.KotlinToolParallelismProbe
 import org.jetbrains.kotlin.gradle.logging.kotlinDebug
 import org.jetbrains.kotlin.gradle.logging.kotlinInfo
 import org.jetbrains.kotlin.gradle.plugin.BuildFinishedListenerService
@@ -153,8 +154,9 @@ internal open class GradleCompilerRunner(
         args: K2JSCompilerArguments,
         environment: GradleCompilerEnvironment,
         taskOutputsBackup: TaskOutputsBackup?,
+        parallelismProbe: Provider<out KotlinToolParallelismProbe>? = null,
     ): WorkQueue? {
-        return runCompilerAsync(KotlinCompilerClass.JS, args, environment, taskOutputsBackup)
+        return runCompilerAsync(KotlinCompilerClass.JS, args, environment, taskOutputsBackup, parallelismProbe)
     }
 
     /**
@@ -165,8 +167,9 @@ internal open class GradleCompilerRunner(
         args: KotlinWasmCompilerArguments,
         environment: GradleCompilerEnvironment,
         taskOutputsBackup: TaskOutputsBackup?,
+        parallelismProbe: Provider<out KotlinToolParallelismProbe>? = null,
     ): WorkQueue? {
-        return runCompilerAsync(KotlinCompilerClass.WASM, args, environment, taskOutputsBackup)
+        return runCompilerAsync(KotlinCompilerClass.WASM, args, environment, taskOutputsBackup, parallelismProbe)
     }
 
     /**
@@ -185,6 +188,7 @@ internal open class GradleCompilerRunner(
         compilerArgs: CommonCompilerArguments,
         environment: GradleCompilerEnvironment,
         taskOutputsBackup: TaskOutputsBackup? = null,
+        parallelismProbe: Provider<out KotlinToolParallelismProbe>? = null,
     ): WorkQueue? {
         if (compilerArgs.version) {
             loggerProvider.lifecycle(
@@ -242,6 +246,7 @@ internal open class GradleCompilerRunner(
             workArgs,
             taskOutputsBackup,
             diagnostics = environment,
+            parallelismProbe = parallelismProbe,
         )
     }
 
@@ -266,6 +271,7 @@ internal open class GradleCompilerRunner(
         workArgs: GradleKotlinCompilerWorkArguments,
         taskOutputsBackup: TaskOutputsBackup?,
         diagnostics: UsesKotlinToolingDiagnosticsParameters,
+        parallelismProbe: Provider<out KotlinToolParallelismProbe>?,
     ): WorkQueue? {
         try {
             buildMetrics.addTimeMetric(CALL_WORKER)
