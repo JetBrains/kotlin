@@ -105,7 +105,8 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             needsCalleeName = isPending(JVM_LATEINIT) || isPending(DIRECT_INVOKE) || isPending(JVM_BUILT_INS) ||
                     isPending(ASSERTION) || isPending(FLATTEN_STRING_CONCATENATION) || isPending(INTERFACE_OBJECT_CALLS)
             needsCallee = needsCalleeName || isPending(CONST_EVALUATION) || isPending(MARK_ESCAPING_PRIVATE_INLINE_FUNCTIONS) ||
-                    isPending(POLYMORPHIC_SIGNATURE) || isPending(JVM_PROPERTIES) || isPending(INTERFACE_DEFAULT_CALLS)
+                    isPending(POLYMORPHIC_SIGNATURE) || isPending(JVM_PROPERTIES) || isPending(INTERFACE_DEFAULT_CALLS) ||
+                    isPending(TAIL_CALL_OPTIMIZATION)
         }
     }
 
@@ -351,6 +352,9 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             collect(CONST_EVALUATION) { call.mayEvaluateToConstant(callee) }
             collect(MARK_ESCAPING_PRIVATE_INLINE_FUNCTIONS) { callee.isInline && DescriptorVisibilities.isPrivate(callee.visibility) }
             collect(JVM_PROPERTIES) { callee.correspondingPropertySymbol != null }
+            if (isPending(TAIL_CALL_OPTIMIZATION) && callee.isSuspend) {
+                collect(TAIL_CALL_OPTIMIZATION)
+            }
             collect(POLYMORPHIC_SIGNATURE) { callee.isExternal && callee.hasPolymorphicSignature() }
             collectMemberCalls(callee)
             if (search.needsCalleeName) {
