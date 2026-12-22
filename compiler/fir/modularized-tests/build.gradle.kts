@@ -61,7 +61,7 @@ projectTests {
         reservedCodeCacheSize = 512.MiB,
         garbageCollector = null // explicitly not selecting any GC as the 'fir.modularized.jvm.args' is expected to provide such settings
     ) {
-        dependsOn(":dist", ":plugins:compose-compiler-plugin:compiler-hosted:jar")
+        dependsOn(":dist")
         systemProperties(providers.gradlePropertiesPrefixedBy("fir.").get())
         // IntelliJ's module dumps record no JDK, so they're compiled against `fir.bench.jdk.home`
         // (e.g. the JBR in the IntelliJ testdata snapshot); an explicit `-Pfir.bench.jdk.home` wins.
@@ -70,7 +70,7 @@ projectTests {
             systemProperty("fir.bench.jdk.home", intellijJdkHome)
         }
         this.workingDir = rootDir
-        systemProperty("fir.bench.compose.plugin.classpath", composeCompilerPlugin.asPath)
+        addClasspathProperty(composeCompilerPlugin, "fir.bench.compose.plugin.classpath")
         // Used by modularized-tests kotlin-compiler-modularized-tests-teamcity/files/mt2025/.teamcity/projects/infrastructure/ModularizedTestStep.kt
         val modularizedJvmArgs = project.providers.gradleProperty("fir.modularized.jvm.args")
         if (modularizedJvmArgs.isPresent) {
