@@ -19,7 +19,7 @@ class Provider {
 }
 
 fun test() {
-    val a by Provider()
+    val a by <!NOT_FUNCTION_AS_OPERATOR!>Provider()<!>
     a.length
 }
 
