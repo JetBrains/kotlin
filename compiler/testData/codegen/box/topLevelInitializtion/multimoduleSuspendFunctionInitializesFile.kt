@@ -4,6 +4,12 @@
 // WITH_STDLIB
 // WITH_COROUTINES
 
+// DONT_TARGET_EXACT_BACKEND: NATIVE, JS_IR, JS_IR_ES6
+// SKIP_IR_DESERIALIZATION_CHECKS
+// ISSUE: KT-91417
+// ^^^ Due to the changes in IR linking and due to coroutine helpers that are added to each module by `WITH_COROUTINES` directive,
+//     there is a cyclic dependency between modules `state` and `lib`. Thus, test fails.
+
 // MODULE: state
 // FILE: state.kt
 var log = ""
