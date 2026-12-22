@@ -30,6 +30,7 @@ import org.jetbrains.kotlin.ir.util.*
 import org.jetbrains.kotlin.ir.visitors.IrVisitorVoid
 import org.jetbrains.kotlin.ir.visitors.acceptChildrenVoid
 import org.jetbrains.kotlin.ir.visitors.acceptVoid
+import org.jetbrains.kotlin.name.JvmStandardClassIds
 import org.jetbrains.kotlin.name.JvmStandardClassIds.JVM_OVERLOADS_FQ_NAME
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.resolve.jvm.JAVA_METHOD_HANDLE_FQ_NAME
@@ -110,6 +111,9 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             collect(FUNCTION_REFERENCE) {
                 declaration.isFun || declaration.symbol.isSuspendFunction() || declaration.symbol.isKSuspendFunction()
             }
+            collect(JVM_INLINE_CLASS) {
+                declaration.isInlineClass || declaration.hasAnnotation(JvmStandardClassIds.JVM_EXPOSE_BOXED_ANNOTATION_FQ_NAME)
+            }
             collect(ANNOTATION) { declaration.isAnnotationClass && declaration.declarations.any { it is IrConstructor } }
             collect(JVM_ANNOTATION_IMPLEMENTATION) {
                 declaration.isAnnotationClass && declaration.constructors.singleOrNull()?.let { it.body == null } == true
@@ -149,6 +153,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
 
         override fun visitFunction(declaration: IrFunction) {
             collect(JVM_VERSION_OVERLOADS) { declaration.parameters.any { it.hasAnnotation(StandardNames.FqNames.introducedAt) } }
+            collect(JVM_INLINE_CLASS)
             super.visitFunction(declaration)
         }
 
@@ -175,6 +180,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
         }
 
         override fun visitVariable(declaration: IrVariable) {
+            collect(JVM_INLINE_CLASS)
             collect(JVM_LATEINIT) { declaration.isLateinit && !declaration.type.isMarkedNullable() }
             super.visitVariable(declaration)
         }
@@ -295,6 +301,11 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
         override fun visitVararg(expression: IrVararg) {
             collect(VARARG)
             super.visitVararg(expression)
+        }
+
+        override fun visitExpression(expression: IrExpression) {
+            collect(JVM_INLINE_CLASS)
+            super.visitExpression(expression)
         }
 
         override fun visitGetField(expression: IrGetField) {
