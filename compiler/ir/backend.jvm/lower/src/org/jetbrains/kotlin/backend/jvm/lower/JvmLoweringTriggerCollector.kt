@@ -610,6 +610,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
         override fun visitTypeOperator(expression: IrTypeOperatorCall) {
             collect(FUNCTION_REFERENCE) { expression.operator == IrTypeOperator.SAM_CONVERSION }
             collect(JVM_SINGLE_ABSTRACT_METHOD) { expression.operator == IrTypeOperator.SAM_CONVERSION }
+            collect(JVM_ARGUMENT_NULLABILITY_ASSERTIONS) { expression.operator == IrTypeOperator.IMPLICIT_NOTNULL }
             super.visitTypeOperator(expression)
         }
 
