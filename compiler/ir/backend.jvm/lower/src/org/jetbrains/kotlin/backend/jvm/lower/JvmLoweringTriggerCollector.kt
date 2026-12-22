@@ -130,6 +130,10 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
                 // FunctionReferenceLowering also snapshots the declarations of these classes.
                 declaration.isFun || declaration.symbol.isSuspendFunction() || declaration.symbol.isKSuspendFunction()
             }
+            collect(JVM_LOCAL_DECLARATION_POPUP) {
+                inInstanceInitializer && (declaration.isOriginallyLocalDeclaration || declaration.isGeneratedLambdaClass ||
+                        declaration.visibility == DescriptorVisibilities.LOCAL && !declaration.isInner)
+            }
             collect(JVM_LOCAL_DECLARATIONS) { !declaration.isInner && declaration.visibility == DescriptorVisibilities.LOCAL }
             collect(JVM_INLINE_CLASS) {
                 declaration.isInlineClass || declaration.hasAnnotation(JvmStandardClassIds.JVM_EXPOSE_BOXED_ANNOTATION_FQ_NAME)
@@ -168,6 +172,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
 
         override fun visitSimpleFunction(declaration: IrSimpleFunction) {
             collect(JVM_INVENT_NAMES_FOR_LOCAL_CLASSES) { declaration.isSuspend && declaration.body != null }
+            collect(JVM_LOCAL_DECLARATION_POPUP) { declaration.isOriginallyLocalDeclaration }
             collect(JVM_TAILREC_CHECKER) { declaration.isTailrec }
             collect(JVM_TAILREC) { declaration.isTailrec && declaration.body is IrBlockBody }
             collect(JVM_LOCAL_DECLARATIONS) { declaration.visibility == DescriptorVisibilities.LOCAL }
@@ -194,6 +199,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
         }
 
         override fun visitLocalDelegatedProperty(declaration: IrLocalDelegatedProperty) {
+            collect(JVM_LOCAL_DECLARATION_POPUP)
             collect(PROPERTY_REFERENCE)
             collect(PROPERTY_REFERENCE_DELEGATION) {
                 val reference = declaration.delegate?.initializer as? IrRichPropertyReference
@@ -201,6 +207,24 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
                         declaration.getter.returnsResultOfStdlibCall && declaration.setter?.returnsResultOfStdlibCall != false
             }
             super.visitLocalDelegatedProperty(declaration)
+        }
+
+        // JVM only moves local classes out of instance initializers, including inline lambdas nested in them.
+        private var inInstanceInitializer = false
+
+        private inline fun visitInitializer(isStatic: Boolean, visitChildren: () -> Unit) {
+            val previous = inInstanceInitializer
+            inInstanceInitializer = previous || !isStatic
+            visitChildren()
+            inInstanceInitializer = previous
+        }
+
+        override fun visitField(declaration: IrField) {
+            visitInitializer(declaration.isStatic) { super.visitField(declaration) }
+        }
+
+        override fun visitAnonymousInitializer(declaration: IrAnonymousInitializer) {
+            visitInitializer(declaration.isStatic) { super.visitAnonymousInitializer(declaration) }
         }
 
         override fun visitVariable(declaration: IrVariable) {
