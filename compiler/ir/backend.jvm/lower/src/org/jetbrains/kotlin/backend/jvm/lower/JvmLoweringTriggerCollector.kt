@@ -10,6 +10,7 @@ import org.jetbrains.kotlin.backend.jvm.ir.getJvmNameFromAnnotation
 import org.jetbrains.kotlin.backend.jvm.ir.isInlineFunctionCall
 import org.jetbrains.kotlin.backend.jvm.lower.JvmLoweringTrigger.*
 import org.jetbrains.kotlin.builtins.StandardNames
+import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
 import org.jetbrains.kotlin.ir.IrElement
 import org.jetbrains.kotlin.ir.declarations.*
 import org.jetbrains.kotlin.ir.expressions.*
@@ -70,7 +71,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
 
         private fun updateCallChecks() {
             needsArguments = isPending(PREPARE_CALLABLE_REFERENCES_FOR_INLINING)
-            needsCallee = isPending(CONST_EVALUATION)
+            needsCallee = isPending(CONST_EVALUATION) || isPending(MARK_ESCAPING_PRIVATE_INLINE_FUNCTIONS)
         }
     }
 
@@ -151,6 +152,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
 
         private fun collectCallee(call: IrCall, callee: IrSimpleFunction) {
             collect(CONST_EVALUATION) { call.mayEvaluateToConstant(callee) }
+            collect(MARK_ESCAPING_PRIVATE_INLINE_FUNCTIONS) { callee.isInline && DescriptorVisibilities.isPrivate(callee.visibility) }
         }
 
         private fun IrCall.mayEvaluateToConstant(callee: IrSimpleFunction): Boolean {
