@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.scripting.compiler.plugin.impl
 
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.util.Disposer
+import org.jetbrains.kotlin.cli.FrontendConfigurationKeys
 import org.jetbrains.kotlin.cli.common.arguments.*
 import org.jetbrains.kotlin.cli.common.checkPluginsArguments
 import org.jetbrains.kotlin.cli.common.messages.CompilerMessageSeverity
@@ -156,7 +157,14 @@ fun CompilerConfiguration.updateWithCompilerOptions(
 
     processPluginsCommandLine(compilerArguments)
 
+    // The options select the KMP parser only if they ask for it; otherwise the parse tree kind of the hosting compilation stays.
+    val parseTreeKind = get(FrontendConfigurationKeys.PARSE_TREE_KIND)
+
     setupCommonArguments(compilerArguments)
+
+    if (parseTreeKind != null && !compilerArguments.useKmpParser) {
+        put(FrontendConfigurationKeys.PARSE_TREE_KIND, parseTreeKind)
+    }
 
     setupJvmSpecificArguments(compilerArguments)
 
