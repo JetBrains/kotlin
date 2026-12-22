@@ -5,8 +5,12 @@
 
 package org.jetbrains.kotlin.backend.jvm.lower
 
+import org.jetbrains.kotlin.backend.jvm.lower.JvmLoweringTrigger.*
+import org.jetbrains.kotlin.builtins.StandardNames
 import org.jetbrains.kotlin.ir.IrElement
 import org.jetbrains.kotlin.ir.declarations.*
+import org.jetbrains.kotlin.ir.expressions.*
+import org.jetbrains.kotlin.ir.util.*
 import org.jetbrains.kotlin.ir.visitors.IrVisitorVoid
 import org.jetbrains.kotlin.ir.visitors.acceptChildrenVoid
 import org.jetbrains.kotlin.ir.visitors.acceptVoid
@@ -47,6 +51,19 @@ internal class JvmLoweringTriggerCollector {
                 pending[trigger.ordinal] = false
             }
             matches.add(trigger)
+            updateCallChecks()
+        }
+
+        // Recompute these groups when the pending set shrinks instead of checking them on every call.
+        var needsCallee = false
+            private set
+
+        init {
+            updateCallChecks()
+        }
+
+        private fun updateCallChecks() {
+            needsCallee = isPending(CONST_EVALUATION)
         }
     }
 
@@ -64,6 +81,40 @@ internal class JvmLoweringTriggerCollector {
 
         override fun visitElement(element: IrElement) {
             if (!search.canStop) element.acceptChildrenVoid(this)
+        }
+
+        override fun visitCall(expression: IrCall) {
+            if (search.needsCallee) collectCallee(expression, expression.symbol.owner)
+            super.visitCall(expression)
+        }
+
+        private fun collectCallee(call: IrCall, callee: IrSimpleFunction) {
+            collect(CONST_EVALUATION) { call.mayEvaluateToConstant(callee) }
+        }
+
+        private fun IrCall.mayEvaluateToConstant(callee: IrSimpleFunction): Boolean {
+            if (callee.correspondingPropertySymbol?.owner?.backingField?.mayBeConstant() == true) return true
+            // Callable and enum names can be folded even if their receivers are not constants.
+            val receiver = arguments.firstOrNull()
+            if (receiver is IrRichCallableReference<*> || receiver is IrGetEnumValue) return true
+
+            // For nested expressions it suffices to find the innermost foldable built-in operation.
+            if (arguments.isEmpty() || arguments.any { it != null && it !is IrConst }) return false
+            return callee.getPackageFragment().packageFqName.startsWith(StandardNames.BUILT_INS_PACKAGE_NAME)
+        }
+
+        private fun IrField.mayBeConstant(): Boolean =
+            correspondingPropertySymbol?.owner?.isConst == true ||
+                    isFinal && isStatic && origin == IrDeclarationOrigin.IR_EXTERNAL_JAVA_DECLARATION_STUB
+
+        override fun visitGetField(expression: IrGetField) {
+            collect(CONST_EVALUATION) { expression.symbol.owner.mayBeConstant() }
+            super.visitGetField(expression)
+        }
+
+        override fun visitStringConcatenation(expression: IrStringConcatenation) {
+            collect(CONST_EVALUATION) { expression.arguments.all { it is IrConst } }
+            super.visitStringConcatenation(expression)
         }
     }
 }

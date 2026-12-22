@@ -15,6 +15,7 @@ import org.jetbrains.kotlin.backend.jvm.lower.*
 import org.jetbrains.kotlin.config.phaser.AnyNamedPhase
 import org.jetbrains.kotlin.config.phaser.NamedCompilerPhase
 import org.jetbrains.kotlin.config.phaser.PhaseConfig
+import org.jetbrains.kotlin.config.phaser.PhaserState
 import org.jetbrains.kotlin.ir.declarations.IrFile
 import java.util.EnumSet
 
@@ -184,7 +185,16 @@ internal fun runJvmFilePhases(
     }
 }
 
-val jvmLoweringPhases = jvmModulePhases1 + PerformByIrFilePhase(jvmFilePhases) + jvmModulePhases2
+private object JvmFileLowerings : PerformByIrFilePhase<JvmBackendContext>(jvmFilePhases) {
+    override fun lowerFile(phaseConfig: PhaseConfig, phaserState: PhaserState, context: JvmBackendContext, irFile: IrFile) {
+        val collector = JvmLoweringTriggerCollector()
+        runJvmFilePhases(phaseConfig, { collector.collect(irFile, it, firstOnly = true) }) { phase ->
+            phase.invoke(phaseConfig, phaserState, context, irFile)
+        }
+    }
+}
+
+val jvmLoweringPhases = jvmModulePhases1 + JvmFileLowerings + jvmModulePhases2
 
 @TestOnly
 internal fun getJvmLoweringPhaseListsForTests(): List<List<AnyNamedPhase>> =
