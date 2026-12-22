@@ -588,6 +588,11 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             super.visitLoop(loop)
         }
 
+        override fun visitInstanceInitializerCall(expression: IrInstanceInitializerCall) {
+            collect(JVM_INITIALIZERS)
+            super.visitInstanceInitializerCall(expression)
+        }
+
         private fun IrFunctionSymbol.isInnerConstructor(): Boolean =
             this is IrConstructorSymbol && (owner.parent as? IrClass)?.isInner == true
     }
