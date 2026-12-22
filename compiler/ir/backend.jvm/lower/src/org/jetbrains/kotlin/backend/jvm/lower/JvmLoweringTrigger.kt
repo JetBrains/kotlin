@@ -6,6 +6,8 @@
 package org.jetbrains.kotlin.backend.jvm.lower
 
 import org.jetbrains.kotlin.backend.common.FileLoweringPass
+import org.jetbrains.kotlin.backend.common.lower.*
 
 internal enum class JvmLoweringTrigger(val loweringClass: Class<out FileLoweringPass>) {
+    CONST_EVALUATION(ConstEvaluationLowering::class.java),
 }
