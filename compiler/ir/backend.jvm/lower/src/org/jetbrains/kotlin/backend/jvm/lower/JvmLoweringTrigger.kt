@@ -82,4 +82,5 @@ internal enum class JvmLoweringTrigger(val loweringClass: Class<out FileLowering
     FUNCTION_N_VARARG_BRIDGE(FunctionNVarargBridgeLowering::class.java),
     JVM_STATIC_IN_COMPANION(JvmStaticInCompanionLowering::class.java),
     STATIC_DEFAULT_FUNCTION(StaticDefaultFunctionLowering::class.java),
+    BRIDGE(BridgeLowering::class.java),
 }

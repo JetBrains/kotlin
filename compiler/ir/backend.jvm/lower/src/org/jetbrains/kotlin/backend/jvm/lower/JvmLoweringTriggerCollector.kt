@@ -199,6 +199,10 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
                             it.parameters.any { parameter -> parameter.defaultValue != null }
                 }
             }
+            collect(BRIDGE) {
+                origin != JvmLoweredDeclarationOrigin.DEFAULT_IMPLS && !isAnnotationClass &&
+                        declarations.any { it is IrSimpleFunction && it.mayNeedBridge(this) }
+            }
         }
 
         private fun IrClass.needsDefaultConstructor(): Boolean {
@@ -218,6 +222,10 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
         private fun IrSimpleFunction.isMainCandidate(): Boolean =
             name.asString() == "main" && parameters.isEmpty() ||
                     isSuspend && (getJvmNameFromAnnotation() ?: name.asString()) == "main"
+
+        private fun IrSimpleFunction.mayNeedBridge(owner: IrClass): Boolean =
+            overriddenSymbols.isNotEmpty() && !isStatic && !DescriptorVisibilities.isPrivate(visibility) &&
+                    !isMethodOfAny() && !(isFakeOverride && owner.isJvmInterface)
 
         override fun visitSimpleFunction(declaration: IrSimpleFunction) {
             collect(JVM_INVENT_NAMES_FOR_LOCAL_CLASSES) { declaration.isSuspend && declaration.body != null }
