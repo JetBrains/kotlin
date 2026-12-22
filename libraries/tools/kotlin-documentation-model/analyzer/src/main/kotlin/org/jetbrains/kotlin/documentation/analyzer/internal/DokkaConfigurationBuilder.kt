@@ -37,6 +37,7 @@ private fun KdAnalyzerSourceSet.toDokkaSourceSet(scopeId: String): DokkaSourceSe
     dependentSourceSets = dependsOn.map { DokkaSourceSetID(scopeId, it) }.toSet(),
     analysisPlatform = platform.toDokkaPlatform(),
     includes = includes.mapTo(linkedSetOf()) { it.toFile() },
+    samples = sampleRoots.mapTo(linkedSetOf()) { it.toFile() },
     skipEmptyPackages = false,
 )
 
