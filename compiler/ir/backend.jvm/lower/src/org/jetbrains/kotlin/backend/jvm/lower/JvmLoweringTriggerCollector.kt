@@ -6,6 +6,8 @@
 package org.jetbrains.kotlin.backend.jvm.lower
 
 import org.jetbrains.kotlin.backend.common.ir.isArrayOfOrArrayDotOf
+import org.jetbrains.kotlin.backend.common.lower.optimizations.parseElvis
+import org.jetbrains.kotlin.backend.common.lower.optimizations.parseSafeCall
 import org.jetbrains.kotlin.backend.jvm.*
 import org.jetbrains.kotlin.backend.jvm.ir.constantValue
 import org.jetbrains.kotlin.backend.jvm.ir.getJvmNameFromAnnotation
@@ -600,6 +602,10 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             }
             collect(FOR_LOOPS) { expression.origin == IrStatementOrigin.FOR_LOOP }
             collect(MAPPED_ENUM_WHEN) { expression.origin == IrStatementOrigin.WHEN && expression.isEnumWhen() }
+            collect(JVM_SAFE_CALL_CHAIN_FOLDING) {
+                expression.origin == JvmLoweredStatementOrigin.FOLDED_SAFE_CALL ||
+                        expression.parseSafeCall(context.irBuiltIns) != null || expression.parseElvis(context.irBuiltIns) != null
+            }
             super.visitBlock(expression)
         }
 
