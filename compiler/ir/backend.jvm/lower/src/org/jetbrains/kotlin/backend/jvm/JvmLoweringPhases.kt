@@ -164,7 +164,7 @@ private object JvmFileLowerings : PerformByIrFilePhase<JvmBackendContext>(jvmFil
             return super.lowerFile(phaseConfig, phaserState, context, irFile)
         }
 
-        val collector = JvmLoweringTriggerCollector()
+        val collector = JvmLoweringTriggerCollector(context)
         val gatedPhaseCount = JvmLoweringTrigger.entries.size
         var nextPhaseIndex = -1
         for ([index, phase] in jvmFilePhases.withIndex()) {
