@@ -62,4 +62,5 @@ internal enum class JvmLoweringTrigger(val loweringClass: Class<out FileLowering
     JVM_INTERFACE_PRIVATE_FIELDS(JvmInterfacePrivateFieldsLowering::class.java),
     INTERFACE(InterfaceLowering::class.java),
     INHERITED_DEFAULT_METHODS_ON_CLASSES(InheritedDefaultMethodsOnClassesLowering::class.java),
+    GENERATE_JVM_DEFAULT_COMPATIBILITY_BRIDGES(GenerateJvmDefaultCompatibilityBridges::class.java),
 }

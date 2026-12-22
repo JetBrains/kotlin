@@ -207,6 +207,12 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             collect(JVM_LOCAL_DECLARATIONS) { declaration.visibility == DescriptorVisibilities.LOCAL }
             collect(JVM_INVENT_NAMES_FOR_LOCAL_FUNCTIONS) { declaration.visibility == DescriptorVisibilities.LOCAL }
             collect(INHERITED_DEFAULT_METHODS_ON_CLASSES) { declaration.isClassFakeOverride() }
+            collect(GENERATE_JVM_DEFAULT_COMPATIBILITY_BRIDGES) {
+                declaration.isClassFakeOverride() && context.config.jvmDefaultMode.isEnabled &&
+                        declaration.cachedClassFakeOverrideReplacement.let {
+                            it == null || it is ClassFakeOverrideReplacement.DefaultCompatibilityBridge
+                        }
+            }
             super.visitSimpleFunction(declaration)
         }
 
