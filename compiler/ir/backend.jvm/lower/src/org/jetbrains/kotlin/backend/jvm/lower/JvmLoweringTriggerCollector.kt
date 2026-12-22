@@ -63,37 +63,85 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
     // Other declarations can be renamed by lowerings.
     private val lazyAccessorNames = IdentityHashMap<IrSimpleFunction, Name>()
 
-    /** Collect the requested triggers for the current file state. The result expires as soon as a lowering runs. */
-    fun collect(irFile: IrFile, requested: Set<JvmLoweringTrigger>): Set<JvmLoweringTrigger> {
-        val visitor = Visitor(context, requested, lazyAccessorNames)
-        irFile.acceptVoid(visitor)
-        return visitor.triggers
+    /**
+     * Collect matches for the current file state. In [firstOnly] mode, return only the earliest
+     * requested match in file phase order, regardless of the order in which the IR is visited.
+     */
+    fun collect(irFile: IrFile, requested: Set<JvmLoweringTrigger>, firstOnly: Boolean = false): Set<JvmLoweringTrigger> {
+        val search = TriggerSearch(requested, firstOnly)
+        irFile.acceptVoid(Visitor(context, search, lazyAccessorNames))
+        return search.matches
     }
 
-    private class Visitor(
-        private val context: JvmBackendContext,
-        requested: Set<JvmLoweringTrigger>,
-        private val lazyAccessorNames: IdentityHashMap<IrSimpleFunction, Name>,
-    ) : IrVisitorVoid() {
-        val triggers: EnumSet<JvmLoweringTrigger> = EnumSet.noneOf(JvmLoweringTrigger::class.java)
+    internal class TriggerSearch(requested: Set<JvmLoweringTrigger>, private val firstOnly: Boolean) {
+        val matches: EnumSet<JvmLoweringTrigger> = EnumSet.noneOf(JvmLoweringTrigger::class.java)
 
         // This lookup is on the hot path for every IR node. Keep the flags local to this traversal.
         private val pending = BooleanArray(JvmLoweringTrigger.entries.size).apply {
             for (trigger in requested) this[trigger.ordinal] = true
         }
+        private val firstRequested = if (firstOnly) pending.indexOf(true) else -1
+        private var limit = pending.size
 
-        private fun isPending(trigger: JvmLoweringTrigger): Boolean = pending[trigger.ordinal]
+        val canStop: Boolean get() = limit == firstRequested
+
+        fun isPending(trigger: JvmLoweringTrigger): Boolean = pending[trigger.ordinal]
+
+        fun recordMatch(trigger: JvmLoweringTrigger) {
+            if (firstOnly) {
+                // Running this lowering would invalidate all later matches. Keep looking for earlier ones.
+                pending.fill(false, trigger.ordinal, limit)
+                limit = trigger.ordinal
+                matches.clear()
+            } else {
+                pending[trigger.ordinal] = false
+            }
+            matches.add(trigger)
+            updateCallChecks()
+        }
+
+        // Recompute these groups when the pending set shrinks instead of checking them on every call.
+        var needsArguments = false
+            private set
+        var needsCalleeName = false
+            private set
+        var needsCallee = false
+            private set
+
+        init {
+            updateCallChecks()
+        }
+
+        private fun updateCallChecks() {
+            needsArguments = isPending(PREPARE_CALLABLE_REFERENCES_FOR_INLINING) || isPending(VARARG) ||
+                    isPending(JVM_DEFAULT_PARAMETER_INJECTOR)
+            needsCalleeName = isPending(JVM_LATEINIT) || isPending(DIRECT_INVOKE) || isPending(JVM_BUILT_INS) ||
+                    isPending(ASSERTION) || isPending(FLATTEN_STRING_CONCATENATION) || isPending(INTERFACE_OBJECT_CALLS) ||
+                    isPending(ENUM_EXTERNAL_ENTRIES) || isPending(FUNCTION_N_VARARG_BRIDGE) || isPending(JVM_OPTIMIZATION) ||
+                    isPending(REPLACE_KFUNCTION_INVOKE_WITH_FUNCTION_INVOKE) || isPending(REPLACE_NUMBER_TO_CHAR_CALL_SITES)
+            needsCallee = needsCalleeName || isPending(CONST_EVALUATION) || isPending(MARK_ESCAPING_PRIVATE_INLINE_FUNCTIONS) ||
+                    isPending(POLYMORPHIC_SIGNATURE) || isPending(JVM_PROPERTIES) || isPending(INTERFACE_DEFAULT_CALLS) ||
+                    isPending(TAIL_CALL_OPTIMIZATION) || isPending(ADD_CONTINUATION) || isPending(JVM_STATIC_IN_COMPANION) ||
+                    isPending(STATIC_DEFAULT_FUNCTION) || isPending(MAKE_PROPERTY_DELEGATE_METHODS_STATIC)
+        }
+    }
+
+    private class Visitor(
+        private val context: JvmBackendContext,
+        private val search: TriggerSearch,
+        private val lazyAccessorNames: IdentityHashMap<IrSimpleFunction, Name>,
+    ) : IrVisitorVoid() {
+        private fun isPending(trigger: JvmLoweringTrigger): Boolean = search.isPending(trigger)
 
         // A predicate runs only until the first match for a requested trigger.
         private inline fun collect(trigger: JvmLoweringTrigger, matches: () -> Boolean = { true }) {
             if (isPending(trigger) && matches()) {
-                pending[trigger.ordinal] = false
-                triggers.add(trigger)
+                search.recordMatch(trigger)
             }
         }
 
         override fun visitElement(element: IrElement) {
-            element.acceptChildrenVoid(this)
+            if (!search.canStop) element.acceptChildrenVoid(this)
         }
 
         override fun visitFile(declaration: IrFile) {
@@ -339,9 +387,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
                 val callee = expression.symbol.owner
                 !callee.isPublicOnJvm() || callee is IrConstructor && callee.mayNeedConstructorAccessor()
             }
-            if (isPending(JVM_DEFAULT_PARAMETER_INJECTOR) || isPending(VARARG) || isPending(PREPARE_CALLABLE_REFERENCES_FOR_INLINING)) {
-                expression.checkArguments()
-            }
+            if (search.needsArguments) expression.checkArguments()
             super.visitFunctionAccess(expression)
         }
 
@@ -387,17 +433,6 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             super.visitDelegatingConstructorCall(expression)
         }
 
-        private val needsCalleeName = FUNCTION_N_VARARG_BRIDGE in requested || DIRECT_INVOKE in requested ||
-                REPLACE_KFUNCTION_INVOKE_WITH_FUNCTION_INVOKE in requested || INTERFACE_OBJECT_CALLS in requested ||
-                ENUM_EXTERNAL_ENTRIES in requested || JVM_BUILT_INS in requested || FLATTEN_STRING_CONCATENATION in requested ||
-                REPLACE_NUMBER_TO_CHAR_CALL_SITES in requested || ASSERTION in requested || JVM_LATEINIT in requested ||
-                JVM_OPTIMIZATION in requested
-
-        private val needsCallee = needsCalleeName || TAIL_CALL_OPTIMIZATION in requested || ADD_CONTINUATION in requested ||
-                POLYMORPHIC_SIGNATURE in requested || STATIC_DEFAULT_FUNCTION in requested || INTERFACE_DEFAULT_CALLS in requested ||
-                JVM_STATIC_IN_COMPANION in requested || MAKE_PROPERTY_DELEGATE_METHODS_STATIC in requested ||
-                CONST_EVALUATION in requested || MARK_ESCAPING_PRIVATE_INLINE_FUNCTIONS in requested || JVM_PROPERTIES in requested
-
         override fun visitCall(expression: IrCall) {
             collect(INTERFACE_SUPER_CALLS) { expression.superQualifierSymbol?.owner?.isInterface == true }
             collect(SYNTHETIC_ACCESSOR) { expression.superQualifierSymbol != null }
@@ -407,7 +442,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
                 // The implementation handle need not be present yet when collecting before indy lowering.
                 IndyLambdaMetafactoryLowering.isLambdaMetafactoryIndy(context.symbols, expression)
             }
-            if (needsCallee) collectCallee(expression, expression.symbol.owner)
+            if (search.needsCallee) collectCallee(expression, expression.symbol.owner)
             super.visitCall(expression)
         }
 
@@ -421,7 +456,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             }
             collect(POLYMORPHIC_SIGNATURE) { callee.isExternal && callee.hasPolymorphicSignature() }
             collectMemberCalls(call, callee)
-            if (needsCalleeName) {
+            if (search.needsCalleeName) {
                 val calleeName = if (callee.correspondingPropertySymbol != null && callee is IrLazyFunctionBase) {
                     lazyAccessorNames.getOrPut(callee) { callee.name }
                 } else {

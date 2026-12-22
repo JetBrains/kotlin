@@ -10,11 +10,13 @@ import org.jetbrains.kotlin.backend.common.phaser.LoweringPhase
 import org.jetbrains.kotlin.backend.jvm.getJvmLoweringPhaseListsForTests
 import org.jetbrains.kotlin.backend.jvm.lower.JvmLoweringTrigger
 import org.jetbrains.kotlin.backend.jvm.lower.JvmLoweringTrigger.*
+import org.jetbrains.kotlin.backend.jvm.lower.JvmLoweringTriggerCollector.TriggerSearch
 import org.jetbrains.kotlin.backend.jvm.runJvmFilePhases
 import org.jetbrains.kotlin.config.phaser.PhaseConfig
 import org.jetbrains.kotlin.config.phaser.PhaseSet
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class JvmLoweringPrerequisitesTest : LoweringPrerequisitesTest() {
@@ -35,6 +37,43 @@ class JvmLoweringPrerequisitesTest : LoweringPrerequisitesTest() {
         for (trigger in JvmLoweringTrigger.entries) {
             assertRun(listOf(trigger.loweringClass.simpleName)) { setOf(trigger) }
         }
+    }
+
+    @Test
+    fun firstMatchFollowsPhaseOrderAcrossDisabledPhases() {
+        val requested = setOf(TYPE_SWITCH, JVM_PROPERTIES, VARARG, POLYMORPHIC_SIGNATURE, JVM_LATEINIT)
+        val search = TriggerSearch(requested, firstOnly = true)
+        search.recordMatch(JVM_PROPERTIES)
+        assertEquals(setOf(JVM_PROPERTIES), search.matches)
+        assertFalse(search.isPending(TYPE_SWITCH))
+        assertFalse(search.isPending(CONST_EVALUATION))
+        assertTrue(search.needsCalleeName)
+
+        search.recordMatch(VARARG)
+        assertEquals(setOf(VARARG), search.matches)
+        assertFalse(search.isPending(JVM_LATEINIT))
+        assertFalse(search.needsCalleeName)
+        assertFalse(search.needsArguments)
+        assertTrue(search.needsCallee)
+        assertFalse(search.canStop)
+
+        search.recordMatch(POLYMORPHIC_SIGNATURE)
+        assertEquals(setOf(POLYMORPHIC_SIGNATURE), search.matches)
+        assertFalse(search.needsCallee)
+        assertTrue(search.canStop)
+    }
+
+    @Test
+    fun collectingAllMatchesKeepsLaterTriggersPending() {
+        val requested = setOf(VARARG, JVM_LATEINIT, TYPE_SWITCH)
+        val search = TriggerSearch(requested, firstOnly = false)
+        search.recordMatch(JVM_LATEINIT)
+        assertFalse(search.isPending(JVM_LATEINIT))
+        assertTrue(search.isPending(TYPE_SWITCH))
+        search.recordMatch(VARARG)
+        assertFalse(search.canStop)
+        search.recordMatch(TYPE_SWITCH)
+        assertEquals(requested, search.matches)
     }
 
     @Test

@@ -183,7 +183,7 @@ internal fun runJvmFilePhases(
 private object JvmFileLowerings : PerformByIrFilePhase<JvmBackendContext>(jvmFilePhases) {
     override fun lowerFile(phaseConfig: PhaseConfig, phaserState: PhaserState, context: JvmBackendContext, irFile: IrFile) {
         val collector = JvmLoweringTriggerCollector(context)
-        runJvmFilePhases(phaseConfig, { collector.collect(irFile, it) }) { phase ->
+        runJvmFilePhases(phaseConfig, { collector.collect(irFile, it, firstOnly = true) }) { phase ->
             phase.invoke(phaseConfig, phaserState, context, irFile)
         }
     }
