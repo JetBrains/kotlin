@@ -30,7 +30,7 @@ class JvmLoweringPrerequisitesTest : LoweringPrerequisitesTest() {
     @Test
     fun triggersFollowFilePhaseOrder() {
         assertEquals(88, filePhases.size)
-        assertEquals(8, JvmLoweringTrigger.entries.size)
+        assertEquals(9, JvmLoweringTrigger.entries.size)
         assertEquals(filePhases.map { it.loweringClass.simpleName }, filePhases.map { it.name })
         val gated = filePhases.take(JvmLoweringTrigger.entries.size)
         assertEquals(gated.map { it.loweringClass }, JvmLoweringTrigger.entries.map { it.loweringClass })
@@ -89,6 +89,36 @@ class JvmLoweringPrerequisitesTest : LoweringPrerequisitesTest() {
     fun disabledFilePhasesNeedNoCollection() {
         val disabled = PhaseSet.Enum(filePhases.map { it.name }.toSet())
         assertRun(emptyList(), PhaseConfig(disabled)) { error("No enabled file phases") }
+    }
+
+    @Test
+    fun collectsOnlyForRemainingEnabledPhases() {
+        val enabled = setOf(
+            "ConstEvaluationLowering", "TypeAliasAnnotationMethodsLowering", "JvmVersionOverloadsLowering",
+            "JvmOverloadsAnnotationLowering", "MarkEscapingPrivateInlineFunctions", "AnnotationLowering",
+        )
+        val disabled = PhaseSet.Enum(filePhases.map { it.name }.toSet() - enabled)
+        val requests = mutableListOf<Set<JvmLoweringTrigger>>()
+        runJvmFilePhases(PhaseConfig(disabled), collectTriggers = { remaining ->
+            requests += remaining.toSet()
+            remaining - setOf(TYPE_ALIAS_ANNOTATION_METHODS, MARK_ESCAPING_PRIVATE_INLINE_FUNCTIONS)
+        }) {}
+
+        assertEquals(
+            listOf(
+                setOf(
+                    CONST_EVALUATION, TYPE_ALIAS_ANNOTATION_METHODS, JVM_VERSION_OVERLOADS, JVM_OVERLOADS_ANNOTATION,
+                    MARK_ESCAPING_PRIVATE_INLINE_FUNCTIONS, ANNOTATION,
+                ),
+                setOf(
+                    TYPE_ALIAS_ANNOTATION_METHODS, JVM_VERSION_OVERLOADS, JVM_OVERLOADS_ANNOTATION,
+                    MARK_ESCAPING_PRIVATE_INLINE_FUNCTIONS, ANNOTATION,
+                ),
+                setOf(JVM_OVERLOADS_ANNOTATION, MARK_ESCAPING_PRIVATE_INLINE_FUNCTIONS, ANNOTATION),
+                setOf(MARK_ESCAPING_PRIVATE_INLINE_FUNCTIONS, ANNOTATION),
+            ),
+            requests
+        )
     }
 
     private fun assertRun(

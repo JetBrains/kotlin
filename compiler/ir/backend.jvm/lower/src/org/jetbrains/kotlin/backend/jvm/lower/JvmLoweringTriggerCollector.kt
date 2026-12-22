@@ -93,6 +93,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
         }
 
         override fun visitClass(declaration: IrClass) {
+            collect(ANNOTATION) { declaration.isAnnotationClass && declaration.declarations.any { it is IrConstructor } }
             declaration.checkClassMembers()
             super.visitClass(declaration)
         }
