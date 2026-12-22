@@ -13,6 +13,10 @@ import org.jetbrains.kotlin.backend.common.phaser.createFilePhases
 import org.jetbrains.kotlin.backend.common.phaser.createModulePhases
 import org.jetbrains.kotlin.backend.jvm.lower.*
 import org.jetbrains.kotlin.config.phaser.AnyNamedPhase
+import org.jetbrains.kotlin.config.phaser.PhaseConfig
+import org.jetbrains.kotlin.config.phaser.PhaserState
+import org.jetbrains.kotlin.config.runJvmLoweringUnconditionally
+import org.jetbrains.kotlin.ir.declarations.IrFile
 
 private val jvmModulePhases1 = createModulePhases(
     ::JvmUpgradeCallableReferences,
@@ -142,13 +146,41 @@ private val jvmFilePhases = createFilePhases(
     ::TypeSwitchLowering,
 )
 
+internal val triggerOrdinalToLoweringIndex = IntArray(JvmLoweringTrigger.entries.size).apply {
+    for (trigger in JvmLoweringTrigger.entries) {
+        this[trigger.ordinal] = jvmFilePhases.indexOfFirst { it.loweringClass == trigger.loweringClass }
+    }
+}
+
 private val jvmModulePhases2 = createModulePhases(
     ::GenerateMultifileFacades,
     ::ResolveInlineCalls,
     ::JvmIrValidationAfterLoweringPhase,
 )
 
-val jvmLoweringPhases = jvmModulePhases1 + PerformByIrFilePhase(jvmFilePhases) + jvmModulePhases2
+private object JvmFileLowerings : PerformByIrFilePhase<JvmBackendContext>(jvmFilePhases) {
+    override fun lowerFile(phaseConfig: PhaseConfig, phaserState: PhaserState, context: JvmBackendContext, irFile: IrFile) {
+        if (context.configuration.runJvmLoweringUnconditionally) {
+            return super.lowerFile(phaseConfig, phaserState, context, irFile)
+        }
+
+        val collector = JvmLoweringTriggerCollector()
+        val gatedPhaseCount = JvmLoweringTrigger.entries.size
+        var nextPhaseIndex = -1
+        for ([index, phase] in jvmFilePhases.withIndex()) {
+            if (index == gatedPhaseCount) break
+            if (nextPhaseIndex < 0) nextPhaseIndex = collector.collect(irFile, index) ?: break
+            if (index != nextPhaseIndex) continue
+            phase.invoke(phaseConfig, phaserState, context, irFile)
+            nextPhaseIndex = -1
+        }
+        for (index in gatedPhaseCount until jvmFilePhases.size) {
+            jvmFilePhases[index].invoke(phaseConfig, phaserState, context, irFile)
+        }
+    }
+}
+
+val jvmLoweringPhases = jvmModulePhases1 + JvmFileLowerings + jvmModulePhases2
 
 @TestOnly
 internal fun getJvmLoweringPhaseListsForTests(): List<List<AnyNamedPhase>> =
