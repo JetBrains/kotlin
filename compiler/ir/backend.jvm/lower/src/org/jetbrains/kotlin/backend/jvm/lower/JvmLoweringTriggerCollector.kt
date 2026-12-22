@@ -205,6 +205,12 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
 
         override fun visitConstructorCall(expression: IrConstructorCall) {
             collect(JVM_ANNOTATION_IMPLEMENTATION) { expression.type.classOrNull?.owner?.isAnnotationClass == true }
+            collect(ARRAY_CONSTRUCTOR) {
+                val constructor = expression.symbol.owner
+                val owner = constructor.constructedClass
+                constructor.parameters.size == 2 &&
+                        (owner.symbol == context.irBuiltIns.arrayClass || owner.symbol in context.irBuiltIns.primitiveArraysToPrimitiveTypes)
+            }
             super.visitConstructorCall(expression)
         }
 
