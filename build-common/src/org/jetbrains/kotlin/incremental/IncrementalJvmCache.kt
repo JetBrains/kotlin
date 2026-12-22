@@ -358,8 +358,8 @@ open class IncrementalJvmCache(
         return protoMap[JvmClassName.byInternalName(MODULE_MAPPING_FILE_NAME)]?.bytes
     }
 
-    override fun getCommonMetadata(fragmentName: String): Map<File, ByteArray> {
-        val metadata = commonMetadataMap[fragmentName] ?: return emptyMap()
+    override fun getCommonMetadata(fragmentName: String): Map<File, ByteArray>? {
+        val metadata = commonMetadataMap[fragmentName] ?: return null
         val dirtyCommonMetadataSources = dirtyCommonMetadataMap.getDirtySources()
 
         return if (dirtyCommonMetadataSources.isEmpty()) metadata else metadata.filterKeys { it !in dirtyCommonMetadataSources }
