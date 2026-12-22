@@ -5,10 +5,12 @@
 
 package org.jetbrains.kotlinx.serialization.runners
 
-import org.jetbrains.kotlin.js.test.runners.AbstractJsTest
+import org.jetbrains.kotlin.js.test.runners.AbstractJsTwoStageCodegenBoxTestBase
 import org.jetbrains.kotlin.test.TargetBackend
 import org.jetbrains.kotlin.test.builders.TestConfigurationBuilder
+import org.jetbrains.kotlin.test.builders.TwoStageTestConfigurationBuilder
 import org.jetbrains.kotlin.test.directives.FirDiagnosticsDirectives
+import org.jetbrains.kotlin.test.grouping.AllTestsIsolator
 import org.jetbrains.kotlin.test.runners.codegen.AbstractFirLightTreeBlackBoxCodegenTest
 import org.jetbrains.kotlin.test.runners.codegen.AbstractValhallaBlackBoxSmokeTest
 import org.jetbrains.kotlinx.serialization.configureForKotlinxSerialization
@@ -56,12 +58,16 @@ open class AbstractSerializationWithoutRuntimeFirLightTreeBoxTest : AbstractFirL
 
 open class AbstractSerializationJsBoxTest(
     testGroupOutputDirPrefix: String = "codegen/serializationBoxFir/"
-) : AbstractJsTest(
+) : AbstractJsTwoStageCodegenBoxTestBase(
     pathToTestDir = "plugins/kotlinx-serialization/testData/boxIr/",
     testGroupOutputDirPrefix = testGroupOutputDirPrefix,
 ) {
-    override fun configure(builder: TestConfigurationBuilder) {
+    override fun configure(builder: TwoStageTestConfigurationBuilder) {
         super.configure(builder)
-        builder.configureForKotlinxSerialization(target = TargetBackend.JS_IR)
+        builder.nonGroupingStage {
+            configureForKotlinxSerialization(target = TargetBackend.JS_IR)
+            // The default serial name of a class is its fully qualified name, which a batch changes.
+            useGroupingTestIsolators({ AllTestsIsolator(it, isolated = true) })
+        }
     }
 }

@@ -33,7 +33,7 @@ Installing the serialization plugin alone is not recommended, as it may not be b
 
 As in most Kotlin project modules, tests are generated based on test data.
 Tests are located in `test-gen` folder and can be run using the green arrow on the IDE gutter or with standard
-`./gradlew :kotlinx-serialization-compiler-plugin:test` task.
+`./gradlew :kotlinx-serialization-compiler-plugin:test` task. The JS box tests are run by the `jsBoxTest` task instead.
 To add a new test, add an appropriate file to `testData` folder and then re-generate tests with `./gradlew :kotlinx-serialization-compiler-plugin:generateTests`.
 
 ### Building maven plugin
