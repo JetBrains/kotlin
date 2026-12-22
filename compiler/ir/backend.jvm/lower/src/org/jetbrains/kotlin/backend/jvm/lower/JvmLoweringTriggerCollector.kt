@@ -16,6 +16,7 @@ import org.jetbrains.kotlin.backend.jvm.ir.isSimpleFunctionCompiledToJvmDefault
 import org.jetbrains.kotlin.backend.jvm.ir.isSyntheticSingleton
 import org.jetbrains.kotlin.backend.jvm.lower.JvmLoweringTrigger.*
 import org.jetbrains.kotlin.builtins.StandardNames
+import org.jetbrains.kotlin.builtins.functions.BuiltInFunctionArity
 import org.jetbrains.kotlin.codegen.AsmUtil
 import org.jetbrains.kotlin.config.AnalysisFlags
 import org.jetbrains.kotlin.config.JVMAssertionsMode
@@ -109,7 +110,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
                     isPending(JVM_DEFAULT_PARAMETER_INJECTOR)
             needsCalleeName = isPending(JVM_LATEINIT) || isPending(DIRECT_INVOKE) || isPending(JVM_BUILT_INS) ||
                     isPending(ASSERTION) || isPending(FLATTEN_STRING_CONCATENATION) || isPending(INTERFACE_OBJECT_CALLS) ||
-                    isPending(ENUM_EXTERNAL_ENTRIES)
+                    isPending(ENUM_EXTERNAL_ENTRIES) || isPending(FUNCTION_N_VARARG_BRIDGE)
             needsCallee = needsCalleeName || isPending(CONST_EVALUATION) || isPending(MARK_ESCAPING_PRIVATE_INLINE_FUNCTIONS) ||
                     isPending(POLYMORPHIC_SIGNATURE) || isPending(JVM_PROPERTIES) || isPending(INTERFACE_DEFAULT_CALLS) ||
                     isPending(TAIL_CALL_OPTIMIZATION) || isPending(ADD_CONTINUATION)
@@ -180,6 +181,9 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             collect(COLLECTION_STUB_METHOD) { !isInterface }
             collect(INTERFACE) { isJvmInterface }
             collect(JVM_INTERFACE_PRIVATE_FIELDS) { isJvmInterface && declarations.any { it is IrField && it.needsMoving() } }
+            collect(FUNCTION_N_VARARG_BRIDGE) {
+                superTypes.any { it is IrSimpleType && it.arguments.size > BuiltInFunctionArity.BIG_ARITY }
+            }
         }
 
         private fun IrField.needsMoving(): Boolean =
@@ -414,6 +418,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
 
         private fun collectNamedCalls(call: IrCall, callee: IrSimpleFunction, calleeName: Name) {
             if (calleeName == OperatorNameConventions.INVOKE) {
+                collect(FUNCTION_N_VARARG_BRIDGE) { call.arguments.size >= BuiltInFunctionArity.BIG_ARITY }
                 collect(DIRECT_INVOKE) { call.receiverIfPresent is IrRichFunctionReference && call.symbol.isFunctionalTypeInvoke }
             }
             collect(INTERFACE_OBJECT_CALLS) {
