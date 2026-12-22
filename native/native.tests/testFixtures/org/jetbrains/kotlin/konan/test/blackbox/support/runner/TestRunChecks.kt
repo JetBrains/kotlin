@@ -256,7 +256,12 @@ sealed interface TestRunCheck {
                     } else {
                         add("CHECK-BIGBINARY")
                     }
-                    if (settings.get<ExplicitBinaryOptions>().getOrNull<Boolean>(BinaryOptions.compressedRefs) == true) {
+                    val compressedRefs = settings.get<ExplicitBinaryOptions>()
+                        .getOrNull<Boolean>(BinaryOptions.compressedRefs)
+                        ?: settings.get<CompressedRefs>().enabled
+                        ?: false
+
+                    if (compressedRefs) {
                         add("CHECK-COMPRESSEDREFS")
                     } else {
                         add("CHECK-FULLREFS")

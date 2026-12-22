@@ -49,6 +49,7 @@ abstract class BasicCompilation<A : TestCompilationArtifact>(
     private val gcType: GCType,
     private val gcScheduler: GCScheduler,
     private val allocator: Allocator,
+    private val compressedRefs: CompressedRefs,
     private val platformLibs: PlatformLibs,
     private val binaryOptions: ExplicitBinaryOptions,
     protected val freeCompilerArgs: TestCompilerArgs,
@@ -97,6 +98,7 @@ abstract class BasicCompilation<A : TestCompilationArtifact>(
         gcScheduler.compilerFlag?.let { compilerFlag -> add(compilerFlag) }
         allocator.compilerFlag?.let { compilerFlag -> add(compilerFlag) }
         platformLibs.compilerFlag?.let { compilerFlag -> add(compilerFlag) }
+        compressedRefs.compilerFlag?.let { compilerFlag -> add(compilerFlag) }
 
         // We use dev distribution for tests as it provides a full set of testing utilities,
         // which might not be available in user distribution.
@@ -291,6 +293,7 @@ abstract class SourceBasedCompilation<A : TestCompilationArtifact>(
     gcType: GCType,
     gcScheduler: GCScheduler,
     allocator: Allocator,
+    compressedRefs: CompressedRefs,
     cacheMode: CacheMode,
     platformLibs: PlatformLibs,
     binaryOptions: ExplicitBinaryOptions,
@@ -317,6 +320,7 @@ abstract class SourceBasedCompilation<A : TestCompilationArtifact>(
     gcType = gcType,
     gcScheduler = gcScheduler,
     allocator = allocator,
+    compressedRefs = compressedRefs,
 ) {
     override fun applySpecificArgs(argsBuilder: ArgsBuilder): Unit = with(argsBuilder) {
         applyK2MPPArgs(this)
@@ -379,6 +383,7 @@ class LibraryCompilation(
     gcType = settings.get(),
     gcScheduler = settings.get(),
     allocator = settings.get(),
+    compressedRefs = settings.get(),
     cacheMode = settings.get(),
     platformLibs = settings.get(),
     binaryOptions = settings.get(),
@@ -430,6 +435,7 @@ class ObjCFrameworkCompilation(
     gcType = settings.get(),
     gcScheduler = settings.get(),
     allocator = settings.get(),
+    compressedRefs = settings.get(),
     cacheMode = settings.get(),
     platformLibs = settings.get(),
     binaryOptions = settings.get(),
@@ -476,6 +482,7 @@ class BinaryLibraryCompilation(
     gcType = settings.get(),
     gcScheduler = settings.get(),
     allocator = settings.get(),
+    compressedRefs = settings.get(),
     cacheMode = settings.get(),
     platformLibs = settings.get(),
     binaryOptions = settings.get(),
@@ -732,6 +739,7 @@ abstract class FinalBinaryCompilation<A : TestCompilationArtifact>(
     gcType = settings.get(),
     gcScheduler = settings.get(),
     allocator = settings.get(),
+    compressedRefs = settings.get(),
     cacheMode = cacheMode,
     platformLibs = settings.get(),
     binaryOptions = settings.get(),
@@ -861,6 +869,7 @@ class StaticCacheCompilation(
     gcType = settings.get(),
     gcScheduler = settings.get(),
     allocator = settings.get(),
+    compressedRefs = settings.get(),
 ) {
     sealed interface Options {
         object Regular : Options
