@@ -1084,14 +1084,13 @@ private fun FirEvaluatorResult.copy(originalExpression: FirExpression): FirEvalu
             val unwrappedLiteralResult = result as? FirLiteralExpression ?: return this
             unwrappedLiteralResult.copy(originalExpression).wrap()
         }
-        is NotConst -> NotConst(originalExpression.source)
+        is NotConst, is CompileTimeException -> NotConst(originalExpression.source)
         is ResolutionError -> ResolutionError(originalExpression.source)
         is EnumNotConst -> EnumNotConst(originalExpression.source)
         is NotKClassLiteral -> NotKClassLiteral(originalExpression.source)
         is NotConstValInConstExpression -> NotConstValInConstExpression(originalExpression.source)
         is KClassLiteralOfTypeParameterError -> KClassLiteralOfTypeParameterError(originalExpression.source)
         is ControlFlowNotSupportedError -> ControlFlowNotSupportedError(originalExpression.source)
-        is DivisionByZero, is RecursionInInitializer, is TrimMarginBlankPrefix -> this
     }
 }
 
