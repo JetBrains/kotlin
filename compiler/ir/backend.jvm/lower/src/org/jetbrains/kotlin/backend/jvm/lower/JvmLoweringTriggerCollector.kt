@@ -104,6 +104,9 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
                 declaration.visibility == DescriptorVisibilities.LOCAL || declaration.isAnonymousObject ||
                         declaration.kind == ClassKind.ENUM_ENTRY || declaration.parent !is IrClass && declaration.parent !is IrFile
             }
+            collect(FUNCTION_REFERENCE) {
+                declaration.isFun || declaration.symbol.isSuspendFunction() || declaration.symbol.isKSuspendFunction()
+            }
             collect(ANNOTATION) { declaration.isAnnotationClass && declaration.declarations.any { it is IrConstructor } }
             collect(JVM_ANNOTATION_IMPLEMENTATION) {
                 declaration.isAnnotationClass && declaration.constructors.singleOrNull()?.let { it.body == null } == true
@@ -252,6 +255,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
 
         override fun visitRichFunctionReference(expression: IrRichFunctionReference) {
             collect(JVM_INVENT_NAMES_FOR_LOCAL_CLASSES)
+            collect(FUNCTION_REFERENCE) { expression.origin != IrStatementOrigin.INLINE_LAMBDA }
             collect(PATCH_LAMBDA_OFFSETS) { expression.isLambdaButNotSamConversion() }
             super.visitRichFunctionReference(expression)
         }
@@ -274,6 +278,11 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
         override fun visitFunctionReference(expression: IrFunctionReference) {
             collect(JVM_INVENT_NAMES_FOR_LOCAL_CLASSES)
             super.visitFunctionReference(expression)
+        }
+
+        override fun visitTypeOperator(expression: IrTypeOperatorCall) {
+            collect(FUNCTION_REFERENCE) { expression.operator == IrTypeOperator.SAM_CONVERSION }
+            super.visitTypeOperator(expression)
         }
 
         override fun visitStringConcatenation(expression: IrStringConcatenation) {
