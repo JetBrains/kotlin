@@ -395,6 +395,9 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             collect(INTERFACE_SUPER_CALLS) { expression.superQualifierSymbol?.owner?.isInterface == true }
             collect(SYNTHETIC_ACCESSOR) { expression.superQualifierSymbol != null }
             collect(RANGE_CONTAINS) { expression.origin == IrStatementOrigin.IN || expression.origin == IrStatementOrigin.NOT_IN }
+            collect(RECORD_ENCLOSING_METHODS) {
+                IndyLambdaMetafactoryLowering.isLambdaMetafactoryIndy(context.symbols, expression)
+            }
             if (state.needsCallee) collectCallee(expression, expression.symbol.owner)
             super.visitCall(expression)
         }
@@ -537,6 +540,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
         override fun visitRichFunctionReference(expression: IrRichFunctionReference) {
             collect(JVM_INVENT_NAMES_FOR_LOCAL_CLASSES)
             collect(FUNCTION_REFERENCE) { expression.origin != IrStatementOrigin.INLINE_LAMBDA }
+            collect(RECORD_ENCLOSING_METHODS)
             collect(PATCH_LAMBDA_OFFSETS) { expression.isLambdaButNotSamConversion() }
             collect(SUSPEND_LAMBDA) { expression.invokeFunction.isSuspend && expression.origin.isLambda }
             collect(INDY_LAMBDA_METAFACTORY) { expression.indyCallData != null }
