@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.backend.jvm.lower
 
+import org.jetbrains.kotlin.backend.jvm.ir.getJvmNameFromAnnotation
 import org.jetbrains.kotlin.backend.jvm.lower.JvmLoweringTrigger.*
 import org.jetbrains.kotlin.builtins.StandardNames
 import org.jetbrains.kotlin.ir.IrElement
@@ -90,6 +91,7 @@ internal class JvmLoweringTriggerCollector {
         }
 
         private fun IrClass.checkClassMembers() {
+            collect(MAIN_METHOD_GENERATION) { isFileClass && functions.any { it.isMainCandidate() } }
             collect(JVM_OVERLOADS_ANNOTATION) {
                 declarations.any {
                     it is IrFunction && it.hasAnnotation(JVM_OVERLOADS_FQ_NAME) &&
@@ -97,6 +99,10 @@ internal class JvmLoweringTriggerCollector {
                 }
             }
         }
+
+        private fun IrSimpleFunction.isMainCandidate(): Boolean =
+            name.asString() == "main" && parameters.isEmpty() ||
+                    isSuspend && (getJvmNameFromAnnotation() ?: name.asString()) == "main"
 
         override fun visitFunction(declaration: IrFunction) {
             collect(JVM_VERSION_OVERLOADS) { declaration.parameters.any { it.hasAnnotation(StandardNames.FqNames.introducedAt) } }
