@@ -18,6 +18,7 @@ import org.jetbrains.kotlin.cli.jvm.config.JvmClasspathRoot
 import org.jetbrains.kotlin.cli.jvm.index.JavaRoot
 import org.jetbrains.kotlin.cli.jvm.index.SingleJavaFileRootsIndex
 import org.jetbrains.kotlin.cli.jvm.index.findVirtualFile
+import org.jetbrains.kotlin.compiler.plugin.tryApplyPluginConfigurationUpdates
 import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.config.perfManager
 import org.jetbrains.kotlin.config.usePsiClassFilesReading
@@ -30,7 +31,7 @@ import java.io.File
  * plugins which read the project area ask for [projectEnvironment].
  *
  * The project environment registers the compiler plugins and, unless their configuration updates are already applied (see
- * `tryApplyPluginConfigurationUpdates`), runs `CompilerConfigurationExtension.updateConfiguration`, which may change the content
+ * [applyPluginConfigurationUpdates]), runs `CompilerConfigurationExtension.updateConfiguration`, which may change the content
  * roots. A compilation whose plugins do so must request the project environment before the classpath: creating it after the
  * classpath fails if the content roots change, since the classpath is already built from them.
  *
@@ -98,6 +99,16 @@ class JvmCompilerEnvironmentFactory(
 
     val projectEnvironmentIfCreated: VfsBasedProjectEnvironment?
         get() = if (projectEnvironmentDelegate.isInitialized()) projectEnvironmentDelegate.value else null
+
+    /**
+     * Registers the compiler plugins and applies their configuration updates, through the project environment if a plugin needs
+     * the project. The plugin disposables are disposed with this factory.
+     */
+    fun applyPluginConfigurationUpdates() {
+        if (!configuration.tryApplyPluginConfigurationUpdates(open(disposable))) {
+            coreProjectEnvironment
+        }
+    }
 
     override fun close() {
         Disposer.dispose(disposable)

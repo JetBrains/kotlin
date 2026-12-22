@@ -80,7 +80,7 @@ class KotlinCoreProjectEnvironment(
     init {
         setIdeaIoUseFallback()
 
-        registerExtensionsFromPlugins(configuration)
+        registerExtensionsFromPlugins(configuration, disposable)
         configureProjectEnvironment(configuration)
     }
 
@@ -91,15 +91,15 @@ class KotlinCoreProjectEnvironment(
         registerProjectExtensionPoints(project.extensionArea)
     }
 
-    private fun registerExtensionsFromPlugins(configuration: CompilerConfiguration) {
+    private fun registerExtensionsFromPlugins(configuration: CompilerConfiguration, disposable: Disposable) {
         if (!extensionRegistered) {
             fun createErrorMessage(extension: Any): String {
                 return "The provided plugin ${extension.javaClass.name} is not compatible with this version of compiler"
             }
 
-            val extensionStorage = configuration.registerCompilerPluginExtensions() ?: return
+            val extensionStorage = configuration.registerCompilerPluginExtensions(disposable) ?: return
             configuration[TEST_ONLY_PROJECT_CONFIGURATION_CALLBACK]?.invoke(project)
-            extensionStorage.registerInProject(project) { createErrorMessage(it) }
+            extensionStorage.registerInProject(project, registerDisposables = false) { createErrorMessage(it) }
             extensionRegistered = true
         }
     }

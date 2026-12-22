@@ -32,7 +32,7 @@ object JvmScriptPipelinePhase : PipelinePhase<ConfigurationPipelineArtifact, Jvm
             val argumentsStub = K2JVMCompilerArguments().apply {
                 script = true
             }
-            configuration.registerCompilerPluginExtensions()
+            configuration.registerCompilerPluginExtensions(input.rootDisposable)
             val scriptingEvaluator = configuration.getCompilerExtensions(ScriptEvaluationExtension)
                 .find { it.isAccepted(argumentsStub) }
             if (scriptingEvaluator == null) {

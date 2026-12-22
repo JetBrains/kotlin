@@ -400,7 +400,7 @@ class ScriptTemplateTest {
             configuration.put(JVMConfigurationKeys.DISABLE_STANDARD_SCRIPT_DEFINITION, true)
 
             loadScriptingPlugin(configuration, rootDisposable)
-            configuration.tryApplyPluginConfigurationUpdates()
+            configuration.tryApplyPluginConfigurationUpdates(rootDisposable)
 
             return try {
                 val res = compileScript(

@@ -15,7 +15,6 @@ import org.jetbrains.kotlin.cli.common.scriptMode
 import org.jetbrains.kotlin.cli.pipeline.CheckCompilationErrors.CheckDiagnosticCollector
 import org.jetbrains.kotlin.cli.pipeline.jvm.JvmCompilerEnvironmentFactory
 import org.jetbrains.kotlin.compiler.plugin.getCompilerExtensions
-import org.jetbrains.kotlin.compiler.plugin.tryApplyPluginConfigurationUpdates
 import org.jetbrains.kotlin.cli.report
 import org.jetbrains.kotlin.cli.reportException
 import org.jetbrains.kotlin.cli.reportInfo
@@ -50,9 +49,7 @@ abstract class AbstractScriptEvaluationExtension : ScriptEvaluationExtension {
         JvmCompilerEnvironmentFactory(configuration).use { environmentFactory ->
             // the plugins discover the script definitions; the project environment updates the configuration if a plugin needs it,
             // so it must exist before anything is built from the configuration
-            if (!configuration.tryApplyPluginConfigurationUpdates()) {
-                environmentFactory.coreProjectEnvironment
-            }
+            environmentFactory.applyPluginConfigurationUpdates()
             eval(
                 configuration,
                 configuration.defaultExtensionForScripts,
