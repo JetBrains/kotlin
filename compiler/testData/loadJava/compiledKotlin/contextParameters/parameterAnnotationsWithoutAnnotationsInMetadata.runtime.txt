@@ -1,0 +1,26 @@
+package test
+
+context(kotlin.String) public var setterParameterOnlyProperty: kotlin.Int
+    context(kotlin.String) public fun `<get-setterParameterOnlyProperty>`(): kotlin.Int
+    context(kotlin.String) public fun `<set-setterParameterOnlyProperty>`(/*0*/ @test.Ann(s = "value") kotlin.Int): kotlin.Unit
+context(kotlin.String, kotlin.Long) public var @receiver:test.Ann(s = "receiver") kotlin.Int.allProperty: kotlin.Int
+    context(kotlin.String, kotlin.Long) public fun @receiver:test.Ann(s = "receiver") kotlin.Int.`<get-allProperty>`(): kotlin.Int
+    context(kotlin.String, kotlin.Long) public fun @receiver:test.Ann(s = "receiver") kotlin.Int.`<set-allProperty>`(/*0*/ @test.Ann(s = "value") kotlin.Int): kotlin.Unit
+context(kotlin.String) public val kotlin.Int.contextOnlyProperty: kotlin.Int
+    context(kotlin.String) public fun kotlin.Int.`<get-contextOnlyProperty>`(): kotlin.Int
+context(kotlin.String) public fun valueParametersOnly(/*0*/ @test.Ann(s = "x") kotlin.Int, /*1*/ @test.Ann(s = "y") kotlin.Int): kotlin.Unit
+context(kotlin.String, kotlin.Long) public fun @receiver:test.Ann(s = "receiver") kotlin.Int.all(/*0*/ @test.Ann(s = "x") kotlin.Int, /*1*/ @test.Ann(s = "y") kotlin.Int): kotlin.Unit
+context(kotlin.String) public fun kotlin.Int.contextOnly(): kotlin.Unit
+context(kotlin.String) public fun @receiver:test.Ann(s = "receiver") kotlin.Int.receiverOnly(): kotlin.Unit
+
+public final annotation class Ann : kotlin.Annotation {
+    /*primary*/ public constructor Ann(/*0*/ kotlin.String)
+    public final val s: kotlin.String
+        public final fun `<get-s>`(): kotlin.String
+}
+
+public final class C {
+    /*primary*/ public constructor C()
+    context(kotlin.String, kotlin.Long) public final fun @receiver:test.Ann(s = "receiver") kotlin.Int.all(/*0*/ @test.Ann(s = "x") kotlin.Int, /*1*/ @test.Ann(s = "y") kotlin.Int): kotlin.Unit
+    context(kotlin.String) public final fun kotlin.Int.contextOnly(): kotlin.Unit
+}

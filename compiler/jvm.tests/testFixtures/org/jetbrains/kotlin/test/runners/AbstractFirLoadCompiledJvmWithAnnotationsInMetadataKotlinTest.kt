@@ -38,7 +38,10 @@ open class AbstractFirLoadCompiledJvmWithAnnotationsInMetadataKotlinTest : Abstr
 private class ExtensionRegistrarConfigurator(testServices: TestServices) : EnvironmentConfigurator(testServices) {
     @ExperimentalCompilerApi
     override fun ExtensionStorage.registerCompilerExtensions(module: TestModule, configuration: CompilerConfiguration) {
-        IrGenerationExtension.registerExtension(RemoveAnnotationsExtension())
+        // Without annotations in metadata, they can only be loaded from the bytecode.
+        if (module.languageVersionSettings.supportsFeature(LanguageFeature.AnnotationsInMetadata)) {
+            IrGenerationExtension.registerExtension(RemoveAnnotationsExtension())
+        }
     }
 }
 
