@@ -73,7 +73,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
         }
 
         private fun updateCallChecks() {
-            needsArguments = isPending(PREPARE_CALLABLE_REFERENCES_FOR_INLINING)
+            needsArguments = isPending(PREPARE_CALLABLE_REFERENCES_FOR_INLINING) || isPending(VARARG)
             needsCallee = isPending(CONST_EVALUATION) || isPending(MARK_ESCAPING_PRIVATE_INLINE_FUNCTIONS) ||
                     isPending(POLYMORPHIC_SIGNATURE)
         }
@@ -144,6 +144,12 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
         private fun IrFunctionAccessExpression.checkArguments() {
             for (index in arguments.indices) {
                 when (arguments[index]) {
+                    null -> {
+                        collect(VARARG) {
+                            val parameter = symbol.owner.parameters.getOrNull(index)
+                            parameter?.varargElementType != null && !parameter.hasDefaultValue()
+                        }
+                    }
                     is IrRichFunctionReference, is IrRichPropertyReference -> collect(PREPARE_CALLABLE_REFERENCES_FOR_INLINING) {
                         val callee = symbol.owner
                         callee.resolveFakeOverrideOrSelf().isInlineFunctionCall(context) &&
@@ -189,6 +195,11 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             ) return false
             val owner = receiver.type.classOrNull?.owner ?: return false
             return owner.isClassWithFqName(JAVA_METHOD_HANDLE_FQ_NAME) || owner.isClassWithFqName(JAVA_VAR_HANDLE_FQ_NAME)
+        }
+
+        override fun visitVararg(expression: IrVararg) {
+            collect(VARARG)
+            super.visitVararg(expression)
         }
 
         private fun IrField.mayBeConstant(): Boolean =
