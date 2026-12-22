@@ -83,6 +83,11 @@ internal class JvmLoweringTriggerCollector {
             if (!search.canStop) element.acceptChildrenVoid(this)
         }
 
+        override fun visitFunction(declaration: IrFunction) {
+            collect(JVM_VERSION_OVERLOADS) { declaration.parameters.any { it.hasAnnotation(StandardNames.FqNames.introducedAt) } }
+            super.visitFunction(declaration)
+        }
+
         override fun visitTypeAlias(declaration: IrTypeAlias) {
             collect(TYPE_ALIAS_ANNOTATION_METHODS) { declaration.annotations.isNotEmpty() }
             super.visitTypeAlias(declaration)
