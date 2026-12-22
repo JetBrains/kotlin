@@ -5,7 +5,7 @@
 fun interface F { fun run() }
 fun foo(f: Int) {}
 
-fun s1() { if (false) <!OTHER_ERROR_WITH_REASON!>foo<!>(::<!OTHER_ERROR_WITH_REASON!>F<!>) }
+fun s1() { if (false) foo(::<!INAPPLICABLE_CANDIDATE!>F<!>) }
 
 fun main() { println("ok") }
 
