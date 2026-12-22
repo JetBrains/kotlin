@@ -103,7 +103,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
                     isPending(ENUM_EXTERNAL_ENTRIES) || isPending(FUNCTION_N_VARARG_BRIDGE)
             needsCallee = needsCalleeName || isPending(CONST_EVALUATION) || isPending(MARK_ESCAPING_PRIVATE_INLINE_FUNCTIONS) ||
                     isPending(POLYMORPHIC_SIGNATURE) || isPending(JVM_PROPERTIES) || isPending(INTERFACE_DEFAULT_CALLS) ||
-                    isPending(TAIL_CALL_OPTIMIZATION) || isPending(ADD_CONTINUATION)
+                    isPending(TAIL_CALL_OPTIMIZATION) || isPending(ADD_CONTINUATION) || isPending(JVM_STATIC_IN_COMPANION)
         }
     }
 
@@ -220,6 +220,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
                             it == null || it is ClassFakeOverrideReplacement.DefaultCompatibilityBridge
                         }
             }
+            collect(JVM_STATIC_IN_COMPANION) { declaration.isStaticInCompanion() }
             super.visitSimpleFunction(declaration)
         }
 
@@ -387,6 +388,9 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
                     !callee.isStatic && callee.hasInterfaceParent() &&
                             !callee.isSimpleFunctionCompiledToJvmDefault(context.config.jvmDefaultMode)
                 }
+            }
+            collect(JVM_STATIC_IN_COMPANION) {
+                callee.visibility == DescriptorVisibilities.PROTECTED && callee.isStaticInCompanion()
             }
         }
 
@@ -572,6 +576,11 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
 
         private fun IrFunctionSymbol.isInnerConstructor(): Boolean =
             this is IrConstructorSymbol && (owner.parent as? IrClass)?.isInner == true
+
+        private fun IrSimpleFunction.isStaticInCompanion(): Boolean =
+            (parent as? IrClass)?.isCompanion == true &&
+                    (hasAnnotation(JvmStandardClassIds.Annotations.JvmStatic) ||
+                            correspondingPropertySymbol?.owner?.hasAnnotation(JvmStandardClassIds.Annotations.JvmStatic) == true)
     }
 }
 
