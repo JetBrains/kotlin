@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.fir.deserialization
 
+import org.jetbrains.kotlin.fir.declarations.FirValueParameterKind
 import org.jetbrains.kotlin.fir.expressions.FirAnnotation
 import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.types.FirTypeRef
@@ -90,6 +91,7 @@ abstract class AnnotationDeserializer {
         typeTable: TypeTable,
         kind: CallableKind,
         parameterIndex: Int,
+        parameterKind: FirValueParameterKind,
     ): List<FirAnnotation>
 
     abstract fun loadEnumEntryAnnotations(

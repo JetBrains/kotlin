@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.fir.session
 
 import org.jetbrains.kotlin.descriptors.annotations.AnnotationUseSiteTarget
 import org.jetbrains.kotlin.fir.FirSession
+import org.jetbrains.kotlin.fir.declarations.FirValueParameterKind
 import org.jetbrains.kotlin.fir.deserialization.AnnotationDeserializerWithProtocol
 import org.jetbrains.kotlin.fir.deserialization.loadAnnotationsFromMetadataIfNotEmpty
 import org.jetbrains.kotlin.fir.expressions.FirAnnotation
@@ -75,6 +76,7 @@ class KlibBasedAnnotationDeserializer(private val session: FirSession) :
         typeTable: TypeTable,
         kind: CallableKind,
         parameterIndex: Int,
+        parameterKind: FirValueParameterKind,
     ): List<FirAnnotation> =
         loadAnnotationsFromMetadataIfNotEmpty(
             session,
@@ -88,7 +90,8 @@ class KlibBasedAnnotationDeserializer(private val session: FirSession) :
             nameResolver,
             typeTable,
             kind,
-            parameterIndex
+            parameterIndex,
+            parameterKind,
         )
 
     override fun loadEnumEntryAnnotations(

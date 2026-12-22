@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.fir.deserialization
 
 import org.jetbrains.kotlin.descriptors.annotations.AnnotationUseSiteTarget
 import org.jetbrains.kotlin.fir.FirSession
+import org.jetbrains.kotlin.fir.declarations.FirValueParameterKind
 import org.jetbrains.kotlin.fir.deserialization.AnnotationDeserializer.CallableKind
 import org.jetbrains.kotlin.fir.expressions.FirAnnotation
 import org.jetbrains.kotlin.fir.expressions.FirExpression
@@ -117,7 +118,8 @@ abstract class AnnotationDeserializerWithProtocol(
         nameResolver: NameResolver,
         typeTable: TypeTable,
         kind: CallableKind,
-        parameterIndex: Int
+        parameterIndex: Int,
+        parameterKind: FirValueParameterKind,
     ): List<FirAnnotation> {
         return valueParameterProto.loadAnnotationsFromProtocol(session, protocol.parameterAnnotation, nameResolver)
     }

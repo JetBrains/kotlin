@@ -1,28 +1,28 @@
-context(@R|test/Ann|(s = String(b)) a: R|kotlin/String|, @R|test/Ann|(s = String(receiver)) b: R|kotlin/Long|)
-public final fun @RECEIVER:R|test/Ann|(s = String(a)) R|kotlin/Int|.all(@R|test/Ann|(s = String(b)) x: R|kotlin/Int|, @R|test/Ann|(s = String(receiver)) y: R|kotlin/Int|): R|kotlin/Unit|
+context(@R|test/Ann|(s = String(a)) a: R|kotlin/String|, @R|test/Ann|(s = String(b)) b: R|kotlin/Long|)
+public final fun @RECEIVER:R|test/Ann|(s = String(receiver)) R|kotlin/Int|.all(@R|test/Ann|(s = String(x)) x: R|kotlin/Int|, @R|test/Ann|(s = String(y)) y: R|kotlin/Int|): R|kotlin/Unit|
 
-context(@R|test/Ann|(s = String(b)) a: R|kotlin/String|, @R|test/Ann|(s = String(receiver)) b: R|kotlin/Long|)
-public final var @RECEIVER:R|test/Ann|(s = String(a)) R|kotlin/Int|.allProperty: R|kotlin/Int|
+context(@R|test/Ann|(s = String(a)) a: R|kotlin/String|, @R|test/Ann|(s = String(b)) b: R|kotlin/Long|)
+public final var @RECEIVER:R|test/Ann|(s = String(receiver)) R|kotlin/Int|.allProperty: R|kotlin/Int|
     public get(): R|kotlin/Int|
-    public set(@R|test/Ann|(s = String(b)) value: R|kotlin/Int|): R|kotlin/Unit|
+    public set(@R|test/Ann|(s = String(value)) value: R|kotlin/Int|): R|kotlin/Unit|
 
-context(c: R|kotlin/String|)
-public final fun @RECEIVER:R|test/Ann|(s = String(c)) R|kotlin/Int|.contextOnly(): R|kotlin/Unit|
+context(@R|test/Ann|(s = String(c)) c: R|kotlin/String|)
+public final fun R|kotlin/Int|.contextOnly(): R|kotlin/Unit|
 
-context(c: R|kotlin/String|)
-public final val @RECEIVER:R|test/Ann|(s = String(c)) R|kotlin/Int|.contextOnlyProperty: R|kotlin/Int|
+context(@R|test/Ann|(s = String(c)) c: R|kotlin/String|)
+public final val R|kotlin/Int|.contextOnlyProperty: R|kotlin/Int|
     public get(): R|kotlin/Int|
 
 context(c: R|kotlin/String|)
-public final fun R|kotlin/Int|.receiverOnly(): R|kotlin/Unit|
+public final fun @RECEIVER:R|test/Ann|(s = String(receiver)) R|kotlin/Int|.receiverOnly(): R|kotlin/Unit|
 
 context(c: R|kotlin/String|)
 public final var setterParameterOnlyProperty: R|kotlin/Int|
     public get(): R|kotlin/Int|
-    public set(value: R|kotlin/Int|): R|kotlin/Unit|
+    public set(@R|test/Ann|(s = String(value)) value: R|kotlin/Int|): R|kotlin/Unit|
 
 context(c: R|kotlin/String|)
-public final fun valueParametersOnly(x: R|kotlin/Int|, @R|test/Ann|(s = String(x)) y: R|kotlin/Int|): R|kotlin/Unit|
+public final fun valueParametersOnly(@R|test/Ann|(s = String(x)) x: R|kotlin/Int|, @R|test/Ann|(s = String(y)) y: R|kotlin/Int|): R|kotlin/Unit|
 
 public final annotation class Ann : R|kotlin/Annotation| {
     public final val s: R|kotlin/String|
@@ -33,11 +33,11 @@ public final annotation class Ann : R|kotlin/Annotation| {
 }
 
 public final class C : R|kotlin/Any| {
-    context(c: R|kotlin/String|)
-    public final fun @RECEIVER:R|test/Ann|(s = String(c)) R|kotlin/Int|.contextOnly(): R|kotlin/Unit|
+    context(@R|test/Ann|(s = String(c)) c: R|kotlin/String|)
+    public final fun R|kotlin/Int|.contextOnly(): R|kotlin/Unit|
 
-    context(@R|test/Ann|(s = String(b)) a: R|kotlin/String|, @R|test/Ann|(s = String(receiver)) b: R|kotlin/Long|)
-    public final fun @RECEIVER:R|test/Ann|(s = String(a)) R|kotlin/Int|.all(@R|test/Ann|(s = String(b)) x: R|kotlin/Int|, @R|test/Ann|(s = String(receiver)) y: R|kotlin/Int|): R|kotlin/Unit|
+    context(@R|test/Ann|(s = String(a)) a: R|kotlin/String|, @R|test/Ann|(s = String(b)) b: R|kotlin/Long|)
+    public final fun @RECEIVER:R|test/Ann|(s = String(receiver)) R|kotlin/Int|.all(@R|test/Ann|(s = String(x)) x: R|kotlin/Int|, @R|test/Ann|(s = String(y)) y: R|kotlin/Int|): R|kotlin/Unit|
 
     public constructor(): R|test/C|
 
