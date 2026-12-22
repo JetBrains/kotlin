@@ -142,7 +142,7 @@ internal class DocumentableConverter(
                             val declarations = visitClasslikeChildren(external, fragmentName, members, members)
                             // Existing inherited members may already have type arguments substituted for the subclass.
                             members.forEach { entry -> embeddedElements.putIfAbsent(entry.key, entry.value) }
-                            embeddedElements.putElement(id, buildClassElement(external, ss, declarations, isCompanion = false))
+                            embeddedElements.putElement(id, buildClassElement(external, ss, declarations))
                         }
                         visit(external)
                     }
@@ -258,7 +258,6 @@ internal class DocumentableConverter(
         fragmentName: String,
         elements: MutableMap<KdElementId, KdElement>,
         embeddedElements: MutableMap<KdElementId, KdElement>,
-        isCompanion: Boolean = false,
     ): KdElementId? {
         val ownSourceSet = pickDeclaredSourceSetOrNull(c.sourceSets, fragmentName) ?: return null
 
@@ -270,7 +269,7 @@ internal class DocumentableConverter(
         val id = c.dri.toKdElementId()
         val childIds = visitClasslikeChildren(c, fragmentName, elements, embeddedElements)
 
-        val element = buildClassElement(c, ownSourceSet, childIds, isCompanion)
+        val element = buildClassElement(c, ownSourceSet, childIds)
 
         return elements.putElement(id, element)
     }
@@ -283,7 +282,6 @@ internal class DocumentableConverter(
         elements: MutableMap<KdElementId, KdElement>,
         embeddedElements: MutableMap<KdElementId, KdElement>,
     ): List<KdElementId> = buildList {
-        val companionDri = (node as? WithCompanion)?.companion?.dri
         val sourceSetName = pickDeclaredSourceSetOrDependent(node, fragmentName).sourceSetID.sourceSetName
 
         fun Documentable.isPresent(): Boolean = sourceSets.any { it.sourceSetID.sourceSetName == sourceSetName }
@@ -298,12 +296,7 @@ internal class DocumentableConverter(
         node.properties.filter { it.isPresent() }.forEach {
             visitProperty(it, fragmentName, elements, embeddedElements, node.dri)?.let(::add)
         }
-        node.classlikes.forEach {
-            visitClasslike(
-                it, fragmentName, elements, embeddedElements,
-                isCompanion = it.dri == companionDri,
-            )?.let(::add)
-        }
+        node.classlikes.forEach { visitClasslike(it, fragmentName, elements, embeddedElements)?.let(::add) }
         (node as? WithTypealiases)?.typealiases?.forEach { visitTypealias(it, fragmentName, elements)?.let(::add) }
     }
 

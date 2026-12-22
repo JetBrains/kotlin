@@ -73,10 +73,6 @@ internal sealed class JavaModifier(name: String) : Modifier(name) {
     object Empty : JavaModifier("")
 }
 
-internal interface WithCompanion {
-    val companion: DObject?
-}
-
 internal interface WithConstructors {
     val constructors: List<DFunction>
 }
@@ -158,7 +154,6 @@ internal data class DClass(
     override val classlikes: List<DClasslike>,
     override val sources: SourceSetDependent<DocumentableSource>,
     override val visibility: SourceSetDependent<KdVisibility>,
-    override val companion: DObject?,
     override val generics: List<DTypeParameter>,
     override val supertypes: SourceSetDependent<List<TypeConstructorWithKind>>,
     override val documentation: SourceSetDependent<DocumentationNode>,
@@ -168,7 +163,7 @@ internal data class DClass(
     override val isExpectActual: Boolean,
     override val extra: PropertyContainer<DClass> = PropertyContainer.empty(),
     override val typealiases: List<DTypeAlias> = emptyList(),
-) : DClasslike(), WithAbstraction, WithCompanion, WithConstructors, WithGenerics, WithSupertypes,
+) : DClasslike(), WithAbstraction, WithConstructors, WithGenerics, WithSupertypes,
     WithExtraProperties<DClass>, WithTypealiases {
 
     override val children: List<Documentable>
@@ -188,14 +183,13 @@ internal data class DEnum(
     override val properties: List<DProperty>,
     override val classlikes: List<DClasslike>,
     override val visibility: SourceSetDependent<KdVisibility>,
-    override val companion: DObject?,
     override val constructors: List<DFunction>,
     override val supertypes: SourceSetDependent<List<TypeConstructorWithKind>>,
     override val sourceSets: Set<DokkaSourceSet>,
     override val isExpectActual: Boolean,
     override val extra: PropertyContainer<DEnum> = PropertyContainer.empty(),
     override val typealiases: List<DTypeAlias> = emptyList(),
-) : DClasslike(), WithCompanion, WithConstructors, WithSupertypes, WithExtraProperties<DEnum>, WithTypealiases {
+) : DClasslike(), WithConstructors, WithSupertypes, WithExtraProperties<DEnum>, WithTypealiases {
     override val children: List<Documentable>
         get() = (entries + functions + properties + classlikes + constructors + typealiases)
 
@@ -254,7 +248,6 @@ internal data class DInterface(
     override val properties: List<DProperty>,
     override val classlikes: List<DClasslike>,
     override val visibility: SourceSetDependent<KdVisibility>,
-    override val companion: DObject?,
     override val generics: List<DTypeParameter>,
     override val supertypes: SourceSetDependent<List<TypeConstructorWithKind>>,
     override val modifier: SourceSetDependent<Modifier>,
@@ -262,7 +255,7 @@ internal data class DInterface(
     override val isExpectActual: Boolean,
     override val extra: PropertyContainer<DInterface> = PropertyContainer.empty(),
     override val typealiases: List<DTypeAlias> = emptyList(),
-) : DClasslike(), WithAbstraction, WithCompanion, WithGenerics, WithSupertypes, WithExtraProperties<DInterface>,
+) : DClasslike(), WithAbstraction, WithGenerics, WithSupertypes, WithExtraProperties<DInterface>,
     WithTypealiases {
     override val children: List<Documentable>
         get() = (functions + properties + classlikes + typealiases)
@@ -302,13 +295,12 @@ internal data class DAnnotation(
     override val properties: List<DProperty>,
     override val classlikes: List<DClasslike>,
     override val visibility: SourceSetDependent<KdVisibility>,
-    override val companion: DObject?,
     override val constructors: List<DFunction>,
     override val generics: List<DTypeParameter>,
     override val sourceSets: Set<DokkaSourceSet>,
     override val isExpectActual: Boolean,
     override val extra: PropertyContainer<DAnnotation> = PropertyContainer.empty()
-) : DClasslike(), WithCompanion, WithConstructors, WithExtraProperties<DAnnotation>, WithGenerics {
+) : DClasslike(), WithConstructors, WithExtraProperties<DAnnotation>, WithGenerics {
     override val children: List<Documentable>
         get() = (functions + properties + classlikes + constructors)
 

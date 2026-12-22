@@ -6,7 +6,6 @@ package transformers
 
 import org.jetbrains.dokka.base.testApi.testRunner.BaseAbstractTest
 import org.jetbrains.dokka.model.DEnum
-import org.jetbrains.dokka.model.WithCompanion
 import org.jetbrains.dokka.model.WithTypealiases
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -156,8 +155,9 @@ class SuppressTagFilterTest : BaseAbstractTest() {
             """.trimIndent(), configuration
         ) {
             preMergeDocumentablesTransformationStage = { modules ->
-                assertNull((modules.flatMap { it.packages }.flatMap { it.classlikes }
-                    .firstOrNull { it.name == "Suppressed" } as? WithCompanion)?.companion)
+                val suppressed = modules.flatMap { it.packages }.flatMap { it.classlikes }
+                    .single { it.name == "Suppressed" }
+                assertEquals(emptyList(), suppressed.classlikes)
             }
         }
     }

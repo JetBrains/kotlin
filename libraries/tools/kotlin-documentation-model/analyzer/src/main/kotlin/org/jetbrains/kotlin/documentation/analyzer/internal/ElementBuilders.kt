@@ -272,7 +272,6 @@ internal fun buildClassElement(
     node: DClasslike,
     sourceSet: DokkaConfiguration.DokkaSourceSet,
     declarations: List<KdElementId>,
-    isCompanion: Boolean,
 ): KdClass {
     val mods = node.extra.extraModifiersIn(sourceSet)
     val (content, tags) = node.kdDocumentationIn(sourceSet)
@@ -292,7 +291,7 @@ internal fun buildClassElement(
     return KdClass(
         name = node.name.orEmpty(),
         classKind = classKind,
-        isCompanion = isCompanion,
+        isCompanion = ExtraModifiers.KotlinOnlyModifiers.Companion in mods,
         isData = ExtraModifiers.KotlinOnlyModifiers.Data in mods,
         isValue = ExtraModifiers.KotlinOnlyModifiers.Value in mods,
         isFun = ExtraModifiers.KotlinOnlyModifiers.Fun in mods,

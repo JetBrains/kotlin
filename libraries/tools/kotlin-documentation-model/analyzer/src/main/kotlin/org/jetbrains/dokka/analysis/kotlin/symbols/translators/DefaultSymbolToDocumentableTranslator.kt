@@ -283,14 +283,9 @@ internal class DokkaSymbolVisitor(
         val isActual = namedClassSymbol.isActual
         val documentation = getDocumentation(namedClassSymbol)?.toSourceSetDependent() ?: emptyMap()
 
-        val (constructors, functions, properties, classlikesWithoutCompanion, typeAliases) = getDokkaScopeFrom(
+        val (constructors, functions, properties, classlikes, typeAliases) = getDokkaScopeFrom(
             namedClassSymbol, dri, isJavaContext = isJavaContext
         )
-
-        val companionObject = namedClassSymbol.companionObject
-            ?.takeIf { it.isNotFiltered(filters, namedClassSymbol) }
-            ?.let { visitClassSymbol(it, dri) } as? DObject
-        val classlikes = if (companionObject == null) classlikesWithoutCompanion else classlikesWithoutCompanion + companionObject
 
         val generics = namedClassSymbol.typeParameters.mapIndexed { index, symbol ->
             visitVariantTypeParameter(
@@ -351,7 +346,6 @@ internal class DokkaSymbolVisitor(
                 generics = generics,
                 documentation = documentation,
                 modifier = namedClassSymbol.getDokkaModality().toSourceSetDependent(),
-                companion = companionObject,
                 sourceSets = setOf(sourceSet),
                 isExpectActual = (isExpect || isActual),
                 extra = PropertyContainer.withAll(
@@ -376,7 +370,6 @@ internal class DokkaSymbolVisitor(
                 supertypes = supertypes,
                 generics = generics,
                 documentation = documentation,
-                companion = companionObject,
                 modifier = namedClassSymbol.getDokkaModality().toSourceSetDependent(),
                 sourceSets = setOf(sourceSet),
                 isExpectActual = (isExpect || isActual),
@@ -399,7 +392,6 @@ internal class DokkaSymbolVisitor(
                 expectPresentInSet = sourceSet.takeIf { isExpect },
                 sourceSets = setOf(sourceSet),
                 isExpectActual = (isExpect || isActual),
-                companion = companionObject,
                 visibility = namedClassSymbol.kdVisibility().toSourceSetDependent(),
                 generics = generics,
                 constructors = constructors,
@@ -469,12 +461,6 @@ internal class DokkaSymbolVisitor(
                     visibility = namedClassSymbol.kdVisibility().toSourceSetDependent(),
                     supertypes = supertypes,
                     documentation = documentation,
-                    companion = namedClassSymbol.companionObject?.let {
-                        visitClassSymbol(
-                            it,
-                            dri
-                        )
-                    } as? DObject,
                     sourceSets = setOf(sourceSet),
                     isExpectActual = (isExpect || isActual),
                     extra = PropertyContainer.withAll(
@@ -493,7 +479,7 @@ internal class DokkaSymbolVisitor(
         val constructors: List<DFunction>,
         val functions: List<DFunction>,
         val properties: List<DProperty>,
-        val classlikesWithoutCompanion: List<DClasslike>,
+        val classlikes: List<DClasslike>,
         val typeAliases: List<DTypeAlias>,
     )
 
@@ -502,7 +488,7 @@ internal class DokkaSymbolVisitor(
      * - primary and secondary constructors
      * - member functions, including inherited ones
      * - member properties, including inherited ones and synthetic java properties
-     * - classlikes (classes and objects **except a companion**) that are explicitly declared in [namedClassOrObjectSymbol]
+     * - classlikes (classes and objects, including a companion) that are explicitly declared in [namedClassOrObjectSymbol]
      *   only if [includeStaticScope] is enabled
      *
      * @param includeStaticScope a flag to add static members, e.g. `valueOf`, `values` and `entries` members for Enum.
@@ -566,20 +552,14 @@ internal class DokkaSymbolVisitor(
         val typealiases = classifiers.filterIsInstance<KaTypeAliasSymbol>()
             .map { visitTypeAliasSymbol(it, dri) }
 
-        fun List<KaNamedClassSymbol>.filterOutCompanion() =
-            filterNot {
-                it.classKind == KaClassKind.COMPANION_OBJECT
-            }
-
         val classlikes = classifiers.filterIsInstance<KaNamedClassSymbol>()
-            .filterOutCompanion()
             .map { visitClassSymbol(it, dri) }
 
         return DokkaScope(
             constructors = constructors,
             functions = functions,
             properties = properties,
-            classlikesWithoutCompanion = classlikes,
+            classlikes = classlikes,
             typeAliases = typealiases,
         )
     }
@@ -1329,5 +1309,6 @@ internal class DokkaSymbolVisitor(
         ExtraModifiers.KotlinOnlyModifiers.Inner.takeIf { isInner },
         ExtraModifiers.KotlinOnlyModifiers.Data.takeIf { isData },
         ExtraModifiers.KotlinOnlyModifiers.Fun.takeIf { isFun },
+        ExtraModifiers.KotlinOnlyModifiers.Companion.takeIf { classKind == KaClassKind.COMPANION_OBJECT },
     ).toSet().takeUnless { it.isEmpty() }
 }

@@ -24,6 +24,7 @@ internal sealed class ExtraModifiers(val name: String) {
         object TailRec : KotlinOnlyModifiers("tailrec")
         object VarArg : KotlinOnlyModifiers("vararg")
         object Fun : KotlinOnlyModifiers("fun")
+        object Companion : KotlinOnlyModifiers("companion")
     }
 
     sealed class JavaOnlyModifiers(name: String) : ExtraModifiers(name) {
@@ -62,6 +63,7 @@ internal sealed class ExtraModifiers(val name: String) {
             "volatile" -> JavaOnlyModifiers.Volatile
             "transitive" -> JavaOnlyModifiers.Transitive
             "fun" -> KotlinOnlyModifiers.Fun
+            "companion" -> KotlinOnlyModifiers.Companion
             else -> throw IllegalArgumentException("There is no Extra Modifier for given name $str")
         }
     }
