@@ -1,0 +1,62 @@
+fragment main
+constructor() [example/Test/Test/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "Inline properties snippet:\n"
+  },
+  {
+    "kind": "sample",
+    "language": "properties",
+    "text": "# inline properties\napp.name=MyApp\napp.version=1.0.0"
+  },
+  {
+    "kind": "html",
+    "content": "\n\n External snippet from snippet-files:\n"
+  },
+  {
+    "kind": "sample",
+    "language": "properties",
+    "text": ""
+  },
+  {
+    "kind": "html",
+    "content": "\n\n External snippet from sample roots:\n"
+  },
+  {
+    "kind": "sample",
+    "language": "properties",
+    "text": ""
+  }
+]
+
+class Test [example/Test///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "Inline properties snippet:\n"
+  },
+  {
+    "kind": "sample",
+    "language": "properties",
+    "text": "# inline properties\napp.name=MyApp\napp.version=1.0.0"
+  },
+  {
+    "kind": "html",
+    "content": "\n\n External snippet from snippet-files:\n"
+  },
+  {
+    "kind": "sample",
+    "language": "properties",
+    "text": ""
+  },
+  {
+    "kind": "html",
+    "content": "\n\n External snippet from sample roots:\n"
+  },
+  {
+    "kind": "sample",
+    "language": "properties",
+    "text": ""
+  }
+]

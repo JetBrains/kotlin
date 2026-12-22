@@ -1,0 +1,62 @@
+fragment main
+constructor() [example/Test/Test/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "Inline Kotlin snippet:\n"
+  },
+  {
+    "kind": "sample",
+    "language": "kotlin",
+    "text": "fun greet(name: String) {\n    println(\"Hello, $name!\")\n}"
+  },
+  {
+    "kind": "html",
+    "content": "\n\n External snippet from snippet-files:\n"
+  },
+  {
+    "kind": "sample",
+    "language": "kotlin",
+    "text": ""
+  },
+  {
+    "kind": "html",
+    "content": "\n\n External snippet from sample roots:\n"
+  },
+  {
+    "kind": "sample",
+    "language": "kotlin",
+    "text": ""
+  }
+]
+
+class Test [example/Test///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "Inline Kotlin snippet:\n"
+  },
+  {
+    "kind": "sample",
+    "language": "kotlin",
+    "text": "fun greet(name: String) {\n    println(\"Hello, $name!\")\n}"
+  },
+  {
+    "kind": "html",
+    "content": "\n\n External snippet from snippet-files:\n"
+  },
+  {
+    "kind": "sample",
+    "language": "kotlin",
+    "text": ""
+  },
+  {
+    "kind": "html",
+    "content": "\n\n External snippet from sample roots:\n"
+  },
+  {
+    "kind": "sample",
+    "language": "kotlin",
+    "text": ""
+  }
+]

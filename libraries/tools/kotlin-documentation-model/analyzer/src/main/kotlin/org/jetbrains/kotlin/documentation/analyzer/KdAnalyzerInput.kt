@@ -32,7 +32,8 @@ public class KdAnalyzerSourceSet(
     public val includes: Set<Path> = emptySet(),
     /**
      * Directories (or files) with sample sources,
-     * e.g. Javadoc snippet files referenced from `{@snippet file=... }` / `{@snippet class=... }`
+     * e.g. Kotlin samples referenced from the KDoc `@sample` tag
+     * and Javadoc snippet files referenced from `{@snippet file=... }` / `{@snippet class=... }`
      * (the `--snippet-path` of the `javadoc` tool).
      */
     public val sampleRoots: Set<Path> = emptySet(),

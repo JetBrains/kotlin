@@ -1,3 +1,4 @@
+// TODO KT-92988: external snippet text is empty
 // MODULE: main
 // FILE: sample/Test.java
 package sample;
