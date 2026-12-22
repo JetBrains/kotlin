@@ -25,24 +25,24 @@ class GenericDelegate<T>(val value: T) {
 }
 val <T> Generic<T>.provideDelegate: (Any?, Any?) -> GenericDelegate<T> get() = { _, _ -> GenericDelegate(value) }
 
-val topLevel by MemberProperty()
+val topLevel by <!NOT_FUNCTION_AS_OPERATOR!>MemberProperty()<!>
 
 class Member {
-    val member by MemberProperty()
+    val member by <!NOT_FUNCTION_AS_OPERATOR!>MemberProperty()<!>
 }
 
 fun local() {
-    val a by MemberProperty()
-    val b: Int by MemberProperty()
-    val c by ExtensionProperty()
-    val d by PropertyWithExtensionInvoke()
-    val e by Generic("")
+    val a by <!NOT_FUNCTION_AS_OPERATOR!>MemberProperty()<!>
+    val b: Int by <!NOT_FUNCTION_AS_OPERATOR!>MemberProperty()<!>
+    val c by <!NOT_FUNCTION_AS_OPERATOR!>ExtensionProperty()<!>
+    val d by <!NOT_FUNCTION_AS_OPERATOR!>PropertyWithExtensionInvoke()<!>
+    val e by <!NOT_FUNCTION_AS_OPERATOR!>Generic("")<!>
     e.length
 }
 
 fun extensionFunctionType() {
     val provideDelegate: String.(Any?, Any?) -> C = { _, _ -> C() }
-    val a by ""
+    val a by <!NOT_FUNCTION_AS_OPERATOR!>""<!>
 }
 
 /* GENERATED_FIR_TAGS: classDeclaration, funWithExtensionReceiver, functionDeclaration, functionalType, getter,

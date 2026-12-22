@@ -532,17 +532,20 @@ open class FirDeclarationsResolveTransformer(
     }
 
     private fun getResolvedProvideDelegateIfSuccessful(
-        provideDelegateCall: FirFunctionCall,
+        rawProvideDelegateCall: FirFunctionCall,
         resolvedDelegateExpression: FirExpression,
     ): FirFunctionCall? {
-        provideDelegateCall.replaceExplicitReceiver(resolvedDelegateExpression)
+        rawProvideDelegateCall.replaceExplicitReceiver(resolvedDelegateExpression)
 
         // Resolve call for provideDelegate, without completion
         // TODO: this generates some nodes in the control flow graph which we don't want if we
         //  end up not selecting this option, KT-59684
-        transformer.expressionsTransformer?.transformFunctionCallInternal(
-            provideDelegateCall, ResolutionMode.ReceiverResolution, FirExpressionsResolveTransformer.CallResolutionMode.PROVIDE_DELEGATE,
-        )
+        // The result is a new call if `provideDelegate` is a property with `invoke`.
+        // It can be smart-cast because of a contract.
+        val resolvedExpression = transformer.expressionsTransformer?.transformFunctionCallInternal(
+            rawProvideDelegateCall, ResolutionMode.ReceiverResolution, FirExpressionsResolveTransformer.CallResolutionMode.PROVIDE_DELEGATE,
+        ) as FirExpression
+        val provideDelegateCall = resolvedExpression.unwrapSmartcastExpression() as FirFunctionCall
 
         // If we got successful candidate for provideDelegate, let's select it
         val provideDelegateCandidate = provideDelegateCall.candidate()
