@@ -295,7 +295,7 @@ private fun TestDataModule.isSampleFile(relativePath: String): Boolean =
 private fun TestServices.materializeModuleSampleRoots(module: TestDataModule): Set<Path> {
     if (module.sampleRoots.isEmpty()) return emptySet()
     val baseDir = temporaryDirectoryManager.getOrCreateTempDirectory("samples-${module.name}")
-    for ((relativePath, content) in module.files) {
+    for ([relativePath, content] in module.files) {
         if (!module.isSampleFile(relativePath)) continue
         baseDir.resolve(relativePath).apply { parentFile.mkdirs() }.writeText(content)
     }

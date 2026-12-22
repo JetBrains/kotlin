@@ -1,0 +1,16 @@
+fragment main
+constructor() [example/Visible/Visible/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "Visible class"
+  }
+]
+
+class Visible [example/Visible///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "Visible class"
+  }
+]

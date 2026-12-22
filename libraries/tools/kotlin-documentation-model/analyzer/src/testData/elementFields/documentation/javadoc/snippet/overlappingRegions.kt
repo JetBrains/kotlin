@@ -1,4 +1,4 @@
-// TODO KT-92988: `@replace` is not applied
+// TODO KT-92988: `@replace` is not applied; external snippet text is empty
 // MODULE: main
 // FILE: sample/Test.java
 package sample;

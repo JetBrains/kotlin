@@ -1,7 +1,15 @@
-/*
- * Copyright 2014-2025 JetBrains s.r.o. Use of this source code is governed by the Apache 2.0 license.
- */
+// TODO KT-92988: external snippet text is empty
+// MODULE: main
+// SAMPLE_ROOTS: snippets
+// FILE: example/Test.java
+package example;
 
+/**
+ * {@snippet file="ExternalSnippets.java" region="configSetup"}
+ */
+public class Test {}
+
+// FILE: snippets/ExternalSnippets.java
 public class ExternalSnippets {
     public static void snippetFunction() {
 
