@@ -9,10 +9,10 @@ import org.jetbrains.kotlin.backend.common.ir.evaluation.asConstantOperand
 import org.jetbrains.kotlin.backend.common.ir.evaluation.isCompileTimeBuiltinCall
 import org.jetbrains.kotlin.backend.common.ir.evaluation.isEnumName
 import org.jetbrains.kotlin.backend.common.ir.evaluation.isInterpretableKCallableNameCall
-import org.jetbrains.kotlin.backend.jvm.JvmBackendContext
+import org.jetbrains.kotlin.backend.jvm.*
 import org.jetbrains.kotlin.backend.jvm.ir.getJvmNameFromAnnotation
+import org.jetbrains.kotlin.backend.jvm.ir.isInlineFunctionCall
 import org.jetbrains.kotlin.backend.jvm.lower.JvmLoweringTrigger.*
-import org.jetbrains.kotlin.backend.jvm.triggerOrdinalToLoweringIndex
 import org.jetbrains.kotlin.builtins.StandardNames
 import org.jetbrains.kotlin.ir.IrBuiltIns
 import org.jetbrains.kotlin.ir.IrElement
@@ -49,6 +49,18 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             pending.fill(false, index, firstMatchIndex ?: pending.size)
             firstMatchIndex = index
             canStop = index == firstRequestedIndex
+            updateCallChecks()
+        }
+
+        var needsArguments = false
+            private set
+
+        init {
+            updateCallChecks()
+        }
+
+        private fun updateCallChecks() {
+            needsArguments = isPending(PREPARE_CALLABLE_REFERENCES_FOR_INLINING)
         }
     }
 
@@ -92,9 +104,33 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             super.visitFunction(declaration)
         }
 
+        override fun visitValueParameter(declaration: IrValueParameter) {
+            collect(PREPARE_CALLABLE_REFERENCES_FOR_INLINING) {
+                declaration.defaultValue?.expression is IrRichFunctionReference && declaration.isInlineSuspendParameter()
+            }
+            super.visitValueParameter(declaration)
+        }
+
         override fun visitTypeAlias(declaration: IrTypeAlias) {
             collect(TYPE_ALIAS_ANNOTATION_METHODS) { declaration.annotations.isNotEmpty() }
             super.visitTypeAlias(declaration)
+        }
+
+        override fun visitFunctionAccess(expression: IrFunctionAccessExpression) {
+            if (state.needsArguments) expression.checkArguments()
+            super.visitFunctionAccess(expression)
+        }
+
+        private fun IrFunctionAccessExpression.checkArguments() {
+            for (index in arguments.indices) {
+                when (arguments[index]) {
+                    is IrRichFunctionReference, is IrRichPropertyReference -> collect(PREPARE_CALLABLE_REFERENCES_FOR_INLINING) {
+                        val callee = symbol.owner
+                        callee.resolveFakeOverrideOrSelf().isInlineFunctionCall(context) &&
+                                callee.parameters.getOrNull(index)?.isInlineParameter() == true
+                    }
+                }
+            }
         }
 
         override fun visitCall(expression: IrCall) {
