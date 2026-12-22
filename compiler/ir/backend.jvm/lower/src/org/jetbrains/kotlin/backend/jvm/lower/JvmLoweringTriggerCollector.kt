@@ -13,6 +13,7 @@ import org.jetbrains.kotlin.backend.common.ir.isArrayOfOrArrayDotOf
 import org.jetbrains.kotlin.backend.jvm.*
 import org.jetbrains.kotlin.backend.jvm.ir.getJvmNameFromAnnotation
 import org.jetbrains.kotlin.backend.jvm.ir.isInlineFunctionCall
+import org.jetbrains.kotlin.backend.jvm.ir.isSyntheticSingleton
 import org.jetbrains.kotlin.backend.jvm.lower.JvmLoweringTrigger.*
 import org.jetbrains.kotlin.builtins.StandardNames
 import org.jetbrains.kotlin.config.AnalysisFlags
@@ -123,6 +124,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
                         declaration.visibility == DescriptorVisibilities.LOCAL && !declaration.isInner)
             }
             collect(JVM_LOCAL_DECLARATIONS) { !declaration.isInner && declaration.visibility == DescriptorVisibilities.LOCAL }
+            collect(STATIC_CALLABLE_REFERENCE) { declaration.isSyntheticSingleton }
             collect(JVM_INLINE_CLASS) {
                 declaration.isInlineClass || declaration.hasAnnotation(JvmStandardClassIds.JVM_EXPOSE_BOXED_ANNOTATION_FQ_NAME)
             }
@@ -261,6 +263,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
 
         override fun visitConstructorCall(expression: IrConstructorCall) {
             collect(JVM_ANNOTATION_IMPLEMENTATION) { expression.type.classOrNull?.owner?.isAnnotationClass == true }
+            collect(STATIC_CALLABLE_REFERENCE) { expression.symbol.owner.constructedClass.isSyntheticSingleton }
             collect(ARRAY_CONSTRUCTOR) {
                 val constructor = expression.symbol.owner
                 val owner = constructor.constructedClass
