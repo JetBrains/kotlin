@@ -9,7 +9,7 @@ import org.jetbrains.kotlin.backend.common.FileLoweringPass
 import org.jetbrains.kotlin.backend.common.lower.*
 import org.jetbrains.kotlin.backend.common.lower.loops.ForLoopsLowering
 
-/** One entry per gated JVM file lowering, in phase order. */
+/** One entry per JVM file lowering, in phase order. */
 internal enum class JvmLoweringTrigger(val loweringClass: Class<out FileLoweringPass>) {
     CONST_EVALUATION(ConstEvaluationLowering::class.java),
     TYPE_ALIAS_ANNOTATION_METHODS(TypeAliasAnnotationMethodsLowering::class.java),

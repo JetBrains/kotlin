@@ -153,9 +153,7 @@ private val jvmModulePhases2 = createModulePhases(
     ::JvmIrValidationAfterLoweringPhase,
 )
 
-// Only the prefix with registered triggers needs a scan. The remaining phases run unconditionally.
-private val filePhasesWithoutTriggers = jvmFilePhases.drop(JvmLoweringTrigger.entries.size)
-private val filePhasesWithTriggers = jvmFilePhases.take(JvmLoweringTrigger.entries.size).map { phase ->
+private val filePhasesWithTriggers = jvmFilePhases.map { phase ->
     phase to JvmLoweringTrigger.entries.single { it.loweringClass == phase.loweringClass }
 }
 
@@ -179,9 +177,6 @@ internal fun runJvmFilePhases(
         runPhase(phase)
         // Any lowering can change the IR. Defer the next scan until a phase needs it.
         triggers = null
-    }
-    for (phase in filePhasesWithoutTriggers) {
-        if (phaseConfig.isEnabled(phase)) runPhase(phase)
     }
 }
 

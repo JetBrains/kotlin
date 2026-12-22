@@ -31,10 +31,8 @@ class JvmLoweringPrerequisitesTest : LoweringPrerequisitesTest() {
     @Test
     fun triggersFollowFilePhaseOrder() {
         assertEquals(88, filePhases.size)
-        assertEquals(88, JvmLoweringTrigger.entries.size)
         assertEquals(filePhases.map { it.loweringClass.simpleName }, filePhases.map { it.name })
-        val gated = filePhases.take(JvmLoweringTrigger.entries.size)
-        assertEquals(gated.map { it.loweringClass }, JvmLoweringTrigger.entries.map { it.loweringClass })
+        assertEquals(filePhases.map { it.loweringClass }, JvmLoweringTrigger.entries.map { it.loweringClass })
 
         for (trigger in JvmLoweringTrigger.entries) {
             assertRun(listOf(trigger.loweringClass.simpleName)) { setOf(trigger) }
@@ -42,18 +40,12 @@ class JvmLoweringPrerequisitesTest : LoweringPrerequisitesTest() {
     }
 
     @Test
-    fun ungatedPhasesNeedNoCollection() {
-        val disabled = PhaseSet.Enum(JvmLoweringTrigger.entries.map { it.loweringClass.simpleName }.toSet())
-        assertRun(emptyList(), PhaseConfig(disabled)) { error("No enabled triggers") }
-    }
-
-    @Test
     fun firstMatchFollowsPhaseOrderAcrossDisabledPhases() {
-        val requested = setOf(REMAP_OBJECT_FIELD_ACCESSES, JVM_PROPERTIES, VARARG, POLYMORPHIC_SIGNATURE, JVM_LATEINIT)
+        val requested = setOf(TYPE_SWITCH, JVM_PROPERTIES, VARARG, POLYMORPHIC_SIGNATURE, JVM_LATEINIT)
         val search = TriggerSearch(requested, firstOnly = true)
         search.recordMatch(JVM_PROPERTIES)
         assertEquals(setOf(JVM_PROPERTIES), search.matches)
-        assertFalse(search.isPending(REMAP_OBJECT_FIELD_ACCESSES))
+        assertFalse(search.isPending(TYPE_SWITCH))
         assertFalse(search.isPending(CONST_EVALUATION))
         assertTrue(search.needsCalleeName)
 
@@ -73,21 +65,21 @@ class JvmLoweringPrerequisitesTest : LoweringPrerequisitesTest() {
 
     @Test
     fun collectingAllMatchesKeepsLaterTriggersPending() {
-        val requested = setOf(VARARG, JVM_LATEINIT, JVM_INVENT_NAMES_FOR_LOCAL_CLASSES)
+        val requested = setOf(VARARG, JVM_LATEINIT, TYPE_SWITCH)
         val search = TriggerSearch(requested, firstOnly = false)
         search.recordMatch(JVM_LATEINIT)
         assertFalse(search.isPending(JVM_LATEINIT))
-        assertTrue(search.isPending(JVM_INVENT_NAMES_FOR_LOCAL_CLASSES))
+        assertTrue(search.isPending(TYPE_SWITCH))
         search.recordMatch(VARARG)
         assertFalse(search.canStop)
-        search.recordMatch(JVM_INVENT_NAMES_FOR_LOCAL_CLASSES)
+        search.recordMatch(TYPE_SWITCH)
         assertEquals(requested, search.matches)
     }
 
     @Test
     fun fullAndEmptyTriggerSetsAreIndependent() {
         val all = JvmLoweringTrigger.entries.toSet()
-        assertRun(filePhases.take(JvmLoweringTrigger.entries.size).map { it.name }) { all }
+        assertRun(filePhases.map { it.name }) { all }
         assertRun(emptyList()) { emptySet() }
     }
 
@@ -122,7 +114,7 @@ class JvmLoweringPrerequisitesTest : LoweringPrerequisitesTest() {
     fun collectsOnlyForRemainingEnabledPhases() {
         val enabled = setOf(
             "ConstEvaluationLowering", "TypeAliasAnnotationMethodsLowering", "JvmVersionOverloadsLowering",
-            "JvmOverloadsAnnotationLowering", "MarkEscapingPrivateInlineFunctions", "AnnotationLowering",
+            "JvmOverloadsAnnotationLowering", "MarkEscapingPrivateInlineFunctions", "TypeSwitchLowering",
         )
         val disabled = PhaseSet.Enum(filePhases.map { it.name }.toSet() - enabled)
         val requests = mutableListOf<Set<JvmLoweringTrigger>>()
@@ -135,14 +127,14 @@ class JvmLoweringPrerequisitesTest : LoweringPrerequisitesTest() {
             listOf(
                 setOf(
                     CONST_EVALUATION, TYPE_ALIAS_ANNOTATION_METHODS, JVM_VERSION_OVERLOADS, JVM_OVERLOADS_ANNOTATION,
-                    MARK_ESCAPING_PRIVATE_INLINE_FUNCTIONS, ANNOTATION,
+                    MARK_ESCAPING_PRIVATE_INLINE_FUNCTIONS, TYPE_SWITCH,
                 ),
                 setOf(
                     TYPE_ALIAS_ANNOTATION_METHODS, JVM_VERSION_OVERLOADS, JVM_OVERLOADS_ANNOTATION,
-                    MARK_ESCAPING_PRIVATE_INLINE_FUNCTIONS, ANNOTATION,
+                    MARK_ESCAPING_PRIVATE_INLINE_FUNCTIONS, TYPE_SWITCH,
                 ),
-                setOf(JVM_OVERLOADS_ANNOTATION, MARK_ESCAPING_PRIVATE_INLINE_FUNCTIONS, ANNOTATION),
-                setOf(MARK_ESCAPING_PRIVATE_INLINE_FUNCTIONS, ANNOTATION),
+                setOf(JVM_OVERLOADS_ANNOTATION, MARK_ESCAPING_PRIVATE_INLINE_FUNCTIONS, TYPE_SWITCH),
+                setOf(MARK_ESCAPING_PRIVATE_INLINE_FUNCTIONS, TYPE_SWITCH),
             ),
             requests
         )
@@ -162,7 +154,6 @@ class JvmLoweringPrerequisitesTest : LoweringPrerequisitesTest() {
         }) { phase ->
             executed += phase.name
         }
-        val unconditional = filePhases.drop(JvmLoweringTrigger.entries.size).filter(config::isEnabled)
-        assertEquals(expected + unconditional.map { it.name }, executed)
+        assertEquals(expected, executed)
     }
 }
