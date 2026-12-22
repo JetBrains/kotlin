@@ -90,6 +90,7 @@ interface IrTypeSystemContext : TypeSystemContext, TypeSystemCommonSuperTypesCon
 
     override fun RigidTypeMarker.typeConstructor(): TypeConstructorMarker = when (this) {
         is IrCapturedType -> constructor
+        is IrSimpleType if isUnion -> IrUnionTypeConstructor(errorUnionElements)
         is IrSimpleType -> classifier
         is IrErrorType -> symbol
         else -> error("Unknown type constructor")
@@ -157,6 +158,7 @@ interface IrTypeSystemContext : TypeSystemContext, TypeSystemCommonSuperTypesCon
         return when (typeConstructor) {
             is IrTypeParameterSymbol -> emptyList()
             is IrClassSymbol -> extractTypeParameters(typeConstructor.owner)
+            is IrUnionTypeConstructor -> emptyList()
             else -> error("unsupported type constructor")
         }
     }
@@ -172,11 +174,17 @@ interface IrTypeSystemContext : TypeSystemContext, TypeSystemCommonSuperTypesCon
             is IrCapturedType.Constructor -> superTypes
             is IrClassSymbol -> owner.superTypes
             is IrTypeParameterSymbol -> owner.superTypes
+            is IrUnionTypeConstructor -> listOf(irBuiltIns.anyType)
             else -> error("unsupported type constructor")
         }
     }
 
     override fun TypeConstructorMarker.isIntersection() = false
+
+    override fun TypeConstructorMarker.isUnion(): Boolean = this is IrUnionTypeConstructor
+
+    override fun TypeConstructorMarker.getUnionComponents(): Collection<KotlinTypeMarker> =
+        (this as? IrUnionTypeConstructor)?.elements.orEmpty()
 
     override fun TypeConstructorMarker.isClassTypeConstructor() = this is IrClassSymbol
 
@@ -200,6 +208,10 @@ interface IrTypeSystemContext : TypeSystemContext, TypeSystemCommonSuperTypesCon
 
     private fun KotlinTypeMarker.containsTypeConstructor(constructor: TypeConstructorMarker): Boolean {
         if (this.typeConstructor() == constructor) return true
+
+        if (this is IrSimpleType && this.isUnion) {
+            if (this.errorUnionElements.any { it.containsTypeConstructor(constructor) }) return true
+        }
 
         for (i in 0 until this.argumentsCount()) {
             val type = getArgument(i).getType() ?: continue
@@ -304,7 +316,7 @@ interface IrTypeSystemContext : TypeSystemContext, TypeSystemCommonSuperTypesCon
         return this is IrClassSymbol && isClassWithFqName(classId.asSingleFqName().toUnsafe())
     }
 
-    override fun RigidTypeMarker.isSingleClassifierType() = true
+    override fun RigidTypeMarker.isSingleClassifierType() = this is IrSimpleType && !isUnion
 
     override fun RigidTypeMarker.possibleIntegerTypes() = irBuiltIns.run {
         setOf(byteType, shortType, intType, longType)
@@ -372,7 +384,11 @@ interface IrTypeSystemContext : TypeSystemContext, TypeSystemCommonSuperTypesCon
     }
 
     override fun RigidTypeMarker.typeDepth(): Int {
-        val maxInArguments = (this as IrSimpleType).arguments.maxOfOrNull {
+        require(this is IrSimpleType)
+
+        if (isUnion) return errorUnionElements.maxOf { it.typeDepth() } + 1
+
+        val maxInArguments = arguments.maxOfOrNull {
             it.getType()?.typeDepth() ?: 1
         } ?: 0
 
@@ -435,8 +451,8 @@ interface IrTypeSystemContext : TypeSystemContext, TypeSystemCommonSuperTypesCon
         (this as IrType).isArray() || isNullableArray()
 
     override fun TypeConstructorMarker.isFinalClassOrEnumEntryOrAnnotationClassConstructor(): Boolean {
-        val symbol = this as IrClassifierSymbol
-        return symbol is IrClassSymbol && symbol.owner.let {
+        val symbol = this as? IrClassSymbol ?: return false
+        return symbol.owner.let {
             it.modality == Modality.FINAL && !it.isEnumClass
         }
     }
@@ -506,7 +522,7 @@ interface IrTypeSystemContext : TypeSystemContext, TypeSystemCommonSuperTypesCon
     }
 
     override fun TypeConstructorMarker.getClassFqNameUnsafe(): FqNameUnsafe? =
-        (this as IrClassSymbol).owner.fqNameWhenAvailable?.toUnsafe()
+        (this as? IrClassSymbol)?.owner?.fqNameWhenAvailable?.toUnsafe()
 
     override fun TypeParameterMarker.getName(): Name =
         (this as IrTypeParameterSymbol).owner.name
@@ -614,3 +630,8 @@ fun extractTypeParameters(parent: IrDeclarationParent): List<IrTypeParameter> {
 
 
 class IrTypeSystemContextImpl(override val irBuiltIns: IrBuiltIns) : IrTypeSystemContext
+
+private class IrUnionTypeConstructor(val elements: List<IrSimpleType>) : TypeConstructorMarker {
+    override fun equals(other: Any?): Boolean = other is IrUnionTypeConstructor && elements == other.elements
+    override fun hashCode(): Int = elements.hashCode()
+}
