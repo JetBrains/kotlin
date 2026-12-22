@@ -395,6 +395,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
         override fun visitCall(expression: IrCall) {
             collect(INTERFACE_SUPER_CALLS) { expression.superQualifierSymbol?.owner?.isInterface == true }
             collect(SYNTHETIC_ACCESSOR) { expression.superQualifierSymbol != null }
+            collect(JVM_KOTLIN_NOTHING_VALUE_EXCEPTION) { expression.type.isNothing() }
             collect(RANGE_CONTAINS) { expression.origin == IrStatementOrigin.IN || expression.origin == IrStatementOrigin.NOT_IN }
             collect(RECORD_ENCLOSING_METHODS) {
                 IndyLambdaMetafactoryLowering.isLambdaMetafactoryIndy(context.symbols, expression)
