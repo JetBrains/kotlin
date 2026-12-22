@@ -15,6 +15,8 @@ import org.jetbrains.kotlin.ir.expressions.IrConstructorCall
 import org.jetbrains.kotlin.ir.expressions.IrExpression
 import org.jetbrains.kotlin.ir.expressions.IrFunctionExpression
 import org.jetbrains.kotlin.ir.expressions.IrFunctionReference
+import org.jetbrains.kotlin.ir.expressions.IrMemberAccessExpression
+import org.jetbrains.kotlin.ir.expressions.IrVararg
 import org.jetbrains.kotlin.ir.expressions.impl.IrAnnotationImpl
 import org.jetbrains.kotlin.ir.expressions.impl.fromSymbolOwner
 import org.jetbrains.kotlin.ir.symbols.IrClassSymbol
@@ -57,12 +59,19 @@ class PluginFunctionKindsTransformer(val pluginContext: IrPluginContext) : IrVis
     override fun visitCall(expression: IrCall) {
         updateCalleeSignature(expression.symbol.owner)
         updateReferenceInCallIfNeeded(expression)
-        visitElement(expression)
+        super.visitCall(expression)
     }
 
     override fun visitConstructorCall(expression: IrConstructorCall) {
         updateCalleeSignature(expression.symbol.owner)
         super.visitConstructorCall(expression)
+    }
+
+    override fun visitMemberAccess(expression: IrMemberAccessExpression<*>) {
+        for (index in expression.typeArguments.indices) {
+            expression.typeArguments[index] = expression.typeArguments[index]?.update()
+        }
+        super.visitMemberAccess(expression)
     }
 
     override fun visitVariable(declaration: IrVariable) {
@@ -77,6 +86,11 @@ class PluginFunctionKindsTransformer(val pluginContext: IrPluginContext) : IrVis
             type = type.update()
         }
         visitElement(expression)
+    }
+
+    override fun visitVararg(expression: IrVararg) {
+        expression.varargElementType = expression.varargElementType.update()
+        super.visitVararg(expression)
     }
 
     /**
