@@ -280,6 +280,15 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             super.visitGetField(expression)
         }
 
+        override fun visitFieldAccess(expression: IrFieldAccessExpression) {
+            collect(REMAP_OBJECT_FIELD_ACCESSES) {
+                val property = expression.symbol.owner.correspondingPropertySymbol?.owner
+                property != null && !property.isFakeOverride && property.backingField != null &&
+                        (property.parent as? IrClass)?.isObject == true
+            }
+            super.visitFieldAccess(expression)
+        }
+
         override fun visitRichFunctionReference(expression: IrRichFunctionReference) {
             collect(JVM_INVENT_NAMES_FOR_LOCAL_CLASSES)
             collect(FUNCTION_REFERENCE) { expression.origin != IrStatementOrigin.INLINE_LAMBDA }
