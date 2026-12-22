@@ -103,7 +103,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             needsArguments = isPending(PREPARE_CALLABLE_REFERENCES_FOR_INLINING) || isPending(VARARG) ||
                     isPending(JVM_DEFAULT_PARAMETER_INJECTOR)
             needsCalleeName = isPending(JVM_LATEINIT) || isPending(DIRECT_INVOKE) || isPending(JVM_BUILT_INS) ||
-                    isPending(ASSERTION) || isPending(FLATTEN_STRING_CONCATENATION)
+                    isPending(ASSERTION) || isPending(FLATTEN_STRING_CONCATENATION) || isPending(INTERFACE_OBJECT_CALLS)
             needsCallee = needsCalleeName || isPending(CONST_EVALUATION) || isPending(MARK_ESCAPING_PRIVATE_INLINE_FUNCTIONS) ||
                     isPending(POLYMORPHIC_SIGNATURE) || isPending(JVM_PROPERTIES) || isPending(INTERFACE_DEFAULT_CALLS)
         }
@@ -359,7 +359,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
                 } else {
                     callee.name
                 }
-                collectNamedCalls(call, calleeName)
+                collectNamedCalls(call, callee, calleeName)
                 collectStandardLibraryCalls(call, callee, calleeName)
             }
         }
@@ -384,9 +384,13 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             }
         }
 
-        private fun collectNamedCalls(call: IrCall, calleeName: Name) {
+        private fun collectNamedCalls(call: IrCall, callee: IrSimpleFunction, calleeName: Name) {
             if (calleeName == OperatorNameConventions.INVOKE) {
                 collect(DIRECT_INVOKE) { call.receiverIfPresent is IrRichFunctionReference && call.symbol.isFunctionalTypeInvoke }
+            }
+            collect(INTERFACE_OBJECT_CALLS) {
+                !calleeName.isSpecial && callee.isMethodOfAny() && (call.superQualifierSymbol == null || call.isSuperToAny()) &&
+                        (callee.hasInterfaceParent() || call.receiverIfPresent?.type?.erasedUpperBound?.isJvmInterface == true)
             }
         }
 
