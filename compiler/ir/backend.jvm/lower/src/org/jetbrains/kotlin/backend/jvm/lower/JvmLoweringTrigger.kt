@@ -88,4 +88,5 @@ internal enum class JvmLoweringTrigger(val loweringClass: Class<out FileLowering
     TO_ARRAY(ToArrayLowering::class.java),
     JVM_SAFE_CALL_CHAIN_FOLDING(JvmSafeCallChainFoldingLowering::class.java),
     JVM_OPTIMIZATION(JvmOptimizationLowering::class.java),
+    ADDITIONAL_CLASS_ANNOTATION(AdditionalClassAnnotationLowering::class.java),
 }
