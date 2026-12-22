@@ -496,24 +496,32 @@ abstract class FirAbstractSessionFactory<CONTEXT> {
         incrementalProviderOfCurrentModule: FirSymbolProvider?,
         properKmpIcIsEnabled: Boolean,
     ): FirSymbolProvider? {
-        return when {
-            incrementalProviderOfCurrentModule == null -> null
-            properKmpIcIsEnabled -> {
-                val structuredProvidersFromDependsOnFragments = moduleData.dependsOnDependencies
-                    .filter { it.session.kind == FirSession.Kind.Source }
-                    .mapNotNull { it.session.structuredProviders.incrementalProvider }
-                when {
-                    structuredProvidersFromDependsOnFragments.isEmpty() -> incrementalProviderOfCurrentModule
-                    else -> FirCommonDeclarationsMappingCollectingSymbolProvider(
-                        session,
-                        commonSymbolProvider = createCachingCompositeProviderIfNeeded(session, structuredProvidersFromDependsOnFragments.distinct()),
-                        platformSymbolProvider = incrementalProviderOfCurrentModule
-                    )
-                }
-            }
-            else -> incrementalProviderOfCurrentModule
-        }
+        if (!properKmpIcIsEnabled) return incrementalProviderOfCurrentModule
 
+        val structuredProvidersFromDependsOnFragments = moduleData.dependsOnDependencies
+            .filter { it.session.kind == FirSession.Kind.Source }
+            .mapNotNull { it.session.structuredProviders.incrementalProvider }
+            .distinct()
+
+        return when {
+            structuredProvidersFromDependsOnFragments.isEmpty() -> {
+                incrementalProviderOfCurrentModule
+            }
+            // Nothing precompiled in this fragment, so there is nothing to map: just pass the parent providers to keep the chain
+            incrementalProviderOfCurrentModule == null -> {
+                createCachingCompositeProviderIfNeeded(
+                    session,
+                    structuredProvidersFromDependsOnFragments
+                )
+            }
+            else -> {
+                FirCommonDeclarationsMappingCollectingSymbolProvider(
+                    session,
+                    commonSymbolProvider = createCachingCompositeProviderIfNeeded(session, structuredProvidersFromDependsOnFragments),
+                    platformSymbolProvider = incrementalProviderOfCurrentModule
+                )
+            }
+        }
     }
 
     /* It eliminates dependency and composite providers since the current dependency provider is composite in fact.
