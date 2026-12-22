@@ -55,8 +55,12 @@ class CompilerReferenceIndexJpsTest : BaseJpsTest() {
             derived2.writeText("class Derived2 : Base() { fun derived2() = base() }")
             module.compile(compilationConfigAction = { it.withCompilerReferenceIndex(criDirectory) }) {
                 val index = toolchain.readIndex(criDirectory)
-                assertTrue(derived.toRealPath() in index.filesLookingUp("base"))
-                assertTrue(derived2.toRealPath() in index.filesLookingUp("base"))
+                assertTrue(derived.toRealPath() in index.filesLookingUp("base")) {
+                    "${derived.toRealPath()} is not among files looking up 'base': ${index.filesLookingUp("base").joinToString(", ")}"
+                }
+                assertTrue(derived2.toRealPath() in index.filesLookingUp("base")) {
+                    "${derived2.toRealPath()} is not among files looking up 'base': ${index.filesLookingUp("base").joinToString(", ")}"
+                }
                 assertEquals(setOf("Derived", "Derived2"), index.subtypesOf("Base"))
             }
         }
