@@ -21,7 +21,6 @@ open class Base {
 package main
 
 import dependency.Base
-
 class Child : Base() {
     fun own(): Int = 3
 }

@@ -1,0 +1,4 @@
+main:
+  open class Base (declared)
+    constructor() (declared)
+    fun inherited(): Unit (declared)

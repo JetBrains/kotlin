@@ -12,7 +12,6 @@ import org.jetbrains.kotlin.analysis.api.scopes.staticMemberScope
 import org.jetbrains.kotlin.analysis.api.symbols.KaCallableSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaClassLikeSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaClassSymbol
-import org.jetbrains.kotlin.analysis.api.symbols.KaConstructorSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaDeclarationSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaSymbolOrigin
 import org.jetbrains.kotlin.analysis.api.symbols.containingDeclaration
@@ -38,7 +37,7 @@ context(_: KaSession)
 internal fun <T : KaDeclarationSymbol> Sequence<T>.filterOverridenSymbols(
     filters: KdAnalyzerFilters,
     parentSymbol: KaDeclarationSymbol? = null,
-): Sequence<T> = filter { it.containingDeclaration?.isNotFiltered(filters, parentSymbol) == true }
+): Sequence<T> = filter { !it.origin.isSource || it.containingDeclaration?.isNotFiltered(filters, parentSymbol) == true }
     .filterSymbols(filters, parentSymbol)
 
 context(_: KaSession)
@@ -137,7 +136,6 @@ private fun FiltersMatcher.testSymbol(symbol: KaDeclarationSymbol?): FilterResul
     val annotationNames = if (hasAnnotationFilters) symbol.annotations.mapNotNull { it.classId?.asFqNameString() } else emptyList()
     val name = when (symbol) {
         is KaClassLikeSymbol -> symbol.classId?.asFqNameString()
-        is KaConstructorSymbol -> symbol.containingClassId?.asFqNameString()
         is KaCallableSymbol -> symbol.callableId?.asSingleFqName()?.asString()
         else -> null
     }
