@@ -1,0 +1,51 @@
+FILE: [ResolvedTo(ANNOTATION_ARGUMENTS)] functionInNonLocalPosition.kt
+    public open [ResolvedTo(BODY_RESOLVE)] class Base : R|kotlin/Any| {
+        public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=Base] constructor([ResolvedTo(BODY_RESOLVE)] x: R|kotlin/Any|): R|Base| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public abstract [ResolvedTo(BODY_RESOLVE)] interface I : R|kotlin/Any| {
+    }
+    public final [ResolvedTo(ANNOTATION_ARGUMENTS)] fun foo([ResolvedTo(ANNOTATION_ARGUMENTS)] a: R|kotlin/Any|): <ERROR TYPE REF: Symbol not found for Lazy> { LAZY_BLOCK }
+    public final [ResolvedTo(ANNOTATION_ARGUMENTS)] fun topLevel([ResolvedTo(ANNOTATION_ARGUMENTS)] x: R|kotlin/Any| = LAZY_EXPRESSION): R|kotlin/Unit| { LAZY_BLOCK }
+    public final [ResolvedTo(ANNOTATION_ARGUMENTS)] fun nested([ResolvedTo(ANNOTATION_ARGUMENTS)] x: R|kotlin/Any| = LAZY_EXPRESSION): R|kotlin/Unit| { LAZY_BLOCK }
+    public final [ResolvedTo(ANNOTATION_ARGUMENTS)] fun unnamed([ResolvedTo(ANNOTATION_ARGUMENTS)] x: R|kotlin/Any| = LAZY_EXPRESSION): R|kotlin/Unit| { LAZY_BLOCK }
+    public final [ResolvedTo(ANNOTATION_ARGUMENTS)] [DelegateFieldsMapKey={1=/C.$$delegate_0}] class C : R|Base|, R|I| {
+        public [ResolvedTo(ANNOTATION_ARGUMENTS)] [ContainingClassKey=C] constructor([ResolvedTo(ANNOTATION_ARGUMENTS)] x: R|kotlin/Any| = LAZY_EXPRESSION): R|C| {
+            LAZY_super<R|Base|>
+        }
+
+        private final [ResolvedTo(ANNOTATION_ARGUMENTS)] field $$delegate_0: R|I| = LAZY_EXPRESSION
+
+        public [ResolvedTo(ANNOTATION_ARGUMENTS)] [ContainingClassKey=C] constructor(): R|C| {
+            LAZY_this<R|C|>
+        }
+
+        public final [ResolvedTo(ANNOTATION_ARGUMENTS)] fun member([ResolvedTo(ANNOTATION_ARGUMENTS)] x: R|kotlin/Any| = LAZY_EXPRESSION): R|kotlin/Unit| { LAZY_BLOCK }
+
+        public final [ResolvedTo(CONTRACTS)] val property: <implicit> by LAZY_EXPRESSION
+            public [ResolvedTo(CONTRACTS)] [ContainingClassKey=C] get(): <implicit> { LAZY_BLOCK }
+
+    }
+    public final [ResolvedTo(ANNOTATION_ARGUMENTS)] enum class E : R|kotlin/Enum<E>| {
+        private [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=E] constructor([ResolvedTo(BODY_RESOLVE)] [CorrespondingProperty=/E.x] x: R|kotlin/Any|): R|E| {
+            super<R|kotlin/Enum<E>|>()
+        }
+
+        public final [ResolvedTo(BODY_RESOLVE)] [IsFromPrimaryConstructor=true] val x: R|kotlin/Any| = R|<local>/x|
+            public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=E] get(): R|kotlin/Any|
+
+        public final static [ResolvedTo(ANNOTATION_ARGUMENTS)] [ContainingClassKey=E] enum entry A: R|E| = LAZY_EXPRESSION
+        public final static [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=E] fun values(): R|kotlin/Array<E>| {
+        }
+
+        public final static [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=E] fun valueOf([ResolvedTo(BODY_RESOLVE)] value: R|kotlin/String|): R|E| {
+        }
+
+        public final static [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=E, HasBackingFieldKey=false] val entries: R|kotlin/enums/EnumEntries<E>|
+            public static [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=E] get(): R|kotlin/enums/EnumEntries<E>|
+
+    }
+    public final [ResolvedTo(CONTRACTS)] val property: <implicit> by LAZY_EXPRESSION
+        public [ResolvedTo(CONTRACTS)] get(): <implicit> { LAZY_BLOCK }

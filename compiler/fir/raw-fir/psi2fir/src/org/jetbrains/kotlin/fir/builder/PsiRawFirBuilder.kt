@@ -2165,9 +2165,14 @@ open class PsiRawFirBuilder(
         }
 
         override fun visitNamedFunction(function: KtNamedFunction, data: FirElement?): FirElement {
+            val isLocalFunction = function.isLocal
+            // E.g., a named function in a default value of a non-local function
+            if (isLocalFunction && !context.inLocalContext) {
+                return context.withForcedLocalContext { visitNamedFunction(function, data) }
+            }
+
             val functionSource = function.toFirSourceElement()
             val isAnonymousFunction = function.isAnonymous
-            val isLocalFunction = function.isLocal
 
             val functionSymbol: FirFunctionSymbol<*> = if (isAnonymousFunction) {
                 FirAnonymousFunctionSymbol(symbolIdFactory.sourceBased(functionSource))
