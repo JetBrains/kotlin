@@ -6,7 +6,7 @@ import lombok.Builder;
 public enum J40 {
     A;
 
-    @Builder
+    <!ANNOTATION_IS_NOT_SUPPORTED_ON_CLASS!>@Builder<!>
     J40() {}
 }
 
@@ -20,6 +20,6 @@ public class J41 {
 
 // FILE: test.kt
 fun testJavaBuilders() {
-    J40.builder().build()
+    J40.<!UNRESOLVED_REFERENCE!>builder<!>().build()
     J41.builder().build()
 }

@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.lombok.checkers
 
 import org.jetbrains.kotlin.KtFakeSourceElementKind
+import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.diagnostics.reportOn
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
@@ -71,7 +72,12 @@ object FirLombokBuilderFunctionChecker : FirFunctionChecker(MppCheckerKind.Platf
         // again, nothing is generated for it, leaving the checks below nothing to say. A function builder
         // is untouched by this: it builds whatever the function returns, which need not be this class.
         if (functionBuilder != null && functionSymbol is FirConstructorSymbol) {
-            UNINSTANTIABLE_CLASS_MODIFIERS.firstOrNull { containingClassSymbol.hasModifier(it) }?.let { modifier ->
+            val unsupportedClassModifier = if (containingClassSymbol.classKind == ClassKind.ENUM_CLASS) {
+                "enum"
+            } else {
+                UNINSTANTIABLE_CLASS_MODIFIERS.firstOrNull { containingClassSymbol.hasModifier(it) }?.name
+            }
+            if (unsupportedClassModifier != null) {
                 val annotationName = functionBuilder.annotation.toAnnotationClassId(context.session)?.shortClassName
                 if (annotationName != null) {
                     withSyntax {
@@ -79,7 +85,7 @@ object FirLombokBuilderFunctionChecker : FirFunctionChecker(MppCheckerKind.Platf
                             functionBuilder.annotation.source,
                             LombokFirDiagnostics.ANNOTATION_IS_NOT_SUPPORTED_ON_CLASS,
                             annotationName,
-                            modifier.name,
+                            unsupportedClassModifier,
                         )
                     }
                 }
