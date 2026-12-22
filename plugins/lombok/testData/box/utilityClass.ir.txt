@@ -1,0 +1,85 @@
+FILE fqName:<root> fileName:/test.kt
+  FUN name:box visibility:public modality:FINAL returnType:kotlin.String
+    BLOCK_BODY
+      CALL 'public final fun assertTrue (actual: kotlin.Boolean, message: kotlin.String?): kotlin.Unit declared in kotlin.test' type=kotlin.Unit origin=null
+        ARG actual: CALL 'public open fun isFinal (p0: kotlin.Int): kotlin.Boolean declared in java.lang.reflect.Modifier' type=kotlin.Boolean origin=null
+          ARG p0: CALL 'public open fun getModifiers (): kotlin.Int declared in java.lang.Class' type=kotlin.Int origin=GET_PROPERTY
+            ARG <this>: CALL 'public final fun <get-java> <T> (<this>: kotlin.reflect.KClass<{T of kotlin.jvm.<get-java> & Any}>): java.lang.Class<T of kotlin.jvm.<get-java>> declared in kotlin.jvm' type=java.lang.Class<<root>.Outer.Inner> origin=GET_PROPERTY
+              TYPE_ARG T: <root>.Outer.Inner
+              ARG <this>: CLASS_REFERENCE 'CLASS IR_EXTERNAL_JAVA_DECLARATION_STUB CLASS name:Inner modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.reflect.KClass<<root>.Outer.Inner>
+      CALL 'public final fun assertTrue (actual: kotlin.Boolean, message: kotlin.String?): kotlin.Unit declared in kotlin.test' type=kotlin.Unit origin=null
+        ARG actual: CALL 'public open fun isStatic (p0: kotlin.Int): kotlin.Boolean declared in java.lang.reflect.Modifier' type=kotlin.Boolean origin=null
+          ARG p0: CALL 'public open fun getModifiers (): kotlin.Int declared in java.lang.Class' type=kotlin.Int origin=GET_PROPERTY
+            ARG <this>: CALL 'public final fun <get-java> <T> (<this>: kotlin.reflect.KClass<{T of kotlin.jvm.<get-java> & Any}>): java.lang.Class<T of kotlin.jvm.<get-java>> declared in kotlin.jvm' type=java.lang.Class<<root>.Outer.Inner> origin=GET_PROPERTY
+              TYPE_ARG T: <root>.Outer.Inner
+              ARG <this>: CLASS_REFERENCE 'CLASS IR_EXTERNAL_JAVA_DECLARATION_STUB CLASS name:Inner modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.reflect.KClass<<root>.Outer.Inner>
+      CALL 'public final fun assertEquals <T> (expected: T of kotlin.test.assertEquals, actual: T of kotlin.test.assertEquals, message: kotlin.String?): kotlin.Unit declared in kotlin.test' type=kotlin.Unit origin=null
+        TYPE_ARG T: kotlin.Int
+        ARG expected: CONST Int type=kotlin.Int value=3
+        ARG actual: GET_FIELD 'FIELD IR_EXTERNAL_JAVA_DECLARATION_STUB name:defaultField type:kotlin.Int visibility:public [static] declared in <root>.Outer.Inner' type=kotlin.Int superQualifierSymbol=<root>.Outer.Inner origin=null
+      CALL 'public final fun assertEquals <T> (expected: T of kotlin.test.assertEquals, actual: T of kotlin.test.assertEquals, message: kotlin.String?): kotlin.Unit declared in kotlin.test' type=kotlin.Unit origin=null
+        TYPE_ARG T: kotlin.Int
+        ARG expected: CONST Int type=kotlin.Int value=42
+        ARG actual: GET_FIELD 'FIELD IR_EXTERNAL_JAVA_DECLARATION_STUB name:defaultField type:kotlin.Int visibility:public [static] declared in <root>.UtilityClassExample' type=kotlin.Int superQualifierSymbol=<root>.UtilityClassExample origin=null
+      CALL 'public final fun assertEquals <T> (expected: T of kotlin.test.assertEquals, actual: T of kotlin.test.assertEquals, message: kotlin.String?): kotlin.Unit declared in kotlin.test' type=kotlin.Unit origin=null
+        TYPE_ARG T: kotlin.Int
+        ARG expected: CONST Int type=kotlin.Int value=84
+        ARG actual: CALL 'public open fun twice (value: kotlin.Int): kotlin.Int declared in <root>.UtilityClassExample' type=kotlin.Int origin=null
+          ARG value: CONST Int type=kotlin.Int value=42
+      CALL 'public final fun assertTrue (actual: kotlin.Boolean, message: kotlin.String?): kotlin.Unit declared in kotlin.test' type=kotlin.Unit origin=null
+        ARG actual: CALL 'public open fun isFinal (p0: kotlin.Int): kotlin.Boolean declared in java.lang.reflect.Modifier' type=kotlin.Boolean origin=null
+          ARG p0: CALL 'public open fun getModifiers (): kotlin.Int declared in java.lang.Class' type=kotlin.Int origin=GET_PROPERTY
+            ARG <this>: CALL 'public final fun <get-java> <T> (<this>: kotlin.reflect.KClass<{T of kotlin.jvm.<get-java> & Any}>): java.lang.Class<T of kotlin.jvm.<get-java>> declared in kotlin.jvm' type=java.lang.Class<<root>.UtilityClassExample> origin=GET_PROPERTY
+              TYPE_ARG T: <root>.UtilityClassExample
+              ARG <this>: CLASS_REFERENCE 'CLASS IR_EXTERNAL_JAVA_DECLARATION_STUB CLASS name:UtilityClassExample modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.reflect.KClass<<root>.UtilityClassExample>
+      CALL 'public final fun assertTrue (actual: kotlin.Boolean, message: kotlin.String?): kotlin.Unit declared in kotlin.test' type=kotlin.Unit origin=null
+        ARG actual: CALL 'public open fun isStatic (p0: kotlin.Int): kotlin.Boolean declared in java.lang.reflect.Modifier' type=kotlin.Boolean origin=null
+          ARG p0: CALL 'public open fun getModifiers (): kotlin.Int declared in java.lang.Class' type=kotlin.Int origin=GET_PROPERTY
+            ARG <this>: CALL 'public final fun <get-java> <T> (<this>: kotlin.reflect.KClass<{T of kotlin.jvm.<get-java> & Any}>): java.lang.Class<T of kotlin.jvm.<get-java>> declared in kotlin.jvm' type=java.lang.Class<<root>.UtilityClassExample.Nested> origin=GET_PROPERTY
+              TYPE_ARG T: <root>.UtilityClassExample.Nested
+              ARG <this>: CLASS_REFERENCE 'CLASS IR_EXTERNAL_JAVA_DECLARATION_STUB CLASS name:Nested modality:OPEN visibility:public superTypes:[kotlin.Any]' type=kotlin.reflect.KClass<<root>.UtilityClassExample.Nested>
+      CALL 'public final fun assertEquals <T> (expected: T of kotlin.test.assertEquals, actual: T of kotlin.test.assertEquals, message: kotlin.String?): kotlin.Unit declared in kotlin.test' type=kotlin.Unit origin=null
+        TYPE_ARG T: kotlin.Int
+        ARG expected: CONST Int type=kotlin.Int value=7
+        ARG actual: CALL 'public open fun value (): kotlin.Int declared in <root>.UtilityClassExample.Nested' type=kotlin.Int origin=null
+          ARG <this>: CONSTRUCTOR_CALL 'public constructor <init> () declared in <root>.UtilityClassExample.Nested' type=<root>.UtilityClassExample.Nested origin=null
+      VAR name:constructor type:@[FlexibleNullability] java.lang.reflect.Constructor<*>? [val]
+        CALL 'public final fun single <T> (<this>: kotlin.Array<out T of kotlin.collections.single>): T of kotlin.collections.single declared in kotlin.collections' type=@[FlexibleNullability] java.lang.reflect.Constructor<*>? origin=null
+          TYPE_ARG T: @[FlexibleNullability] java.lang.reflect.Constructor<*>?
+          ARG <this>: TYPE_OP type=@[FlexibleArrayElementVariance] kotlin.Array<out @[FlexibleNullability] java.lang.reflect.Constructor<*>?> origin=IMPLICIT_NOTNULL typeOperand=@[FlexibleArrayElementVariance] kotlin.Array<out @[FlexibleNullability] java.lang.reflect.Constructor<*>?>
+            CALL 'public open fun getDeclaredConstructors (): @[FlexibleNullability] @[FlexibleArrayElementVariance] kotlin.Array<out @[FlexibleNullability] java.lang.reflect.Constructor<*>?>? declared in java.lang.Class' type=@[FlexibleNullability] @[FlexibleArrayElementVariance] kotlin.Array<out @[FlexibleNullability] java.lang.reflect.Constructor<*>?>? origin=GET_PROPERTY
+              ARG <this>: CALL 'public final fun <get-java> <T> (<this>: kotlin.reflect.KClass<{T of kotlin.jvm.<get-java> & Any}>): java.lang.Class<T of kotlin.jvm.<get-java>> declared in kotlin.jvm' type=java.lang.Class<<root>.UtilityClassExample> origin=GET_PROPERTY
+                TYPE_ARG T: <root>.UtilityClassExample
+                ARG <this>: CLASS_REFERENCE 'CLASS IR_EXTERNAL_JAVA_DECLARATION_STUB CLASS name:UtilityClassExample modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.reflect.KClass<<root>.UtilityClassExample>
+      CALL 'public final fun assertTrue (actual: kotlin.Boolean, message: kotlin.String?): kotlin.Unit declared in kotlin.test' type=kotlin.Unit origin=null
+        ARG actual: CALL 'public open fun isPrivate (p0: kotlin.Int): kotlin.Boolean declared in java.lang.reflect.Modifier' type=kotlin.Boolean origin=null
+          ARG p0: CALL 'public open fun getModifiers (): kotlin.Int declared in java.lang.reflect.Constructor' type=kotlin.Int origin=GET_PROPERTY
+            ARG <this>: TYPE_OP type=java.lang.reflect.Constructor<*> origin=IMPLICIT_NOTNULL typeOperand=java.lang.reflect.Constructor<*>
+              GET_VAR 'val constructor: @[FlexibleNullability] java.lang.reflect.Constructor<*>? declared in <root>.box' type=@[FlexibleNullability] java.lang.reflect.Constructor<*>? origin=null
+      CALL 'public open fun setAccessible (p0: kotlin.Boolean): kotlin.Unit declared in java.lang.reflect.Constructor' type=kotlin.Unit origin=EQ
+        ARG <this>: TYPE_OP type=java.lang.reflect.Constructor<*> origin=IMPLICIT_NOTNULL typeOperand=java.lang.reflect.Constructor<*>
+          GET_VAR 'val constructor: @[FlexibleNullability] java.lang.reflect.Constructor<*>? declared in <root>.box' type=@[FlexibleNullability] java.lang.reflect.Constructor<*>? origin=null
+        ARG p0: CONST Boolean type=kotlin.Boolean value=true
+      VAR name:exception type:java.lang.reflect.InvocationTargetException [val]
+        CALL 'public final fun assertFailsWith <T> (message: kotlin.String?, block: kotlin.Function0<kotlin.Any?>): T of kotlin.test.assertFailsWith declared in kotlin.test' type=java.lang.reflect.InvocationTargetException origin=null
+          TYPE_ARG T: java.lang.reflect.InvocationTargetException
+          ARG block: FUN_EXPR type=kotlin.Function0<kotlin.Any?> origin=LAMBDA
+            FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Any?
+              BLOCK_BODY
+                RETURN type=kotlin.Nothing from='local final fun <anonymous> (): kotlin.Any? declared in <root>.box'
+                  CALL 'public open fun newInstance (vararg p0: @[FlexibleNullability] kotlin.Any?): @[FlexibleNullability] T of java.lang.reflect.Constructor? declared in java.lang.reflect.Constructor' type=@[FlexibleNullability] kotlin.Any? origin=null
+                    ARG <this>: TYPE_OP type=java.lang.reflect.Constructor<*> origin=IMPLICIT_NOTNULL typeOperand=java.lang.reflect.Constructor<*>
+                      GET_VAR 'val constructor: @[FlexibleNullability] java.lang.reflect.Constructor<*>? declared in <root>.box' type=@[FlexibleNullability] java.lang.reflect.Constructor<*>? origin=null
+      CALL 'public final fun assertTrue (actual: kotlin.Boolean, message: kotlin.String?): kotlin.Unit declared in kotlin.test' type=kotlin.Unit origin=null
+        ARG actual: TYPE_OP type=kotlin.Boolean origin=INSTANCEOF typeOperand=java.lang.UnsupportedOperationException
+          CALL 'public open fun getTargetException (): @[FlexibleNullability] kotlin.Throwable? declared in java.lang.reflect.InvocationTargetException' type=@[FlexibleNullability] kotlin.Throwable? origin=GET_PROPERTY
+            ARG <this>: GET_VAR 'val exception: java.lang.reflect.InvocationTargetException declared in <root>.box' type=java.lang.reflect.InvocationTargetException origin=null
+      CALL 'public final fun assertEquals <T> (expected: T of kotlin.test.assertEquals, actual: T of kotlin.test.assertEquals, message: kotlin.String?): kotlin.Unit declared in kotlin.test' type=kotlin.Unit origin=null
+        TYPE_ARG T: kotlin.String?
+        ARG expected: CONST String type=kotlin.String value="This is a utility class and cannot be instantiated"
+        ARG actual: CALL 'public open fun <get-message> (): kotlin.String? declared in kotlin.Throwable' type=kotlin.String? origin=GET_PROPERTY
+          ARG <this>: TYPE_OP type=kotlin.Throwable origin=IMPLICIT_NOTNULL typeOperand=kotlin.Throwable
+            CALL 'public open fun getTargetException (): @[FlexibleNullability] kotlin.Throwable? declared in java.lang.reflect.InvocationTargetException' type=@[FlexibleNullability] kotlin.Throwable? origin=GET_PROPERTY
+              ARG <this>: GET_VAR 'val exception: java.lang.reflect.InvocationTargetException declared in <root>.box' type=java.lang.reflect.InvocationTargetException origin=null
+      RETURN type=kotlin.Nothing from='public final fun box (): kotlin.String declared in <root>'
+        CONST String type=kotlin.String value="OK"
