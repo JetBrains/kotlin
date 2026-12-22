@@ -58,6 +58,7 @@ import org.jetbrains.kotlin.utils.addToStdlib.shouldNotBeCalled
  * Note that packages with fully qualified names starting with "kotlin." and "helpers." are kept unchanged.
  * Examples: package kotlin.coroutines -> package kotlin.coroutines
  *           import kotlin.test.* -> import kotlin.test.*
+ * So are the packages of the auxiliary libraries of the test (see [AuxiliaryLibrary.packages]).
  *
  * If the platform supports it (see [ReflectionPackageNameAnnotation]), every patched file is additionally annotated
  * with the file annotation preserving the original package name in the reflective information. Otherwise, tests
@@ -98,8 +99,16 @@ class BatchingPackageInserter(testServices: TestServices) : ReversibleSourceFile
         if (testServices.shouldIsolateTestInGroupingConfiguration(fileGenerationPhase = true)) {
             return // Without grouping, packages are not altered, since no clashes can happen.
         }
-        // On Native, the files of the `helpers` package are compiled into the KLIB of every test, so they are patched as any other.
-        val keptPackages = if (isNative) emptySet() else setOf(HELPERS_PACKAGE_FQNAME)
+        val keptPackages = buildSet {
+            // On Native, the files of the `helpers` package are compiled into the KLIB of every test, so they are patched as any other.
+            if (!isNative) add(HELPERS_PACKAGE_FQNAME)
+            // An auxiliary library is shared by the tests, so its packages are the same for all of them.
+            for (provider in testServices.auxiliaryLibraryProviders) {
+                for (moduleOfTest in testServices.moduleStructure.modules) {
+                    provider.auxiliaryLibraries(moduleOfTest).flatMapTo(this) { it.packages }
+                }
+            }
+        }
         // At this point we can't get `project` from `compilerConfigurationProvider`, as it will cause infinite recursion.
         val psiFactory = createPsiFactory()
         val additionalBasePackage = FqName(computePackage(testServices.testInfo))
