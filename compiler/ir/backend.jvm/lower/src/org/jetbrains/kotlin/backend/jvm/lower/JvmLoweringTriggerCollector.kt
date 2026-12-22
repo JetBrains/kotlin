@@ -26,6 +26,8 @@ import org.jetbrains.kotlin.ir.visitors.IrVisitorVoid
 import org.jetbrains.kotlin.ir.visitors.acceptChildrenVoid
 import org.jetbrains.kotlin.ir.visitors.acceptVoid
 import org.jetbrains.kotlin.name.JvmStandardClassIds.JVM_OVERLOADS_FQ_NAME
+import org.jetbrains.kotlin.resolve.jvm.JAVA_METHOD_HANDLE_FQ_NAME
+import org.jetbrains.kotlin.resolve.jvm.JAVA_VAR_HANDLE_FQ_NAME
 
 internal class JvmLoweringTriggerCollector(private val context: JvmBackendContext) {
     fun collect(irFile: IrFile, firstPhaseIndex: Int): Int? {
@@ -65,7 +67,8 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
 
         private fun updateCallChecks() {
             needsArguments = isPending(PREPARE_CALLABLE_REFERENCES_FOR_INLINING)
-            needsCallee = isPending(CONST_EVALUATION) || isPending(MARK_ESCAPING_PRIVATE_INLINE_FUNCTIONS)
+            needsCallee = isPending(CONST_EVALUATION) || isPending(MARK_ESCAPING_PRIVATE_INLINE_FUNCTIONS) ||
+                    isPending(POLYMORPHIC_SIGNATURE)
         }
     }
 
@@ -155,6 +158,18 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
         private fun collectCallee(call: IrCall, callee: IrSimpleFunction) {
             collect(CONST_EVALUATION) { ConstEvaluationUtils.mayEvaluateToConstant(call, context.irBuiltIns) }
             collect(MARK_ESCAPING_PRIVATE_INLINE_FUNCTIONS) { callee.isInline && DescriptorVisibilities.isPrivate(callee.visibility) }
+            collect(POLYMORPHIC_SIGNATURE) { callee.isExternal && callee.hasPolymorphicSignature() }
+        }
+
+        private fun IrSimpleFunction.hasPolymorphicSignature(): Boolean {
+            if (parameters.size != 2) return false
+            val receiver = parameters[0]
+            val argument = parameters[1]
+            if (receiver.kind != IrParameterKind.DispatchReceiver || argument.kind != IrParameterKind.Regular ||
+                argument.varargElementType?.isNullableAny() != true
+            ) return false
+            val owner = receiver.type.classOrNull?.owner ?: return false
+            return owner.isClassWithFqName(JAVA_METHOD_HANDLE_FQ_NAME) || owner.isClassWithFqName(JAVA_VAR_HANDLE_FQ_NAME)
         }
 
         override fun visitGetField(expression: IrGetField) {
