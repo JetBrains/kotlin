@@ -480,7 +480,7 @@ internal constructor(
         val buildMetrics = metrics.get()
         addBuildMetricsForTaskAction(
             metricsReporter = buildMetrics,
-            languageVersion = compilerOptions.btaLanguageVersion.orNull
+            languageVersion = compilerOptions.languageVersionFromFreeArgsOrOptions()
         ) {
             val arguments = createCompilerArguments()
             val buildArguments = buildMetrics.measure(OUT_OF_WORKER_TASK_ACTION) {

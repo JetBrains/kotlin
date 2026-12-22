@@ -35,6 +35,7 @@ import org.jetbrains.kotlin.gradle.utils.defaultKotlinVersion
 import org.jetbrains.kotlin.gradle.utils.getFile
 import org.jetbrains.kotlin.gradle.utils.listFilesOrEmpty
 import org.jetbrains.kotlin.gradle.utils.newInstance
+import org.jetbrains.kotlin.gradle.utils.overrideLanguageAndApiVersionIfSetInFreeArgs
 import org.jetbrains.kotlin.gradle.utils.parseKotlinVersion
 import org.jetbrains.kotlin.library.loader.KlibLoader
 import org.jetbrains.kotlin.platform.wasm.BinaryenConfig
@@ -240,6 +241,7 @@ internal abstract class WasmBinaryTransform : TransformAction<WasmBinaryTransfor
         }
 
         args.freeArgs += parameters.enhancedFreeCompilerArgs.get()
+        args.overrideLanguageAndApiVersionIfSetInFreeArgs()
 
         val normalizedKotlinDaemonJvmArguments = parameters.kotlinDaemonJvmArguments.map {
             normalizeJvmArgs(it)

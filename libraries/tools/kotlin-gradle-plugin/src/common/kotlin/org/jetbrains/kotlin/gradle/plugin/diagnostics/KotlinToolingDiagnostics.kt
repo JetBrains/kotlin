@@ -2139,6 +2139,21 @@ internal object KotlinToolingDiagnostics {
         }
     }
 
+    object LanguageOrApiVersionInFreeCompilerArgs : ToolingDiagnosticFactory(WARNING, DiagnosticGroup.Kgp.Misconfiguration) {
+        operator fun invoke(argument: String, compilerOption: String, freeArgsValue: String, overriddenVersionSource: String?) = build {
+            title("Language or API Version in Free Compiler Arguments")
+                .description {
+                    val overrides = overriddenVersionSource?.let {
+                        ", which overrides 'compilerOptions.$compilerOption' set by $it"
+                    }.orEmpty()
+                    "'freeCompilerArgs' contains '$argument=$freeArgsValue'$overrides."
+                }
+                .solution {
+                    "Set 'compilerOptions.$compilerOption' instead and remove '$argument' from 'freeCompilerArgs'"
+                }
+        }
+    }
+
     object KaptClassLoadersCacheWithCompileClasspathDiscovery : ToolingDiagnosticFactory(
         predefinedSeverity = WARNING,
         predefinedGroup = DiagnosticGroup.Kgp.Misconfiguration,

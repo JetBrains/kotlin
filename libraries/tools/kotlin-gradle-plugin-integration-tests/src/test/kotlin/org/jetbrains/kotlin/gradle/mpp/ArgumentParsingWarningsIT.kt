@@ -10,6 +10,7 @@ import org.gradle.kotlin.dsl.kotlin
 import org.gradle.testkit.runner.BuildResult
 import org.gradle.util.GradleVersion
 import org.jetbrains.kotlin.buildtools.api.arguments.enums.KotlinVersion
+import org.jetbrains.kotlin.config.LanguageVersion
 import org.jetbrains.kotlin.gradle.testbase.*
 import org.jetbrains.kotlin.gradle.testbase.applyMultiplatform
 import org.jetbrains.kotlin.testFederation.MustRunOnChangesInBuildToolsApi
@@ -45,18 +46,29 @@ class ArgumentParsingWarningsIT : KGPBaseTest() {
     }
 
     @GradleTest
-    @DisplayName("An argument set both through compilerOptions and through freeCompilerArgs is reported")
+    @DisplayName("Language and API versions in freeCompilerArgs override default compilerOptions, so the compiler gets language version and api version only once")
     @GradleTestVersions(minVersion = TestVersions.Gradle.MAX_SUPPORTED)
-    fun testArgumentSetViaTypedApiAndFreeCompilerArgsReportsWarning(gradleVersion: GradleVersion) {
+    fun testLanguageVersionInFreeCompilerArgsOverridesTypedApi(gradleVersion: GradleVersion) {
         multiplatformProject(
             gradleVersion,
-            languageVersion = KotlinVersion.V2_5,
-            freeCompilerArgs = listOf("-language-version=2.4"),
+            languageVersion = LanguageVersion.LATEST_STABLE.toBtaKotlinVersion(),
+            freeCompilerArgs = listOf("-language-version=2.4", "-api-version=2.4"),
         ) {
             buildAllCompileTasks {
                 forEachCompileTask { taskOutput ->
-                    assertWarningReportedOnce(taskOutput, passedMultipleTimesWarning("-language-version", "2.5", "2.4"))
+                    assertNoWarningsMatching(taskOutput, LANGUAGE_VERSION_PASSED_MULTIPLE_TIMES)
                 }
+                assertProblemsReportContainsDiagnostic(
+                    "kotlin-language-or-api-version-in-free-compiler-arguments",
+                    "'freeCompilerArgs' contains '-language-version=2.4', which overrides 'compilerOptions.languageVersion' " +
+                            "set by the Kotlin Gradle plugin version",
+                    gradleVersion,
+                )
+                assertProblemsReportContainsDiagnostic(
+                    "kotlin-language-or-api-version-in-free-compiler-arguments",
+                    "'freeCompilerArgs' contains '-api-version=2.4'.",
+                    gradleVersion,
+                )
             }
         }
     }
