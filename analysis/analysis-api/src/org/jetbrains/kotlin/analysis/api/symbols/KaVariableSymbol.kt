@@ -266,6 +266,9 @@ public sealed class KaPropertySymbol : KaVariableSymbol() {
      * Whether a [backing field](https://kotlinlang.org/docs/properties.html#backing-fields) is generated or
      * [declared](https://github.com/Kotlin/KEEP/issues/278) for the property.
      *
+     * A [delegated][isDelegated] property has no backing field: the field that stores its delegate is an implementation detail,
+     * so it does not count here.
+     *
      * **Important**: this flag is properly supported for source declarations on all platforms,
      * but for libraries it properly works only on supported platforms.
      * Only Kotlin/JVM has this information in the metadata yet. Support for other platforms will
@@ -298,10 +301,7 @@ public sealed class KaPropertySymbol : KaVariableSymbol() {
      *
      * val customAccessor get() = 2 // default
      *
-     * val delegated by 3 // default
-     * // for simple `operator fun <T> T.getValue(thisRef: Any?, property: KProperty<*>): String = "str"`
-     *
-     * val delegatedWithBackingField by lazy { 3 } // generated
+     * val delegated by lazy { 3 } // default
      *
      * abstract class Foo {
      *     val memberProperty: Int = 4 // generated
