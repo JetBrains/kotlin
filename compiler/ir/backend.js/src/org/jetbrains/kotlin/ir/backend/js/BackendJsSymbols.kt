@@ -11,7 +11,6 @@ import org.jetbrains.kotlin.backend.common.ir.PreSerializationWebSymbols
 import org.jetbrains.kotlin.builtins.PrimitiveType
 import org.jetbrains.kotlin.builtins.StandardNames
 import org.jetbrains.kotlin.ir.*
-import org.jetbrains.kotlin.ir.declarations.StageController
 import org.jetbrains.kotlin.ir.expressions.IrCall
 import org.jetbrains.kotlin.ir.symbols.IrClassSymbol
 import org.jetbrains.kotlin.ir.symbols.IrPropertySymbol
@@ -50,7 +49,6 @@ abstract class BackendWebSymbols(
 
 class BackendJsSymbols(
     irBuiltIns: IrBuiltIns,
-    private val stageController: StageController,
     private val compileLongAsBigint: Boolean
 ) : PreSerializationJsSymbols by PreSerializationJsSymbols.Impl(irBuiltIns), BackendWebSymbols(irBuiltIns) {
     val noWhenBranchMatchedException by CallableIds.noWhenBranchMatchedException.functionSymbol()
