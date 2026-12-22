@@ -1,0 +1,12 @@
+model {
+  [type.googleapis.com/org.jetbrains.kotlin.importmodels.proto.DependenciesModel] {
+    id: "dependencies"
+    parameters {
+      compilation_unit_id {
+        value: ":|jvm|deploy"
+      }
+      scope: DEPENDENCY_SCOPE_COMPILER_PLUGIN
+      coverage: DEPENDENCY_COVERAGE_LOCAL
+    }
+  }
+}

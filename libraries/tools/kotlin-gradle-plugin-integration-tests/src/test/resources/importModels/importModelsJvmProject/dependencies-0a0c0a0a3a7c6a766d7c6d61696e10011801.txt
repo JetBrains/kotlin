@@ -1,0 +1,21 @@
+model {
+  [type.googleapis.com/org.jetbrains.kotlin.importmodels.proto.DependenciesModel] {
+    id: "dependencies"
+    parameters {
+      compilation_unit_id {
+        value: ":|jvm|main"
+      }
+      scope: DEPENDENCY_SCOPE_COMPILE
+      coverage: DEPENDENCY_COVERAGE_LOCAL
+    }
+    artifact_roots: "project-root"
+    classpath_entries {
+      binary {
+        artifact_path {
+          root_index: 0
+          relative_path: "libs/file-dependency.jar"
+        }
+      }
+    }
+  }
+}
