@@ -553,6 +553,11 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             super.visitStringConcatenation(expression)
         }
 
+        override fun visitLoop(loop: IrLoop) {
+            collect(UNIQUE_LOOP_LABELS)
+            super.visitLoop(loop)
+        }
+
         private fun IrFunctionSymbol.isInnerConstructor(): Boolean =
             this is IrConstructorSymbol && (owner.parent as? IrClass)?.isInner == true
     }
