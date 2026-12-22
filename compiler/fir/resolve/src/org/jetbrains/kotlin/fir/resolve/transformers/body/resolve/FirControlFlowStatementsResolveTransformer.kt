@@ -41,7 +41,7 @@ class FirControlFlowStatementsResolveTransformer(transformer: FirAbstractBodyRes
         return context.forBlock(session) {
             doWhileLoop.also(dataFlowAnalyzer::enterDoWhileLoop)
                 .also {
-                    transformer.expressionsTransformer?.transformBlockInCurrentScope(it.block, ResolutionMode.ContextIndependent)
+                    transformer.expressionsTransformer.transformBlockInCurrentScope(it.block, ResolutionMode.ContextIndependent)
                 }
                 .also(dataFlowAnalyzer::enterDoWhileLoopCondition)
                 .transformCondition(transformer, withExpectedType(session.builtinTypes.booleanType))

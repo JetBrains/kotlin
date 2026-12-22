@@ -542,7 +542,7 @@ open class FirDeclarationsResolveTransformer(
         //  end up not selecting this option, KT-59684
         // The result is a new call if `provideDelegate` is a property with `invoke`.
         // It can be smart-cast because of a contract.
-        val resolvedExpression = transformer.expressionsTransformer?.transformFunctionCallInternal(
+        val resolvedExpression = transformer.expressionsTransformer.transformFunctionCallInternal(
             rawProvideDelegateCall, ResolutionMode.ReceiverResolution, FirExpressionsResolveTransformer.CallResolutionMode.PROVIDE_DELEGATE,
         ) as FirExpression
         val provideDelegateCall = resolvedExpression.unwrapSmartcastExpression() as FirFunctionCall
