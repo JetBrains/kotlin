@@ -16,13 +16,9 @@ import org.jetbrains.kotlin.analysis.api.javaInterop.namedClassSymbol
 import org.jetbrains.kotlin.analysis.api.session.canBeAnalysed
 import org.jetbrains.kotlin.asJava.classes.KtLightClassForFacade
 import org.jetbrains.kotlin.asJava.elements.KtLightElement
-import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.psi.KtDeclaration
-
-
-internal val PsiElement.parentsWithSelf: Sequence<PsiElement>
-    get() = generateSequence(this) { if (it is PsiFile) null else it.parent }
+import org.jetbrains.kotlin.psi.psiUtil.parents
 
 /**
  * Creates a [DRI] for the given resolved [psi] element using Analysis API symbols exclusively,
@@ -48,6 +44,9 @@ internal fun DRI.Companion.from(psi: PsiElement): DRI? {
  */
 context(_: KaSession)
 internal fun PsiElement.toKaSymbol(): KaSymbol? {
+    fun containingDeclarationSymbol(): KaSymbol? =
+        parents.firstOrNull { it is PsiClass || it is PsiMethod }?.toKaSymbol()
+
     ((this as? KtLightElement<*, *>)?.kotlinOrigin as? KtDeclaration)?.let { return it.symbol }
     return when (this) {
         // A JVM file facade (e.g. `example.TestKt`) has no class symbol: its declarations are
@@ -65,46 +64,20 @@ internal fun PsiElement.toKaSymbol(): KaSymbol? {
 }
 
 /**
- * Returns a class symbol for the given [PsiClass].
- *
- * Classes from compiled class files (e.g. the JDK or other libraries) have no PSI-based symbol,
- * so they are resolved by [ClassId] instead.
+ * Returns a class symbol for the given [PsiClass], or `null` if it is outside the analysis scope of the current [KaSession].
  */
-context(session: KaSession)
-private fun PsiClass.classSymbol(): KaNamedClassSymbol? {
-    // `namedClassSymbol` throws for PSI outside the current use-site module's analysis scope
-    // (e.g. a source member of another source set referenced from Javadoc).
-    // `canBeAnalysed()` checks this upfront, so such members yield no symbol instead of failing.
-    return if(canBeAnalysed()) namedClassSymbol else null
-}
+context(_: KaSession)
+private fun PsiClass.classSymbol(): KaNamedClassSymbol? =
+// Java resolution ignores module dependencies, so a Javadoc link can resolve to a source class of an unrelated module,
+// for which [namedClassSymbol] throws.
+    if (canBeAnalysed()) namedClassSymbol else null
 
 /**
- * Returns a callable symbol for the given [PsiMember].
- *
- * Members of decompiled classes (Cls PSI, e.g. Javadoc references to JDK members) are resolved
- * through the owner class symbol by name/signature: decompiled files are outside every module's
- * analysis scope, so `callableSymbol` throws there, and PSI identity is unreliable for them
- * (the same declaration can be represented by distinct Cls PSI trees).
- *
- * For source members, [org.jetbrains.kotlin.analysis.api.javaInterop.callableSymbol] is used;
- * other out-of-scope PSI (e.g. a source class of another source set) yields no symbol.
- *
- * Java enum constants are represented by [KaEnumEntrySymbol], so their DRI is generated
- * the same way as for Kotlin enum entries.
+ * Returns a callable symbol for the given [PsiMember], or `null` if it is outside the analysis scope of the current [KaSession].
  */
 context(_: KaSession)
-private fun PsiMember.memberSymbol(): KaCallableSymbol? {
-    // `callableSymbol` throws for PSI outside the current use-site module's analysis scope
-    // (e.g. a source member of another source set referenced from Javadoc).
-    // `canBeAnalysed()` checks this upfront, so such members yield no symbol instead of failing.
-    return if (canBeAnalysed()) callableSymbol else null
-}
-
-context(_: KaSession)
-private fun PsiElement.containingDeclarationSymbol(): KaSymbol? {
-    val owner = parentsWithSelf.drop(1).firstOrNull { it is PsiClass || it is PsiMethod } ?: return null
-    return owner.toKaSymbol()
-}
+private fun PsiMember.memberSymbol(): KaCallableSymbol? =
+    if (canBeAnalysed()) callableSymbol else null
 
 internal class PsiDocumentableSource(
     val psi: PsiNamedElement
