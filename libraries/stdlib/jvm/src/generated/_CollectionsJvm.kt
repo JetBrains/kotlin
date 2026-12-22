@@ -45,6 +45,39 @@ public actual fun <T> MutableList<T>.reverse(): Unit {
 }
 
 /**
+ * Returns a [List] containing all elements of the receiver in its iteration order.
+ * If the receiver changes concurrently, the result has only the consistency guarantees of the receiver’s iterator.
+ * 
+ * Caveat: for collections whose `size()` is O(n) like [java.util.concurrent.ConcurrentLinkedQueue] it may be faster to use
+ * other snapshot APIs like [Collection.toTypedArray], the [ArrayList] constructor accepting [Collection] or Java's `List.copyOf`
+ * for better performance.
+ */
+public actual fun <T> Iterable<T>.toList(): List<T> {
+    if (this is Collection) {
+        val sizeHint = this.size
+        return when (sizeHint) {
+            0 -> emptyList()
+            1 -> if (this is ArrayList) {
+                listOf(this[0])
+            } else {
+                @Suppress("PLATFORM_CLASS_MAPPED_TO_KOTLIN", "UNCHECKED_CAST")
+                val array = (this as java.util.Collection<T>).toArray()
+                // The size of the receiver may change between the size read and toArray call, making the "when branch is never reachable"
+                // warning for the 0 branch incorrect.
+                @Suppress("KotlinConstantConditions", "UNCHECKED_CAST")
+                when (array.size) {
+                    0 -> emptyList() // The receiver has shrunk between the size read & toArray call…
+                    1 -> listOf(array[0])
+                    else -> (array.copyOf()).asList() // …or grown beyond one element.
+                } as List<T>
+            }
+            else -> this.toMutableList()
+        }
+    }
+    return this.toMutableList().optimizeReadOnlyList()
+}
+
+/**
  * Returns a new [SortedSet][java.util.SortedSet] of all elements.
  */
 public fun <T : Comparable<T>> Iterable<T>.toSortedSet(): java.util.SortedSet<T> {
