@@ -84,7 +84,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
         private fun updateCallChecks() {
             needsArguments = isPending(PREPARE_CALLABLE_REFERENCES_FOR_INLINING) || isPending(VARARG)
             needsCalleeName = isPending(JVM_LATEINIT) || isPending(DIRECT_INVOKE) || isPending(JVM_BUILT_INS) ||
-                    isPending(ASSERTION)
+                    isPending(ASSERTION) || isPending(FLATTEN_STRING_CONCATENATION)
             needsCallee = needsCalleeName || isPending(CONST_EVALUATION) || isPending(MARK_ESCAPING_PRIVATE_INLINE_FUNCTIONS) ||
                     isPending(POLYMORPHIC_SIGNATURE) || isPending(JVM_PROPERTIES)
         }
@@ -307,7 +307,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
                     callee.name
                 }
                 collectNamedCalls(call, calleeName)
-                collectStandardLibraryCalls(callee, calleeName)
+                collectStandardLibraryCalls(call, callee, calleeName)
             }
         }
 
@@ -317,8 +317,9 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             }
         }
 
-        private fun collectStandardLibraryCalls(callee: IrSimpleFunction, calleeName: Name) {
+        private fun collectStandardLibraryCalls(call: IrCall, callee: IrSimpleFunction, calleeName: Name) {
             collect(JVM_BUILT_INS) { callee.isJvmBuiltInCandidate(calleeName.asString()) }
+            collect(FLATTEN_STRING_CONCATENATION) { call.mayConcatenateStrings(callee, calleeName) }
             collect(ASSERTION) {
                 calleeName.asString() == "assert" && context.config.assertionsMode != JVMAssertionsMode.LEGACY &&
                         callee.getPackageFragment().packageFqName == StandardNames.BUILT_INS_PACKAGE_FQ_NAME
@@ -327,6 +328,13 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
                 calleeName.asString() == "<get-isInitialized>" && callee.isTopLevel &&
                         callee.getPackageFragment().packageFqName == StandardNames.BUILT_INS_PACKAGE_FQ_NAME
             }
+        }
+
+        private fun IrCall.mayConcatenateStrings(callee: IrSimpleFunction, calleeName: Name): Boolean = when (calleeName) {
+            OperatorNameConventions.PLUS ->
+                callee.returnType.isStringClassType() && callee.parameters.firstOrNull()?.type?.isStringClassType() == true
+            OperatorNameConventions.TO_STRING -> superQualifierSymbol == null && receiverIfPresent?.type?.isPrimitiveType() != false
+            else -> false
         }
 
         private fun IrSimpleFunction.isJvmBuiltInCandidate(methodName: String): Boolean {
@@ -451,6 +459,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
         override fun visitStringConcatenation(expression: IrStringConcatenation) {
             // IrExpressionEvaluator.visitStringConcatenation
             collect(CONST_EVALUATION) { expression.arguments.all { it.asConstantOperand() != null } }
+            collect(FLATTEN_STRING_CONCATENATION)
             super.visitStringConcatenation(expression)
         }
     }
