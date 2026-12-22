@@ -25,12 +25,15 @@ import kotlin.script.experimental.jvm.updateClasspath
 import kotlin.test.assertEquals
 
 /**
- * Compiles and evaluates a script and compiles a REPL snippet in a fresh JVM, and checks that no IntelliJ application is created.
+ * Compiles and evaluates a script and compiles a REPL snippet in a fresh JVM, and checks that closing the compiler states releases
+ * the IntelliJ application. The application is still created during the compilation, e.g., by the light tree parser and by the file
+ * systems of the classpath environment.
  */
 class ScriptingWithoutApplicationTest {
     @Test
-    fun testIsolatedScriptAndReplCompilationCreateNoApplication() {
+    fun testIsolatedScriptAndReplStatesReleaseTheApplication() {
         val argFile = Files.createTempFile("scriptingWithoutApplication", ".args").toFile()
+        val outputFile = Files.createTempFile("scriptingWithoutApplication", ".out").toFile()
         try {
             val systemProperties = System.getProperties().stringPropertyNames()
                 .filter { it.startsWith("kotlin.") }
@@ -42,13 +45,18 @@ class ScriptingWithoutApplicationTest {
             val java = File(System.getProperty("java.home"), "bin/java").path
             val process = ProcessBuilder(java, "@${argFile.path}", ScriptingWithoutApplicationMain::class.java.name)
                 .redirectErrorStream(true)
+                .redirectOutput(outputFile)
                 .start()
-            val output = process.inputStream.bufferedReader().readText()
-            check(process.waitFor(5, TimeUnit.MINUTES)) { "The child JVM did not finish:\n$output" }
+            if (!process.waitFor(5, TimeUnit.MINUTES)) {
+                process.destroyForcibly()
+                error("The child JVM did not finish:\n${outputFile.readText()}")
+            }
+            val output = outputFile.readText()
             assertEquals(0, process.exitValue(), output)
-            assertEquals("result=42, application=false", output.lines().last { it.isNotBlank() }, output)
+            assertEquals("result=42, applicationAfterClose=false", output.lines().last { it.isNotBlank() }, output)
         } finally {
             argFile.delete()
+            outputFile.delete()
         }
     }
 }
@@ -79,6 +87,6 @@ object ScriptingWithoutApplicationMain {
             }
         }
 
-        println("result=${(result as? ResultValue.Value)?.value}, application=${ApplicationManager.getApplication() != null}")
+        println("result=${(result as? ResultValue.Value)?.value}, applicationAfterClose=${ApplicationManager.getApplication() != null}")
     }
 }
