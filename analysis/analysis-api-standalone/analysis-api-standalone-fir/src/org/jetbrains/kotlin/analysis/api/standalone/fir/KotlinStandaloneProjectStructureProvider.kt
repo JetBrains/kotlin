@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.analysis.api.standalone.fir
 
 import com.intellij.openapi.project.Project
+import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFileSystemItem
 import com.intellij.psi.PsiJavaFile
@@ -15,6 +16,7 @@ import org.jetbrains.kotlin.analysis.api.projectStructure.KaModule
 import org.jetbrains.kotlin.analysis.api.projectStructure.KaNotUnderContentRootModule
 import org.jetbrains.kotlin.analysis.api.projectStructure.KaSourceModule
 import org.jetbrains.kotlin.analysis.api.projectStructure.allDirectDependencies
+import org.jetbrains.kotlin.analysis.api.projectStructure.isResolvable
 import org.jetbrains.kotlin.analysis.api.standalone.fir.projectStructure.KotlinStaticProjectStructureProvider
 import org.jetbrains.kotlin.analysis.project.structure.builder.KaModuleContainer
 import org.jetbrains.kotlin.analysis.api.standalone.fir.projectStructure.KaNotUnderContentRootModuleImpl
@@ -55,6 +57,7 @@ internal class KotlinStandaloneProjectStructureProvider(
 
         return allModules
             .firstOrNull { module -> virtualFile in module.contentScope }
+            ?: findUnregisteredDependency(virtualFile, useSiteModule)
             ?: KaNotUnderContentRootModuleImpl(
                 file = containingFile,
                 name = "unnamed-outside-content-root",
@@ -62,6 +65,43 @@ internal class KotlinStandaloneProjectStructureProvider(
                 targetPlatform = platform,
                 project = project,
             )
+    }
+
+    /**
+     * Finds the module of [virtualFile] among the dependencies of the registered modules that aren't registered themselves.
+     *
+     * Several such modules can contain the same library file, so the dependencies of [useSiteModule] come first.
+     * The registered modules among the dependencies of [useSiteModule] don't contain [virtualFile], because [getModule] checks them before.
+     * Modules that aren't [resolvable][isResolvable], such as fallback dependencies, are never the module of a file.
+     */
+    private fun findUnregisteredDependency(virtualFile: VirtualFile, useSiteModule: KaModule?): KaModule? {
+        val useSiteDependencies = useSiteModule?.let { transitiveDependencies(listOf(it)) }.orEmpty()
+        return (useSiteDependencies + unregisteredDependencies).firstOrNull { module ->
+            module.isResolvable && virtualFile in module.contentScope
+        }
+    }
+
+    /**
+     * The transitive dependencies of the registered modules that aren't registered themselves, the nearest first.
+     */
+    private val unregisteredDependencies: List<KaModule> by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        transitiveDependencies(allModules).toList()
+    }
+
+    /**
+     * The transitive dependencies of [modules] in breadth-first order, without [modules] themselves.
+     */
+    private fun transitiveDependencies(modules: List<KaModule>): Sequence<KaModule> = sequence {
+        val visited = modules.toHashSet()
+        val queue = ArrayDeque(modules)
+        while (queue.isNotEmpty()) {
+            for (dependency in queue.removeFirst().allDirectDependencies()) {
+                if (visited.add(dependency)) {
+                    yield(dependency)
+                    queue.addLast(dependency)
+                }
+            }
+        }
     }
 
     override fun getImplementingModules(module: KaModule): List<KaModule> {

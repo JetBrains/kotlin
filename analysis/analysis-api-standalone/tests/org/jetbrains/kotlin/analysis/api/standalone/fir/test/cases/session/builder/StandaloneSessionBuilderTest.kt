@@ -69,7 +69,6 @@ import org.jetbrains.kotlin.storage.LockBasedStorageManager
 import org.jetbrains.kotlin.test.MockLibraryUtil
 import org.jetbrains.kotlin.test.testFramework.runWriteAction
 import org.jetbrains.kotlin.utils.addToStdlib.requireIsInstance
-import org.jetbrains.kotlin.utils.exceptions.KotlinIllegalArgumentExceptionWithAttachments
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.condition.DisabledOnOs
@@ -80,7 +79,6 @@ import java.nio.file.Paths
 import kotlin.io.path.createDirectory
 import kotlin.io.path.nameWithoutExtension
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 @OptIn(KaExperimentalApi::class)
@@ -184,11 +182,13 @@ class StandaloneSessionBuilderTest : AbstractStandaloneTest() {
         val isEmptyMethod = linkTag.valueElement!!.reference!!.resolve() as PsiMethod
 
         analyze(sourceModule) {
-            Assertions.assertInstanceOf(KaNotUnderContentRootModule::class.java, isEmptyMethod.kaModule)
-            assertFailsWithMissingClassSymbol { isEmptyMethod.callableSymbol }
+            assertEquals(sdkModule, isEmptyMethod.kaModule)
+
+            val isEmptyCallableId = CallableId(ClassId.fromString("java/lang/String"), Name.identifier("isEmpty"))
+            assertEquals(isEmptyCallableId, isEmptyMethod.callableSymbol?.callableId)
 
             val stringSymbol = isEmptyMethod.containingClass!!.namedClassSymbol!!
-            assertFailsWithMissingClassSymbol { stringSymbol.superTypes }
+            assertTrue(ClassId.fromString("java/io/Serializable") in stringSymbol.superTypes.map { (it as KaClassType).classId })
         }
     }
 
@@ -223,7 +223,7 @@ class StandaloneSessionBuilderTest : AbstractStandaloneTest() {
 
         val threadClass = session.findLibraryClass("java.lang.Thread")!!
 
-        Assertions.assertInstanceOf(KaNotUnderContentRootModule::class.java, threadClass.kaModule(sourceModule))
+        assertEquals(sdkModule, threadClass.kaModule(sourceModule))
     }
 
     @Test
@@ -257,15 +257,12 @@ class StandaloneSessionBuilderTest : AbstractStandaloneTest() {
         }
 
         val javaClass = session.findLibraryClass("lib.JavaClass")!!
+        val libraryModuleA = sourceModuleA.directRegularDependencies.single()
+        val libraryModuleB = sourceModuleB.directRegularDependencies.single()
 
-        for (useSiteModule in listOf(sourceModuleA, sourceModuleB, null)) {
-            Assertions.assertInstanceOf(KaNotUnderContentRootModule::class.java, javaClass.kaModule(useSiteModule))
-        }
-    }
-
-    private fun assertFailsWithMissingClassSymbol(block: () -> Unit) {
-        val exception = assertFailsWith<KotlinIllegalArgumentExceptionWithAttachments>(block = block)
-        assertEquals("Class symbol not found for PSI class", exception.message)
+        assertEquals(libraryModuleA, javaClass.kaModule(sourceModuleA))
+        assertEquals(libraryModuleB, javaClass.kaModule(sourceModuleB))
+        assertEquals(libraryModuleA, javaClass.kaModule(useSiteModule = null))
     }
 
     @Test
@@ -308,7 +305,7 @@ class StandaloneSessionBuilderTest : AbstractStandaloneTest() {
 
         val threadClass = session.findLibraryClass("java.lang.Thread")!!
 
-        Assertions.assertInstanceOf(KaNotUnderContentRootModule::class.java, threadClass.kaModule(libraryUserModule))
+        assertEquals(sdkModule, threadClass.kaModule(libraryUserModule))
     }
 
     @Test
