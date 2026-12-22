@@ -12,12 +12,14 @@ import org.jetbrains.kotlin.cli.common.CompilerSystemProperties
 import org.jetbrains.kotlin.cli.common.arguments.CommonCompilerArguments
 import org.jetbrains.kotlin.cli.common.arguments.K2JSCompilerArguments
 import org.jetbrains.kotlin.cli.common.arguments.K2JVMCompilerArguments
+import org.jetbrains.kotlin.cli.common.arguments.K2MetadataCompilerArguments
 import org.jetbrains.kotlin.cli.common.arguments.KotlinWasmCompilerArguments
 import org.jetbrains.kotlin.cli.common.arguments.cliArgument
 import org.jetbrains.kotlin.cli.js.K2JSCompiler
 import org.jetbrains.kotlin.cli.js.KotlinWasmCompiler
 import org.jetbrains.kotlin.cli.jvm.K2JVMCompiler
 import org.jetbrains.kotlin.cli.jvm.compiler.jarfs.FastJarFileSystem
+import org.jetbrains.kotlin.cli.metadata.KotlinMetadataCompiler
 import org.jetbrains.kotlin.codegen.forTestCompile.ForTestCompileRuntime
 import org.jetbrains.kotlin.compiler.plugin.CompilerPluginRegistrar
 import org.jetbrains.kotlin.config.CompilerConfiguration
@@ -111,11 +113,23 @@ class CompilerWithoutApplicationTest : TestCaseWithTmpdir() {
     }
 
     @Test
+    fun testMetadataCompilationCreatesNoApplication() {
+        assumeUnmappingPossible()
+        assertApplication(created = false, KotlinMetadataCompiler::class.java, metadataArguments(), useKmpParser = true)
+    }
+
+    @Test
+    fun testMetadataCompilationWithLightTreeCreatesApplication() {
+        assertApplication(created = true, KotlinMetadataCompiler::class.java, metadataArguments(), useKmpParser = false)
+    }
+
+    @Test
     fun testPluginDisposedOnce() {
         for (useKmpParser in listOf(true, false)) {
             assertPluginDisposedOnce(K2JVMCompiler::class.java, jvmArguments(), useKmpParser)
             assertPluginDisposedOnce(K2JSCompiler::class.java, jsArguments(), useKmpParser)
             assertPluginDisposedOnce(KotlinWasmCompiler::class.java, wasmArguments(), useKmpParser)
+            assertPluginDisposedOnce(KotlinMetadataCompiler::class.java, metadataArguments(), useKmpParser)
         }
     }
 
@@ -138,6 +152,7 @@ class CompilerWithoutApplicationTest : TestCaseWithTmpdir() {
             K2JVMCompiler::class.java to jvmArguments(),
             K2JSCompiler::class.java to jsArguments(),
             KotlinWasmCompiler::class.java to wasmArguments(),
+            KotlinMetadataCompiler::class.java to metadataArguments(),
         )) {
             val output = assertPluginDisposedOnce(compiler, arguments, useKmpParser = true, pluginMode = PluginMode.PROJECT)
             assertApplicationCreated(output)
@@ -162,18 +177,18 @@ class CompilerWithoutApplicationTest : TestCaseWithTmpdir() {
 
     @Test
     fun testPluginDisablingFastJar() {
-        val output = assertPluginDisposedOnce(
-            K2JVMCompiler::class.java, jvmArguments(), useKmpParser = true, pluginMode = PluginMode.DISABLE_FAST_JAR,
-        )
-        assertApplicationCreated(output)
+        for ([compiler, arguments] in listOf(K2JVMCompiler::class.java to jvmArguments(), KotlinMetadataCompiler::class.java to metadataArguments())) {
+            val output = assertPluginDisposedOnce(compiler, arguments, useKmpParser = true, pluginMode = PluginMode.DISABLE_FAST_JAR)
+            assertApplicationCreated(output)
+        }
     }
 
     @Test
     fun testPluginDisablingNioIndex() {
-        val output = assertPluginDisposedOnce(
-            K2JVMCompiler::class.java, jvmArguments(), useKmpParser = true, pluginMode = PluginMode.DISABLE_NIO_INDEX,
-        )
-        assertApplicationCreated(output)
+        for ([compiler, arguments] in listOf(K2JVMCompiler::class.java to jvmArguments(), KotlinMetadataCompiler::class.java to metadataArguments())) {
+            val output = assertPluginDisposedOnce(compiler, arguments, useKmpParser = true, pluginMode = PluginMode.DISABLE_NIO_INDEX)
+            assertApplicationCreated(output)
+        }
     }
 
     private fun assumeUnmappingPossible() {
@@ -182,6 +197,13 @@ class CompilerWithoutApplicationTest : TestCaseWithTmpdir() {
         assumeTrue(archives != null, "Mapped buffers cannot be unmapped on this runtime")
         archives?.clear()
     }
+
+    private fun metadataArguments(): List<String> = listOf(
+        K2MetadataCompilerArguments::classpath.cliArgument, ForTestCompileRuntime.stdlibCommonForTests().absolutePath,
+        K2MetadataCompilerArguments::destination.cliArgument, tmpdir.resolve("common").absolutePath,
+        K2MetadataCompilerArguments::moduleName.cliArgument("main"),
+        writeSource().absolutePath,
+    )
 
     private fun jvmArguments(): List<String> = listOf(
         K2JVMCompilerArguments::noStdlib.cliArgument,

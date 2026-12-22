@@ -89,10 +89,7 @@ object JvmFrontendPipelinePhase : PipelinePhase<ConfigurationPipelineArtifact, J
 
         val sources = collectSources(
             configuration,
-            additionalSourceFilesInput = {
-                environmentFactory.projectEnvironmentIfCreated?.additionalSourceFilesInput(configuration)
-                    ?: environmentFactory.classpathEnvironment.additionalSourceFilesInput(configuration)
-            },
+            additionalSourceFilesInput = environmentFactory::additionalSourceFilesInput,
             projectEnvironment = { environmentFactory.projectEnvironment },
         )
         val allSources = sources.allFiles

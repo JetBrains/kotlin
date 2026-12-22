@@ -11,6 +11,7 @@ import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.Disposer
 import com.intellij.openapi.vfs.VirtualFileSystem
 import org.jetbrains.kotlin.CoreEnvironmentDeprecation
+import org.jetbrains.kotlin.cli.common.additionalSourceFilesInput
 import org.jetbrains.kotlin.cli.common.config.ContentRoot
 import org.jetbrains.kotlin.cli.common.contentRoots
 import org.jetbrains.kotlin.cli.jvm.compiler.*
@@ -26,6 +27,7 @@ import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.config.perfManager
 import org.jetbrains.kotlin.config.useJavaDirect
 import org.jetbrains.kotlin.config.usePsiClassFilesReading
+import org.jetbrains.kotlin.fir.extensions.AdditionalSourceFilesInput
 import org.jetbrains.kotlin.jvm.environment.JvmCompilationEnvironment
 import java.io.File
 
@@ -148,6 +150,11 @@ class JvmCompilerEnvironmentFactory(
         val needsProject = isProjectEnvironmentCreated || !configuration.parseTreeKind.isKmp || !configuration.useJavaDirect
         return if (needsProject) projectEnvironment else classpathEnvironment
     }
+
+    /** The input of the additional source files: through the project environment if it exists, otherwise through the classpath. */
+    fun additionalSourceFilesInput(): AdditionalSourceFilesInput =
+        projectEnvironmentIfCreated?.additionalSourceFilesInput(configuration)
+            ?: classpathEnvironment.additionalSourceFilesInput(configuration)
 
     override fun close() {
         Disposer.dispose(disposable)
