@@ -43,6 +43,9 @@ private var IrClass.syntheticClassInitTrigger: IrSimpleFunction? by irAttribute(
 
 private var IrClass.repeatedAnnotationSyntheticContainer: IrClass? by irAttribute(copyByDefault = false)
 
+val IrSimpleFunction.cachedClassFakeOverrideReplacement: ClassFakeOverrideReplacement?
+    get() = classFakeOverrideReplacement
+
 class JvmCachedDeclarations(
     private val context: JvmBackendContext,
     val fieldsForObjectInstances: CachedFieldsForObjectInstances,
@@ -419,4 +422,3 @@ class CachedFieldsForObjectInstances(private val irFactory: IrFactory) {
             getFieldForObjectInstance(singleton)
 
 }
-
