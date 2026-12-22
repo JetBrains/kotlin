@@ -12,6 +12,7 @@ import org.jetbrains.kotlin.ir.types.IrStarProjection
 import org.jetbrains.kotlin.ir.types.IrType
 import org.jetbrains.kotlin.ir.types.IrTypeArgument
 import org.jetbrains.kotlin.ir.types.IrTypeProjection
+import org.jetbrains.kotlin.ir.types.addAnnotations
 import org.jetbrains.kotlin.ir.types.impl.IrSimpleTypeImpl
 import org.jetbrains.kotlin.ir.types.impl.irRichErrorType
 import org.jetbrains.kotlin.ir.types.impl.makeTypeProjection
@@ -78,6 +79,8 @@ abstract class AbstractIrTypeRemapper() : IrTypeRemapper() {
                             type.errorUnionElements.asSequence().drop(1)
                         }
                     }?.toList()
+                // Substitution can make all elements equal, e.g. `T | E` with `T := E`. Such a type is not a union.
+                errorUnionElements?.singleOrNull()?.let { return it.addAnnotations(newAnnotations ?: type.annotations) }
                 irRichErrorType(
                     anyClassifier = newClassifier ?: type.classifier,
                     errorUnionElements = errorUnionElements ?: type.errorUnionElements,
