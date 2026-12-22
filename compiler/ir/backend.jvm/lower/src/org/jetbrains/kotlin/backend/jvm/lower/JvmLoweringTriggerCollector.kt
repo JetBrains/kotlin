@@ -20,6 +20,7 @@ import org.jetbrains.kotlin.ir.IrElement
 import org.jetbrains.kotlin.ir.declarations.*
 import org.jetbrains.kotlin.ir.evaluation.IrConstFieldInliner.Companion.getInlinableConstField
 import org.jetbrains.kotlin.ir.expressions.*
+import org.jetbrains.kotlin.ir.types.*
 import org.jetbrains.kotlin.ir.util.*
 import org.jetbrains.kotlin.ir.visitors.IrVisitorVoid
 import org.jetbrains.kotlin.ir.visitors.acceptChildrenVoid
@@ -86,6 +87,9 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
 
         override fun visitClass(declaration: IrClass) {
             collect(ANNOTATION) { declaration.isAnnotationClass && declaration.declarations.any { it is IrConstructor } }
+            collect(JVM_ANNOTATION_IMPLEMENTATION) {
+                declaration.isAnnotationClass && declaration.constructors.singleOrNull()?.let { it.body == null } == true
+            }
             declaration.checkClassMembers()
             super.visitClass(declaration)
         }
@@ -136,6 +140,11 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
                     }
                 }
             }
+        }
+
+        override fun visitConstructorCall(expression: IrConstructorCall) {
+            collect(JVM_ANNOTATION_IMPLEMENTATION) { expression.type.classOrNull?.owner?.isAnnotationClass == true }
+            super.visitConstructorCall(expression)
         }
 
         override fun visitCall(expression: IrCall) {
