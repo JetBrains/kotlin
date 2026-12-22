@@ -44,4 +44,5 @@ internal enum class JvmLoweringTrigger(val loweringClass: Class<out FileLowering
     JVM_TAILREC_CHECKER(JvmTailrecCheckerLowering::class.java),
     JVM_TAILREC(JvmTailrecLowering::class.java),
     MAPPED_ENUM_WHEN(MappedEnumWhenLowering::class.java),
+    ASSERTION(AssertionLowering::class.java),
 }
