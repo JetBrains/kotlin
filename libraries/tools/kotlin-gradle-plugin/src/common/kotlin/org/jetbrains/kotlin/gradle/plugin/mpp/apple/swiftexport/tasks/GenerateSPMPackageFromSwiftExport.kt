@@ -17,6 +17,9 @@ import org.gradle.api.tasks.*
 import org.gradle.api.tasks.TaskProvider
 import org.gradle.work.DisableCachingByDefault
 import org.gradle.work.NormalizeLineEndings
+import org.jetbrains.kotlin.build.report.metrics.SWIFT_EXPORT_PACKAGE_MANIFEST_GENERATION
+import org.jetbrains.kotlin.build.report.metrics.SWIFT_EXPORT_PACKAGE_SOURCES_GENERATION
+import org.jetbrains.kotlin.build.report.metrics.measure
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.ModuleMapGenerator
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.SerializationTools
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.swiftimport.SwiftImportFingerprintedCoordinationService
@@ -201,8 +204,7 @@ internal abstract class GenerateSPMPackageFromSwiftExport @Inject constructor(
 
     @TaskAction
     fun generate() {
-        // Puts the task into the build report with its total time.
-        registerBuildMetricsReporter()
+        val metrics = registerBuildMetricsReporter()
         val targetModules = deserializeTargetModules()
         val packageModules = if (targetModules.isEmpty()) {
             deserializeSwiftModules().map { SwiftPackageModule(it, variants = emptyMap(), dependencyPlatforms = emptyMap()) }
@@ -212,9 +214,11 @@ internal abstract class GenerateSPMPackageFromSwiftExport @Inject constructor(
 
         // Gradle keeps what a previous run left in an output directory, such as the sources of a renamed module.
         fileSystem.delete { it.delete(sourcesPath, includesPath, subpackagesPath) }
-        createSPMSources(packageModules, packageTargets = targetModules.map { it.target }.toSet())
-        createPackageManifest(packageModules)
-        createKotlinRuntimeTarget()
+        metrics.measure(SWIFT_EXPORT_PACKAGE_SOURCES_GENERATION) {
+            createSPMSources(packageModules, packageTargets = targetModules.map { it.target }.toSet())
+            createKotlinRuntimeTarget()
+        }
+        metrics.measure(SWIFT_EXPORT_PACKAGE_MANIFEST_GENERATION) { createPackageManifest(packageModules) }
     }
 
     private fun deserializeSwiftModules(): List<GradleSwiftExportModule> {

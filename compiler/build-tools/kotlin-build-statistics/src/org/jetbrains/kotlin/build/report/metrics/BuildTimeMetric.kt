@@ -426,3 +426,13 @@ object SWIFT_EXPORT_XCFRAMEWORK_ASSEMBLY :
     GradleBuildTimeMetric(GRADLE_TASK_ACTION, "Assemble Swift package XCFramework", name = "SWIFT_EXPORT_XCFRAMEWORK_ASSEMBLY") {
     private fun readResolve(): Any = SWIFT_EXPORT_XCFRAMEWORK_ASSEMBLY
 }
+
+object SWIFT_EXPORT_PACKAGE_SOURCES_GENERATION :
+    GradleBuildTimeMetric(GRADLE_TASK_ACTION, "Generate Swift package sources", name = "SWIFT_EXPORT_PACKAGE_SOURCES_GENERATION") {
+    private fun readResolve(): Any = SWIFT_EXPORT_PACKAGE_SOURCES_GENERATION
+}
+
+object SWIFT_EXPORT_PACKAGE_MANIFEST_GENERATION :
+    GradleBuildTimeMetric(GRADLE_TASK_ACTION, "Generate Swift package manifest", name = "SWIFT_EXPORT_PACKAGE_MANIFEST_GENERATION") {
+    private fun readResolve(): Any = SWIFT_EXPORT_PACKAGE_MANIFEST_GENERATION
+}

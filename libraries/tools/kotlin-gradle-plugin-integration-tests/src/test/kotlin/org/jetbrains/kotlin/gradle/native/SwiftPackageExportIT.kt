@@ -103,8 +103,9 @@ class SwiftPackageExportIT : KGPBaseTest() {
             // The same task class as in the Xcode integration, under this pipeline's task names
             assertContains(metricsOf(":iosArm64SwiftPackageExport").buildTimes.buildTimesMapMs().keys, SWIFT_EXPORT_TRANSLATION)
 
-            // Reported with its total time only
-            metricsOf(":generateDebugSwiftPackage")
+            val generateTimes = metricsOf(":generateDebugSwiftPackage").buildTimes.buildTimesMapMs().keys
+            assertContains(generateTimes, SWIFT_EXPORT_PACKAGE_SOURCES_GENERATION)
+            assertContains(generateTimes, SWIFT_EXPORT_PACKAGE_MANIFEST_GENERATION)
 
             val assemble = metricsOf(":assembleDebugSwiftPackageBinary")
             assertContains(assemble.buildTimes.buildTimesMapMs().keys, SWIFT_EXPORT_XCFRAMEWORK_ASSEMBLY)
