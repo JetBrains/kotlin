@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: FRONTEND
+// RUN_PIPELINE_TILL: CODEGEN
 // ISSUE: KT-92882
 
 @Target(AnnotationTarget.TYPE, AnnotationTarget.FUNCTION, AnnotationTarget.VALUE_PARAMETER)
@@ -23,3 +23,6 @@ fun onReturnTypeWithoutParameters() {
 fun onFunctionWithoutParameters() {
     @Ann(::foo.name) fun foo(): Int = 1
 }
+
+/* GENERATED_FIR_TAGS: annotationDeclaration, callableReference, functionDeclaration, integerLiteral, localFunction,
+primaryConstructor, propertyDeclaration */

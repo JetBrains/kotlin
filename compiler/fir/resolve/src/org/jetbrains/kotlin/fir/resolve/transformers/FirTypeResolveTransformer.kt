@@ -54,12 +54,13 @@ class FirTypeResolveProcessor(
     override val transformer: FirTypeResolveTransformer = FirTypeResolveTransformer(session, scopeSession)
 }
 
-fun <F : FirClassLikeDeclaration> F.runTypeResolvePhaseForLocalClass(
+fun <F : FirDeclaration> F.runTypeResolvePhaseForLocalDeclaration(
     session: FirSession,
     scopeSession: ScopeSession,
     currentScopeList: List<FirScope>,
     useSiteFile: FirFile,
     containingDeclarations: List<FirDeclaration>,
+    topContainer: FirDeclaration? = null,
 ): F {
     val transformer = FirTypeResolveTransformer(
         session,
@@ -67,6 +68,7 @@ fun <F : FirClassLikeDeclaration> F.runTypeResolvePhaseForLocalClass(
         currentScopeList,
         initialCurrentFile = useSiteFile,
         classDeclarationsStack = containingDeclarations.filterIsInstanceTo(ArrayDeque()),
+        topContainer = topContainer,
     )
 
     return this.transform(transformer, null)
@@ -79,6 +81,7 @@ open class FirTypeResolveTransformer(
     initialScopes: List<FirScope> = emptyList(),
     initialCurrentFile: FirFile? = null,
     @property:PrivateForInline val classDeclarationsStack: ArrayDeque<FirClass> = ArrayDeque(),
+    private val topContainer: FirDeclaration? = null,
 ) : FirAbstractTreeTransformer<Any?>(FirResolvePhase.TYPES) {
     /**
      * All current scopes sorted from outermost to innermost.
@@ -378,7 +381,8 @@ open class FirTypeResolveTransformer(
             TypeResolutionConfiguration(
                 scopes.asReversed(),
                 classDeclarationsStack,
-                currentFile
+                currentFile,
+                topContainer,
             )
         )
     }
@@ -390,7 +394,8 @@ open class FirTypeResolveTransformer(
             val configuration = TypeResolutionConfiguration(
                 scopes.asReversed(),
                 classDeclarationsStack,
-                currentFile
+                currentFile,
+                topContainer,
             )
             session.typeResolver.resolveEqualityBoundTypeOrNull(getClassLhs, configuration)
         }
