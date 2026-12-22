@@ -64,6 +64,11 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             if (!state.canStop) element.acceptChildrenVoid(this)
         }
 
+        override fun visitTypeAlias(declaration: IrTypeAlias) {
+            collect(TYPE_ALIAS_ANNOTATION_METHODS) { declaration.annotations.isNotEmpty() }
+            super.visitTypeAlias(declaration)
+        }
+
         override fun visitCall(expression: IrCall) {
             collect(CONST_EVALUATION) { ConstEvaluationUtils.mayEvaluateToConstant(expression, context.irBuiltIns) }
             super.visitCall(expression)
