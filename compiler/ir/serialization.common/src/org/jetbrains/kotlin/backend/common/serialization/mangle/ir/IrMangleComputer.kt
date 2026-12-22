@@ -138,9 +138,15 @@ open class IrMangleComputer(
         when (type) {
             is IrSimpleType if type.errorUnionElements.isNotEmpty() -> {
                 builder.appendSignature(MangleConstant.UNION_TYPE.prefix)
-                type.errorUnionElements.forEachIndexed { i, element ->
-                    if (i != 0) builder.appendSignature(MangleConstant.UNION_TYPE.separator)
-                    mangleType(element)
+                mangleType(type.errorUnionElements.first())
+                if (type.errorUnionElements.size == 2) {
+                    builder.appendSignature(MangleConstant.UNION_TYPE.separator)
+                    mangleType(type.errorUnionElements[1])
+                } else if (type.errorUnionElements.size > 2) {
+                    type.errorUnionElements.asSequence().drop(1).map(::mangleTypeToString).sorted().forEach { element ->
+                        builder.appendSignature(MangleConstant.UNION_TYPE.separator)
+                        builder.appendSignature(element)
+                    }
                 }
                 builder.appendSignature(MangleConstant.UNION_TYPE.suffix)
                 mangleTypePlatformSpecific(type)
@@ -171,6 +177,14 @@ open class IrMangleComputer(
             is IrDynamicType -> builder.appendSignature(MangleConstant.DYNAMIC_MARK)
             is IrErrorType -> builder.appendSignature(MangleConstant.ERROR_MARK)
         }
+    }
+
+    private fun mangleTypeToString(type: IrType): String {
+        val startOffset = builder.length
+        mangleType(type)
+        val mangled = builder.substring(startOffset)
+        builder.setLength(startOffset)
+        return mangled
     }
 
     private fun IdSignature.CommonSignature.computeName(): String = buildString {
