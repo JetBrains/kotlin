@@ -432,6 +432,14 @@ object SWIFT_EXPORT_GENERATED_SOURCES_SIZE : GradleBuildPerformanceMetric(
     private fun readResolve(): Any = SWIFT_EXPORT_GENERATED_SOURCES_SIZE
 }
 
+object SWIFT_EXPORT_INPUT_LIBRARIES_SIZE : GradleBuildPerformanceMetric(
+    name = "SWIFT_EXPORT_INPUT_LIBRARIES_SIZE",
+    readableString = "Total size of the static libraries passed to the Swift Export task",
+    type = ValueType.BYTES
+) {
+    private fun readResolve(): Any = SWIFT_EXPORT_INPUT_LIBRARIES_SIZE
+}
+
 object SWIFT_EXPORT_LIBRARY_SIZE : GradleBuildPerformanceMetric(
     name = "SWIFT_EXPORT_LIBRARY_SIZE",
     readableString = "Size of the merged Swift Export static library",

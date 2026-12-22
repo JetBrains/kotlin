@@ -109,9 +109,11 @@ class SwiftPackageExportIT : KGPBaseTest() {
 
             val assemble = metricsOf(":assembleDebugSwiftPackageBinary")
             assertContains(assemble.buildTimes.buildTimesMapMs().keys, SWIFT_EXPORT_XCFRAMEWORK_ASSEMBLY)
-            val xcframeworkSize = assemble.buildPerformanceMetrics.asMap()[SWIFT_EXPORT_XCFRAMEWORK_SIZE]
-            assertNotNull(xcframeworkSize, "${SWIFT_EXPORT_XCFRAMEWORK_SIZE.name} is missing")
-            assertTrue(xcframeworkSize > 0, "${SWIFT_EXPORT_XCFRAMEWORK_SIZE.name} is $xcframeworkSize")
+            val assembleMetrics = assemble.buildPerformanceMetrics.asMap()
+            for (metric in listOf(SWIFT_EXPORT_INPUT_LIBRARIES_SIZE, SWIFT_EXPORT_XCFRAMEWORK_SIZE)) {
+                val size = assertNotNull(assembleMetrics[metric], "${metric.name} is missing")
+                assertTrue(size > 0, "${metric.name} is $size")
+            }
         }
     }
 

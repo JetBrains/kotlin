@@ -12,6 +12,7 @@ import org.gradle.api.provider.Provider
 import org.gradle.api.tasks.*
 import org.gradle.work.DisableCachingByDefault
 import org.gradle.work.NormalizeLineEndings
+import org.jetbrains.kotlin.build.report.metrics.SWIFT_EXPORT_INPUT_LIBRARIES_SIZE
 import org.jetbrains.kotlin.build.report.metrics.SWIFT_EXPORT_LIBRARY_SIZE
 import org.jetbrains.kotlin.build.report.metrics.SWIFT_EXPORT_MERGE_LIBRARIES
 import org.jetbrains.kotlin.build.report.metrics.measure
@@ -51,6 +52,7 @@ internal abstract class MergeStaticLibrariesTask : DefaultTask(), UsesBuildMetri
         val outputLib = library.getFile()
 
         metrics.measure(SWIFT_EXPORT_MERGE_LIBRARIES) { libraryTools.mergeLibraries(inputLibs, outputLib) }
+        metrics.addMetric(SWIFT_EXPORT_INPUT_LIBRARIES_SIZE, inputLibs.sumOf { it.length() })
         metrics.addMetric(SWIFT_EXPORT_LIBRARY_SIZE, outputLib.length())
     }
 }

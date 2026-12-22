@@ -220,7 +220,9 @@ class SwiftExportIT : KGPBaseTest() {
 
             val mergeLibraries = metricsOf(":mergeIosDebugSwiftExportLibraries")
             assertContains(mergeLibraries.buildTimes.buildTimesMapMs().keys, SWIFT_EXPORT_MERGE_LIBRARIES)
-            assertPositive(mergeLibraries.buildPerformanceMetrics.asMap()[SWIFT_EXPORT_LIBRARY_SIZE], SWIFT_EXPORT_LIBRARY_SIZE)
+            val mergeLibrariesMetrics = mergeLibraries.buildPerformanceMetrics.asMap()
+            assertPositive(mergeLibrariesMetrics[SWIFT_EXPORT_INPUT_LIBRARIES_SIZE], SWIFT_EXPORT_INPUT_LIBRARIES_SIZE)
+            assertPositive(mergeLibrariesMetrics[SWIFT_EXPORT_LIBRARY_SIZE], SWIFT_EXPORT_LIBRARY_SIZE)
         }
     }
 

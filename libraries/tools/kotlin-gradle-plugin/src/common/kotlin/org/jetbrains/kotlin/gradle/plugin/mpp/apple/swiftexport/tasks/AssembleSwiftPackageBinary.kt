@@ -19,6 +19,7 @@ import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
 import org.gradle.work.DisableCachingByDefault
 import org.gradle.work.NormalizeLineEndings
+import org.jetbrains.kotlin.build.report.metrics.SWIFT_EXPORT_INPUT_LIBRARIES_SIZE
 import org.jetbrains.kotlin.build.report.metrics.SWIFT_EXPORT_XCFRAMEWORK_ASSEMBLY
 import org.jetbrains.kotlin.build.report.metrics.SWIFT_EXPORT_XCFRAMEWORK_SIZE
 import org.jetbrains.kotlin.build.report.metrics.measure
@@ -95,6 +96,7 @@ internal abstract class AssembleSwiftPackageBinary @Inject constructor(
             libraryTools.createXCFramework(slices, xcframework)
         }
         if (metrics.isEnabled) {
+            metrics.addMetric(SWIFT_EXPORT_INPUT_LIBRARIES_SIZE, libraries.sumOf { it.length() })
             metrics.addMetric(SWIFT_EXPORT_XCFRAMEWORK_SIZE, xcframework.walkTopDown().filter { it.isFile }.sumOf { it.length() })
         }
     }
