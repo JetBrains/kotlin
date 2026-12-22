@@ -151,6 +151,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
 
         private fun IrClass.checkInterfacesAndCollections() {
             collect(COLLECTION_STUB_METHOD) { !isInterface }
+            collect(INTERFACE) { isJvmInterface }
             collect(JVM_INTERFACE_PRIVATE_FIELDS) { isJvmInterface && declarations.any { it is IrField && it.needsMoving() } }
         }
 
