@@ -14,6 +14,8 @@ import org.jetbrains.kotlin.backend.jvm.isJavaLangDeprecatedOnlyAddedByCompiler
 import org.jetbrains.kotlin.backend.jvm.mapping.mapTypeAsDeclaration
 import org.jetbrains.kotlin.backend.jvm.mapping.mapTypeParameter
 import org.jetbrains.kotlin.backend.jvm.originalOfSuspendForInline
+import org.jetbrains.kotlin.backend.jvm.referencesUnionTypes
+import org.jetbrains.kotlin.backend.jvm.unionTypeShouldBeHiddenButNotMangled
 import org.jetbrains.kotlin.builtins.StandardNames
 import org.jetbrains.kotlin.codegen.AsmUtil
 import org.jetbrains.kotlin.codegen.IrFrameMap
@@ -154,6 +156,11 @@ class FunctionCodegen(private val irFunction: IrFunction, private val classCodeg
             return false
         }
 
+        if (irFunction.referencesUnionTypes()) {
+            // Union types cannot be adequately represented in JVM signatures
+            return false
+        }
+
         return (isInline && origin != IrDeclarationOrigin.FUNCTION_FOR_DEFAULT_PARAMETER) ||
                 (!isSynthetic && origin != IrDeclarationOrigin.LOCAL_FUNCTION_FOR_LAMBDA) ||
                 (irFunction.origin == JvmLoweredDeclarationOrigin.SUSPEND_IMPL_STATIC_FUNCTION)
@@ -234,7 +241,8 @@ class FunctionCodegen(private val irFunction: IrFunction, private val classCodeg
         val isSynthetic = origin.isSynthetic ||
                 hasAnnotation(JVM_SYNTHETIC_ANNOTATION_FQ_NAME) ||
                 isReifiable() ||
-                isDeprecatedHidden()
+                isDeprecatedHidden() ||
+                unionTypeShouldBeHiddenButNotMangled()
 
         val isStrict = hasAnnotation(STRICTFP_ANNOTATION_FQ_NAME) && origin != JvmLoweredDeclarationOrigin.JVM_OVERLOADS_WRAPPER
         val isSynchronized = hasAnnotation(SYNCHRONIZED_ANNOTATION_FQ_NAME) && origin != JvmLoweredDeclarationOrigin.JVM_OVERLOADS_WRAPPER

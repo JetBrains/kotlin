@@ -23,6 +23,8 @@ import org.jetbrains.org.objectweb.asm.Type
 @PhasePrerequisites(
     // MainMethodGeneration introduces lambdas, needing names for their local classes.
     MainMethodGenerationLowering::class,
+    // This pass introduces new functions, which may be suspend, which requires the new functions to have localClassName attribute.
+    JvmUnionTypeLowering::class,
 )
 internal class JvmInventNamesForLocalClasses(private val context: JvmBackendContext) : InventNamesForLocalClasses() {
     override fun computeTopLevelClassName(clazz: IrClass): String {

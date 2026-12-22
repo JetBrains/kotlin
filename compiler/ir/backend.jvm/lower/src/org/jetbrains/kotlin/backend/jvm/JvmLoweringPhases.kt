@@ -43,6 +43,9 @@ private val jvmFilePhases = createFilePhases(
     ::VarargLowering,
 
     ::JvmLateinitLowering,
+    ::JvmTailrecCheckerLowering,
+    ::JvmTailrecLowering,
+    ::JvmUnionTypeLowering,
     ::JvmInventNamesForLocalClasses,
 
     ::DirectInvokeLowering,
@@ -68,8 +71,6 @@ private val jvmFilePhases = createFilePhases(
     ::CollectionStubMethodLowering,
     ::JvmSingleAbstractMethodLowering,
     ::JvmInlineClassLowering,
-    ::JvmTailrecCheckerLowering,
-    ::JvmTailrecLowering,
 
     ::MappedEnumWhenLowering,
 
