@@ -165,8 +165,8 @@ class EffectAnalysisLowering(val context: JsCommonBackendContext) : BodyLowering
         override fun visitThrow(expression: IrThrow, data: Visit) {
             data.dependOnNew(expression) {
                 it.setAtLeast(EffectsKind.WRITE)
+                expression.acceptChildren(this, it)
             }
-            expression.acceptChildren(this, data)
         }
 
         override fun visitFunctionAccess(expression: IrFunctionAccessExpression, data: Visit) {
@@ -200,9 +200,11 @@ class EffectAnalysisLowering(val context: JsCommonBackendContext) : BodyLowering
                     } else {
                         it.setAtLeast(EffectsKind.WRITE)
                     }
+                    expression.acceptChildren(this, it)
                 }
+            } else {
+                expression.acceptChildren(this, data)
             }
-            expression.acceptChildren(this, data)
         }
 
         val IrFunction.isFinal: Boolean
