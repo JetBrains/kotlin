@@ -122,6 +122,18 @@ public class FirIdeNormalAnalysisLibraryBinaryModuleAbbreviatedTypeTestGenerated
   }
 
   @Test
+  @TestMetadata("NestedTypeAlias.kt")
+  public void testNestedTypeAlias() {
+    run("NestedTypeAlias.kt");
+  }
+
+  @Test
+  @TestMetadata("NestedTypeAliasFromLibrary.kt")
+  public void testNestedTypeAliasFromLibrary() {
+    run("NestedTypeAliasFromLibrary.kt");
+  }
+
+  @Test
   @TestMetadata("NullableFunctionAlias.kt")
   public void testNullableFunctionAlias() {
     run("NullableFunctionAlias.kt");

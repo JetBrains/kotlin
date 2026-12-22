@@ -1,0 +1,42 @@
+KaUsualClassType:
+  abbreviation: KaUsualClassType:
+    abbreviation: null
+    annotations: []
+    classId: library1/Outer.Nested.StringAlias
+    qualifiers: [
+      KaResolvedClassTypeQualifier:
+        name: Outer
+        symbol: KaNamedClassSymbol(library1/Outer)
+        typeArguments: []
+      KaResolvedClassTypeQualifier:
+        name: Nested
+        symbol: KaNamedClassSymbol(library1/Outer.Nested)
+        typeArguments: []
+      KaResolvedClassTypeQualifier:
+        name: StringAlias
+        symbol: KaTypeAliasSymbol(library1/Outer.Nested.StringAlias)
+        typeArguments: []
+    ]
+    symbol: KaTypeAliasSymbol(library1/Outer.Nested.StringAlias)
+    typeArguments: []
+    isMarkedNullable: false
+    isNullable: false
+    hasFlexibleNullability: false
+    isRaw: false
+  annotations: []
+  classId: kotlin/String
+  qualifiers: [
+    KaResolvedClassTypeQualifier:
+      name: String
+      symbol: KaNamedClassSymbol(kotlin/String)
+      typeArguments: []
+  ]
+  symbol: KaNamedClassSymbol(kotlin/String)
+  typeArguments: []
+  isMarkedNullable: false
+  isNullable: false
+  hasFlexibleNullability: false
+  isRaw: false
+
+Rendered type:
+library1.Outer.Nested.StringAlias
