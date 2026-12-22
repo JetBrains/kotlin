@@ -12,6 +12,7 @@ import org.jetbrains.kotlin.backend.jvm.ir.isInlineFunctionCall
 import org.jetbrains.kotlin.backend.jvm.lower.JvmLoweringTrigger.*
 import org.jetbrains.kotlin.builtins.StandardNames
 import org.jetbrains.kotlin.config.AnalysisFlags
+import org.jetbrains.kotlin.config.JVMAssertionsMode
 import org.jetbrains.kotlin.config.languageVersionSettings
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
@@ -89,7 +90,8 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
 
         private fun updateCallChecks() {
             needsArguments = isPending(PREPARE_CALLABLE_REFERENCES_FOR_INLINING) || isPending(VARARG)
-            needsCalleeName = isPending(JVM_LATEINIT) || isPending(DIRECT_INVOKE) || isPending(JVM_BUILT_INS)
+            needsCalleeName = isPending(JVM_LATEINIT) || isPending(DIRECT_INVOKE) || isPending(JVM_BUILT_INS) ||
+                    isPending(ASSERTION)
             needsCallee = needsCalleeName || isPending(CONST_EVALUATION) || isPending(MARK_ESCAPING_PRIVATE_INLINE_FUNCTIONS) ||
                     isPending(POLYMORPHIC_SIGNATURE) || isPending(JVM_PROPERTIES)
         }
@@ -288,6 +290,10 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
 
         private fun collectStandardLibraryCalls(callee: IrSimpleFunction, calleeName: Name) {
             collect(JVM_BUILT_INS) { callee.isJvmBuiltInCandidate(calleeName.asString()) }
+            collect(ASSERTION) {
+                calleeName.asString() == "assert" && context.config.assertionsMode != JVMAssertionsMode.LEGACY &&
+                        callee.getPackageFragment().packageFqName == StandardNames.BUILT_INS_PACKAGE_FQ_NAME
+            }
             collect(JVM_LATEINIT) {
                 calleeName.asString() == "<get-isInitialized>" && callee.isTopLevel &&
                         callee.getPackageFragment().packageFqName == StandardNames.BUILT_INS_PACKAGE_FQ_NAME
