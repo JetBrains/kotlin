@@ -23,6 +23,7 @@ import org.jetbrains.kotlin.test.directives.LanguageSettingsDirectives.LANGUAGE
 import org.jetbrains.kotlin.test.directives.WasmEnvironmentConfigurationDirectives
 import org.jetbrains.kotlin.test.directives.model.ValueDirective
 import org.jetbrains.kotlin.test.frontend.fir.handlers.*
+import org.jetbrains.kotlin.test.klib.AuxiliaryKlibCompiler
 import org.jetbrains.kotlin.test.model.*
 import org.jetbrains.kotlin.test.runners.AbstractKotlinCompilerWasmTest
 import org.jetbrains.kotlin.test.services.AdditionalSourceProvider
@@ -33,6 +34,7 @@ import org.jetbrains.kotlin.test.services.sourceProviders.AdditionalDiagnosticsS
 import org.jetbrains.kotlin.test.services.sourceProviders.CoroutineHelpersSourceFilesProvider
 import org.jetbrains.kotlin.test.testInfraError
 import org.jetbrains.kotlin.utils.bind
+import org.jetbrains.kotlin.wasm.test.converters.WasmAuxiliaryKlibCompiler
 import org.jetbrains.kotlin.wasm.test.converters.WasmPreSerializationLoweringFacade
 import org.jetbrains.kotlin.wasm.test.handlers.WasmDtsHandler
 import org.jetbrains.kotlin.wasm.test.handlers.WasmIrHandler
@@ -116,6 +118,8 @@ fun <R : ResultingArtifact.FrontendOutput<R>, I : ResultingArtifact.BackendInput
         ::CommonEnvironmentConfigurator,
         ::WasmFirstStageEnvironmentConfigurator.bind(wasmTarget),
     )
+
+    useAdditionalService<AuxiliaryKlibCompiler>(::WasmAuxiliaryKlibCompiler.bind(wasmTarget))
 
     useAdditionalSourceProviders(
         ::WasmAdditionalSourceProvider,
