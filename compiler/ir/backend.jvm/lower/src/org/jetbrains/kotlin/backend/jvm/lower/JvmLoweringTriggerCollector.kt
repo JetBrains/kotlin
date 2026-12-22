@@ -17,6 +17,7 @@ import org.jetbrains.kotlin.backend.jvm.ir.constantValue
 import org.jetbrains.kotlin.backend.jvm.ir.getJvmNameFromAnnotation
 import org.jetbrains.kotlin.backend.jvm.ir.isEnumClassWhichRequiresExternalEntries
 import org.jetbrains.kotlin.backend.jvm.ir.isInlineFunctionCall
+import org.jetbrains.kotlin.backend.jvm.ir.isInlineOnly
 import org.jetbrains.kotlin.backend.jvm.ir.isJvmInterface
 import org.jetbrains.kotlin.backend.jvm.ir.isSimpleFunctionCompiledToJvmDefault
 import org.jetbrains.kotlin.backend.jvm.ir.isSyntheticSingleton
@@ -269,6 +270,10 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             collect(JVM_VERSION_OVERLOADS) { declaration.parameters.any { it.hasAnnotation(StandardNames.FqNames.introducedAt) } }
             collect(JVM_INLINE_CLASS)
             collect(JVM_DEFAULT_ARGUMENT_STUB_GENERATOR) { declaration.mayNeedDefaultArgumentStub() }
+            collect(FAKE_LOCAL_VARIABLES_FOR_BYTECODE_INLINER) {
+                declaration.isInline && !declaration.origin.isSynthetic && declaration.origin != IrDeclarationOrigin.INLINE_LAMBDA &&
+                        declaration.body != null && !declaration.isInlineOnly()
+            }
             super.visitFunction(declaration)
         }
 
@@ -572,6 +577,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             collect(JVM_INVENT_NAMES_FOR_LOCAL_CLASSES)
             collect(FUNCTION_REFERENCE) { expression.origin != IrStatementOrigin.INLINE_LAMBDA }
             collect(RECORD_ENCLOSING_METHODS)
+            collect(FAKE_LOCAL_VARIABLES_FOR_BYTECODE_INLINER)
             collect(PATCH_LAMBDA_OFFSETS) { expression.isLambdaButNotSamConversion() }
             collect(SUSPEND_LAMBDA) { expression.invokeFunction.isSuspend && expression.origin.isLambda }
             collect(INDY_LAMBDA_METAFACTORY) { expression.indyCallData != null }
