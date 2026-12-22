@@ -26,6 +26,7 @@ import org.jetbrains.kotlin.js.config.includes
 import org.jetbrains.kotlin.js.config.libraries
 import org.jetbrains.kotlin.platform.wasm.WasmPlatformWithTarget
 import org.jetbrains.kotlin.test.isSingleTestBatch
+import org.jetbrains.kotlin.test.klib.auxiliaryKlibsFor
 import org.jetbrains.kotlin.test.klib.getTransitivesAndFriendsWithoutReflectionPackageNameHelper
 import org.jetbrains.kotlin.test.testInfraError
 import org.jetbrains.kotlin.utils.mapToSetOrEmpty
@@ -104,7 +105,7 @@ class WasmInProcessSecondStageFacade {
             configuration.includes = launcherKlibFile.absolutePath
             configuration.friendLibraries = settings.friendDependencies.toList()
 
-            val runtimeKlibs = WasmEnvironmentConfigurator.getRuntimePathsForModule(configuration.wasmTarget, services)
+            val runtimeKlibs = WasmEnvironmentConfigurator.getRuntimePathsForModule(launcherModule, configuration.wasmTarget, services)
             configuration.libraries = runtimeKlibs + cleanedRegularDependencies.toList() + settings.friendDependencies.toList() +
                     perTestKlibPaths + listOf(launcherKlibFile.absolutePath)
 
@@ -161,7 +162,7 @@ class WasmInProcessSecondStageFacade {
             val configuration = services.compilerConfigurationProvider.getCompilerConfiguration(mainModule, CompilationStage.SECOND)
             configuration.includes = includedLibrary
             configuration.friendLibraries = deps.friend.toList()
-            val runtimeKlibs = WasmEnvironmentConfigurator.getRuntimePathsForModule(configuration.wasmTarget, services)
+            val runtimeKlibs = WasmEnvironmentConfigurator.getRuntimePathsForModule(mainModule, configuration.wasmTarget, services)
             configuration.libraries = runtimeKlibs + deps.regular.toList() + deps.friend.toList() + libraries + listOf(includedLibrary)
             val outputDir = services.getWasmTestOutputDirectory()
             outputDir.mkdirs()
@@ -185,6 +186,7 @@ class WasmInProcessSecondStageFacade {
                 val wasmTarget = (targetPlatform(testServices).single() as WasmPlatformWithTarget).target
                 add(WasmEnvironmentConfigurator.stdlibPath(wasmTarget, testServices))
                 add(WasmEnvironmentConfigurator.kotlinTestPath(wasmTarget, testServices))
+                testServices.auxiliaryKlibsFor(this@collectDependencies).mapTo(this) { it.absolutePath }
                 transitiveLibraries.mapTo(this) { it.absolutePath }
             }
 
