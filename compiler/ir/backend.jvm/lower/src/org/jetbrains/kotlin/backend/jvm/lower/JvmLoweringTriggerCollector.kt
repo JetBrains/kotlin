@@ -152,6 +152,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             collect(JVM_INNER_CLASSES) { declaration.isInner }
             collect(JVM_INNER_CLASSES_MEMBER_BODY) { declaration.isInner }
             collect(JVM_LOCAL_DECLARATIONS) { !declaration.isInner && declaration.visibility == DescriptorVisibilities.LOCAL }
+            collect(ENUM_CLASS) { declaration.isEnumClass }
             collect(STATIC_CALLABLE_REFERENCE) { declaration.isSyntheticSingleton }
             collect(JVM_INLINE_CLASS) {
                 declaration.isInlineClass || declaration.hasAnnotation(JvmStandardClassIds.JVM_EXPOSE_BOXED_ANNOTATION_FQ_NAME)
