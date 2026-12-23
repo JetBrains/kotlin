@@ -9,7 +9,9 @@ import org.gradle.api.GradleException
 import org.gradle.api.Project
 import org.gradle.api.plugins.JavaPluginExtension
 import org.gradle.api.plugins.jvm.JvmTestSuite
+import org.gradle.api.tasks.TaskDependency
 import org.gradle.api.tasks.bundling.Jar
+import org.gradle.testfixtures.ProjectBuilder
 import org.gradle.testing.base.TestingExtension
 import org.jetbrains.kotlin.buildtools.api.cri.CriToolchain.Companion.DATA_PATH
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
@@ -45,11 +47,13 @@ import java.nio.file.Paths
 import kotlin.io.path.createTempDirectory
 import kotlin.io.path.invariantSeparatorsPathString
 import kotlin.test.Test
+import kotlin.test.assertContains
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class KotlinImportModelProducerTest {
@@ -416,6 +420,12 @@ class KotlinImportModelProducerTest {
         )
         assertEquals(model.outputsList.map { it.path }.distinct(), model.outputsList.map { it.path })
         assertEquals(model.outputsList.map { it.path }.sorted(), model.outputsList.map { it.path })
+        model.outputsList.forEach { output ->
+            assertEquals(
+                listOf(":compileKotlin"),
+                output.producingActionsList.map { it.gradleAction.taskPath },
+            )
+        }
     }
 
     @Test
@@ -1372,6 +1382,88 @@ class KotlinImportModelProducerTest {
             compilationUnitIdValue("a", "b", "c", "d|e"),
         )
     }
+
+    @Test
+    fun `producingTasksOf resolves the tasks wired into a directory set`() {
+        val project = buildProjectWithJvm { }
+        fun generator(name: String, output: String) = project.tasks.register(name) { task ->
+            task.outputs.dir(project.layout.buildDirectory.dir(output))
+        }
+
+        val generated = project.objects.sourceDirectorySet("generated", "Generated")
+        generated.srcDir(generator("generateFirst", "generated/first"))
+        generated.srcDir(generator("generateSecond", "generated/second"))
+        project.evaluate()
+
+        val producingTasks = project.producingTasksOf(generated.buildDependencies)
+
+        assertEquals(
+            listOf(":generateFirst", ":generateSecond"),
+            producingTasks?.map { it.path }?.sorted(),
+        )
+    }
+
+    @Test
+    fun `serves the producing tasks of source roots`() {
+        val project = buildProjectWithJvm {
+            fun generator(name: String, output: String) = tasks.register(name) { task ->
+                task.outputs.dir(project.layout.buildDirectory.dir(output))
+            }
+
+            val generateFirst = generator("generateFirst", "generated/first")
+            val generateSharedGenerated = generator("generateSharedGenerated", "generated/shared")
+            val generateSharedSource = generator("generateSharedSource", "generated/shared")
+            kotlinExtension.sourceSets.getByName("main").apply {
+                generatedKotlin.apply {
+                    srcDir(generateFirst)
+                    srcDir(generateSharedGenerated)
+                }
+                kotlin.srcDir(generateSharedSource)
+            }
+        }
+        project.evaluate()
+        val producer = KotlinImportModelProducer(project)
+
+        val model = producer.serveMainCompilationUnit(project)
+
+        assertEquals(listOf(":generateFirst"), model.producingActionsOf("build/generated/first"))
+        assertEquals(
+            listOf(":generateSharedGenerated", ":generateSharedSource"),
+            model.producingActionsOf("build/generated/shared"),
+        )
+    }
+
+    @Test
+    fun `no internal shape resolving answers null under isolated projects and the public call otherwise`() {
+        val project = buildProjectWithJvm { }
+        val wiredTask = project.tasks.register("wired").get()
+        val plainDependency = TaskDependency { mutableSetOf(wiredTask) }
+
+        assertNull(producingTasksOf(plainDependency, isolatedProjects = true))
+        assertEquals(setOf(wiredTask), producingTasksOf(plainDependency, isolatedProjects = false))
+    }
+
+    @Test
+    fun `a root another project's task produces keeps no actions`() {
+        val project = buildProjectWithJvm { }
+        val other = ProjectBuilder.builder().withName("other").withParent(project)
+            .withProjectDir(project.projectDir.resolve("other").apply { mkdirs() }).build()
+        val foreignGenerator = other.tasks.register("foreignGenerator") { task ->
+            task.outputs.dir(other.layout.buildDirectory.dir("generated/foreign"))
+        }
+        val generatedKotlin = project.kotlinExtension.sourceSets.getByName("main").generatedKotlin
+        generatedKotlin.srcDir(foreignGenerator)
+        project.evaluate()
+        val producer = KotlinImportModelProducer(project)
+
+        val model = producer.serveMainCompilationUnit(project)
+
+        assertContains(
+            project.producingTasksOf(generatedKotlin.buildDependencies).orEmpty().map { it.path },
+            ":other:foreignGenerator",
+        )
+        assertEquals(emptyList(), model.producingActionsOf("other/build/generated/foreign"))
+    }
 }
 
 // The CRI flag defaults to !isCiBuild(), so the tests pin it explicitly
@@ -1457,6 +1549,9 @@ private fun KotlinImportModelProducer.serveMainDependencies(project: Project): D
 
 private fun CompilationUnitModel.kindOf(path: String): SourceRoot.Kind =
     sourceRootsList.single { it.path == path }.kind
+
+private fun CompilationUnitModel.producingActionsOf(path: String): List<String> =
+    sourceRootsList.single { it.path == path }.producingActionsList.map { it.gradleAction.taskPath }
 
 private fun ByteArray.errorType(): Error.Type = Result.parseFrom(this).error.errorType
 

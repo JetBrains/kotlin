@@ -12,6 +12,11 @@ model {
     outputs {
       path: "build/classes/kotlin/deploy"
       kind: OUTPUT_KIND_CLASSES
+      producing_actions {
+        gradle_action {
+          task_path: ":compileDeployKotlin"
+        }
+      }
     }
     source_roots {
       path: "src/deploy/java"

@@ -20,10 +20,13 @@ import org.jetbrains.kotlin.gradle.plugin.mpp.isTestFixtures
 import org.jetbrains.kotlin.gradle.targets.jvm.JAVA_TEST_FIXTURES_PLUGIN_ID
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 import org.jetbrains.kotlin.importmodels.KotlinImportModelIds
+import org.jetbrains.kotlin.importmodels.proto.Action
+import org.jetbrains.kotlin.importmodels.proto.ActionKt.gradleTask
 import org.jetbrains.kotlin.importmodels.proto.CompilationUnitModel
 import org.jetbrains.kotlin.importmodels.proto.CompilationUnitModelKt.output
 import org.jetbrains.kotlin.importmodels.proto.CompilationUnitModelKt.parameters
 import org.jetbrains.kotlin.importmodels.proto.SourceRoot
+import org.jetbrains.kotlin.importmodels.proto.action
 import org.jetbrains.kotlin.importmodels.proto.compilationUnitModel
 import org.jetbrains.kotlin.importmodels.proto.sourceRoot
 import java.io.File
@@ -87,13 +90,24 @@ private fun KotlinCompilation<*>.importModelSourceRoots(project: Project): List<
     fun SourceDirectorySet.rootsAs(
         kind: SourceRoot.Kind,
         checkIfRootContainsOnlyKotlinSources: Boolean,
-    ): List<SourceRoot> = srcDirs.map { dir ->
-        val path = dir.toPath()
-        sourceRoot {
-            this.path = project.importModelRelativePath(path)
-            this.kind = kind
-            if (checkIfRootContainsOnlyKotlinSources) {
-                isPureKotlin = javaRootPaths.none { javaRoot -> path.overlaps(javaRoot) }
+    ): List<SourceRoot> {
+        val rootPaths = srcDirs.map(File::toPath)
+        if (rootPaths.isEmpty()) return emptyList()
+
+        val outputPathsByBuilder = project.producingTasksOf(buildDependencies).orEmpty()
+            .filter { it.project == project }
+            .associateWith { task -> task.outputs.files.map { it.toPath() } }
+
+        return rootPaths.map { path ->
+            sourceRoot {
+                this.path = project.importModelRelativePath(path)
+                this.kind = kind
+                if (checkIfRootContainsOnlyKotlinSources) {
+                    isPureKotlin = javaRootPaths.none { javaRoot -> path.overlaps(javaRoot) }
+                }
+                producingActions += outputPathsByBuilder
+                    .filterValues { outputPaths -> outputPaths.any { it.overlaps(path) } }
+                    .keys.map { task -> gradleAction(task.path) }
             }
         }
     }
@@ -105,7 +119,14 @@ private fun KotlinCompilation<*>.importModelSourceRoots(project: Project): List<
         addAll(sourceSet.resources.rootsAs(SourceRoot.Kind.SOURCE_ROOT_KIND_RESOURCE, checkIfRootContainsOnlyKotlinSources = false))
     }
         .groupBy(SourceRoot::getPath)
-        .map { (_, rootsAtPath) -> rootsAtPath.minBy { it.kind.dedupPriority } }
+        .map { (_, rootsAtPath) ->
+            rootsAtPath.minBy { it.kind.dedupPriority }.toBuilder()
+                .clearProducingActions()
+                .addAllProducingActions(
+                    rootsAtPath.flatMap { it.producingActionsList }.distinct().sortedBy { it.gradleAction.taskPath }
+                )
+                .build()
+        }
         .sortedBy(SourceRoot::getPath)
 }
 
@@ -135,12 +156,18 @@ private fun importModelOutputs(
             )
         }
     }
+    val producingAction = gradleAction(compileTask.path)
     return outputs
         .map { (path, kind) ->
             output {
                 this.path = project.importModelRelativePath(path)
                 this.kind = kind
+                producingActions += producingAction
             }
         }
         .sortedWith(compareBy(CompilationUnitModel.Output::getPath, CompilationUnitModel.Output::getKind))
+}
+
+private fun gradleAction(taskPath: String): Action = action {
+    gradleAction = gradleTask { this.taskPath = taskPath }
 }
