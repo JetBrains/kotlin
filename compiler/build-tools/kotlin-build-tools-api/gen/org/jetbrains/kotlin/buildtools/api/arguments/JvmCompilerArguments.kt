@@ -601,6 +601,16 @@ public interface JvmCompilerArguments : CommonCompilerArguments {
         JvmCompilerArgument("X_PATCH_MODULE", KotlinReleaseVersion(2, 5, 20))
 
     /**
+     * Run all enabled JVM file lowerings without checking their triggers.
+     *
+     * WARNING: this option is EXPERIMENTAL and it may be changed in the future without notice or may be removed entirely.
+     */
+    @JvmField
+    @ExperimentalCompilerArgument
+    public val X_RUN_JVM_LOWERING_UNCONDITIONALLY: JvmCompilerArgument<Boolean> =
+        JvmCompilerArgument("X_RUN_JVM_LOWERING_UNCONDITIONALLY", KotlinReleaseVersion(2, 5, 20))
+
+    /**
      * Select the code generation scheme for SAM conversions.
      * -Xsam-conversions=indy          Generate SAM conversions using 'invokedynamic' with 'LambdaMetafactory.metafactory'.
      * -Xsam-conversions=class         Generate SAM conversions as explicit classes.

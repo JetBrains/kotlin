@@ -53,6 +53,9 @@ object JVMConfigurationKeys {
     val DISABLE_OPTIMIZATION = CompilerConfigurationKey.create<Boolean>("DISABLE_OPTIMIZATION")
 
     @JvmField
+    val RUN_JVM_LOWERING_UNCONDITIONALLY = CompilerConfigurationKey.create<Boolean>("RUN_JVM_LOWERING_UNCONDITIONALLY")
+
+    @JvmField
     val USE_TYPE_TABLE = CompilerConfigurationKey.create<Boolean>("USE_TYPE_TABLE")
 
     @JvmField
@@ -225,6 +228,10 @@ var CompilerConfiguration.assertionsMode: JVMAssertionsMode?
 var CompilerConfiguration.disableOptimization: Boolean
     get() = getBoolean(JVMConfigurationKeys.DISABLE_OPTIMIZATION)
     set(value) { put(JVMConfigurationKeys.DISABLE_OPTIMIZATION, value) }
+
+var CompilerConfiguration.runJvmLoweringUnconditionally: Boolean
+    get() = getBoolean(JVMConfigurationKeys.RUN_JVM_LOWERING_UNCONDITIONALLY)
+    set(value) { put(JVMConfigurationKeys.RUN_JVM_LOWERING_UNCONDITIONALLY, value) }
 
 var CompilerConfiguration.useTypeTable: Boolean
     get() = getBoolean(JVMConfigurationKeys.USE_TYPE_TABLE)
