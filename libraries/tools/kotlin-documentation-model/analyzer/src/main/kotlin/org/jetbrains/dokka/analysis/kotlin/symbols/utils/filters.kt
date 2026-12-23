@@ -136,7 +136,8 @@ private fun FiltersMatcher.testSymbol(symbol: KaDeclarationSymbol?): FilterResul
     val annotationNames = if (hasAnnotationFilters) symbol.annotations.mapNotNull { it.classId?.asFqNameString() } else emptyList()
     val name = when (symbol) {
         is KaClassLikeSymbol -> symbol.classId?.asFqNameString()
-        is KaCallableSymbol -> symbol.callableId?.asSingleFqName()?.asString()
+        // only match callables if they are top-level
+        is KaCallableSymbol -> symbol.callableId?.takeIf { it.classId == null }?.asSingleFqName()?.asString()
         else -> null
     }
     return when {
