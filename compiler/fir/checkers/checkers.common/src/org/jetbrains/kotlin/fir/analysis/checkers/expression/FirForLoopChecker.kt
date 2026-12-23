@@ -37,6 +37,7 @@ import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
 import org.jetbrains.kotlin.fir.expressions.FirWhileLoop
 import org.jetbrains.kotlin.fir.isDisabled
 import org.jetbrains.kotlin.fir.references.FirNamedReference
+import org.jetbrains.kotlin.fir.references.FirResolvedErrorReference
 import org.jetbrains.kotlin.fir.references.FirResolvedNamedReference
 import org.jetbrains.kotlin.fir.references.isError
 import org.jetbrains.kotlin.fir.resolve.calls.OperatorCallOfNonOperatorFunction
@@ -125,10 +126,12 @@ object FirForLoopChecker : FirBlockChecker(MppCheckerKind.Common) {
                 } else {
                     val fallbackDiagnostics =
                         calleeReference.diagnostic.toFirDiagnostics(context.session, reportSource, callOrAssignmentSource = null)
-                    val missingErrorsDisabled = LanguageFeature.ReportMissingErrorsOnForLoopOperatorCalls.isDisabled()
+                    // Without a resolved symbol, the backend crashes, so there is nothing to deprecate.
+                    val reportAsWarning = calleeReference is FirResolvedErrorReference &&
+                            LanguageFeature.ReportMissingErrorsOnForLoopOperatorCalls.isDisabled()
 
                     for (ktDiagnostic in fallbackDiagnostics) {
-                        if (ktDiagnostic.severity == ERROR && missingErrorsDisabled) {
+                        if (ktDiagnostic.severity == ERROR && reportAsWarning) {
                             reporter.reportOn(reportSource, FirErrors.FOR_LOOP_OPERATOR_WILL_BECOME_ERROR, ktDiagnostic.renderMessage())
                         } else {
                             reporter.report(ktDiagnostic, context)
