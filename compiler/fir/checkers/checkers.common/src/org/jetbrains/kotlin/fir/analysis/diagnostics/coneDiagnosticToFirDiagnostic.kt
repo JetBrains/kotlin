@@ -384,7 +384,14 @@ private fun ConeInapplicableCandidateError.mapInapplicableCandidateError(
             // call arguments. Their errors are reported on the arguments or by the checkers of these positions instead.
             // SAM constructors are synthetic too, but they are called or referenced explicitly, see KT-92622.
             else -> genericDiagnostic.takeIf {
-                candidate.symbol !is FirSyntheticFunctionSymbol || candidate.symbol.isSyntheticSamConstructor()
+                when ((candidate.symbol as? FirSyntheticFunctionSymbol)?.kind) {
+                    null, SAM_CONSTRUCTOR -> true
+                    SELECT -> false // has some coverage
+                    CHECK_NOT_NULL -> false // has some coverage
+                    ELVIS -> false // no test coverage
+                    EQUALITY -> false // no test coverage
+                    ACCEPT_SPECIFIC_TYPE -> false // no test coverage
+                }
             }
         } ?: continue
     }
