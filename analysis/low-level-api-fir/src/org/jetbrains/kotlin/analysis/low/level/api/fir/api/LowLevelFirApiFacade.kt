@@ -85,6 +85,23 @@ fun PsiClass.resolveToFirSymbol(resolutionFacade: LLResolutionFacade): FirRegula
     resolutionFacade.resolveToFirSymbol(this)
 
 /**
+ * Returns the closest non-local declaration among this element and its parents up to the file which matches [predicate], or `null` if
+ * there is none.
+ *
+ * A non-local element which is not a declaration, such as a non-local dangling [KtModifierList][org.jetbrains.kotlin.psi.KtModifierList]
+ * or a [KtFile], is passed to [predicate] as well. For example, the non-local container of an element inside a class-level dangling
+ * modifier list is the modifier list, not the class, so the result is `null` for this element unless [predicate] skips the modifier list
+ * with `it is KtDeclaration`.
+ *
+ * @see org.jetbrains.kotlin.analysis.low.level.api.fir.element.builder.LLNonLocalContainerCache
+ */
+@KaImplementationDetail
+fun PsiElement.getNonLocalContainingOrThisDeclaration(
+    resolutionFacade: LLResolutionFacade,
+    predicate: (KtElement) -> Boolean,
+): KtDeclaration? = resolutionFacade.getNonLocalContainingOrThisElement(this, predicate) as? KtDeclaration
+
+/**
  * Returns a sequence of diagnostics which the compiler reports on the given [PsiElement], and, if [isRecursive] is `true`, on all its
  * children as well (which is the default). The sequence is empty if the element is not inside a [KtFile].
  *

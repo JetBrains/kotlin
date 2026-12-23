@@ -5,16 +5,27 @@
 
 package org.jetbrains.kotlin.analysis.low.level.api.fir
 
+import com.intellij.psi.PsiElement
+import com.intellij.psi.impl.DebugUtil
+import com.intellij.psi.impl.source.tree.TreeElement
 import com.intellij.psi.search.GlobalSearchScope
 import com.intellij.psi.util.descendantsOfType
 import org.jetbrains.kotlin.analysis.api.platform.declarations.KotlinAnnotationsResolver
 import org.jetbrains.kotlin.analysis.api.platform.declarations.createAnnotationResolver
+import org.jetbrains.kotlin.analysis.api.platform.modification.KaElementModificationType
+import org.jetbrains.kotlin.analysis.api.platform.modification.publishModuleOutOfBlockModificationEvent
+import org.jetbrains.kotlin.analysis.api.platform.projectStructure.KotlinProjectStructureProvider
+import org.jetbrains.kotlin.analysis.api.projectStructure.KaDanglingFileResolutionMode
+import org.jetbrains.kotlin.analysis.api.projectStructure.withDanglingFileResolutionMode
+import org.jetbrains.kotlin.analysis.low.level.api.fir.api.LLResolutionFacade
 import org.jetbrains.kotlin.analysis.low.level.api.fir.api.getOrBuildFir
 import org.jetbrains.kotlin.analysis.low.level.api.fir.api.getOrBuildFirFile
 import org.jetbrains.kotlin.analysis.low.level.api.fir.api.getOrBuildFirOfType
 import org.jetbrains.kotlin.analysis.low.level.api.fir.api.resolveToFirSymbolOfType
+import org.jetbrains.kotlin.analysis.low.level.api.fir.file.structure.LLFirDeclarationModificationService
 import org.jetbrains.kotlin.analysis.low.level.api.fir.file.structure.LLPartialBodyElementMapper
 import org.jetbrains.kotlin.analysis.low.level.api.fir.file.structure.bodyBlock
+import org.jetbrains.kotlin.analysis.low.level.api.fir.file.structure.handleElementModification
 import org.jetbrains.kotlin.analysis.low.level.api.fir.providers.LLFirIdeRegisteredPluginAnnotations
 import org.jetbrains.kotlin.analysis.low.level.api.fir.sessions.LLFirResolvableModuleSession
 import org.jetbrains.kotlin.analysis.low.level.api.fir.sessions.llFirResolvableSession
@@ -49,6 +60,7 @@ import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.psi.*
 import org.jetbrains.kotlin.test.services.TestServices
 import org.jetbrains.kotlin.test.services.assertions
+import org.jetbrains.kotlin.test.testFramework.runWriteAction
 import org.jetbrains.kotlin.utils.findIsInstanceAnd
 import org.junit.jupiter.api.Test
 import kotlin.test.*
@@ -360,6 +372,117 @@ class LLGenericAnalysisTest : AbstractAnalysisApiExecutionTest("testData/generic
                     it.predicateTestName()
                 },
             )
+        }
+    }
+
+    /**
+     * An out-of-block modification may move existing PSI to another declaration as well, so the cached non-local containers must not
+     * survive it, even in a session which the modification doesn't invalidate: the session of a dangling file copy analyzed in another
+     * resolution mode than the one the modification is published for (KT-93054).
+     */
+    @Test
+    fun nonLocalContainerAfterOutOfBlockMoveInSurvivingSession(ktFile: KtFile, testServices: TestServices) {
+        checkNonLocalContainerAfterOutOfBlockMoveInSurvivingSession(ktFile, testServices) { oldParent, moved ->
+            val modificationService = LLFirDeclarationModificationService.getInstance(ktFile.project)
+            modificationService.handleElementModification(oldParent, KaElementModificationType.ElementRemoved(moved))
+            modificationService.handleElementModification(moved, KaElementModificationType.ElementAdded)
+            modificationService.flushDeferredModifications()
+        }
+    }
+
+    /**
+     * The same as [nonLocalContainerAfterOutOfBlockMoveInSurvivingSession], with the out-of-block modification published directly by the
+     * platform instead of being reported to [LLFirDeclarationModificationService].
+     */
+    @Test
+    fun nonLocalContainerAfterPublishedOutOfBlockMoveInSurvivingSession(ktFile: KtFile, testServices: TestServices) {
+        checkNonLocalContainerAfterOutOfBlockMoveInSurvivingSession(ktFile, testServices) { _, moved ->
+            KotlinProjectStructureProvider.getModule(ktFile.project, moved, useSiteModule = null).publishModuleOutOfBlockModificationEvent()
+        }
+    }
+
+    private fun checkNonLocalContainerAfterOutOfBlockMoveInSurvivingSession(
+        ktFile: KtFile,
+        testServices: TestServices,
+        reportModification: (oldParent: PsiElement, moved: KtNamedFunction) -> Unit,
+    ) {
+        val fileCopy = KtPsiFactory.contextual(ktFile, eventSystemEnabled = true).createFile("copy.kt", ktFile.text)
+        fileCopy.originalFile = ktFile
+
+        val holder = fileCopy.declarations.single() as KtClass
+        val initializer = holder.getAnonymousInitializers().single()
+        val moved = holder.declarations.filterIsInstance<KtNamedFunction>().single()
+
+        fun <R> withIgnoreSelfResolutionFacade(action: (LLResolutionFacade) -> R): R =
+            withDanglingFileResolutionMode(fileCopy, KaDanglingFileResolutionMode.IGNORE_SELF) {
+                withResolutionFacade(fileCopy, action)
+            }
+
+        val sessionBeforeMove = withIgnoreSelfResolutionFacade { resolutionFacade ->
+            testServices.assertions.assertEquals(moved, resolutionFacade.getNonLocalContainingOrThisElement(moved) { true })
+            resolutionFacade.useSiteFirSession
+        }
+
+        runWriteAction {
+            val oldParent = moved.parent
+            val newBlock = initializer.body as KtBlockExpression
+
+            // The test environment has no PSI event support, so the move is done with the raw tree operations, and the modification is
+            // reported as the platform would do it.
+            val movedNode = moved.node as TreeElement
+            DebugUtil.performPsiModification<Throwable>("move a function into an initializer") {
+                movedNode.rawRemove()
+                (newBlock.rBrace!!.node as TreeElement).rawInsertBeforeMe(movedNode)
+            }
+
+            reportModification(oldParent, moved)
+        }
+
+        withIgnoreSelfResolutionFacade { resolutionFacade ->
+            testServices.assertions.assertTrue(sessionBeforeMove === resolutionFacade.useSiteFirSession) {
+                "The modification is expected to leave the session of the other resolution mode in place (KT-93054)"
+            }
+
+            fileCopy.getOrBuildFirFile(resolutionFacade)
+            testServices.assertions.assertEquals(initializer, resolutionFacade.getNonLocalContainingOrThisElement(moved) { true })
+        }
+    }
+
+    /**
+     * An in-block modification may move existing PSI to another declaration, so the cached non-local containers must not survive it.
+     */
+    @Test
+    fun nonLocalContainerAfterInBlockMove(ktFile: KtFile, testServices: TestServices) {
+        val functions = ktFile.declarations.filterIsInstance<KtNamedFunction>()
+        val first = functions.single { it.name == "first" }
+        val second = functions.single { it.name == "second" }
+        val call = first.descendantsOfType<KtCallExpression>().single()
+        val callee = call.calleeExpression!!
+
+        withResolutionFacade(ktFile) { resolutionFacade ->
+            testServices.assertions.assertEquals(first, resolutionFacade.getNonLocalContainingOrThisElement(callee) { true })
+        }
+
+        runWriteAction {
+            val oldBlock = call.parent as KtBlockExpression
+            val newBlock = second.descendantsOfType<KtBlockExpression>().last()
+
+            // Move the existing node, as `ASTNode.addChild` does. The test environment has no PSI event support, so the move is done with
+            // the raw tree operations, and the removal and the addition are reported to the service as the platform would do it.
+            val callNode = call.node as TreeElement
+            DebugUtil.performPsiModification<Throwable>("move a call to another function") {
+                callNode.rawRemove()
+                (newBlock.rBrace!!.node as TreeElement).rawInsertBeforeMe(callNode)
+            }
+
+            val modificationService = LLFirDeclarationModificationService.getInstance(ktFile.project)
+            modificationService.handleElementModification(oldBlock, KaElementModificationType.ElementRemoved(call))
+            modificationService.handleElementModification(call, KaElementModificationType.ElementAdded)
+            modificationService.flushDeferredModifications()
+        }
+
+        withResolutionFacade(ktFile) { resolutionFacade ->
+            testServices.assertions.assertEquals(second, resolutionFacade.getNonLocalContainingOrThisElement(callee) { true })
         }
     }
 
