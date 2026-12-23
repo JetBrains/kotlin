@@ -39,7 +39,8 @@ val FirSession.codeFragmentScopeProvider: CodeFragmentScopeProvider by FirSessio
 
 private object ForeignValueMarkerDataKey : FirDeclarationDataKey()
 
-internal var FirProperty.foreignValueDescriptor: KaJvmForeignValueDescriptor? by FirDeclarationDataRegistry.data(ForeignValueMarkerDataKey)
+@LLFirInternals
+var FirProperty.foreignValueDescriptor: KaJvmForeignValueDescriptor? by FirDeclarationDataRegistry.data(ForeignValueMarkerDataKey)
     private set
 
 @KaImplementationDetail

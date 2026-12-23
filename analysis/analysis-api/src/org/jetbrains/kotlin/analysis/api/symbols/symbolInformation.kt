@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.analysis.api.symbols
 import org.jetbrains.kotlin.analysis.api.*
 import org.jetbrains.kotlin.analysis.api.annotations.KaAnnotationList
 import org.jetbrains.kotlin.analysis.api.annotations.KaAnnotationTarget
+import org.jetbrains.kotlin.analysis.api.compile.KaJvmForeignValueDescriptor
 import org.jetbrains.kotlin.analysis.api.internals.internals
 import org.jetbrains.kotlin.analysis.api.types.KaType
 import org.jetbrains.kotlin.name.FqName
@@ -157,6 +158,41 @@ public val KaKotlinPropertySymbol.isInline: Boolean
     get() {
         @OptIn(KaImplementationDetail::class)
         return internals.symbolInformationProvider.isInline(this)
+    }
+
+/**
+ * Whether the variable is a foreign value: a variable that the platform provides to a code fragment, such as a value the user has
+ * labeled in the debugger, instead of one declared in Kotlin code.
+ *
+ * The platform provides foreign values through `KotlinForeignValueProviderService`.
+ * A compiled code fragment receives each foreign value it uses as a
+ * [ForeignValue][org.jetbrains.kotlin.analysis.api.compile.KaCodeFragmentCapturedValue.ForeignValue] captured value.
+ *
+ * @see foreignValueDescriptor
+ */
+@KaExperimentalApi
+context(session: KaSession)
+public val KaVariableSymbol.isForeignValue: Boolean
+    get() {
+        @OptIn(KaImplementationDetail::class, KaPlatformInterface::class)
+        return internals.symbolInformationProvider.foreignValueDescriptor(this) != null
+    }
+
+/**
+ * The descriptor that `KotlinForeignValueProviderService` gave for this foreign value, or `null` if the variable is not
+ * a [foreign value][isForeignValue].
+ *
+ * The result is the same instance that the provider returned, so a provider that implements [KaJvmForeignValueDescriptor] can read
+ * its own data back from it. A compiled code fragment receives the same instance in
+ * [ForeignValue.descriptor][org.jetbrains.kotlin.analysis.api.compile.KaCodeFragmentCapturedValue.ForeignValue.descriptor].
+ */
+@KaExperimentalApi
+@KaPlatformInterface
+context(session: KaSession)
+public val KaVariableSymbol.foreignValueDescriptor: KaJvmForeignValueDescriptor?
+    get() {
+        @OptIn(KaImplementationDetail::class)
+        return internals.symbolInformationProvider.foreignValueDescriptor(this)
     }
 
 /**

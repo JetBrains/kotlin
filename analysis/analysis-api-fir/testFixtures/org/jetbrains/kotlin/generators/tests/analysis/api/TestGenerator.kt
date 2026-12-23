@@ -561,6 +561,10 @@ private fun AnalysisApiTestGroup.generateAnalysisApiComponentsTestsForSourceLike
             model(it, "equalityBound")
         }
 
+        test<AbstractIsForeignValueTest>(filter = analysisSessionModeIs(AnalysisSessionMode.Normal)) {
+            model(it, "isForeignValue")
+        }
+
         test<AbstractContainingFileAnnotationProviderTest> {
             model(it, "containingFileAnnotations")
         }
