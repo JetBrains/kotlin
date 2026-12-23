@@ -2015,8 +2015,8 @@ internal object KotlinToolingDiagnostics {
                     "Kotlin compiler version '$compilerVersion' set via 'kotlin.compilerVersion' cannot be applied " +
                             "to Kotlin/Native targets: ${nativeTargets.joinToString { "'$it'" }}.\n" +
                             "Kotlin/Native linking and cinterop do not run through the Build Tools API, and the Kotlin/Native distribution " +
-                            "is not selected by the compiler version, so these targets require Kotlin compiler version '$pluginVersion' " +
-                            "of the Kotlin Gradle Plugin."
+                            "is not selected by the compiler version. These targets will therefore use Kotlin compiler version " +
+                            "'$pluginVersion' of the Kotlin Gradle Plugin."
                 }
                 .solution { "Remove 'kotlin.compilerVersion' to compile all targets with the same Kotlin compiler version." }
                 .documentationLink(URI("https://kotl.in/build-tools-api-compiler-versions")) { url ->
