@@ -57,12 +57,12 @@ value class ClassFlags(val flags: Long) {
                     isData,
                     isExternal,
                     isExpect,
-                    isValue,
+                    valueClassKind != IrValueClassKind.NonValue,
                     isFun,
                     hasEnumEntries,
                     isError,
-                    // TODO: when KT-91360 is implemented, we can set it correctly as `valueClassKind == FULL`
-                    /*isFullValue =*/ false,
+                    // Compilers up to 2.5.20-Beta1 always wrote `false` here, so don't rely on it when deserializing older klibs.
+                    /*isFullValue =*/ valueClassKind == IrValueClassKind.Full,
                 )
 
                 flags.toLong()
