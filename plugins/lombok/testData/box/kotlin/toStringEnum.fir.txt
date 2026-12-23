@@ -33,6 +33,8 @@ FILE: toStringEnum.kt
         public final static val entries: R|kotlin/enums/EnumEntries<Planet>|
             public static get(): R|kotlin/enums/EnumEntries<Planet>|
 
+        public open override fun toString(): R|kotlin/String|
+
     }
     @R|lombok/ToString|() public final enum class Direction : R|kotlin/Enum<Direction>| {
         private constructor(): R|Direction| {
@@ -51,6 +53,8 @@ FILE: toStringEnum.kt
 
         public final static val entries: R|kotlin/enums/EnumEntries<Direction>|
             public static get(): R|kotlin/enums/EnumEntries<Direction>|
+
+        public open override fun toString(): R|kotlin/String|
 
     }
     @R|lombok/ToString|() public final enum class Status : R|kotlin/Enum<Status>| {
@@ -87,6 +91,8 @@ FILE: toStringEnum.kt
         public final static val entries: R|kotlin/enums/EnumEntries<Status>|
             public static get(): R|kotlin/enums/EnumEntries<Status>|
 
+        public open override fun toString(): R|kotlin/String|
+
     }
     @R|lombok/ToString|(includeFieldNames = Boolean(false) [evaluated = Boolean(false)]) public final enum class Size : R|kotlin/Enum<Size>| {
         private constructor(value: R|kotlin/Int|): R|Size| {
@@ -118,6 +124,8 @@ FILE: toStringEnum.kt
 
         public final static val entries: R|kotlin/enums/EnumEntries<Size>|
             public static get(): R|kotlin/enums/EnumEntries<Size>|
+
+        public open override fun toString(): R|kotlin/String|
 
     }
     @R|lombok/ToString|(onlyExplicitlyIncluded = Boolean(true) [evaluated = Boolean(true)]) public final enum class Priority : R|kotlin/Enum<Priority>| {
@@ -154,17 +162,19 @@ FILE: toStringEnum.kt
         public final static val entries: R|kotlin/enums/EnumEntries<Priority>|
             public static get(): R|kotlin/enums/EnumEntries<Priority>|
 
+        public open override fun toString(): R|kotlin/String|
+
     }
     public final fun box(): R|kotlin/String| {
-        R|kotlin/test/assertEquals|<R|kotlin/String|>(String(Planet.MERCURY(mass=small, radius=tiny)), Q|Planet|.R|/Planet.MERCURY|.R|SubstitutionOverride</Planet.toString: R|kotlin/String|>|())
-        R|kotlin/test/assertEquals|<R|kotlin/String|>(String(Planet.VENUS(mass=medium, radius=small)), Q|Planet|.R|/Planet.VENUS|.R|SubstitutionOverride</Planet.toString: R|kotlin/String|>|())
-        R|kotlin/test/assertEquals|<R|kotlin/String|>(String(Direction.NORTH()), Q|Direction|.R|/Direction.NORTH|.R|SubstitutionOverride</Direction.toString: R|kotlin/String|>|())
-        R|kotlin/test/assertEquals|<R|kotlin/String|>(String(Direction.WEST()), Q|Direction|.R|/Direction.WEST|.R|SubstitutionOverride</Direction.toString: R|kotlin/String|>|())
-        R|kotlin/test/assertEquals|<R|kotlin/String|>(String(Status.ACTIVE(code=1)), Q|Status|.R|/Status.ACTIVE|.R|SubstitutionOverride</Status.toString: R|kotlin/String|>|())
-        R|kotlin/test/assertEquals|<R|kotlin/String|>(String(Status.INACTIVE(code=0)), Q|Status|.R|/Status.INACTIVE|.R|SubstitutionOverride</Status.toString: R|kotlin/String|>|())
-        R|kotlin/test/assertEquals|<R|kotlin/String|>(String(Size.SMALL(1)), Q|Size|.R|/Size.SMALL|.R|SubstitutionOverride</Size.toString: R|kotlin/String|>|())
-        R|kotlin/test/assertEquals|<R|kotlin/String|>(String(Size.LARGE(2)), Q|Size|.R|/Size.LARGE|.R|SubstitutionOverride</Size.toString: R|kotlin/String|>|())
-        R|kotlin/test/assertEquals|<R|kotlin/String|>(String(Priority.HIGH(label=high)), Q|Priority|.R|/Priority.HIGH|.R|SubstitutionOverride</Priority.toString: R|kotlin/String|>|())
-        R|kotlin/test/assertEquals|<R|kotlin/String|>(String(Priority.LOW(label=low)), Q|Priority|.R|/Priority.LOW|.R|SubstitutionOverride</Priority.toString: R|kotlin/String|>|())
+        R|kotlin/test/assertEquals|<R|kotlin/String|>(String(Planet.MERCURY(mass=small, radius=tiny)), Q|Planet|.R|/Planet.MERCURY|.R|/Planet.toString|())
+        R|kotlin/test/assertEquals|<R|kotlin/String|>(String(Planet.VENUS(mass=medium, radius=small)), Q|Planet|.R|/Planet.VENUS|.R|/Planet.toString|())
+        R|kotlin/test/assertEquals|<R|kotlin/String|>(String(Direction.NORTH()), Q|Direction|.R|/Direction.NORTH|.R|/Direction.toString|())
+        R|kotlin/test/assertEquals|<R|kotlin/String|>(String(Direction.WEST()), Q|Direction|.R|/Direction.WEST|.R|/Direction.toString|())
+        R|kotlin/test/assertEquals|<R|kotlin/String|>(String(Status.ACTIVE(code=1)), Q|Status|.R|/Status.ACTIVE|.R|/Status.toString|())
+        R|kotlin/test/assertEquals|<R|kotlin/String|>(String(Status.INACTIVE(code=0)), Q|Status|.R|/Status.INACTIVE|.R|/Status.toString|())
+        R|kotlin/test/assertEquals|<R|kotlin/String|>(String(Size.SMALL(1)), Q|Size|.R|/Size.SMALL|.R|/Size.toString|())
+        R|kotlin/test/assertEquals|<R|kotlin/String|>(String(Size.LARGE(2)), Q|Size|.R|/Size.LARGE|.R|/Size.toString|())
+        R|kotlin/test/assertEquals|<R|kotlin/String|>(String(Priority.HIGH(label=high)), Q|Priority|.R|/Priority.HIGH|.R|/Priority.toString|())
+        R|kotlin/test/assertEquals|<R|kotlin/String|>(String(Priority.LOW(label=low)), Q|Priority|.R|/Priority.LOW|.R|/Priority.toString|())
         ^box String(OK)
     }

@@ -1,6 +1,6 @@
 // ISSUE: KT-86023
 // IGNORE_BACKEND: JVM
-// fails on assertions: MERCURY instead of Planet.MERCURY(mass=small, radius=tiny), and so on
+// still fails on assertions: Planet(mass=small, radius=tiny) instead of Planet.MERCURY(mass=small, radius=tiny), and so on
 // FIR_DUMP
 
 import kotlin.test.*
