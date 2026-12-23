@@ -344,7 +344,6 @@ class JavaVisibilityFilterTest : BaseAbstractTest() {
                         PackageOptionsImpl(
                             "basic",
                             reportUndocumented = false,
-                            skipDeprecated = false,
                         )
                     )
                 }
@@ -362,7 +361,6 @@ class JavaVisibilityFilterTest : BaseAbstractTest() {
                         PackageOptionsImpl(
                             matchingRegex = "basic",
                             reportUndocumented = false,
-                            skipDeprecated = false,
                         )
                     )
                 }

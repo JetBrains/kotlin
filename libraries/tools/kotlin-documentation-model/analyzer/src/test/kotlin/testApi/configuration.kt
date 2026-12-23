@@ -51,7 +51,6 @@ internal fun assertDokkaSourceSetEquals(
     assertEquals(expected.includes, actual.includes, "DokkaSourceSet.includes")
     assertEquals(expected.reportUndocumented, actual.reportUndocumented, "DokkaSourceSet.reportUndocumented")
     assertEquals(expected.skipEmptyPackages, actual.skipEmptyPackages, "DokkaSourceSet.skipEmptyPackages")
-    assertEquals(expected.skipDeprecated, actual.skipDeprecated, "DokkaSourceSet.skipDeprecated")
     assertEquals(expected.jdkVersion, actual.jdkVersion, "DokkaSourceSet.jdkVersion")
     assertEquals(expected.perPackageOptions, actual.perPackageOptions, "DokkaSourceSet.perPackageOptions")
     assertEquals(expected.languageVersion, actual.languageVersion, "DokkaSourceSet.languageVersion")
