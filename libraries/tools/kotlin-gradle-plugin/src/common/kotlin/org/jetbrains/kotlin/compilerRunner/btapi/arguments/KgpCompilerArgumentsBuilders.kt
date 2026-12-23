@@ -70,6 +70,10 @@ internal abstract class KgpCommonToolArgumentsBuilder(
     override fun <V> get(key: CommonToolArguments.CommonToolArgument<V>): V = getArgument(key)
     override fun <V> set(key: CommonToolArguments.CommonToolArgument<V>, value: V) = setArgument(key, value)
 
+    /** Returns the value of [key] if it was set, otherwise [defaultValue]. */
+    fun <V> getOrDefault(key: CommonToolArguments.CommonToolArgument<V>, defaultValue: V): V =
+        if (isSet(key)) getArgument(key) else defaultValue
+
     @Deprecated(DEPRECATED_CONTAINS, ReplaceWith("isSet(key)"), level = DeprecationLevel.ERROR)
     override fun contains(key: CommonToolArguments.CommonToolArgument<*>): Boolean = isSet(key)
 
@@ -124,6 +128,10 @@ internal abstract class KgpCommonCompilerArgumentsBuilder(
     override fun <V> get(key: CommonCompilerArguments.CommonCompilerArgument<V>): V = getArgument(key)
     override fun <V> set(key: CommonCompilerArguments.CommonCompilerArgument<V>, value: V) = setArgument(key, value)
 
+    /** Returns the value of [key] if it was set, otherwise [defaultValue]. */
+    fun <V> getOrDefault(key: CommonCompilerArguments.CommonCompilerArgument<V>, defaultValue: V): V =
+        if (isSet(key)) getArgument(key) else defaultValue
+
     @Deprecated(DEPRECATED_CONTAINS, ReplaceWith("isSet(key)"), level = DeprecationLevel.ERROR)
     override fun contains(key: CommonCompilerArguments.CommonCompilerArgument<*>): Boolean = isSet(key)
 }
@@ -133,6 +141,10 @@ internal class KgpJvmCompilerArgumentsBuilder :
     JvmCompilerArguments.Builder {
     override fun <V> get(key: JvmCompilerArguments.JvmCompilerArgument<V>): V = getArgument(key)
     override fun <V> set(key: JvmCompilerArguments.JvmCompilerArgument<V>, value: V) = setArgument(key, value)
+
+    /** Returns the value of [key] if it was set, otherwise [defaultValue]. */
+    fun <V> getOrDefault(key: JvmCompilerArguments.JvmCompilerArgument<V>, defaultValue: V): V =
+        if (isSet(key)) getArgument(key) else defaultValue
 
     @Deprecated(DEPRECATED_CONTAINS, ReplaceWith("isSet(key)"), level = DeprecationLevel.ERROR)
     override fun contains(key: JvmCompilerArguments.JvmCompilerArgument<*>): Boolean = isSet(key)
