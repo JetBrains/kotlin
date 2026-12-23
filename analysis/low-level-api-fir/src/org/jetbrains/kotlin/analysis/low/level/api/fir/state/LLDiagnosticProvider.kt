@@ -5,23 +5,26 @@
 
 package org.jetbrains.kotlin.analysis.low.level.api.fir.state
 
+import com.intellij.psi.PsiElement
 import org.jetbrains.kotlin.analysis.api.KaImplementationDetail
 import org.jetbrains.kotlin.analysis.low.level.api.fir.api.DiagnosticCheckerFilter
 import org.jetbrains.kotlin.analysis.low.level.api.fir.api.LLDiagnostic
-import org.jetbrains.kotlin.psi.KtElement
+import org.jetbrains.kotlin.psi.KtFile
 
 @KaImplementationDetail
 interface LLDiagnosticProvider {
     /**
      * Returns all compiler diagnostics reported on the [element], matching the [filter].
      *
+     * The result is empty if the [element] is not inside a [KtFile].
+     *
      * @param isRecursive Whether diagnostics reported on the element's children are included as well.
      */
-    fun diagnostics(element: KtElement, filter: DiagnosticCheckerFilter, isRecursive: Boolean): Sequence<LLDiagnostic>
+    fun diagnostics(element: PsiElement, filter: DiagnosticCheckerFilter, isRecursive: Boolean): Sequence<LLDiagnostic>
 }
 
 internal object LLEmptyDiagnosticProvider : LLDiagnosticProvider {
-    override fun diagnostics(element: KtElement, filter: DiagnosticCheckerFilter, isRecursive: Boolean): Sequence<LLDiagnostic> {
+    override fun diagnostics(element: PsiElement, filter: DiagnosticCheckerFilter, isRecursive: Boolean): Sequence<LLDiagnostic> {
         return emptySequence()
     }
 }
@@ -30,7 +33,9 @@ internal class LLSourceDiagnosticProvider(
     private val moduleProvider: LLModuleProvider,
     private val sessionProvider: LLSessionProvider,
 ) : LLDiagnosticProvider {
-    override fun diagnostics(element: KtElement, filter: DiagnosticCheckerFilter, isRecursive: Boolean): Sequence<LLDiagnostic> {
+    override fun diagnostics(element: PsiElement, filter: DiagnosticCheckerFilter, isRecursive: Boolean): Sequence<LLDiagnostic> {
+        if (element.containingFile !is KtFile) return emptySequence()
+
         val module = moduleProvider.getModule(element)
         val moduleComponents = sessionProvider.getResolvableSession(module).moduleComponents
         return moduleComponents.diagnosticsCollector.diagnostics(element, filter, isRecursive)
