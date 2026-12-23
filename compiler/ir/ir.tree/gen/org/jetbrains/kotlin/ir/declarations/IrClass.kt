@@ -69,6 +69,12 @@ abstract class IrClass : IrDeclarationBase(), IrPossiblyExternalDeclaration, IrD
      */
     abstract var sealedSubclasses: List<IrClassSymbol>
 
+    @DeprecatedCompilerApi(
+        CompilerVersionOfApiDeprecation._2_5_20,
+        message = "Use `valueClassKind` instead. " +
+                "To make a class a value class, set it to `IrValueClassKind.Inline(...)` or `IrValueClassKind.Full`",
+        replaceWith = "valueClassKind != IrValueClassKind.NonValue",
+    )
     val isValue: Boolean
         get() = valueClassKind != IrValueClassKind.NonValue
 

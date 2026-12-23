@@ -591,7 +591,7 @@ open class IrBasedClassDescriptor(owner: IrClass) : ClassDescriptor, IrBasedDecl
 
     override fun isFun() = owner.isFun
 
-    override fun isValue() = owner.isValue
+    override fun isValue() = owner.valueClassKind != IrValueClassKind.NonValue
 
     override fun getThisAsReceiverParameter() = owner.thisReceiver?.toIrBasedDescriptor() as ReceiverParameterDescriptor
 

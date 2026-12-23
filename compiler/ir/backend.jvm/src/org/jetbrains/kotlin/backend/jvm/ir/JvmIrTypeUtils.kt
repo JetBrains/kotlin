@@ -53,7 +53,7 @@ fun IrType.defaultValue(startOffset: Int, endOffset: Int, context: JvmBackendCon
 }
 
 fun IrType.isFullValueClassType(): Boolean =
-    erasedUpperBound.isFullValueClass
+    erasedUpperBound.valueClassKind == IrValueClassKind.Full
 
 fun IrType.isInlineClassType(): Boolean {
     // Workaround for KT-69856
