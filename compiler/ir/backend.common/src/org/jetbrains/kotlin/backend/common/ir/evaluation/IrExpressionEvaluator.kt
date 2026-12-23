@@ -147,73 +147,7 @@ private class IrExpressionEvaluator(
     }
 
     companion object {
-        private val IrDeclarationWithName.callableId: CallableId?
-            get() {
-                return when (val parent = this.parent) {
-                    is IrClass -> if (parent.isFacadeClass) {
-                        parent.packageFqName?.let { CallableId(it, name) }
-                    } else {
-                        parent.classId?.let { CallableId(it, name) }
-                    }
-                    is IrPackageFragment -> CallableId(parent.packageFqName, name)
-                    else -> null
-                }
-            }
-
         private fun IrConst.isFloatOrDouble() = kind == IrConstKind.Double || kind == IrConstKind.Float
-
-        private fun IrType.toCompileTimeType(): CompileTimeType? {
-            if (this.isAny() || type.isNullableAny()) return CompileTimeType.ANY
-            return when (getPrimitiveType()) {
-                PrimitiveType.BOOLEAN -> CompileTimeType.BOOLEAN
-                PrimitiveType.CHAR -> CompileTimeType.CHAR
-                PrimitiveType.BYTE -> CompileTimeType.BYTE
-                PrimitiveType.SHORT -> CompileTimeType.SHORT
-                PrimitiveType.INT -> CompileTimeType.INT
-                PrimitiveType.LONG -> CompileTimeType.LONG
-                PrimitiveType.FLOAT -> CompileTimeType.FLOAT
-                PrimitiveType.DOUBLE -> CompileTimeType.DOUBLE
-                null -> when (getUnsignedType()) {
-                    UnsignedType.UBYTE -> CompileTimeType.UBYTE
-                    UnsignedType.USHORT -> CompileTimeType.USHORT
-                    UnsignedType.UINT -> CompileTimeType.UINT
-                    UnsignedType.ULONG -> CompileTimeType.ULONG
-                    null -> when {
-                        isString() -> CompileTimeType.STRING
-                        else -> null
-                    }
-                }
-            }
-        }
-
-        private fun IrCall.isCompileTimeBuiltinCall(): Boolean {
-            if (isExcludedFromEvaluation()) return false
-
-            val owner = this.symbol.owner
-            val receiverType = owner.parameters.getOrNull(0)?.type?.toCompileTimeType()
-            val firstArgType = owner.parameters.getOrNull(1)?.type?.toCompileTimeType()
-
-            val inBuiltinMap = canEvalOp(
-                callableId = owner.callableId ?: return false,
-                typeA = receiverType,
-                typeB = firstArgType
-            )
-            return inBuiltinMap
-        }
-
-        private fun IrCall.isExcludedFromEvaluation(): Boolean {
-            val owner = this.symbol.owner
-            if (!owner.fromStdlib()) return true
-
-            val callableId = owner.callableId?.toString() ?: return true
-            // `lowercase` and `uppercase` have different result on different platforms
-            if (callableId == "kotlin/text/lowercase" || callableId == "kotlin/text/uppercase") return true
-            return false
-        }
-
-        private fun IrDeclaration.fromStdlib(): Boolean {
-            return this.getPackageFragment().packageFqName.startsWith(StandardNames.BUILT_INS_PACKAGE_NAME)
-        }
 
         private fun IrConst.getCastedValue(): Any? {
             if (value == null) return null
@@ -226,37 +160,6 @@ private class IrExpressionEvaluator(
                 IrConstKind.Int -> if (constType.isUInt()) (this.value as Int).toUInt() else this.value
                 IrConstKind.Long -> if (constType.isULong()) (this.value as Long).toULong() else this.value
             }
-        }
-
-        private fun IrCall.isInterpretableKCallableNameCall(irBuiltIns: IrBuiltIns): Boolean {
-            val receiver = this.dispatchReceiver
-            if (receiver !is IrRichCallableReference<*>) {
-                return false
-            }
-
-            if (receiver.reflectionTargetLinkageError != null) {
-                // There was a partial linkage error of reflectionTargetSymbol -> we don't have accurate information about the callable's name.
-                return false
-            }
-
-            val directMember = this.symbol.owner.propertyIfAccessor
-
-            val irClass = directMember.parent as? IrClass ?: return false
-            if (!irClass.isSubclassOf(irBuiltIns.kCallableClass.owner)) return false
-
-            val name = when (directMember) {
-                is IrSimpleFunction -> directMember.name
-                is IrProperty -> directMember.name
-                else -> return false
-            }
-            return name.asString() == "name"
-        }
-
-        private fun IrCall.isEnumName(): Boolean {
-            val owner = this.symbol.owner
-            if (!owner.hasShape(dispatchReceiver = true, regularParameters = 0)) return false
-            val property = owner.correspondingPropertySymbol?.owner ?: return false
-            return this.dispatchReceiver is IrGetEnumValue && property.name.asString() == "name"
         }
 
         private fun Any?.toIrConstOrNull(irType: IrType, startOffset: Int = SYNTHETIC_OFFSET, endOffset: Int = SYNTHETIC_OFFSET): IrConst? {
@@ -282,6 +185,103 @@ private class IrExpressionEvaluator(
                         else -> null
                     }
                 }
+            }
+        }
+    }
+}
+
+private fun IrCall.isInterpretableKCallableNameCall(irBuiltIns: IrBuiltIns): Boolean {
+    val receiver = this.dispatchReceiver
+    if (receiver !is IrRichCallableReference<*>) {
+        return false
+    }
+
+    if (receiver.reflectionTargetLinkageError != null) {
+        // There was a partial linkage error of reflectionTargetSymbol -> we don't have accurate information about the callable's name.
+        return false
+    }
+
+    val directMember = this.symbol.owner.propertyIfAccessor
+
+    val irClass = directMember.parent as? IrClass ?: return false
+    if (!irClass.isSubclassOf(irBuiltIns.kCallableClass.owner)) return false
+
+    val name = when (directMember) {
+        is IrSimpleFunction -> directMember.name
+        is IrProperty -> directMember.name
+        else -> return false
+    }
+    return name.asString() == "name"
+}
+
+private fun IrCall.isEnumName(): Boolean {
+    val owner = this.symbol.owner
+    if (!owner.hasShape(dispatchReceiver = true, regularParameters = 0)) return false
+    val property = owner.correspondingPropertySymbol?.owner ?: return false
+    return this.dispatchReceiver is IrGetEnumValue && property.name.asString() == "name"
+}
+
+private fun IrCall.isCompileTimeBuiltinCall(): Boolean {
+    if (isExcludedFromEvaluation()) return false
+
+    val owner = this.symbol.owner
+    val receiverType = owner.parameters.getOrNull(0)?.type?.toCompileTimeType()
+    val firstArgType = owner.parameters.getOrNull(1)?.type?.toCompileTimeType()
+
+    val inBuiltinMap = canEvalOp(
+        callableId = owner.callableId ?: return false,
+        typeA = receiverType,
+        typeB = firstArgType
+    )
+    return inBuiltinMap
+}
+
+private fun IrCall.isExcludedFromEvaluation(): Boolean {
+    val owner = this.symbol.owner
+    if (!owner.fromStdlib()) return true
+
+    val callableId = owner.callableId?.toString() ?: return true
+    // `lowercase` and `uppercase` have different result on different platforms
+    if (callableId == "kotlin/text/lowercase" || callableId == "kotlin/text/uppercase") return true
+    return false
+}
+
+private fun IrDeclaration.fromStdlib(): Boolean {
+    return this.getPackageFragment().packageFqName.startsWith(StandardNames.BUILT_INS_PACKAGE_NAME)
+}
+
+private val IrDeclarationWithName.callableId: CallableId?
+    get() {
+        return when (val parent = this.parent) {
+            is IrClass -> if (parent.isFacadeClass) {
+                parent.packageFqName?.let { CallableId(it, name) }
+            } else {
+                parent.classId?.let { CallableId(it, name) }
+            }
+            is IrPackageFragment -> CallableId(parent.packageFqName, name)
+            else -> null
+        }
+    }
+
+private fun IrType.toCompileTimeType(): CompileTimeType? {
+    if (this.isAny() || type.isNullableAny()) return CompileTimeType.ANY
+    return when (getPrimitiveType()) {
+        PrimitiveType.BOOLEAN -> CompileTimeType.BOOLEAN
+        PrimitiveType.CHAR -> CompileTimeType.CHAR
+        PrimitiveType.BYTE -> CompileTimeType.BYTE
+        PrimitiveType.SHORT -> CompileTimeType.SHORT
+        PrimitiveType.INT -> CompileTimeType.INT
+        PrimitiveType.LONG -> CompileTimeType.LONG
+        PrimitiveType.FLOAT -> CompileTimeType.FLOAT
+        PrimitiveType.DOUBLE -> CompileTimeType.DOUBLE
+        null -> when (getUnsignedType()) {
+            UnsignedType.UBYTE -> CompileTimeType.UBYTE
+            UnsignedType.USHORT -> CompileTimeType.USHORT
+            UnsignedType.UINT -> CompileTimeType.UINT
+            UnsignedType.ULONG -> CompileTimeType.ULONG
+            null -> when {
+                isString() -> CompileTimeType.STRING
+                else -> null
             }
         }
     }
