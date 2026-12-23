@@ -84,6 +84,31 @@ projectTests {
         }
     }
 
+    if (!kotlinBuildProperties.isTeamcityBuild.get()) {
+        testTask(
+            "locaJjvmCompilerTests",
+            defineJDKEnvVariables = environment,
+            skipInLocalBuild = false,
+            maxHeapSize = testMaxHeapSizeLarge,
+        ) {
+            include(
+                "**/DirectivesValidatorTestGenerated.class",
+                "**/CompileJavaAgainstKotlinTestGenerated.class",
+                "**/FirBlackBoxCodegenTestWithInlineScopesGenerated.class",
+                "**/FirBlackBoxInlineCodegenTestWithInlineScopesGenerated.class",
+                "**/FirBlackBoxModernJdkCodegenTestGeneratedWithInlineScopes.class",
+                "**/FirBytecodeTextTestWithInlineScopesGenerated.class",
+                "**/FirLocalVariableTestWithInlineScopesGenerated.class",
+                "**/FirSteppingTestWithInlineScopesGenerated.class",
+            )
+            testFederation {
+                smokeTests {
+                    includeAutoSamples(percentage = 3)
+                }
+            }
+        }
+    }
+
     testTask(
         "aggregateTests",
         defineJDKEnvVariables = environment,
