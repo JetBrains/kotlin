@@ -28,7 +28,7 @@ class KotlinAnnotationsForParametersTest : AbstractModelTest("/src/main/kotlin/a
             """.trimIndent()
         ) {
             with((this / "annotations" / "foo").cast<DFunction>()) {
-                val annotations = generics.first().extra[Annotations]?.directAnnotations?.flatMap { it.value }
+                val annotations = generics.first().extra[Annotations]?.annotations?.flatMap { it.value }
                 val driOfHello = DRI("annotations", "Hello")
                 val annotationsValues = annotations?.flatMap { it.params.values }?.map { it.toString() }?.toList()
 
@@ -51,7 +51,7 @@ class KotlinAnnotationsForParametersTest : AbstractModelTest("/src/main/kotlin/a
         ) {
             with((this / "annotations" / "foo").cast<DFunction>()) {
                 val annotations = (generics.first().bounds.first() as GenericTypeConstructor)
-                    .extra[Annotations]?.directAnnotations?.flatMap { it.value }
+                    .extra[Annotations]?.annotations?.flatMap { it.value }
                 val driOfHello = DRI("annotations", "Hello")
                 val annotationsValues = annotations?.flatMap { it.params.values }?.map { it.toString() }?.toList()
 

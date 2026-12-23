@@ -44,7 +44,7 @@ internal class DeprecatedDocumentableFilterTransformer(
 
     private fun WithExtraProperties<*>.annotations(): List<Annotations.Annotation> {
         return this.extra.allOfType<Annotations>().flatMap { annotations ->
-            annotations.directAnnotations.values.singleOrNull() ?: emptyList()
+            annotations.annotations.values.singleOrNull() ?: emptyList()
         }
     }
 

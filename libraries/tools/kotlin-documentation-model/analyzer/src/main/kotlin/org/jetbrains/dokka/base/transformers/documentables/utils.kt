@@ -15,7 +15,7 @@ internal val <T : Documentable> WithExtraProperties<T>.isException: Boolean
 
 internal val <T : Documentable> WithExtraProperties<T>.deprecatedAnnotation: Annotations.Annotation?
     get() = extra[Annotations]?.let { annotations ->
-        annotations.directAnnotations.values.flatten().firstOrNull {
+        annotations.annotations.values.flatten().firstOrNull {
             it.isDeprecated()
         }
     }

@@ -168,7 +168,7 @@ class PsiSuperFieldsTest : BaseAbstractTest() {
                 assertNull(property.getter)
                 assertNull(property.setter)
 
-                val jvmFieldAnnotation = property.extra[Annotations]?.directAnnotations?.values?.single()?.find {
+                val jvmFieldAnnotation = property.extra[Annotations]?.annotations?.values?.single()?.find {
                     it.isJvmField()
                 }
                 assertNotNull(jvmFieldAnnotation)

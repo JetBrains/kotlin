@@ -116,7 +116,7 @@ class TypesTest : AbstractModelTest("/src/main/kotlin/classes/Test.kt", "types")
                 assertTrue(type is FunctionalTypeConstructor)
                 val parameterType =
                     (type.projections[0] as Invariance<*>).inner as GenericTypeConstructor
-                val annotation = parameterType.extra[Annotations]?.directAnnotations?.values?.single()?.single()
+                val annotation = parameterType.extra[Annotations]?.annotations?.values?.single()?.single()
                 assertEquals(
                     Annotations.Annotation(
                         dri = DRI("kotlin", "ParameterName"),
