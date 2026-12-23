@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.js.test.klib
 import org.jetbrains.kotlin.platform.isWasm
 import org.jetbrains.kotlin.platform.wasm.WasmTarget
 import org.jetbrains.kotlin.test.frontend.fir.getTransitivesAndFriends
+import org.jetbrains.kotlin.test.klib.auxiliaryKlibsFor
 import org.jetbrains.kotlin.test.model.TestModule
 import org.jetbrains.kotlin.test.services.CompilationStage
 import org.jetbrains.kotlin.test.services.TestServices
@@ -74,6 +75,7 @@ fun TestModule.collectDependencies(
 
     val regularDependencies: Set<String> = buildSet {
         runtimeLibraries.mapTo(this) { it.absolutePath }
+        testServices.auxiliaryKlibsFor(this@collectDependencies).mapTo(this) { it.absolutePath }
         transitiveLibraries.mapTo(this) { it.absolutePath }
     }
 
