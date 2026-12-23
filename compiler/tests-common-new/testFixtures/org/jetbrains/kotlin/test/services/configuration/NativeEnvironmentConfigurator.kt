@@ -52,7 +52,8 @@ abstract class NativeEnvironmentConfigurator(
         }
     }
 
-    private val nativeHome: File by lazy {
+    /** The K/Native distribution whose libraries the modules of the test are compiled against. */
+    val nativeHome: File by lazy {
         customNativeHome
             ?: System.getProperty(TEST_PROPERTY_NATIVE_HOME)?.let(::File)
             ?: testServices.assertions.fail {
