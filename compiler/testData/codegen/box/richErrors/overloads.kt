@@ -1,5 +1,4 @@
 // LANGUAGE: +RichErrors
-// WITH_STDLIB
 
 import kotlin.test.assertEquals
 
