@@ -246,7 +246,7 @@ public sealed interface ExecutionPolicy {
             /**
              * The maximum heap size of the native image daemon process in the `-Xmx` format, for example, `"512m"` or `"4g"`.
              *
-             * If not set, the maximum heap size of the current JVM process is used.
+             * Values above 31g are rejected. If not set, the maximum heap size of the current JVM process is used, but not more than 31g.
              *
              * @since 2.5.20
              */
