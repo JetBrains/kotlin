@@ -165,14 +165,18 @@ class ConstraintSystemCompleter(components: BodyResolveComponents) {
              * Later (see KT-74021) we could make callable references behave as lambdas from this point of view
              */
             val postponedArgumentsWithRevisableType = postponedArguments.filterIsInstance<ConePostponedAtomWithRevisableExpectedType>()
-            val dependencyProvider =
+            // The dependency graph is used only for processing postponed arguments (stages 2-4 and the static receiver atoms),
+            // so there is no need to build it (which is quite expensive) for calls without them
+            val dependencyProvider = runIf(postponedArguments.isNotEmpty()) {
                 TypeVariableDependencyInformationProvider(
                     notFixedTypeVariables, postponedArguments, topLevelType, this,
                     languageVersionSettings,
                 )
+            }
 
-            val firstStateForStaticReceiverAtom =
-                findFirstAtomWithExpectedTypeAsStaticReceiverForFixation(postponedArguments, context, dependencyProvider)
+            val firstStateForStaticReceiverAtom = dependencyProvider?.let {
+                findFirstAtomWithExpectedTypeAsStaticReceiverForFixation(postponedArguments, context, it)
+            }
 
             if (firstStateForStaticReceiverAtom is StateForAtomWithExpectedTypeAsStaticReceiver.NonTvExpected) {
                 analyzer.analyze(firstStateForStaticReceiverAtom)
@@ -180,18 +184,19 @@ class ConstraintSystemCompleter(components: BodyResolveComponents) {
             }
 
             // Stage 2: collect parameter types for postponed arguments
-            val wasBuiltNewExpectedTypeForSomeArgument = postponedArgumentsInputTypesResolver.collectParameterTypesAndBuildNewExpectedTypes(
-                postponedArgumentsWithRevisableType,
-                completionMode,
-                dependencyProvider,
-                topLevelTypeVariables
-            )
+            val wasBuiltNewExpectedTypeForSomeArgument = dependencyProvider != null &&
+                    postponedArgumentsInputTypesResolver.collectParameterTypesAndBuildNewExpectedTypes(
+                        postponedArgumentsWithRevisableType,
+                        completionMode,
+                        dependencyProvider,
+                        topLevelTypeVariables
+                    )
 
             if (wasBuiltNewExpectedTypeForSomeArgument)
                 continue
 
             // Eventually, those steps will become unconditional
-            if (completionMode.allPostponedAtomsShouldBeAnalyzed || completionRefinementsFor25Enabled) {
+            if (dependencyProvider != null && (completionMode.allPostponedAtomsShouldBeAnalyzed || completionRefinementsFor25Enabled)) {
                 // Stage 3: fix variables for parameter types of all postponed arguments
                 for (argument in postponedAtomsDependingOnFunctionType) {
                     val nextVariable = postponedArgumentsInputTypesResolver.findNextReadyVariableForParameterType(

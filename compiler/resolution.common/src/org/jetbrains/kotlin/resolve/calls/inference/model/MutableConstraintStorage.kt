@@ -200,6 +200,7 @@ class MutableVariableWithConstraints private constructor(
     // This method should be used only for transaction in constraint system
     // shouldRemove should give true only for tail elements
     internal fun removeLastConstraints(sinceIndex: Int) {
+        if (sinceIndex >= mutableConstraints.size) return
         mutableConstraints.trimToSize(sinceIndex)
         if (simplifiedConstraints !== mutableConstraints) {
             simplifiedConstraints = null
@@ -210,7 +211,7 @@ class MutableVariableWithConstraints private constructor(
 
     // This method should be used only when constraint system has state COMPLETION
     internal fun removeConstraints(shouldRemove: (Constraint) -> Boolean) {
-        mutableConstraints.removeAll(shouldRemove)
+        if (!mutableConstraints.removeAll(shouldRemove)) return
         if (simplifiedConstraints !== mutableConstraints) {
             simplifiedConstraints = null
         }
