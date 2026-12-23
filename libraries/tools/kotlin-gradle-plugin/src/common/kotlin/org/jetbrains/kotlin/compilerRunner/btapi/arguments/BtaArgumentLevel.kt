@@ -31,6 +31,7 @@ internal enum class BtaArgumentLevel(
     private val idOf: (argumentKey: Any) -> BtaArgumentId,
     private val availableSinceVersionOf: (argumentKey: Any) -> KotlinReleaseVersion,
     private val setter: (builder: CommonToolArguments.Builder, argumentKey: Any, value: Any?) -> Unit,
+    private val getter: (builder: CommonToolArguments.Builder, argumentKey: Any) -> Any?,
 ) {
     TOOL(
         CommonToolArguments::class.java,
@@ -38,6 +39,7 @@ internal enum class BtaArgumentLevel(
         { (it as CommonToolArguments.CommonToolArgument<*>).id },
         { (it as CommonToolArguments.CommonToolArgument<*>).availableSinceVersion },
         { builder, argumentKey, value -> builder[argumentKey as CommonToolArguments.CommonToolArgument<Any?>] = value },
+        { builder, argumentKey -> builder[argumentKey as CommonToolArguments.CommonToolArgument<Any?>] },
     ),
     COMMON(
         CommonCompilerArguments::class.java,
@@ -46,6 +48,9 @@ internal enum class BtaArgumentLevel(
         { (it as CommonCompilerArguments.CommonCompilerArgument<*>).availableSinceVersion },
         { builder, argumentKey, value ->
             (builder as CommonCompilerArguments.Builder)[argumentKey as CommonCompilerArguments.CommonCompilerArgument<Any?>] = value
+        },
+        { builder, argumentKey ->
+            (builder as CommonCompilerArguments.Builder)[argumentKey as CommonCompilerArguments.CommonCompilerArgument<Any?>]
         },
     ),
     JVM(
@@ -56,6 +61,9 @@ internal enum class BtaArgumentLevel(
         { builder, argumentKey, value ->
             (builder as JvmCompilerArguments.Builder)[argumentKey as JvmCompilerArguments.JvmCompilerArgument<Any?>] = value
         },
+        { builder, argumentKey ->
+            (builder as JvmCompilerArguments.Builder)[argumentKey as JvmCompilerArguments.JvmCompilerArgument<Any?>]
+        },
     ),
     METADATA(
         MetadataArguments::class.java,
@@ -65,6 +73,7 @@ internal enum class BtaArgumentLevel(
         { builder, argumentKey, value ->
             (builder as MetadataArguments.Builder)[argumentKey as MetadataArguments.MetadataArgument<Any?>] = value
         },
+        { builder, argumentKey -> (builder as MetadataArguments.Builder)[argumentKey as MetadataArguments.MetadataArgument<Any?>] },
     ),
     COMMON_KLIB_BASED(
         CommonKlibBasedArguments::class.java,
@@ -73,6 +82,9 @@ internal enum class BtaArgumentLevel(
         { (it as CommonKlibBasedArguments.CommonKlibBasedArgument<*>).availableSinceVersion },
         { builder, argumentKey, value ->
             (builder as CommonKlibBasedArguments.Builder)[argumentKey as CommonKlibBasedArguments.CommonKlibBasedArgument<Any?>] = value
+        },
+        { builder, argumentKey ->
+            (builder as CommonKlibBasedArguments.Builder)[argumentKey as CommonKlibBasedArguments.CommonKlibBasedArgument<Any?>]
         },
     ),
     COMMON_KLIB_BASED_KLIB(
@@ -85,6 +97,11 @@ internal enum class BtaArgumentLevel(
                 argumentKey as CommonKlibBasedArgumentsKlibArguments.CommonKlibBasedArgumentsKlibArgument<Any?>
             ] = value
         },
+        { builder, argumentKey ->
+            (builder as CommonKlibBasedArgumentsKlibArguments.Builder)[
+                argumentKey as CommonKlibBasedArgumentsKlibArguments.CommonKlibBasedArgumentsKlibArgument<Any?>
+            ]
+        },
     ),
     COMMON_KLIB_BASED_LINKING(
         CommonKlibBasedArgumentsLinkingArguments::class.java,
@@ -96,6 +113,11 @@ internal enum class BtaArgumentLevel(
                 argumentKey as CommonKlibBasedArgumentsLinkingArguments.CommonKlibBasedArgumentsLinkingArgument<Any?>
             ] = value
         },
+        { builder, argumentKey ->
+            (builder as CommonKlibBasedArgumentsLinkingArguments.Builder)[
+                argumentKey as CommonKlibBasedArgumentsLinkingArguments.CommonKlibBasedArgumentsLinkingArgument<Any?>
+            ]
+        },
     ),
     COMMON_JS_AND_WASM(
         CommonJsAndWasmArguments::class.java,
@@ -104,6 +126,9 @@ internal enum class BtaArgumentLevel(
         { (it as CommonJsAndWasmArguments.CommonJsAndWasmArgument<*>).availableSinceVersion },
         { builder, argumentKey, value ->
             (builder as CommonJsAndWasmArguments.Builder)[argumentKey as CommonJsAndWasmArguments.CommonJsAndWasmArgument<Any?>] = value
+        },
+        { builder, argumentKey ->
+            (builder as CommonJsAndWasmArguments.Builder)[argumentKey as CommonJsAndWasmArguments.CommonJsAndWasmArgument<Any?>]
         },
     ),
     COMMON_JS_AND_WASM_KLIB(
@@ -116,6 +141,11 @@ internal enum class BtaArgumentLevel(
                 argumentKey as CommonJsAndWasmCompilerKlibArguments.CommonJsAndWasmCompilerKlibArgument<Any?>
             ] = value
         },
+        { builder, argumentKey ->
+            (builder as CommonJsAndWasmCompilerKlibArguments.Builder)[
+                argumentKey as CommonJsAndWasmCompilerKlibArguments.CommonJsAndWasmCompilerKlibArgument<Any?>
+            ]
+        },
     ),
     COMMON_JS_AND_WASM_LINKING(
         CommonJsAndWasmCompilerLinkingArguments::class.java,
@@ -127,6 +157,11 @@ internal enum class BtaArgumentLevel(
                 argumentKey as CommonJsAndWasmCompilerLinkingArguments.CommonJsAndWasmCompilerLinkingArgument<Any?>
             ] = value
         },
+        { builder, argumentKey ->
+            (builder as CommonJsAndWasmCompilerLinkingArguments.Builder)[
+                argumentKey as CommonJsAndWasmCompilerLinkingArguments.CommonJsAndWasmCompilerLinkingArgument<Any?>
+            ]
+        },
     ),
     JS(
         JsCompilerArguments::class.java,
@@ -136,6 +171,7 @@ internal enum class BtaArgumentLevel(
         { builder, argumentKey, value ->
             (builder as JsCompilerArguments.Builder)[argumentKey as JsCompilerArguments.JsCompilerArgument<Any?>] = value
         },
+        { builder, argumentKey -> (builder as JsCompilerArguments.Builder)[argumentKey as JsCompilerArguments.JsCompilerArgument<Any?>] },
     ),
     JS_KLIB(
         JsCompilerKlibArguments::class.java,
@@ -144,6 +180,9 @@ internal enum class BtaArgumentLevel(
         { (it as JsCompilerKlibArguments.JsCompilerKlibArgument<*>).availableSinceVersion },
         { builder, argumentKey, value ->
             (builder as JsCompilerKlibArguments.Builder)[argumentKey as JsCompilerKlibArguments.JsCompilerKlibArgument<Any?>] = value
+        },
+        { builder, argumentKey ->
+            (builder as JsCompilerKlibArguments.Builder)[argumentKey as JsCompilerKlibArguments.JsCompilerKlibArgument<Any?>]
         },
     ),
     JS_LINKING(
@@ -156,6 +195,9 @@ internal enum class BtaArgumentLevel(
                 argumentKey as JsCompilerLinkingArguments.JsCompilerLinkingArgument<Any?>
             ] = value
         },
+        { builder, argumentKey ->
+            (builder as JsCompilerLinkingArguments.Builder)[argumentKey as JsCompilerLinkingArguments.JsCompilerLinkingArgument<Any?>]
+        },
     ),
     WASM(
         WasmCompilerArguments::class.java,
@@ -165,6 +207,9 @@ internal enum class BtaArgumentLevel(
         { builder, argumentKey, value ->
             (builder as WasmCompilerArguments.Builder)[argumentKey as WasmCompilerArguments.WasmCompilerArgument<Any?>] = value
         },
+        { builder, argumentKey ->
+            (builder as WasmCompilerArguments.Builder)[argumentKey as WasmCompilerArguments.WasmCompilerArgument<Any?>]
+        },
     ),
     WASM_KLIB(
         WasmCompilerKlibArguments::class.java,
@@ -173,6 +218,9 @@ internal enum class BtaArgumentLevel(
         { (it as WasmCompilerKlibArguments.WasmCompilerKlibArgument<*>).availableSinceVersion },
         { builder, argumentKey, value ->
             (builder as WasmCompilerKlibArguments.Builder)[argumentKey as WasmCompilerKlibArguments.WasmCompilerKlibArgument<Any?>] = value
+        },
+        { builder, argumentKey ->
+            (builder as WasmCompilerKlibArguments.Builder)[argumentKey as WasmCompilerKlibArguments.WasmCompilerKlibArgument<Any?>]
         },
     ),
     WASM_LINKING(
@@ -184,6 +232,9 @@ internal enum class BtaArgumentLevel(
             (builder as WasmCompilerLinkingArguments.Builder)[
                 argumentKey as WasmCompilerLinkingArguments.WasmCompilerLinkingArgument<Any?>
             ] = value
+        },
+        { builder, argumentKey ->
+            (builder as WasmCompilerLinkingArguments.Builder)[argumentKey as WasmCompilerLinkingArguments.WasmCompilerLinkingArgument<Any?>]
         },
     ),
     ;
@@ -255,6 +306,12 @@ internal enum class BtaArgumentLevel(
     fun set(builder: CommonToolArguments.Builder, argumentKey: Any, value: Any?) {
         setter(builder, argumentKey, value)
     }
+
+    /**
+     * Gets the value of [argumentKey] from [builder] using the typed BTA API.
+     * [builder] must implement the builder interface of this level.
+     */
+    fun get(builder: CommonToolArguments.Builder, argumentKey: Any): Any? = getter(builder, argumentKey)
 
     companion object {
         private val byKeyClass: Map<Class<*>, BtaArgumentLevel> = entries.associateBy { it.keyClass }
