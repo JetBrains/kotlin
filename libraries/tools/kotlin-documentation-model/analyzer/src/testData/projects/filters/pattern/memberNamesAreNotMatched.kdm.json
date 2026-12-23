@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "2.5.255",
+  "fragments": [
+    {
+      "name": "main",
+      "elements": {
+        "sample////PointingToDeclaration/": {
+          "kind": "package",
+          "name": "sample",
+          "declarations": [],
+          "annotations": []
+        },
+        "////PointingToDeclaration/": {
+          "kind": "module",
+          "name": "memberNamesAreNotMatched",
+          "packages": [
+            "sample////PointingToDeclaration/"
+          ],
+          "annotations": []
+        }
+      },
+      "embeddedElements": {}
+    }
+  ],
+  "expectActualMappings": []
+}
