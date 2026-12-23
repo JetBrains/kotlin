@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.gradle.generators.compileroptionsdsl
 
-import org.jetbrains.kotlin.generators.util.GeneratorsFileUtil
 import org.jetbrains.kotlin.utils.Printer
 import java.io.File
 import java.util.logging.Logger
@@ -23,7 +22,12 @@ fun main(args: Array<String>) {
     logger.info("KGP API dir: $kgpApiSrcDir, KGP dir: $kgpSrcDir")
 
     val writeToFile: (File, Printer.() -> Unit) -> Unit = { file, fn ->
-        GeneratorsFileUtil.writeFileIfContentChanged(file, printToString(fn), logNotChanged = false)
+        val content = printToString(fn)
+        if (!file.exists() || file.readText() != content) {
+            file.parentFile.mkdirs()
+            file.writeText(content)
+            logger.info("File written: $file")
+        }
     }
     generateKotlinGradleOptions(kgpApiSrcDir, kgpSrcDir, writeToFile)
     generateUnsupportedGradleLanguageVersionsMetadata(kgpSrcDir, writeToFile)

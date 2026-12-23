@@ -1,7 +1,6 @@
 package org.jetbrains.kotlin.gradle.generators.compileroptionsdsl
 
 import org.jetbrains.kotlin.arguments.dsl.types.KotlinVersion as ArgsKotlinVersion
-import org.jetbrains.kotlin.config.LanguageVersion
 import org.jetbrains.kotlin.utils.Printer
 import java.io.File
 
@@ -37,7 +36,7 @@ fun generateUnsupportedGradleLanguageVersionsMetadata(
         withIndent {
             println("internal class UnsupportedKotlinLanguageVersionMetadata(val deprecationVersion: KotlinToolingVersion, val removalVersion: KotlinToolingVersion?)")
             println()
-            val defaultLanguageVersion = ArgsKotlinVersion.entries.first { it.versionName == LanguageVersion.LATEST_STABLE.versionString }
+            val defaultLanguageVersion = latestStableKotlinVersion()
             println("internal val defaultLanguageVersion: KotlinVersion = KotlinVersion.${defaultLanguageVersion.btaEntryName}")
             println()
             println("internal val unsupportedPerVersion: Map<KotlinVersion, UnsupportedKotlinLanguageVersionMetadata> = mapOf(")
