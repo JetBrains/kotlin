@@ -4390,6 +4390,18 @@ public class FirSourceLikeLazyDeclarationResolveTestGenerated extends AbstractFi
     }
 
     @Test
+    @TestMetadata("allOpenMetaAnnotationScript.kts")
+    public void testAllOpenMetaAnnotationScript() {
+      run("allOpenMetaAnnotationScript.kts");
+    }
+
+    @Test
+    @TestMetadata("allOpenScript.kts")
+    public void testAllOpenScript() {
+      run("allOpenScript.kts");
+    }
+
+    @Test
     @TestMetadata("annotation.kt")
     public void testAnnotation() {
       run("annotation.kt");

@@ -346,5 +346,11 @@ public class ContextCollectorScriptTestGenerated extends AbstractContextCollecto
     public void testAllFilesPresentInWithTestCompilerPluginEnabled() {
       KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("analysis/low-level-api-fir/testData/contextCollector/withTestCompilerPluginEnabled"), Pattern.compile("^(.+)\\.(kts)$"), null, true);
     }
+
+    @Test
+    @TestMetadata("allOpenScript.kts")
+    public void testAllOpenScript() {
+      run("allOpenScript.kts");
+    }
   }
 }

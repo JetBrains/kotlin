@@ -1,0 +1,321 @@
+RAW_FIR:
+FILE: [ResolvedTo(RAW_FIR)] allOpenMetaAnnotationScript.kts
+    SCRIPT: [ResolvedTo(RAW_FIR)] <script-allOpenMetaAnnotationScript.kts>
+        [ResolvedTo(RAW_FIR)] <script receiver parameter>: R|kotlin/script/experimental/templates/ScriptWithArgs|
+        [ResolvedTo(RAW_FIR)] lval args: R|kotlin/Array<kotlin/String>|
+
+        @AllOpen[Unresolved]() public final? [ResolvedTo(RAW_FIR)] [ContainingScriptKey=FirScriptSymbol <script-allOpenMetaAnnotationScript.kts>, ScriptTopLevelDeclaration=true] annotation class MyOpen : R|kotlin/Annotation| {
+            public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=MyOpen] constructor(): R|MyOpen| {
+                LAZY_super<R|kotlin/Any|>
+            }
+
+        }
+
+        @MyOpen[Unresolved]() public final? [ResolvedTo(RAW_FIR)] [ContainingScriptKey=FirScriptSymbol <script-allOpenMetaAnnotationScript.kts>, ScriptTopLevelDeclaration=true] class Base : R|kotlin/Any| {
+            public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Base] constructor(): R|Base| {
+                LAZY_super<R|kotlin/Any|>
+            }
+
+            public? final? [ResolvedTo(RAW_FIR)] fun foo(): R|kotlin/Unit| { LAZY_BLOCK }
+
+        }
+
+
+IMPORTS:
+FILE: [ResolvedTo(IMPORTS)] allOpenMetaAnnotationScript.kts
+    SCRIPT: [ResolvedTo(RAW_FIR)] <script-allOpenMetaAnnotationScript.kts>
+        [ResolvedTo(RAW_FIR)] <script receiver parameter>: R|kotlin/script/experimental/templates/ScriptWithArgs|
+        [ResolvedTo(RAW_FIR)] lval args: R|kotlin/Array<kotlin/String>|
+
+        @AllOpen[Unresolved]() public final? [ResolvedTo(RAW_FIR)] [ContainingScriptKey=FirScriptSymbol <script-allOpenMetaAnnotationScript.kts>, ScriptTopLevelDeclaration=true] annotation class MyOpen : R|kotlin/Annotation| {
+            public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=MyOpen] constructor(): R|MyOpen| {
+                LAZY_super<R|kotlin/Any|>
+            }
+
+        }
+
+        @MyOpen[Unresolved]() public final? [ResolvedTo(RAW_FIR)] [ContainingScriptKey=FirScriptSymbol <script-allOpenMetaAnnotationScript.kts>, ScriptTopLevelDeclaration=true] class Base : R|kotlin/Any| {
+            public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Base] constructor(): R|Base| {
+                LAZY_super<R|kotlin/Any|>
+            }
+
+            public? final? [ResolvedTo(RAW_FIR)] fun foo(): R|kotlin/Unit| { LAZY_BLOCK }
+
+        }
+
+
+COMPILER_REQUIRED_ANNOTATIONS:
+FILE: [ResolvedTo(IMPORTS)] allOpenMetaAnnotationScript.kts
+    SCRIPT: [ResolvedTo(RAW_FIR)] <script-allOpenMetaAnnotationScript.kts>
+        [ResolvedTo(RAW_FIR)] <script receiver parameter>: R|kotlin/script/experimental/templates/ScriptWithArgs|
+        [ResolvedTo(RAW_FIR)] lval args: R|kotlin/Array<kotlin/String>|
+
+        @R|org/jetbrains/kotlin/plugin/sandbox/AllOpen|[CompilerRequiredAnnotations]() public final? [ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] [ContainingScriptKey=FirScriptSymbol <script-allOpenMetaAnnotationScript.kts>, ScriptTopLevelDeclaration=true] annotation class MyOpen : R|kotlin/Annotation| {
+            public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=MyOpen] constructor(): R|MyOpen| {
+                LAZY_super<R|kotlin/Any|>
+            }
+
+        }
+
+        @R|MyOpen|[CompilerRequiredAnnotations]() public final? [ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] [ContainingScriptKey=FirScriptSymbol <script-allOpenMetaAnnotationScript.kts>, ScriptTopLevelDeclaration=true] class Base : R|kotlin/Any| {
+            public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Base] constructor(): R|Base| {
+                LAZY_super<R|kotlin/Any|>
+            }
+
+            public? final? [ResolvedTo(RAW_FIR)] fun foo(): R|kotlin/Unit| { LAZY_BLOCK }
+
+        }
+
+
+COMPANION_GENERATION:
+FILE: [ResolvedTo(IMPORTS)] allOpenMetaAnnotationScript.kts
+    SCRIPT: [ResolvedTo(RAW_FIR)] <script-allOpenMetaAnnotationScript.kts>
+        [ResolvedTo(RAW_FIR)] <script receiver parameter>: R|kotlin/script/experimental/templates/ScriptWithArgs|
+        [ResolvedTo(RAW_FIR)] lval args: R|kotlin/Array<kotlin/String>|
+
+        @R|org/jetbrains/kotlin/plugin/sandbox/AllOpen|[CompilerRequiredAnnotations]() public final? [ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] [ContainingScriptKey=FirScriptSymbol <script-allOpenMetaAnnotationScript.kts>, ScriptTopLevelDeclaration=true] annotation class MyOpen : R|kotlin/Annotation| {
+            public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=MyOpen] constructor(): R|MyOpen| {
+                LAZY_super<R|kotlin/Any|>
+            }
+
+        }
+
+        @R|MyOpen|[CompilerRequiredAnnotations]() public final? [ResolvedTo(COMPANION_GENERATION)] [ContainingScriptKey=FirScriptSymbol <script-allOpenMetaAnnotationScript.kts>, ScriptTopLevelDeclaration=true] class Base : R|kotlin/Any| {
+            public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Base] constructor(): R|Base| {
+                LAZY_super<R|kotlin/Any|>
+            }
+
+            public? final? [ResolvedTo(RAW_FIR)] fun foo(): R|kotlin/Unit| { LAZY_BLOCK }
+
+        }
+
+
+SUPER_TYPES:
+FILE: [ResolvedTo(IMPORTS)] allOpenMetaAnnotationScript.kts
+    SCRIPT: [ResolvedTo(RAW_FIR)] <script-allOpenMetaAnnotationScript.kts>
+        [ResolvedTo(RAW_FIR)] <script receiver parameter>: R|kotlin/script/experimental/templates/ScriptWithArgs|
+        [ResolvedTo(RAW_FIR)] lval args: R|kotlin/Array<kotlin/String>|
+
+        @R|org/jetbrains/kotlin/plugin/sandbox/AllOpen|[CompilerRequiredAnnotations]() public final? [ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] [ContainingScriptKey=FirScriptSymbol <script-allOpenMetaAnnotationScript.kts>, ScriptTopLevelDeclaration=true] annotation class MyOpen : R|kotlin/Annotation| {
+            public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=MyOpen] constructor(): R|MyOpen| {
+                LAZY_super<R|kotlin/Any|>
+            }
+
+        }
+
+        @R|MyOpen|[CompilerRequiredAnnotations]() public final? [ResolvedTo(SUPER_TYPES)] [ContainingScriptKey=FirScriptSymbol <script-allOpenMetaAnnotationScript.kts>, ScriptTopLevelDeclaration=true] class Base : R|kotlin/Any| {
+            public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Base] constructor(): R|Base| {
+                LAZY_super<R|kotlin/Any|>
+            }
+
+            public? final? [ResolvedTo(RAW_FIR)] fun foo(): R|kotlin/Unit| { LAZY_BLOCK }
+
+        }
+
+
+TYPES:
+FILE: [ResolvedTo(IMPORTS)] allOpenMetaAnnotationScript.kts
+    SCRIPT: [ResolvedTo(RAW_FIR)] <script-allOpenMetaAnnotationScript.kts>
+        [ResolvedTo(RAW_FIR)] <script receiver parameter>: R|kotlin/script/experimental/templates/ScriptWithArgs|
+        [ResolvedTo(RAW_FIR)] lval args: R|kotlin/Array<kotlin/String>|
+
+        @R|org/jetbrains/kotlin/plugin/sandbox/AllOpen|[CompilerRequiredAnnotations]() public final? [ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] [ContainingScriptKey=FirScriptSymbol <script-allOpenMetaAnnotationScript.kts>, ScriptTopLevelDeclaration=true] annotation class MyOpen : R|kotlin/Annotation| {
+            public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=MyOpen] constructor(): R|MyOpen| {
+                LAZY_super<R|kotlin/Any|>
+            }
+
+        }
+
+        @R|MyOpen|[Types]() public final? [ResolvedTo(TYPES)] [ContainingScriptKey=FirScriptSymbol <script-allOpenMetaAnnotationScript.kts>, ScriptTopLevelDeclaration=true] class Base : R|kotlin/Any| {
+            public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Base] constructor(): R|Base| {
+                LAZY_super<R|kotlin/Any|>
+            }
+
+            public? final? [ResolvedTo(RAW_FIR)] fun foo(): R|kotlin/Unit| { LAZY_BLOCK }
+
+        }
+
+
+STATUS:
+FILE: [ResolvedTo(IMPORTS)] allOpenMetaAnnotationScript.kts
+    SCRIPT: [ResolvedTo(RAW_FIR)] <script-allOpenMetaAnnotationScript.kts>
+        [ResolvedTo(RAW_FIR)] <script receiver parameter>: R|kotlin/script/experimental/templates/ScriptWithArgs|
+        [ResolvedTo(RAW_FIR)] lval args: R|kotlin/Array<kotlin/String>|
+
+        @R|org/jetbrains/kotlin/plugin/sandbox/AllOpen|[CompilerRequiredAnnotations]() public final? [ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] [ContainingScriptKey=FirScriptSymbol <script-allOpenMetaAnnotationScript.kts>, ScriptTopLevelDeclaration=true] annotation class MyOpen : R|kotlin/Annotation| {
+            public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=MyOpen] constructor(): R|MyOpen| {
+                LAZY_super<R|kotlin/Any|>
+            }
+
+        }
+
+        @R|MyOpen|[Types]() public final [ResolvedTo(STATUS)] [ContainingScriptKey=FirScriptSymbol <script-allOpenMetaAnnotationScript.kts>, ScriptTopLevelDeclaration=true] class Base : R|kotlin/Any| {
+            public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Base] constructor(): R|Base| {
+                LAZY_super<R|kotlin/Any|>
+            }
+
+            public? final? [ResolvedTo(RAW_FIR)] fun foo(): R|kotlin/Unit| { LAZY_BLOCK }
+
+        }
+
+
+EXPECT_ACTUAL_MATCHING:
+FILE: [ResolvedTo(IMPORTS)] allOpenMetaAnnotationScript.kts
+    SCRIPT: [ResolvedTo(RAW_FIR)] <script-allOpenMetaAnnotationScript.kts>
+        [ResolvedTo(RAW_FIR)] <script receiver parameter>: R|kotlin/script/experimental/templates/ScriptWithArgs|
+        [ResolvedTo(RAW_FIR)] lval args: R|kotlin/Array<kotlin/String>|
+
+        @R|org/jetbrains/kotlin/plugin/sandbox/AllOpen|[CompilerRequiredAnnotations]() public final? [ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] [ContainingScriptKey=FirScriptSymbol <script-allOpenMetaAnnotationScript.kts>, ScriptTopLevelDeclaration=true] annotation class MyOpen : R|kotlin/Annotation| {
+            public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=MyOpen] constructor(): R|MyOpen| {
+                LAZY_super<R|kotlin/Any|>
+            }
+
+        }
+
+        @R|MyOpen|[Types]() public final [ResolvedTo(EXPECT_ACTUAL_MATCHING)] [ContainingScriptKey=FirScriptSymbol <script-allOpenMetaAnnotationScript.kts>, ScriptTopLevelDeclaration=true] class Base : R|kotlin/Any| {
+            public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Base] constructor(): R|Base| {
+                LAZY_super<R|kotlin/Any|>
+            }
+
+            public? final? [ResolvedTo(RAW_FIR)] fun foo(): R|kotlin/Unit| { LAZY_BLOCK }
+
+        }
+
+
+CONTRACTS:
+FILE: [ResolvedTo(IMPORTS)] allOpenMetaAnnotationScript.kts
+    SCRIPT: [ResolvedTo(TYPES)] <script-allOpenMetaAnnotationScript.kts>
+        [ResolvedTo(TYPES)] <script receiver parameter>: R|kotlin/script/experimental/templates/ScriptWithArgs|
+        [ResolvedTo(TYPES)] lval args: R|kotlin/Array<kotlin/String>|
+
+        @R|org/jetbrains/kotlin/plugin/sandbox/AllOpen|[CompilerRequiredAnnotations]() public final? [ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] [ContainingScriptKey=FirScriptSymbol <script-allOpenMetaAnnotationScript.kts>, ScriptTopLevelDeclaration=true] annotation class MyOpen : R|kotlin/Annotation| {
+            public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=MyOpen] constructor(): R|MyOpen| {
+                LAZY_super<R|kotlin/Any|>
+            }
+
+        }
+
+        @R|MyOpen|[Types]() public final [ResolvedTo(CONTRACTS)] [ContainingScriptKey=FirScriptSymbol <script-allOpenMetaAnnotationScript.kts>, ScriptTopLevelDeclaration=true] class Base : R|kotlin/Any| {
+            public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Base] constructor(): R|Base| {
+                LAZY_super<R|kotlin/Any|>
+            }
+
+            public? final? [ResolvedTo(RAW_FIR)] fun foo(): R|kotlin/Unit| { LAZY_BLOCK }
+
+        }
+
+
+IMPLICIT_TYPES_BODY_RESOLVE:
+FILE: [ResolvedTo(IMPORTS)] allOpenMetaAnnotationScript.kts
+    SCRIPT: [ResolvedTo(TYPES)] <script-allOpenMetaAnnotationScript.kts>
+        [ResolvedTo(TYPES)] <script receiver parameter>: R|kotlin/script/experimental/templates/ScriptWithArgs|
+        [ResolvedTo(TYPES)] lval args: R|kotlin/Array<kotlin/String>|
+
+        @R|org/jetbrains/kotlin/plugin/sandbox/AllOpen|[CompilerRequiredAnnotations]() public final? [ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] [ContainingScriptKey=FirScriptSymbol <script-allOpenMetaAnnotationScript.kts>, ScriptTopLevelDeclaration=true] annotation class MyOpen : R|kotlin/Annotation| {
+            public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=MyOpen] constructor(): R|MyOpen| {
+                LAZY_super<R|kotlin/Any|>
+            }
+
+        }
+
+        @R|MyOpen|[Types]() public final [ResolvedTo(IMPLICIT_TYPES_BODY_RESOLVE)] [ContainingScriptKey=FirScriptSymbol <script-allOpenMetaAnnotationScript.kts>, ScriptTopLevelDeclaration=true] class Base : R|kotlin/Any| {
+            public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Base] constructor(): R|Base| {
+                LAZY_super<R|kotlin/Any|>
+            }
+
+            public? final? [ResolvedTo(RAW_FIR)] fun foo(): R|kotlin/Unit| { LAZY_BLOCK }
+
+        }
+
+
+CONSTANT_EVALUATION:
+FILE: [ResolvedTo(IMPORTS)] allOpenMetaAnnotationScript.kts
+    SCRIPT: [ResolvedTo(TYPES)] <script-allOpenMetaAnnotationScript.kts>
+        [ResolvedTo(TYPES)] <script receiver parameter>: R|kotlin/script/experimental/templates/ScriptWithArgs|
+        [ResolvedTo(TYPES)] lval args: R|kotlin/Array<kotlin/String>|
+
+        @R|org/jetbrains/kotlin/plugin/sandbox/AllOpen|[CompilerRequiredAnnotations]() public final? [ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] [ContainingScriptKey=FirScriptSymbol <script-allOpenMetaAnnotationScript.kts>, ScriptTopLevelDeclaration=true] annotation class MyOpen : R|kotlin/Annotation| {
+            public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=MyOpen] constructor(): R|MyOpen| {
+                LAZY_super<R|kotlin/Any|>
+            }
+
+        }
+
+        @R|MyOpen|[Types]() public final [ResolvedTo(CONSTANT_EVALUATION)] [ContainingScriptKey=FirScriptSymbol <script-allOpenMetaAnnotationScript.kts>, ScriptTopLevelDeclaration=true] class Base : R|kotlin/Any| {
+            public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Base] constructor(): R|Base| {
+                LAZY_super<R|kotlin/Any|>
+            }
+
+            public? final? [ResolvedTo(RAW_FIR)] fun foo(): R|kotlin/Unit| { LAZY_BLOCK }
+
+        }
+
+
+ANNOTATION_ARGUMENTS:
+FILE: [ResolvedTo(IMPORTS)] allOpenMetaAnnotationScript.kts
+    SCRIPT: [ResolvedTo(TYPES)] <script-allOpenMetaAnnotationScript.kts>
+        [ResolvedTo(TYPES)] <script receiver parameter>: R|kotlin/script/experimental/templates/ScriptWithArgs|
+        [ResolvedTo(TYPES)] lval args: R|kotlin/Array<kotlin/String>|
+
+        @R|org/jetbrains/kotlin/plugin/sandbox/AllOpen|[Types]() public final [ResolvedTo(STATUS)] [ContainingScriptKey=FirScriptSymbol <script-allOpenMetaAnnotationScript.kts>, ScriptTopLevelDeclaration=true] annotation class MyOpen : R|kotlin/Annotation| {
+            public [ResolvedTo(STATUS)] [ContainingClassKey=MyOpen] constructor(): R|MyOpen| {
+                LAZY_super<R|kotlin/Any|>
+            }
+
+        }
+
+        @R|MyOpen|[Types]() public final [ResolvedTo(ANNOTATION_ARGUMENTS)] [ContainingScriptKey=FirScriptSymbol <script-allOpenMetaAnnotationScript.kts>, ScriptTopLevelDeclaration=true] class Base : R|kotlin/Any| {
+            public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Base] constructor(): R|Base| {
+                LAZY_super<R|kotlin/Any|>
+            }
+
+            public? final? [ResolvedTo(RAW_FIR)] fun foo(): R|kotlin/Unit| { LAZY_BLOCK }
+
+        }
+
+
+BODY_RESOLVE:
+FILE: [ResolvedTo(IMPORTS)] allOpenMetaAnnotationScript.kts
+    SCRIPT: [ResolvedTo(TYPES)] <script-allOpenMetaAnnotationScript.kts>
+        [ResolvedTo(TYPES)] <script receiver parameter>: R|kotlin/script/experimental/templates/ScriptWithArgs|
+        [ResolvedTo(TYPES)] lval args: R|kotlin/Array<kotlin/String>|
+
+        @R|org/jetbrains/kotlin/plugin/sandbox/AllOpen|[Types]() public final [ResolvedTo(STATUS)] [ContainingScriptKey=FirScriptSymbol <script-allOpenMetaAnnotationScript.kts>, ScriptTopLevelDeclaration=true] annotation class MyOpen : R|kotlin/Annotation| {
+            public [ResolvedTo(STATUS)] [ContainingClassKey=MyOpen] constructor(): R|MyOpen| {
+                LAZY_super<R|kotlin/Any|>
+            }
+
+        }
+
+        @R|MyOpen|[Types]() public final [ResolvedTo(BODY_RESOLVE)] [ContainingScriptKey=FirScriptSymbol <script-allOpenMetaAnnotationScript.kts>, ScriptTopLevelDeclaration=true] class Base : R|kotlin/Any| {
+            public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=Base] constructor(): R|Base| {
+                super<R|kotlin/Any|>()
+            }
+
+            public final [ResolvedTo(STATUS)] fun foo(): R|kotlin/Unit| { LAZY_BLOCK }
+
+        }
+
+
+FILE RAW TO BODY:
+FILE: [ResolvedTo(BODY_RESOLVE)] allOpenMetaAnnotationScript.kts
+    SCRIPT: [ResolvedTo(BODY_RESOLVE)] <script-allOpenMetaAnnotationScript.kts>
+        [ResolvedTo(BODY_RESOLVE)] <script receiver parameter>: R|kotlin/script/experimental/templates/ScriptWithArgs|
+        [ResolvedTo(BODY_RESOLVE)] lval args: R|kotlin/Array<kotlin/String>|
+
+        @R|org/jetbrains/kotlin/plugin/sandbox/AllOpen|[Types]() public final [ResolvedTo(BODY_RESOLVE)] [ContainingScriptKey=FirScriptSymbol <script-allOpenMetaAnnotationScript.kts>, ScriptTopLevelDeclaration=true] annotation class MyOpen : R|kotlin/Annotation| {
+            public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=MyOpen] constructor(): R|MyOpen| {
+                super<R|kotlin/Any|>()
+            }
+
+        }
+
+        @R|MyOpen|[Types]() public final [ResolvedTo(BODY_RESOLVE)] [ContainingScriptKey=FirScriptSymbol <script-allOpenMetaAnnotationScript.kts>, ScriptTopLevelDeclaration=true] class Base : R|kotlin/Any| {
+            public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=Base] constructor(): R|Base| {
+                super<R|kotlin/Any|>()
+            }
+
+            public final [ResolvedTo(BODY_RESOLVE)] fun foo(): R|kotlin/Unit| {
+            }
+
+        }
