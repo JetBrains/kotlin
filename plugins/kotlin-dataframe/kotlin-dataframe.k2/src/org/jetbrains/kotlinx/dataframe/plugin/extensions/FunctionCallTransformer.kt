@@ -10,10 +10,17 @@ import org.jetbrains.kotlin.descriptors.Visibilities
 import org.jetbrains.kotlin.fir.*
 import org.jetbrains.kotlin.fir.analysis.checkers.fullyExpandedClassId
 import org.jetbrains.kotlin.fir.analysis.checkers.typeParameterSymbols
+import org.jetbrains.kotlin.fir.caches.createCache
+import org.jetbrains.kotlin.fir.caches.firCachesFactory
+import org.jetbrains.kotlin.fir.caches.getValue
 import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.declarations.builder.buildAnonymousFunction
+import org.jetbrains.kotlin.fir.declarations.builder.buildNamedFunctionCopy
+import org.jetbrains.kotlin.fir.declarations.builder.buildReceiverParameterCopy
 import org.jetbrains.kotlin.fir.declarations.builder.buildRegularClass
+import org.jetbrains.kotlin.fir.declarations.builder.buildTypeParameterCopy
 import org.jetbrains.kotlin.fir.declarations.builder.buildValueParameter
+import org.jetbrains.kotlin.fir.declarations.builder.buildValueParameterCopy
 import org.jetbrains.kotlin.fir.declarations.impl.FirResolvedCallableDeclarationStatusImpl
 import org.jetbrains.kotlin.fir.declarations.impl.FirResolvedClassLikeDeclarationStatusImpl
 import org.jetbrains.kotlin.fir.declarations.utils.classId
@@ -29,6 +36,7 @@ import org.jetbrains.kotlin.fir.resolve.calls.candidate.CallInfo
 import org.jetbrains.kotlin.fir.resolve.defaultType
 import org.jetbrains.kotlin.fir.resolve.fqName
 import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
+import org.jetbrains.kotlin.fir.resolve.substitution.substitutorByMap
 import org.jetbrains.kotlin.fir.resolve.toClassSymbol
 import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
 import org.jetbrains.kotlin.fir.scopes.FirKotlinScopeProvider
@@ -41,6 +49,7 @@ import org.jetbrains.kotlin.fir.types.builder.buildTypeProjectionWithVariance
 import org.jetbrains.kotlin.fir.types.impl.FirImplicitAnyTypeRef
 import org.jetbrains.kotlin.fir.visitors.FirTransformer
 import org.jetbrains.kotlin.name.*
+import org.jetbrains.kotlin.resolve.ReturnValueStatus
 import org.jetbrains.kotlin.types.Variance
 import org.jetbrains.kotlinx.dataframe.plugin.DataFramePlugin
 import org.jetbrains.kotlinx.dataframe.plugin.DataFrameScope
@@ -343,6 +352,8 @@ class FunctionCallTransformer(
         val callExplicitReceiver = call.explicitReceiver
         val callDispatchReceiver = call.dispatchReceiver
         val callExtensionReceiver = call.extensionReceiver
+        // our own generated let/run function that takes care of the return value status correctly
+        val generatedScopeFunctionSymbol = generatedScopeFunctionSymbolFor(scopeFunction, originalSymbol)
 
         val allLocalClasses = buildList {
             dataSchemaApis.asReversed().forEach {
@@ -474,17 +485,101 @@ class FunctionCallTransformer(
             extensionReceiver = callExtensionReceiver ?: callDispatchReceiver
             argumentList = buildResolvedArgumentList(
                 original = null,
-                linkedMapOf(argument to scopeFunction.valueParameterSymbols[0].fir)
+                linkedMapOf(argument to generatedScopeFunctionSymbol.valueParameterSymbols[0].fir)
             )
             calleeReference = buildResolvedNamedReference {
                 // fir2ir takes the start offset of a call from its callee reference and the end offset from the call itself,
                 // so both need a source to produce valid IR offsets
                 source = call.calleeReference.source?.fakeElement(KtFakeSourceElementKind.PluginGenerated.Default)
                 this.name = scopeFunction.name
-                resolvedSymbol = scopeFunction
+                resolvedSymbol = generatedScopeFunctionSymbol
             }
         }
         return newCall1
+    }
+
+    /**
+     * Return value checker sees the generated `let`/`run` call instead of the refined call.
+     * It cannot look through `returnsResultOf` contract of `let`/`run`, because the generated lambda has no control flow graph.
+     * So we call a copy of [scopeFunction] that has no contract, and has the same [ReturnValueStatus] as [originalSymbol].
+     */
+    private fun generatedScopeFunctionSymbolFor(
+        scopeFunction: FirNamedFunctionSymbol,
+        originalSymbol: FirNamedFunctionSymbol,
+    ): FirNamedFunctionSymbol {
+        // The checker looks at the annotations in addition to the status, so they must be taken into account here
+        val hasIgnorableReturnAnnotation = session.mustUseReturnValueStatusComponent
+            .hasIgnorableLikeAnnotation(
+                originalSymbol.resolvedAnnotationClassIds,
+            )
+        val newReturnValueStatus =
+            if (hasIgnorableReturnAnnotation) {
+                ReturnValueStatus.ExplicitlyIgnorable
+            } else {
+                originalSymbol.resolvedStatus.returnValueStatus
+            }
+        return scopeFunctionCopiesCache.getValue(scopeFunction to newReturnValueStatus)
+    }
+
+    /**
+     * Copies of `let`/`run` by the original function and the [ReturnValueStatus] of the copy, see [generatedScopeFunctionSymbolFor].
+     */
+    private val scopeFunctionCopiesCache =
+        session.firCachesFactory.createCache<Pair<FirNamedFunctionSymbol, ReturnValueStatus>, _> { [scopeFunction, newReturnValueStatus] ->
+            copyScopeFunction(scopeFunction, newReturnValueStatus)
+        }
+
+    /**
+     * Creates a copy of `let`/`run` by the original function and the [ReturnValueStatus] of the copy, see [generatedScopeFunctionSymbolFor].
+     *
+     * The copy keeps the origin, container source and annotations (`@InlineOnly`) of [scopeFunction],
+     * so for the backend it is the same library function.
+     */
+    private fun copyScopeFunction(scopeFunction: FirNamedFunctionSymbol, newReturnValueStatus: ReturnValueStatus): FirNamedFunctionSymbol {
+        @OptIn(SymbolInternals::class)
+        val original = scopeFunction.fir
+        val symbolCopy = FirNamedFunctionSymbol(session.symbolIdFactory.unique(), scopeFunction.callableId)
+
+        val typeParametersCopy = original.typeParameters.map { typeParameter ->
+            buildTypeParameterCopy(typeParameter) {
+                symbol = FirTypeParameterSymbol()
+                containingDeclarationSymbol = symbolCopy
+            }
+        }
+        // Types in the signature must refer to the new type parameters, otherwise fir2ir fails to find them
+        val substitutor = substitutorByMap(
+            substitution = original.typeParameters.zip(typeParametersCopy)
+                .associate { [old, new] ->
+                    old.symbol to new.symbol.defaultType
+                },
+            useSiteSession = session,
+        )
+
+        fun FirTypeRef.substitute(): FirTypeRef = withReplacedConeType(substitutor.substituteOrNull(coneType))
+
+        return buildNamedFunctionCopy(original) {
+            symbol = symbolCopy
+            status = original.status.copy(returnValueStatus = newReturnValueStatus)
+            contractDescription = null
+            typeParameters.clear()
+            typeParameters += typeParametersCopy
+            returnTypeRef = original.returnTypeRef.substitute()
+            receiverParameter = original.receiverParameter?.let { receiver ->
+                buildReceiverParameterCopy(receiver) {
+                    symbol = FirReceiverParameterSymbol()
+                    containingDeclarationSymbol = symbolCopy
+                    typeRef = receiver.typeRef.substitute()
+                }
+            }
+            valueParameters.clear()
+            original.valueParameters.mapTo(valueParameters) { parameter ->
+                buildValueParameterCopy(parameter) {
+                    symbol = FirValueParameterSymbol()
+                    containingDeclarationSymbol = symbolCopy
+                    returnTypeRef = parameter.returnTypeRef.substitute()
+                }
+            }
+        }.symbol
     }
 
     private fun materialize(
@@ -614,11 +709,11 @@ class FunctionCallTransformer(
         return token
     }
 
-    private fun findLet(): FirFunctionSymbol<*> {
+    private fun findLet(): FirNamedFunctionSymbol {
         return session.symbolProvider.getTopLevelFunctionSymbols(FqName("kotlin"), Name.identifier("let")).first()
     }
 
-    private fun findRun(): FirFunctionSymbol<*> {
+    private fun findRun(): FirNamedFunctionSymbol {
         return session.symbolProvider.getTopLevelFunctionSymbols(FqName("kotlin"), Name.identifier("run"))
             .first { it.typeParameterSymbols.size == 1 }
     }

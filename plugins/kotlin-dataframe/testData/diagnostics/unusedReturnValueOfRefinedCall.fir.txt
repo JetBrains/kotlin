@@ -1,0 +1,527 @@
+FILE: unusedReturnValueOfRefinedCall.kt
+    package org.jetbrains.kotlinx.dataframe
+
+    @R|org/jetbrains/kotlinx/dataframe/annotations/Refine|() @R|org/jetbrains/kotlinx/dataframe/annotations/Interpretable|(interpreter = String(Add) [evaluated = String(Add)]) public final fun <T, R> R|org/jetbrains/kotlinx/dataframe/DataFrame<T>|.mustUseAdd(name: R|kotlin/String|, infer: R|org/jetbrains/kotlinx/dataframe/api/Infer| = Q|org/jetbrains/kotlinx/dataframe/api/Infer|.R|org/jetbrains/kotlinx/dataframe/api/Infer.Nulls|, expression: R|{org/jetbrains/kotlinx/dataframe/api/AddExpression<T, R>=} org/jetbrains/kotlinx/dataframe/api/AddDataRow<T>.(@R|kotlin/ParameterName|(name = String(it))  org/jetbrains/kotlinx/dataframe/api/AddDataRow<T>) -> R|): R|org/jetbrains/kotlinx/dataframe/DataFrame<T>| {
+        ^mustUseAdd R|kotlin/TODO|()
+    }
+    @R|org/jetbrains/kotlinx/dataframe/annotations/Refine|() @R|org/jetbrains/kotlinx/dataframe/annotations/Interpretable|(interpreter = String(Add) [evaluated = String(Add)]) @R|kotlin/IgnorableReturnValue|() public final fun <T, R> R|org/jetbrains/kotlinx/dataframe/DataFrame<T>|.ignorableAdd(name: R|kotlin/String|, infer: R|org/jetbrains/kotlinx/dataframe/api/Infer| = Q|org/jetbrains/kotlinx/dataframe/api/Infer|.R|org/jetbrains/kotlinx/dataframe/api/Infer.Nulls|, expression: R|{org/jetbrains/kotlinx/dataframe/api/AddExpression<T, R>=} org/jetbrains/kotlinx/dataframe/api/AddDataRow<T>.(@R|kotlin/ParameterName|(name = String(it))  org/jetbrains/kotlinx/dataframe/api/AddDataRow<T>) -> R|): R|org/jetbrains/kotlinx/dataframe/DataFrame<T>| {
+        ^ignorableAdd R|kotlin/TODO|()
+    }
+    @R|org/jetbrains/kotlinx/dataframe/annotations/Refine|() @R|org/jetbrains/kotlinx/dataframe/annotations/Interpretable|(interpreter = String(DataFrameGenerator) [evaluated = String(DataFrameGenerator)]) public final fun mustUseGenerate(size: R|kotlin/Int|, body: R|org/jetbrains/kotlinx/dataframe/api/CreateDataFrameDsl<kotlin/Int>.() -> kotlin/Unit|): R|org/jetbrains/kotlinx/dataframe/DataFrame<kotlin/Any>| {
+        ^mustUseGenerate R|kotlin/TODO|()
+    }
+    public final fun unusedReturnValuesOfSourceFunctions(): R|kotlin/Unit| {
+        lval df: R|org/jetbrains/kotlinx/dataframe/DataFrame<<local>/DataFrameOf_98>| = R|kotlin/run|<R|org/jetbrains/kotlinx/dataframe/DataFrame<<local>/DataFrameOf_98>|>(<L> = fun <anonymous>(): R|org/jetbrains/kotlinx/dataframe/DataFrame<<local>/DataFrameOf_98>| <inline=Inline, kind=EXACTLY_ONCE>  {
+            local abstract class DataFrameOf_98I : R|kotlin/Any| {
+                @R|org/jetbrains/kotlinx/dataframe/annotations/Order|(order = Int(0)) public abstract val a: R|kotlin/Int|
+                    public get(): R|kotlin/Int|
+
+                public constructor(): R|<local>/DataFrameOf_98I|
+
+            }
+
+            local final class DataFramePropertiesScope0 : R|kotlin/Any| {
+                public final val R|org/jetbrains/kotlinx/dataframe/DataRow<<local>/DataFrameOf_98I>|.a: R|kotlin/Int|
+                    public get(): R|kotlin/Int|
+
+                public final val R|org/jetbrains/kotlinx/dataframe/ColumnsScope<<local>/DataFrameOf_98I>|.a: R|org/jetbrains/kotlinx/dataframe/DataColumn<kotlin/Int>|
+                    public get(): R|org/jetbrains/kotlinx/dataframe/DataColumn<kotlin/Int>|
+
+                public constructor(): R|<local>/DataFramePropertiesScope0|
+
+            }
+
+            local abstract class DataFrameOf_98 : R|<local>/DataFrameOf_98I| {
+                @R|org/jetbrains/kotlinx/dataframe/annotations/ScopeProperty|() public abstract val dataFramePropertiesScope0: R|<local>/DataFramePropertiesScope0|
+                    public get(): R|<local>/DataFramePropertiesScope0|
+
+                public constructor(): R|<local>/DataFrameOf_98|
+
+            }
+
+            ^ R|org/jetbrains/kotlinx/dataframe/api/dataFrameOf|(vararg(String(a).R|kotlin/to|<R|kotlin/String|, R|org/jetbrains/kotlinx/dataframe/DataColumn<kotlin/Int>|>(R|org/jetbrains/kotlinx/dataframe/api/columnOf|<R|kotlin/Int|>(vararg(Int(1))))))
+        }
+        )
+        R|<local>/df|.R|kotlin/let|<R|org/jetbrains/kotlinx/dataframe/DataFrame<<local>/DataFrameOf_98>|, R|org/jetbrains/kotlinx/dataframe/DataFrame<<local>/DataFrameOf_06>|>(<L> = fun <anonymous>(it: R|org/jetbrains/kotlinx/dataframe/DataFrame<<local>/DataFrameOf_98>|): R|org/jetbrains/kotlinx/dataframe/DataFrame<<local>/DataFrameOf_06>| <inline=Inline, kind=EXACTLY_ONCE>  {
+            local abstract class DataFrameOf_06I : R|kotlin/Any| {
+                @R|org/jetbrains/kotlinx/dataframe/annotations/Order|(order = Int(0)) public abstract val a: R|kotlin/Int|
+                    public get(): R|kotlin/Int|
+
+                @R|org/jetbrains/kotlinx/dataframe/annotations/Order|(order = Int(1)) public abstract val n: R|kotlin/Int|
+                    public get(): R|kotlin/Int|
+
+                public constructor(): R|<local>/DataFrameOf_06I|
+
+            }
+
+            local final class DataFramePropertiesScope0 : R|kotlin/Any| {
+                public final val R|org/jetbrains/kotlinx/dataframe/DataRow<<local>/DataFrameOf_06I>|.a: R|kotlin/Int|
+                    public get(): R|kotlin/Int|
+
+                public final val R|org/jetbrains/kotlinx/dataframe/ColumnsScope<<local>/DataFrameOf_06I>|.a: R|org/jetbrains/kotlinx/dataframe/DataColumn<kotlin/Int>|
+                    public get(): R|org/jetbrains/kotlinx/dataframe/DataColumn<kotlin/Int>|
+
+                public final val R|org/jetbrains/kotlinx/dataframe/DataRow<<local>/DataFrameOf_06I>|.n: R|kotlin/Int|
+                    public get(): R|kotlin/Int|
+
+                public final val R|org/jetbrains/kotlinx/dataframe/ColumnsScope<<local>/DataFrameOf_06I>|.n: R|org/jetbrains/kotlinx/dataframe/DataColumn<kotlin/Int>|
+                    public get(): R|org/jetbrains/kotlinx/dataframe/DataColumn<kotlin/Int>|
+
+                public constructor(): R|<local>/DataFramePropertiesScope0|
+
+            }
+
+            local abstract class DataFrameOf_06 : R|<local>/DataFrameOf_06I| {
+                @R|org/jetbrains/kotlinx/dataframe/annotations/ScopeProperty|() public abstract val dataFramePropertiesScope0: R|<local>/DataFramePropertiesScope0|
+                    public get(): R|<local>/DataFramePropertiesScope0|
+
+                public constructor(): R|<local>/DataFrameOf_06|
+
+            }
+
+            ^ R|<local>/it|.R|org/jetbrains/kotlinx/dataframe/mustUseAdd|<R|<local>/DataFrameOf_98|, R|kotlin/Int|>(String(n), <L> = mustUseAdd@fun R|org/jetbrains/kotlinx/dataframe/api/AddDataRow<<local>/DataFrameOf_98>|.<anonymous>(it: R|org/jetbrains/kotlinx/dataframe/api/AddDataRow<<local>/DataFrameOf_98>|): R|kotlin/Int| <inline=NoInline>  {
+                ^ Int(1)
+            }
+            )
+        }
+        )
+        R|kotlin/run|<R|org/jetbrains/kotlinx/dataframe/DataFrame<<local>/MustUseGenerate_55>|>(<L> = fun <anonymous>(): R|org/jetbrains/kotlinx/dataframe/DataFrame<<local>/MustUseGenerate_55>| <inline=Inline, kind=EXACTLY_ONCE>  {
+            local abstract class MustUseGenerate_55I : R|kotlin/Any| {
+                @R|org/jetbrains/kotlinx/dataframe/annotations/Order|(order = Int(0)) public abstract val n: R|kotlin/Int|
+                    public get(): R|kotlin/Int|
+
+                public constructor(): R|<local>/MustUseGenerate_55I|
+
+            }
+
+            local final class DataFramePropertiesScope0 : R|kotlin/Any| {
+                public final val R|org/jetbrains/kotlinx/dataframe/DataRow<<local>/MustUseGenerate_55I>|.n: R|kotlin/Int|
+                    public get(): R|kotlin/Int|
+
+                public final val R|org/jetbrains/kotlinx/dataframe/ColumnsScope<<local>/MustUseGenerate_55I>|.n: R|org/jetbrains/kotlinx/dataframe/DataColumn<kotlin/Int>|
+                    public get(): R|org/jetbrains/kotlinx/dataframe/DataColumn<kotlin/Int>|
+
+                public constructor(): R|<local>/DataFramePropertiesScope0|
+
+            }
+
+            local abstract class MustUseGenerate_55 : R|<local>/MustUseGenerate_55I| {
+                @R|org/jetbrains/kotlinx/dataframe/annotations/ScopeProperty|() public abstract val dataFramePropertiesScope0: R|<local>/DataFramePropertiesScope0|
+                    public get(): R|<local>/DataFramePropertiesScope0|
+
+                public constructor(): R|<local>/MustUseGenerate_55|
+
+            }
+
+            ^ R|org/jetbrains/kotlinx/dataframe/mustUseGenerate|(Int(1), <L> = mustUseGenerate@fun R|org/jetbrains/kotlinx/dataframe/api/CreateDataFrameDsl<kotlin/Int>|.<anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+                (this@R|special/anonymous|, String(n)).R|SubstitutionOverride<org/jetbrains/kotlinx/dataframe/api/CreateDataFrameDsl.from: R|kotlin/Unit|>|<R|kotlin/Int|>(from@fun <anonymous>(it: R|kotlin/Int|): R|kotlin/Int| <inline=NoInline>  {
+                    ^ R|<local>/it|
+                }
+                )
+            }
+            )
+        }
+        )
+        R|<local>/df|.R|kotlin/let|<R|org/jetbrains/kotlinx/dataframe/DataFrame<<local>/DataFrameOf_98>|, R|org/jetbrains/kotlinx/dataframe/DataFrame<<local>/DataFrameOf_11>|>(<L> = fun <anonymous>(it: R|org/jetbrains/kotlinx/dataframe/DataFrame<<local>/DataFrameOf_98>|): R|org/jetbrains/kotlinx/dataframe/DataFrame<<local>/DataFrameOf_11>| <inline=Inline, kind=EXACTLY_ONCE>  {
+            local abstract class DataFrameOf_11I : R|kotlin/Any| {
+                @R|org/jetbrains/kotlinx/dataframe/annotations/Order|(order = Int(0)) public abstract val a: R|kotlin/Int|
+                    public get(): R|kotlin/Int|
+
+                @R|org/jetbrains/kotlinx/dataframe/annotations/Order|(order = Int(1)) public abstract val n: R|kotlin/Int|
+                    public get(): R|kotlin/Int|
+
+                public constructor(): R|<local>/DataFrameOf_11I|
+
+            }
+
+            local final class DataFramePropertiesScope0 : R|kotlin/Any| {
+                public final val R|org/jetbrains/kotlinx/dataframe/DataRow<<local>/DataFrameOf_11I>|.a: R|kotlin/Int|
+                    public get(): R|kotlin/Int|
+
+                public final val R|org/jetbrains/kotlinx/dataframe/ColumnsScope<<local>/DataFrameOf_11I>|.a: R|org/jetbrains/kotlinx/dataframe/DataColumn<kotlin/Int>|
+                    public get(): R|org/jetbrains/kotlinx/dataframe/DataColumn<kotlin/Int>|
+
+                public final val R|org/jetbrains/kotlinx/dataframe/DataRow<<local>/DataFrameOf_11I>|.n: R|kotlin/Int|
+                    public get(): R|kotlin/Int|
+
+                public final val R|org/jetbrains/kotlinx/dataframe/ColumnsScope<<local>/DataFrameOf_11I>|.n: R|org/jetbrains/kotlinx/dataframe/DataColumn<kotlin/Int>|
+                    public get(): R|org/jetbrains/kotlinx/dataframe/DataColumn<kotlin/Int>|
+
+                public constructor(): R|<local>/DataFramePropertiesScope0|
+
+            }
+
+            local abstract class DataFrameOf_11 : R|<local>/DataFrameOf_11I| {
+                @R|org/jetbrains/kotlinx/dataframe/annotations/ScopeProperty|() public abstract val dataFramePropertiesScope0: R|<local>/DataFramePropertiesScope0|
+                    public get(): R|<local>/DataFramePropertiesScope0|
+
+                public constructor(): R|<local>/DataFrameOf_11|
+
+            }
+
+            ^ R|<local>/it|.R|org/jetbrains/kotlinx/dataframe/ignorableAdd|<R|<local>/DataFrameOf_98|, R|kotlin/Int|>(String(n), <L> = ignorableAdd@fun R|org/jetbrains/kotlinx/dataframe/api/AddDataRow<<local>/DataFrameOf_98>|.<anonymous>(it: R|org/jetbrains/kotlinx/dataframe/api/AddDataRow<<local>/DataFrameOf_98>|): R|kotlin/Int| <inline=NoInline>  {
+                ^ Int(1)
+            }
+            )
+        }
+        )
+        lval used: R|org/jetbrains/kotlinx/dataframe/DataFrame<<local>/DataFrameOf_06>| = R|<local>/df|.R|kotlin/let|<R|org/jetbrains/kotlinx/dataframe/DataFrame<<local>/DataFrameOf_98>|, R|org/jetbrains/kotlinx/dataframe/DataFrame<<local>/DataFrameOf_06>|>(<L> = fun <anonymous>(it: R|org/jetbrains/kotlinx/dataframe/DataFrame<<local>/DataFrameOf_98>|): R|org/jetbrains/kotlinx/dataframe/DataFrame<<local>/DataFrameOf_06>| <inline=Inline, kind=EXACTLY_ONCE>  {
+            local abstract class DataFrameOf_06I : R|kotlin/Any| {
+                @R|org/jetbrains/kotlinx/dataframe/annotations/Order|(order = Int(0)) public abstract val a: R|kotlin/Int|
+                    public get(): R|kotlin/Int|
+
+                @R|org/jetbrains/kotlinx/dataframe/annotations/Order|(order = Int(1)) public abstract val n: R|kotlin/Int|
+                    public get(): R|kotlin/Int|
+
+                public constructor(): R|<local>/DataFrameOf_06I|
+
+            }
+
+            local final class DataFramePropertiesScope0 : R|kotlin/Any| {
+                public final val R|org/jetbrains/kotlinx/dataframe/DataRow<<local>/DataFrameOf_06I>|.a: R|kotlin/Int|
+                    public get(): R|kotlin/Int|
+
+                public final val R|org/jetbrains/kotlinx/dataframe/ColumnsScope<<local>/DataFrameOf_06I>|.a: R|org/jetbrains/kotlinx/dataframe/DataColumn<kotlin/Int>|
+                    public get(): R|org/jetbrains/kotlinx/dataframe/DataColumn<kotlin/Int>|
+
+                public final val R|org/jetbrains/kotlinx/dataframe/DataRow<<local>/DataFrameOf_06I>|.n: R|kotlin/Int|
+                    public get(): R|kotlin/Int|
+
+                public final val R|org/jetbrains/kotlinx/dataframe/ColumnsScope<<local>/DataFrameOf_06I>|.n: R|org/jetbrains/kotlinx/dataframe/DataColumn<kotlin/Int>|
+                    public get(): R|org/jetbrains/kotlinx/dataframe/DataColumn<kotlin/Int>|
+
+                public constructor(): R|<local>/DataFramePropertiesScope0|
+
+            }
+
+            local abstract class DataFrameOf_06 : R|<local>/DataFrameOf_06I| {
+                @R|org/jetbrains/kotlinx/dataframe/annotations/ScopeProperty|() public abstract val dataFramePropertiesScope0: R|<local>/DataFramePropertiesScope0|
+                    public get(): R|<local>/DataFramePropertiesScope0|
+
+                public constructor(): R|<local>/DataFrameOf_06|
+
+            }
+
+            ^ R|<local>/it|.R|org/jetbrains/kotlinx/dataframe/mustUseAdd|<R|<local>/DataFrameOf_98|, R|kotlin/Int|>(String(n), <L> = mustUseAdd@fun R|org/jetbrains/kotlinx/dataframe/api/AddDataRow<<local>/DataFrameOf_98>|.<anonymous>(it: R|org/jetbrains/kotlinx/dataframe/api/AddDataRow<<local>/DataFrameOf_98>|): R|kotlin/Int| <inline=NoInline>  {
+                ^ Int(1)
+            }
+            )
+        }
+        )
+        (this@R|org/jetbrains/kotlinx/dataframe/unusedReturnValuesOfSourceFunctions|, R|<local>/used|).R|<local>/DataFramePropertiesScope0.n|
+        (this@R|org/jetbrains/kotlinx/dataframe/unusedReturnValuesOfSourceFunctions|, R|<local>/df|.R|kotlin/let|<R|org/jetbrains/kotlinx/dataframe/DataFrame<<local>/DataFrameOf_98>|, R|org/jetbrains/kotlinx/dataframe/DataFrame<<local>/DataFrameOf_06>|>(<L> = let@fun <anonymous>(it: R|org/jetbrains/kotlinx/dataframe/DataFrame<<local>/DataFrameOf_98>|): R|org/jetbrains/kotlinx/dataframe/DataFrame<<local>/DataFrameOf_06>| <inline=Inline, kind=EXACTLY_ONCE>  {
+            ^ R|<local>/it|.R|kotlin/let|<R|org/jetbrains/kotlinx/dataframe/DataFrame<<local>/DataFrameOf_98>|, R|org/jetbrains/kotlinx/dataframe/DataFrame<<local>/DataFrameOf_06>|>(<L> = fun <anonymous>(it: R|org/jetbrains/kotlinx/dataframe/DataFrame<<local>/DataFrameOf_98>|): R|org/jetbrains/kotlinx/dataframe/DataFrame<<local>/DataFrameOf_06>| <inline=Inline, kind=EXACTLY_ONCE>  {
+                local abstract class DataFrameOf_06I : R|kotlin/Any| {
+                    @R|org/jetbrains/kotlinx/dataframe/annotations/Order|(order = Int(0)) public abstract val a: R|kotlin/Int|
+                        public get(): R|kotlin/Int|
+
+                    @R|org/jetbrains/kotlinx/dataframe/annotations/Order|(order = Int(1)) public abstract val n: R|kotlin/Int|
+                        public get(): R|kotlin/Int|
+
+                    public constructor(): R|<local>/DataFrameOf_06I|
+
+                }
+
+                local final class DataFramePropertiesScope0 : R|kotlin/Any| {
+                    public final val R|org/jetbrains/kotlinx/dataframe/DataRow<<local>/DataFrameOf_06I>|.a: R|kotlin/Int|
+                        public get(): R|kotlin/Int|
+
+                    public final val R|org/jetbrains/kotlinx/dataframe/ColumnsScope<<local>/DataFrameOf_06I>|.a: R|org/jetbrains/kotlinx/dataframe/DataColumn<kotlin/Int>|
+                        public get(): R|org/jetbrains/kotlinx/dataframe/DataColumn<kotlin/Int>|
+
+                    public final val R|org/jetbrains/kotlinx/dataframe/DataRow<<local>/DataFrameOf_06I>|.n: R|kotlin/Int|
+                        public get(): R|kotlin/Int|
+
+                    public final val R|org/jetbrains/kotlinx/dataframe/ColumnsScope<<local>/DataFrameOf_06I>|.n: R|org/jetbrains/kotlinx/dataframe/DataColumn<kotlin/Int>|
+                        public get(): R|org/jetbrains/kotlinx/dataframe/DataColumn<kotlin/Int>|
+
+                    public constructor(): R|<local>/DataFramePropertiesScope0|
+
+                }
+
+                local abstract class DataFrameOf_06 : R|<local>/DataFrameOf_06I| {
+                    @R|org/jetbrains/kotlinx/dataframe/annotations/ScopeProperty|() public abstract val dataFramePropertiesScope0: R|<local>/DataFramePropertiesScope0|
+                        public get(): R|<local>/DataFramePropertiesScope0|
+
+                    public constructor(): R|<local>/DataFrameOf_06|
+
+                }
+
+                ^ R|<local>/it|.R|org/jetbrains/kotlinx/dataframe/mustUseAdd|<R|<local>/DataFrameOf_98|, R|kotlin/Int|>(String(n), <L> = mustUseAdd@fun R|org/jetbrains/kotlinx/dataframe/api/AddDataRow<<local>/DataFrameOf_98>|.<anonymous>(it: R|org/jetbrains/kotlinx/dataframe/api/AddDataRow<<local>/DataFrameOf_98>|): R|kotlin/Int| <inline=NoInline>  {
+                    ^ Int(1)
+                }
+                )
+            }
+            )
+        }
+        )).R|<local>/DataFramePropertiesScope0.n|
+    }
+    public final fun unusedReturnValues(): R|kotlin/Unit| {
+        lval df: R|org/jetbrains/kotlinx/dataframe/DataFrame<<local>/DataFrameOf_98>| = R|kotlin/run|<R|org/jetbrains/kotlinx/dataframe/DataFrame<<local>/DataFrameOf_98>|>(<L> = fun <anonymous>(): R|org/jetbrains/kotlinx/dataframe/DataFrame<<local>/DataFrameOf_98>| <inline=Inline, kind=EXACTLY_ONCE>  {
+            local abstract class DataFrameOf_98I : R|kotlin/Any| {
+                @R|org/jetbrains/kotlinx/dataframe/annotations/Order|(order = Int(0)) public abstract val a: R|kotlin/Int|
+                    public get(): R|kotlin/Int|
+
+                public constructor(): R|<local>/DataFrameOf_98I|
+
+            }
+
+            local final class DataFramePropertiesScope0 : R|kotlin/Any| {
+                public final val R|org/jetbrains/kotlinx/dataframe/DataRow<<local>/DataFrameOf_98I>|.a: R|kotlin/Int|
+                    public get(): R|kotlin/Int|
+
+                public final val R|org/jetbrains/kotlinx/dataframe/ColumnsScope<<local>/DataFrameOf_98I>|.a: R|org/jetbrains/kotlinx/dataframe/DataColumn<kotlin/Int>|
+                    public get(): R|org/jetbrains/kotlinx/dataframe/DataColumn<kotlin/Int>|
+
+                public constructor(): R|<local>/DataFramePropertiesScope0|
+
+            }
+
+            local abstract class DataFrameOf_98 : R|<local>/DataFrameOf_98I| {
+                @R|org/jetbrains/kotlinx/dataframe/annotations/ScopeProperty|() public abstract val dataFramePropertiesScope0: R|<local>/DataFramePropertiesScope0|
+                    public get(): R|<local>/DataFramePropertiesScope0|
+
+                public constructor(): R|<local>/DataFrameOf_98|
+
+            }
+
+            ^ R|org/jetbrains/kotlinx/dataframe/api/dataFrameOf|(vararg(String(a).R|kotlin/to|<R|kotlin/String|, R|org/jetbrains/kotlinx/dataframe/DataColumn<kotlin/Int>|>(R|org/jetbrains/kotlinx/dataframe/api/columnOf|<R|kotlin/Int|>(vararg(Int(1))))))
+        }
+        )
+        R|<local>/df|.R|kotlin/let|<R|org/jetbrains/kotlinx/dataframe/DataFrame<<local>/DataFrameOf_98>|, R|org/jetbrains/kotlinx/dataframe/DataFrame<<local>/DataFrameOf_83>|>(<L> = fun <anonymous>(it: R|org/jetbrains/kotlinx/dataframe/DataFrame<<local>/DataFrameOf_98>|): R|org/jetbrains/kotlinx/dataframe/DataFrame<<local>/DataFrameOf_83>| <inline=Inline, kind=EXACTLY_ONCE>  {
+            local abstract class DataFrameOf_83I : R|kotlin/Any| {
+                @R|org/jetbrains/kotlinx/dataframe/annotations/Order|(order = Int(0)) public abstract val a: R|kotlin/Int|
+                    public get(): R|kotlin/Int|
+
+                @R|org/jetbrains/kotlinx/dataframe/annotations/Order|(order = Int(1)) public abstract val n: R|kotlin/Int|
+                    public get(): R|kotlin/Int|
+
+                public constructor(): R|<local>/DataFrameOf_83I|
+
+            }
+
+            local final class DataFramePropertiesScope0 : R|kotlin/Any| {
+                public final val R|org/jetbrains/kotlinx/dataframe/DataRow<<local>/DataFrameOf_83I>|.a: R|kotlin/Int|
+                    public get(): R|kotlin/Int|
+
+                public final val R|org/jetbrains/kotlinx/dataframe/ColumnsScope<<local>/DataFrameOf_83I>|.a: R|org/jetbrains/kotlinx/dataframe/DataColumn<kotlin/Int>|
+                    public get(): R|org/jetbrains/kotlinx/dataframe/DataColumn<kotlin/Int>|
+
+                public final val R|org/jetbrains/kotlinx/dataframe/DataRow<<local>/DataFrameOf_83I>|.n: R|kotlin/Int|
+                    public get(): R|kotlin/Int|
+
+                public final val R|org/jetbrains/kotlinx/dataframe/ColumnsScope<<local>/DataFrameOf_83I>|.n: R|org/jetbrains/kotlinx/dataframe/DataColumn<kotlin/Int>|
+                    public get(): R|org/jetbrains/kotlinx/dataframe/DataColumn<kotlin/Int>|
+
+                public constructor(): R|<local>/DataFramePropertiesScope0|
+
+            }
+
+            local abstract class DataFrameOf_83 : R|<local>/DataFrameOf_83I| {
+                @R|org/jetbrains/kotlinx/dataframe/annotations/ScopeProperty|() public abstract val dataFramePropertiesScope0: R|<local>/DataFramePropertiesScope0|
+                    public get(): R|<local>/DataFramePropertiesScope0|
+
+                public constructor(): R|<local>/DataFrameOf_83|
+
+            }
+
+            ^ R|<local>/it|.R|org/jetbrains/kotlinx/dataframe/api/add|<R|kotlin/Int|, R|<local>/DataFrameOf_98|>(String(n), <L> = add@fun R|org/jetbrains/kotlinx/dataframe/api/AddDataRow<<local>/DataFrameOf_98>|.<anonymous>(it: R|org/jetbrains/kotlinx/dataframe/api/AddDataRow<<local>/DataFrameOf_98>|): R|kotlin/Int| <inline=NoInline>  {
+                ^ Int(1)
+            }
+            )
+        }
+        )
+        R|<local>/df|.R|kotlin/let|<R|org/jetbrains/kotlinx/dataframe/DataFrame<<local>/DataFrameOf_98>|, R|org/jetbrains/kotlinx/dataframe/DataFrame<<local>/DataFrameOf_99>|>(<L> = fun <anonymous>(it: R|org/jetbrains/kotlinx/dataframe/DataFrame<<local>/DataFrameOf_98>|): R|org/jetbrains/kotlinx/dataframe/DataFrame<<local>/DataFrameOf_99>| <inline=Inline, kind=EXACTLY_ONCE>  {
+            local abstract class DataFrameOf_99I : R|kotlin/Any| {
+                @R|org/jetbrains/kotlinx/dataframe/annotations/Order|(order = Int(0)) public abstract val a: R|kotlin/Int|
+                    public get(): R|kotlin/Int|
+
+                @R|org/jetbrains/kotlinx/dataframe/annotations/Order|(order = Int(1)) public abstract val m: R|kotlin/Int|
+                    public get(): R|kotlin/Int|
+
+                public constructor(): R|<local>/DataFrameOf_99I|
+
+            }
+
+            local final class DataFramePropertiesScope0 : R|kotlin/Any| {
+                public final val R|org/jetbrains/kotlinx/dataframe/DataRow<<local>/DataFrameOf_99I>|.a: R|kotlin/Int|
+                    public get(): R|kotlin/Int|
+
+                public final val R|org/jetbrains/kotlinx/dataframe/ColumnsScope<<local>/DataFrameOf_99I>|.a: R|org/jetbrains/kotlinx/dataframe/DataColumn<kotlin/Int>|
+                    public get(): R|org/jetbrains/kotlinx/dataframe/DataColumn<kotlin/Int>|
+
+                public final val R|org/jetbrains/kotlinx/dataframe/DataRow<<local>/DataFrameOf_99I>|.m: R|kotlin/Int|
+                    public get(): R|kotlin/Int|
+
+                public final val R|org/jetbrains/kotlinx/dataframe/ColumnsScope<<local>/DataFrameOf_99I>|.m: R|org/jetbrains/kotlinx/dataframe/DataColumn<kotlin/Int>|
+                    public get(): R|org/jetbrains/kotlinx/dataframe/DataColumn<kotlin/Int>|
+
+                public constructor(): R|<local>/DataFramePropertiesScope0|
+
+            }
+
+            local abstract class DataFrameOf_99 : R|<local>/DataFrameOf_99I| {
+                @R|org/jetbrains/kotlinx/dataframe/annotations/ScopeProperty|() public abstract val dataFramePropertiesScope0: R|<local>/DataFramePropertiesScope0|
+                    public get(): R|<local>/DataFramePropertiesScope0|
+
+                public constructor(): R|<local>/DataFrameOf_99|
+
+            }
+
+            ^ R|<local>/it|.R|org/jetbrains/kotlinx/dataframe/api/add|<R|<local>/DataFrameOf_98|>(<L> = add@fun R|org/jetbrains/kotlinx/dataframe/api/AddDsl<<local>/DataFrameOf_98>|.<anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+                (this@R|special/anonymous|, String(m)).R|SubstitutionOverride<org/jetbrains/kotlinx/dataframe/api/AddDsl.from: R|kotlin/Boolean|>|<R|kotlin/Int|>(from@fun R|org/jetbrains/kotlinx/dataframe/api/AddDataRow<<local>/DataFrameOf_98>|.<anonymous>(it: R|org/jetbrains/kotlinx/dataframe/api/AddDataRow<<local>/DataFrameOf_98>|): R|kotlin/Int| <inline=NoInline>  {
+                    ^ Int(1)
+                }
+                )
+            }
+            )
+        }
+        )
+        R|<local>/df|.R|org/jetbrains/kotlinx/dataframe/api/rename|<R|<local>/DataFrameOf_98|>(vararg(String(a))).R|kotlin/let|<R|org/jetbrains/kotlinx/dataframe/api/RenameClause<<local>/DataFrameOf_98, kotlin/Any?>|, R|org/jetbrains/kotlinx/dataframe/DataFrame<<local>/DataFrameOf_61>|>(<L> = fun <anonymous>(it: R|org/jetbrains/kotlinx/dataframe/api/RenameClause<<local>/DataFrameOf_98, kotlin/Any?>|): R|org/jetbrains/kotlinx/dataframe/DataFrame<<local>/DataFrameOf_61>| <inline=Inline, kind=EXACTLY_ONCE>  {
+            local abstract class DataFrameOf_61I : R|kotlin/Any| {
+                @R|org/jetbrains/kotlinx/dataframe/annotations/Order|(order = Int(0)) public abstract val c: R|kotlin/Int|
+                    public get(): R|kotlin/Int|
+
+                public constructor(): R|<local>/DataFrameOf_61I|
+
+            }
+
+            local final class DataFramePropertiesScope0 : R|kotlin/Any| {
+                public final val R|org/jetbrains/kotlinx/dataframe/DataRow<<local>/DataFrameOf_61I>|.c: R|kotlin/Int|
+                    public get(): R|kotlin/Int|
+
+                public final val R|org/jetbrains/kotlinx/dataframe/ColumnsScope<<local>/DataFrameOf_61I>|.c: R|org/jetbrains/kotlinx/dataframe/DataColumn<kotlin/Int>|
+                    public get(): R|org/jetbrains/kotlinx/dataframe/DataColumn<kotlin/Int>|
+
+                public constructor(): R|<local>/DataFramePropertiesScope0|
+
+            }
+
+            local abstract class DataFrameOf_61 : R|<local>/DataFrameOf_61I| {
+                @R|org/jetbrains/kotlinx/dataframe/annotations/ScopeProperty|() public abstract val dataFramePropertiesScope0: R|<local>/DataFramePropertiesScope0|
+                    public get(): R|<local>/DataFramePropertiesScope0|
+
+                public constructor(): R|<local>/DataFrameOf_61|
+
+            }
+
+            ^ R|<local>/it|.R|SubstitutionOverride<org/jetbrains/kotlinx/dataframe/api/RenameClause.to: R|org/jetbrains/kotlinx/dataframe/DataFrame<<local>/DataFrameOf_98>|>|(vararg(String(c)))
+        }
+        )
+        R|<local>/df|.R|org/jetbrains/kotlinx/dataframe/api/filter|<R|<local>/DataFrameOf_98|>(<L> = filter@fun R|org/jetbrains/kotlinx/dataframe/DataRow<<local>/DataFrameOf_98>|.<anonymous>(it: R|org/jetbrains/kotlinx/dataframe/DataRow<<local>/DataFrameOf_98>|): R|kotlin/Boolean| <inline=Inline, kind=UNKNOWN>  {
+            ^ Boolean(true)
+        }
+        )
+    }
+    public final fun usedReturnValues(df: R|org/jetbrains/kotlinx/dataframe/DataFrame<*>|): R|org/jetbrains/kotlinx/dataframe/DataFrame<*>| {
+        lval added: R|org/jetbrains/kotlinx/dataframe/DataFrame<<local>/Add_83>| = R|<local>/df|.R|kotlin/let|<R|org/jetbrains/kotlinx/dataframe/DataFrame<*>|, R|org/jetbrains/kotlinx/dataframe/DataFrame<<local>/Add_83>|>(<L> = fun <anonymous>(it: R|org/jetbrains/kotlinx/dataframe/DataFrame<*>|): R|org/jetbrains/kotlinx/dataframe/DataFrame<<local>/Add_83>| <inline=Inline, kind=EXACTLY_ONCE>  {
+            local abstract class Add_83I : R|kotlin/Any| {
+                @R|org/jetbrains/kotlinx/dataframe/annotations/Order|(order = Int(0)) public abstract val n: R|kotlin/Int|
+                    public get(): R|kotlin/Int|
+
+                public constructor(): R|<local>/Add_83I|
+
+            }
+
+            local final class DataFramePropertiesScope0 : R|kotlin/Any| {
+                public final val R|org/jetbrains/kotlinx/dataframe/DataRow<<local>/Add_83I>|.n: R|kotlin/Int|
+                    public get(): R|kotlin/Int|
+
+                public final val R|org/jetbrains/kotlinx/dataframe/ColumnsScope<<local>/Add_83I>|.n: R|org/jetbrains/kotlinx/dataframe/DataColumn<kotlin/Int>|
+                    public get(): R|org/jetbrains/kotlinx/dataframe/DataColumn<kotlin/Int>|
+
+                public constructor(): R|<local>/DataFramePropertiesScope0|
+
+            }
+
+            local abstract class Add_83 : R|<local>/Add_83I| {
+                @R|org/jetbrains/kotlinx/dataframe/annotations/ScopeProperty|() public abstract val dataFramePropertiesScope0: R|<local>/DataFramePropertiesScope0|
+                    public get(): R|<local>/DataFramePropertiesScope0|
+
+                public constructor(): R|<local>/Add_83|
+
+            }
+
+            ^ R|<local>/it|.R|org/jetbrains/kotlinx/dataframe/api/add|<R|kotlin/Int|, R|kotlin/Any?|>(String(n), <L> = add@fun R|org/jetbrains/kotlinx/dataframe/api/AddDataRow<kotlin/Any?>|.<anonymous>(it: R|org/jetbrains/kotlinx/dataframe/api/AddDataRow<kotlin/Any?>|): R|kotlin/Int| <inline=NoInline>  {
+                ^ Int(1)
+            }
+            )
+        }
+        )
+        ^usedReturnValues R|<local>/added|
+    }
+    public final fun returnedExpression(df: R|org/jetbrains/kotlinx/dataframe/DataFrame<*>|): R|org/jetbrains/kotlinx/dataframe/DataFrame<*>| {
+        ^returnedExpression R|<local>/df|.R|kotlin/let|<R|org/jetbrains/kotlinx/dataframe/DataFrame<*>|, R|org/jetbrains/kotlinx/dataframe/DataFrame<<local>/Add_83>|>(<L> = fun <anonymous>(it: R|org/jetbrains/kotlinx/dataframe/DataFrame<*>|): R|org/jetbrains/kotlinx/dataframe/DataFrame<<local>/Add_83>| <inline=Inline, kind=EXACTLY_ONCE>  {
+            local abstract class Add_83I : R|kotlin/Any| {
+                @R|org/jetbrains/kotlinx/dataframe/annotations/Order|(order = Int(0)) public abstract val n: R|kotlin/Int|
+                    public get(): R|kotlin/Int|
+
+                public constructor(): R|<local>/Add_83I|
+
+            }
+
+            local final class DataFramePropertiesScope0 : R|kotlin/Any| {
+                public final val R|org/jetbrains/kotlinx/dataframe/DataRow<<local>/Add_83I>|.n: R|kotlin/Int|
+                    public get(): R|kotlin/Int|
+
+                public final val R|org/jetbrains/kotlinx/dataframe/ColumnsScope<<local>/Add_83I>|.n: R|org/jetbrains/kotlinx/dataframe/DataColumn<kotlin/Int>|
+                    public get(): R|org/jetbrains/kotlinx/dataframe/DataColumn<kotlin/Int>|
+
+                public constructor(): R|<local>/DataFramePropertiesScope0|
+
+            }
+
+            local abstract class Add_83 : R|<local>/Add_83I| {
+                @R|org/jetbrains/kotlinx/dataframe/annotations/ScopeProperty|() public abstract val dataFramePropertiesScope0: R|<local>/DataFramePropertiesScope0|
+                    public get(): R|<local>/DataFramePropertiesScope0|
+
+                public constructor(): R|<local>/Add_83|
+
+            }
+
+            ^ R|<local>/it|.R|org/jetbrains/kotlinx/dataframe/api/add|<R|kotlin/Int|, R|kotlin/Any?|>(String(n), <L> = add@fun R|org/jetbrains/kotlinx/dataframe/api/AddDataRow<kotlin/Any?>|.<anonymous>(it: R|org/jetbrains/kotlinx/dataframe/api/AddDataRow<kotlin/Any?>|): R|kotlin/Int| <inline=NoInline>  {
+                ^ Int(1)
+            }
+            )
+        }
+        )
+    }
+    public final fun usedInLet(df: R|org/jetbrains/kotlinx/dataframe/DataFrame<*>|): R|org/jetbrains/kotlinx/dataframe/DataFrame<*>| {
+        ^usedInLet R|<local>/df|.R|kotlin/let|<R|org/jetbrains/kotlinx/dataframe/DataFrame<*>|, R|org/jetbrains/kotlinx/dataframe/DataFrame<<local>/Add_83>|>(<L> = let@fun <anonymous>(it: R|org/jetbrains/kotlinx/dataframe/DataFrame<*>|): R|org/jetbrains/kotlinx/dataframe/DataFrame<<local>/Add_83>| <inline=Inline, kind=EXACTLY_ONCE>  {
+            ^ R|<local>/it|.R|kotlin/let|<R|org/jetbrains/kotlinx/dataframe/DataFrame<*>|, R|org/jetbrains/kotlinx/dataframe/DataFrame<<local>/Add_83>|>(<L> = fun <anonymous>(it: R|org/jetbrains/kotlinx/dataframe/DataFrame<*>|): R|org/jetbrains/kotlinx/dataframe/DataFrame<<local>/Add_83>| <inline=Inline, kind=EXACTLY_ONCE>  {
+                local abstract class Add_83I : R|kotlin/Any| {
+                    @R|org/jetbrains/kotlinx/dataframe/annotations/Order|(order = Int(0)) public abstract val n: R|kotlin/Int|
+                        public get(): R|kotlin/Int|
+
+                    public constructor(): R|<local>/Add_83I|
+
+                }
+
+                local final class DataFramePropertiesScope0 : R|kotlin/Any| {
+                    public final val R|org/jetbrains/kotlinx/dataframe/DataRow<<local>/Add_83I>|.n: R|kotlin/Int|
+                        public get(): R|kotlin/Int|
+
+                    public final val R|org/jetbrains/kotlinx/dataframe/ColumnsScope<<local>/Add_83I>|.n: R|org/jetbrains/kotlinx/dataframe/DataColumn<kotlin/Int>|
+                        public get(): R|org/jetbrains/kotlinx/dataframe/DataColumn<kotlin/Int>|
+
+                    public constructor(): R|<local>/DataFramePropertiesScope0|
+
+                }
+
+                local abstract class Add_83 : R|<local>/Add_83I| {
+                    @R|org/jetbrains/kotlinx/dataframe/annotations/ScopeProperty|() public abstract val dataFramePropertiesScope0: R|<local>/DataFramePropertiesScope0|
+                        public get(): R|<local>/DataFramePropertiesScope0|
+
+                    public constructor(): R|<local>/Add_83|
+
+                }
+
+                ^ R|<local>/it|.R|org/jetbrains/kotlinx/dataframe/api/add|<R|kotlin/Int|, R|kotlin/Any?|>(String(n), <L> = add@fun R|org/jetbrains/kotlinx/dataframe/api/AddDataRow<kotlin/Any?>|.<anonymous>(it: R|org/jetbrains/kotlinx/dataframe/api/AddDataRow<kotlin/Any?>|): R|kotlin/Int| <inline=NoInline>  {
+                    ^ Int(1)
+                }
+                )
+            }
+            )
+        }
+        )
+    }
