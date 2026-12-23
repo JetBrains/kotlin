@@ -202,6 +202,29 @@ override fun TestConfigurationBuilder.configure() {
 
 Sometimes you may want to add some existing file (e.g. pack of helper functions) to multiple test cases with some directive. For that you may use [AdditionalSourceProvider](testFixtures/org/jetbrains/kotlin/test/services/AdditionalSourceProvider.kt). This service takes test module and returns list of additional test files, which can be created from regular `File` using `toTestFile` method. If you want to make new `TestFile` manually please ensure that it has flag `isAdditional` set to `true`. This flag removes additional files processing from some handlers.
 
+#### Auxiliary libraries
+
+An additional source file is compiled into every module it is added to. In a multi-module test of a KLIB-based backend, the same helper
+declarations then get into several KLIBs, and the linker reports them as clashing. For helpers that are the same for any test, use
+[AuxiliaryLibraryProvider](testFixtures/org/jetbrains/kotlin/test/services/AuxiliaryLibraryProvider.kt) instead: it tells which
+`AuxiliaryLibrary` a module needs. Each library is compiled once per test run into a library of its own, which the module and
+the modules depending on it are compiled and linked against. It is not a module of the test, so handlers do not see it.
+
+Sources can make an auxiliary library if:
+- They are the same for any test. Directives may select the libraries of a module, but not the sources of a library.
+- They are declared in packages of their own, which no test declares anything in. The sources of a grouped test are moved into
+  a package of the test, except for the files in the packages of auxiliary libraries, and the references to these packages are kept
+  as they are. Tests do declare things in the root package, so helpers from the root package do not fit.
+- They do not need the settings of a test: its language features, opt-ins, compiler plugins. They are compiled against the standard
+  library and `kotlin-test` only, so a library cannot depend on another one.
+- No handler looks for their declarations in the modules of a test.
+- They keep no state a test relies on to be fresh: the tests linked together in a batch share the library.
+
+A test configuration that registers providers with `useAuxiliaryLibraryProviders` also needs an
+[AuxiliaryKlibCompiler](../tests-common-new/testFixtures/org/jetbrains/kotlin/test/klib/AuxiliaryKlibCompiler.kt) service
+for its backend, and its facades have to pass the KLIBs of `auxiliaryKlibsFor(module)` to the compiler along with
+the standard library. See `CoroutineHelpersLibraryProvider` as an example.
+
 # Writing handlers
 
 Basic [AnalysisHandler](testFixtures/org/jetbrains/kotlin/test/model/AnalysisHandler.kt) has the following declaration:
@@ -309,6 +332,7 @@ defaultDirectives {
 - `useSomething` for registering different kinds of test services
     - `useConfigurators` for `EnvironmentConfigurator`
     - `useAdditionalSourceProviders` for `AdditionalSourceProvider`
+    - `useAuxiliaryLibraryProviders` for `AuxiliaryLibraryProvider`
     - `useAdditionalService` for some custom service
 - `facadeStep` to register new facade step
 - `handlersStep` and `namedHandlersStep` to register new handlers step
