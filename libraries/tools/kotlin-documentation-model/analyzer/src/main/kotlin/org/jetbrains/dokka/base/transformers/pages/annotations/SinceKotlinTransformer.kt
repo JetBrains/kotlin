@@ -7,16 +7,13 @@ package org.jetbrains.dokka.base.transformers.pages.annotations
 
 import org.jetbrains.dokka.DokkaConfiguration
 import org.jetbrains.dokka.Platform
-import org.jetbrains.dokka.analysis.kotlin.markdown.MARKDOWN_ELEMENT_FILE_NAME
+import org.jetbrains.dokka.analysis.kotlin.symbols.kdoc.KdParsedDocumentation
 import org.jetbrains.dokka.base.signatures.KotlinSignatureUtils.annotations
 import org.jetbrains.dokka.model.*
-import org.jetbrains.dokka.model.doc.CustomDocTag
-import org.jetbrains.dokka.model.doc.CustomTagWrapper
-import org.jetbrains.dokka.model.doc.DocumentationNode
-import org.jetbrains.dokka.model.doc.Text
 import org.jetbrains.dokka.plugability.DokkaContext
 import org.jetbrains.dokka.transformers.documentation.DocumentableTransformer
 import org.jetbrains.dokka.utilities.associateWithNotNull
+import org.jetbrains.kotlin.documentation.KdDocumentationNode
 
 internal class SinceKotlinVersion(str: String) : Comparable<SinceKotlinVersion> {
     private val parts: List<Int> = str.split(".").map { it.toInt() }
@@ -55,34 +52,16 @@ internal class SinceKotlinVersion(str: String) : Comparable<SinceKotlinVersion> 
                 ?: throw IllegalStateException("No value for platform: $platform")
         }
 
-        /**
-         * Should be in sync with [extractSinceKotlinVersionFromCustomTag]
-         */
         fun createCustomTagFromSinceKotlinVersion(
             version: SinceKotlinVersion?,
             platform: Platform
-        ): CustomTagWrapper {
-            val sinceKotlinVersion = version?: minVersionOfPlatform(platform)
-            return CustomTagWrapper(
-                CustomDocTag(
-                    children = listOf(Text(sinceKotlinVersion.toString())),
-                    name = MARKDOWN_ELEMENT_FILE_NAME
-                ),
-                SINCE_KOTLIN_TAG_NAME
+        ): KdDocumentationNode.Tag {
+            val sinceKotlinVersion = version ?: minVersionOfPlatform(platform)
+            return KdDocumentationNode.Tag(
+                name = SINCE_KOTLIN_TAG_NAME,
+                subject = null,
+                content = listOf(KdDocumentationNode.Text(sinceKotlinVersion.toString())),
             )
-        }
-
-        /**
-         * Should be in sync with [createCustomTagFromSinceKotlinVersion]
-         */
-        fun extractSinceKotlinVersionFromCustomTag(
-            tagWrapper: CustomTagWrapper,
-            platform: Platform
-        ): SinceKotlinVersion {
-            val customTag = tagWrapper.root as? CustomDocTag
-            val sinceKotlinVersionText = customTag?.children?.firstOrNull() as? Text
-            val sinceKotlinVersion = sinceKotlinVersionText?.body?.let(::SinceKotlinVersion)
-            return sinceKotlinVersion ?: minVersionOfPlatform(platform)
         }
 
     }
@@ -202,12 +181,10 @@ internal class SinceKotlinTransformer(
                 platform = sourceSet.analysisPlatform
             )
             if (acc[sourceSet] == null)
-                acc + (sourceSet to DocumentationNode(listOf(sinceKotlinCustomTag)))
+                acc + (sourceSet to KdParsedDocumentation(tags = listOf(sinceKotlinCustomTag)))
             else
                 acc.mapValues {
-                    if (it.key == sourceSet) it.value.copy(
-                        it.value.children + listOf(sinceKotlinCustomTag)
-                    ) else it.value
+                    if (it.key == sourceSet) it.value.copy(tags = it.value.tags + sinceKotlinCustomTag) else it.value
                 }
         }
 
