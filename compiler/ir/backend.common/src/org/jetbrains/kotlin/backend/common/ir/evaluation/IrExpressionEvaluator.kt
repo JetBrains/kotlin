@@ -47,7 +47,7 @@ fun evaluate(
 }
 
 private fun IrExpression.asConstantOperand(): IrConst? =
-    (this as? IrConst)?.takeUnless { it.value.isNaNValue() }
+    (this as? IrConst)?.takeUnless { it.value == null || it.value.isNaNValue() }
 
 private fun Any?.isNaNValue(): Boolean {
     return this is Float && this.isNaN() || this is Double && this.isNaN()
