@@ -1,0 +1,16 @@
+Diagnostics from file:
+  for PSI element of type KtSecondaryConstructor at (13,9-22)
+    CONSTRUCTOR_IN_OBJECT      text ranges: [(241,254)]
+      PSI: KtSecondaryConstructor at (13,9-22)
+  for PSI element of type KtNameReferenceExpression at (3,36-46)
+    UNRESOLVED_REFERENCE      text ranges: [(66,76)]
+      PSI: KtNameReferenceExpression at (3,36-46)
+  for PSI element of type KtNameReferenceExpression at (3,36-46)
+    UNRESOLVED_REFERENCE      text ranges: [(66,76)]
+      PSI: KtNameReferenceExpression at (3,36-46)
+  for PSI element of type KtTypeArgumentList at (9,43-48)
+    WRONG_NUMBER_OF_TYPE_ARGUMENTS      text ranges: [(171,176)]
+      PSI: KtTypeArgumentList at (9,43-48)
+  for PSI element of type KtTypeArgumentList at (9,43-48)
+    WRONG_NUMBER_OF_TYPE_ARGUMENTS      text ranges: [(171,176)]
+      PSI: KtTypeArgumentList at (9,43-48)
