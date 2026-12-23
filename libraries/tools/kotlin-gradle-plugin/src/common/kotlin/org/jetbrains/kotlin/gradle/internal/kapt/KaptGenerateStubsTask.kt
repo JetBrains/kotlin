@@ -26,19 +26,21 @@ import org.gradle.api.tasks.*
 import org.gradle.work.Incremental
 import org.gradle.work.NormalizeLineEndings
 import org.gradle.workers.WorkerExecutor
-import org.jetbrains.kotlin.cli.common.arguments.K2JVMCompilerArguments
+import org.jetbrains.kotlin.buildtools.api.arguments.CommonCompilerArguments
+import org.jetbrains.kotlin.buildtools.api.arguments.CommonToolArguments
+import org.jetbrains.kotlin.buildtools.api.arguments.ExperimentalCompilerArgument
+import org.jetbrains.kotlin.buildtools.api.arguments.JvmCompilerArguments
+import org.jetbrains.kotlin.compilerRunner.btapi.jvm.KgpJvmCompilationArguments
+import org.jetbrains.kotlin.compilerRunner.btapi.jvm.KgpNonBtaArguments
 import org.jetbrains.kotlin.gradle.InternalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.KotlinJvmCompilerOptionsHelper
 import org.jetbrains.kotlin.gradle.plugin.KotlinCompilerArgumentsProducer.CreateCompilerArgumentsContext
-import org.jetbrains.kotlin.gradle.plugin.KotlinCompilerArgumentsProducer.CreateCompilerArgumentsContext.Companion.create
 import org.jetbrains.kotlin.gradle.report.BuildReportMode
 import org.jetbrains.kotlin.gradle.tasks.K2MultiplatformStructure
 import org.jetbrains.kotlin.gradle.tasks.KaptGenerateStubs
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 import org.jetbrains.kotlin.gradle.tasks.toSingleCompilerPluginOptions
 import org.jetbrains.kotlin.gradle.utils.KotlinJvmCompilerOptionsDefault
-import org.jetbrains.kotlin.gradle.utils.classpathAsList
-import org.jetbrains.kotlin.gradle.utils.destinationAsFile
 import org.jetbrains.kotlin.gradle.utils.toPathsArray
 import javax.inject.Inject
 
@@ -107,43 +109,48 @@ abstract class KaptGenerateStubsTask @Inject constructor(
             classpathSnapshotProperties.classpathSnapshot
         )
 
-    override fun createCompilerArguments(context: CreateCompilerArgumentsContext) = context.create<K2JVMCompilerArguments> {
-        primitive { args ->
-            args.allowNoSourceFiles = true
+    @OptIn(ExperimentalCompilerArgument::class)
+    override fun createJvmCompilationArguments(context: CreateCompilerArgumentsContext): KgpJvmCompilationArguments {
+        val nonBtaArguments = KgpNonBtaArguments()
+        return context.contribute(KgpJvmCompilationArguments(destinationDirectory.get().asFile)) {
+            primitive { args ->
+                val compilerArguments = args.compilerArguments
+                compilerArguments[JvmCompilerArguments.X_ALLOW_NO_SOURCE_FILES] = true
 
-            KotlinJvmCompilerOptionsHelper.fillCompilerArguments(compilerOptions, args)
+                KotlinJvmCompilerOptionsHelper.fillBtaCompilerArguments(compilerOptions, compilerArguments)
 
-            requireNotNull(args.moduleName)
+                requireNotNull(compilerArguments[JvmCompilerArguments.MODULE_NAME])
 
-            // Copied from KotlinCompile
-            if (reportingSettings().buildReportMode == BuildReportMode.VERBOSE) {
-                args.reportPerf = true
+                // Copied from KotlinCompile
+                if (reportingSettings().buildReportMode == BuildReportMode.VERBOSE) {
+                    compilerArguments[CommonCompilerArguments.X_REPORT_PERF] = true
+                }
+
+                val pluginOptionsWithKapt = pluginOptions.toSingleCompilerPluginOptions()
+                    .withWrappedKaptOptions(withApClasspath = kaptClasspath)
+
+                nonBtaArguments.pluginOptions = pluginOptionsWithKapt.arguments
+
+                compilerArguments[CommonToolArguments.VERBOSE] = verbose.get()
             }
 
-            val pluginOptionsWithKapt = pluginOptions.toSingleCompilerPluginOptions()
-                .withWrappedKaptOptions(withApClasspath = kaptClasspath)
+            pluginClasspath { _ ->
+                nonBtaArguments.pluginClasspaths = runSafe {
+                    listOfNotNull(
+                        pluginClasspath, kotlinPluginData?.orNull?.classpath
+                    ).reduce(FileCollection::plus).toPathsArray().toList()
+                }.orEmpty()
+            }
 
-            args.pluginOptions = (pluginOptionsWithKapt.arguments).toTypedArray()
+            dependencyClasspath { args ->
+                args.compilerArguments[JvmCompilerArguments.CLASSPATH] =
+                    runSafe { libraries.toList().filter { it.exists() } }.orEmpty().map { it.absoluteFile.toPath() }
+                args.compilerArguments[JvmCompilerArguments.X_FRIEND_PATHS] = friendPaths.map { it.normalize().absoluteFile.toPath() }
+            }
 
-            args.verbose = verbose.get()
-            args.destinationAsFile = destinationDirectory.get().asFile
-        }
-
-        pluginClasspath { args ->
-            args.pluginClasspaths = runSafe {
-                listOfNotNull(
-                    pluginClasspath, kotlinPluginData?.orNull?.classpath
-                ).reduce(FileCollection::plus).toPathsArray()
-            } ?: emptyArray()
-        }
-
-        dependencyClasspath { args ->
-            args.classpathAsList = runSafe { libraries.toList().filter { it.exists() } }.orEmpty()
-            args.friendPaths = friendPaths.toPathsArray()
-        }
-
-        sources { args ->
-            args.freeArgs += (scriptSources.asFileTree.files + javaSources.files + sources.asFileTree.files).map { it.absolutePath }
-        }
+            sources { args ->
+                args.sources = (scriptSources.asFileTree.files + javaSources.files + sources.asFileTree.files).toList()
+            }
+        }.also(nonBtaArguments::recordTo)
     }
 }

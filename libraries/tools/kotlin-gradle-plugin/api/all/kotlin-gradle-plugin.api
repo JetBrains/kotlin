@@ -564,7 +564,7 @@ public final class org/jetbrains/kotlin/gradle/plugin/KotlinCompilerArgumentsPro
 	public final fun getAll ()Ljava/util/Set;
 }
 
-public abstract interface class org/jetbrains/kotlin/gradle/plugin/KotlinCompilerArgumentsProducer$ContributeCompilerArgumentsContext {
+public abstract interface class org/jetbrains/kotlin/gradle/plugin/KotlinCompilerArgumentsProducer$ContributeCompilationArgumentsContext {
 	public abstract fun dependencyClasspath (Lkotlin/jvm/functions/Function1;)V
 	public abstract fun pluginClasspath (Lkotlin/jvm/functions/Function1;)V
 	public abstract fun primitive (Lkotlin/jvm/functions/Function1;)V
@@ -572,8 +572,12 @@ public abstract interface class org/jetbrains/kotlin/gradle/plugin/KotlinCompile
 	public abstract fun sources (Lkotlin/jvm/functions/Function1;)V
 }
 
+public abstract interface class org/jetbrains/kotlin/gradle/plugin/KotlinCompilerArgumentsProducer$ContributeCompilerArgumentsContext : org/jetbrains/kotlin/gradle/plugin/KotlinCompilerArgumentsProducer$ContributeCompilationArgumentsContext {
+}
+
 public abstract interface class org/jetbrains/kotlin/gradle/plugin/KotlinCompilerArgumentsProducer$CreateCompilerArgumentsContext {
 	public static final field Companion Lorg/jetbrains/kotlin/gradle/plugin/KotlinCompilerArgumentsProducer$CreateCompilerArgumentsContext$Companion;
+	public abstract fun contribute (Ljava/lang/Object;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
 	public abstract fun create (Lkotlin/reflect/KClass;Lkotlin/jvm/functions/Function1;)Lorg/jetbrains/kotlin/cli/common/arguments/CommonToolArguments;
 }
 
@@ -5932,6 +5936,7 @@ public abstract class org/jetbrains/kotlin/gradle/tasks/AbstractKotlinCompile : 
 public abstract class org/jetbrains/kotlin/gradle/tasks/AbstractKotlinCompileTool : org/gradle/api/DefaultTask, org/jetbrains/kotlin/gradle/internal/tasks/TaskWithLocalState, org/jetbrains/kotlin/gradle/plugin/KotlinCompilerArgumentsProducer, org/jetbrains/kotlin/gradle/tasks/KotlinCompileTool {
 	public fun <init> (Lorg/gradle/api/model/ObjectFactory;)V
 	public abstract fun createCompilerArguments (Lorg/jetbrains/kotlin/gradle/plugin/KotlinCompilerArgumentsProducer$CreateCompilerArgumentsContext;)Lorg/jetbrains/kotlin/cli/common/arguments/CommonToolArguments;
+	public fun createKgpCompilationArguments (Lorg/jetbrains/kotlin/gradle/plugin/KotlinCompilerArgumentsProducer$CreateCompilerArgumentsContext;)Lorg/jetbrains/kotlin/compilerRunner/btapi/KgpCompilationArguments;
 	public final fun disallowSourceChanges ()V
 	public final fun exclude (Lgroovy/lang/Closure;)Lorg/gradle/api/tasks/util/PatternFilterable;
 	public final fun exclude (Ljava/lang/Iterable;)Lorg/gradle/api/tasks/util/PatternFilterable;
@@ -6141,6 +6146,7 @@ public abstract class org/jetbrains/kotlin/gradle/tasks/KotlinCompile : org/jetb
 	public fun compilerOptions (Lorg/gradle/api/Action;)V
 	public synthetic fun createCompilerArguments (Lorg/jetbrains/kotlin/gradle/plugin/KotlinCompilerArgumentsProducer$CreateCompilerArgumentsContext;)Lorg/jetbrains/kotlin/cli/common/arguments/CommonToolArguments;
 	public fun createCompilerArguments (Lorg/jetbrains/kotlin/gradle/plugin/KotlinCompilerArgumentsProducer$CreateCompilerArgumentsContext;)Lorg/jetbrains/kotlin/cli/common/arguments/K2JVMCompilerArguments;
+	public fun createKgpCompilationArguments (Lorg/jetbrains/kotlin/gradle/plugin/KotlinCompilerArgumentsProducer$CreateCompilerArgumentsContext;)Lorg/jetbrains/kotlin/compilerRunner/btapi/KgpCompilationArguments;
 	public abstract fun getClasspathSnapshotProperties ()Lorg/jetbrains/kotlin/gradle/tasks/KotlinCompile$ClasspathSnapshotProperties;
 	public synthetic fun getCompilerOptions ()Lorg/jetbrains/kotlin/gradle/dsl/KotlinCommonCompilerOptions;
 	public final fun getCompilerOptions ()Lorg/jetbrains/kotlin/gradle/dsl/KotlinJvmCompilerOptions;

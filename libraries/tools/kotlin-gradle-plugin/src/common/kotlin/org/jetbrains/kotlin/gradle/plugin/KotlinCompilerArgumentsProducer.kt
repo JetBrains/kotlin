@@ -7,7 +7,9 @@ package org.jetbrains.kotlin.gradle.plugin
 
 import org.jetbrains.kotlin.cli.common.arguments.CommonCompilerArguments
 import org.jetbrains.kotlin.cli.common.arguments.CommonToolArguments
+import org.jetbrains.kotlin.compilerRunner.btapi.KgpCompilationArguments
 import org.jetbrains.kotlin.gradle.InternalKotlinGradlePluginApi
+import org.jetbrains.kotlin.gradle.plugin.KotlinCompilerArgumentsProducer.ContributeCompilationArgumentsContext
 import org.jetbrains.kotlin.gradle.plugin.KotlinCompilerArgumentsProducer.ContributeCompilerArgumentsContext
 import org.jetbrains.kotlin.gradle.utils.overrideLanguageAndApiVersionIfSetInFreeArgs
 import kotlin.reflect.KClass
@@ -28,7 +30,18 @@ interface KotlinCompilerArgumentsProducer {
     }
 
     interface CreateCompilerArgumentsContext {
+        /**
+         * Creates the compiler CLI arguments of [type].
+         *
+         * Used only by the compilation tasks not yet migrated to the Build Tools API compilation arguments, see [contribute].
+         */
         fun <T : CommonToolArguments> create(type: KClass<T>, action: ContributeCompilerArgumentsContext<T>.() -> Unit): T
+
+        /**
+         * Contributes to the compilation [arguments], e.g. the Build Tools API compilation arguments,
+         * with the argument types and the leniency of this context.
+         */
+        fun <T : Any> contribute(arguments: T, action: ContributeCompilationArgumentsContext<T>.() -> Unit): T
 
         companion object {
             val default: CreateCompilerArgumentsContext = CreateCompilerArgumentsContext()
@@ -40,22 +53,41 @@ interface KotlinCompilerArgumentsProducer {
         }
     }
 
-    interface ContributeCompilerArgumentsContext<T : CommonToolArguments> {
+    /**
+     * Contributes to the compilation arguments [T] by argument types.
+     */
+    interface ContributeCompilationArgumentsContext<T : Any> {
         /**
          * This method shall be used for any [action] used to build arguments, that could potentially throw an exception
          * (like resolving dependencies). There are some scenarios (like IDE import), where we want to be lenient
          * and provide arguments on a 'best effort bases'.
          */
-        fun <T> runSafe(action: () -> T): T?
+        fun <R> runSafe(action: () -> R): R?
         fun primitive(contribution: (args: T) -> Unit)
         fun pluginClasspath(contribution: (args: T) -> Unit)
         fun dependencyClasspath(contribution: (args: T) -> Unit)
         fun sources(contribution: (args: T) -> Unit)
     }
 
+    /**
+     * [ContributeCompilationArgumentsContext] for the compiler CLI arguments.
+     *
+     * Used only by the compilation tasks not yet migrated to the Build Tools API compilation arguments.
+     */
+    interface ContributeCompilerArgumentsContext<T : CommonToolArguments> : ContributeCompilationArgumentsContext<T>
+
     fun createCompilerArguments(
         context: CreateCompilerArgumentsContext = CreateCompilerArgumentsContext.default
     ): CommonToolArguments
+
+    /**
+     * Creates the arguments of the compilation via the Build Tools API.
+     *
+     * Returns `null` if the producer does not support them yet, so [createCompilerArguments] provides the compiler arguments.
+     */
+    fun createKgpCompilationArguments(
+        context: CreateCompilerArgumentsContext = CreateCompilerArgumentsContext.default
+    ): KgpCompilationArguments? = null
 }
 
 internal fun CreateCompilerArgumentsContext(
@@ -81,11 +113,16 @@ private class CreateCompilerArgumentsContextImpl(
         return arguments
     }
 
-    private class ContributeCompilerArgumentsContextImpl<T : CommonToolArguments>(
+    override fun <T : Any> contribute(arguments: T, action: ContributeCompilationArgumentsContext<T>.() -> Unit): T {
+        ContributeCompilationArgumentsContextImpl(arguments, includeArgumentTypes, isLenient).also(action)
+        return arguments
+    }
+
+    private open class ContributeCompilationArgumentsContextImpl<T : Any>(
         private val arguments: T,
         private val includedArgumentTypes: Set<KotlinCompilerArgumentsProducer.ArgumentType>,
         private val isLenient: Boolean
-    ) : ContributeCompilerArgumentsContext<T> {
+    ) : ContributeCompilationArgumentsContext<T> {
 
         private inline fun applyContribution(contribution: (args: T) -> Unit) {
             try {
@@ -95,7 +132,7 @@ private class CreateCompilerArgumentsContextImpl(
             }
         }
 
-        override fun <T> runSafe(action: () -> T): T? {
+        override fun <R> runSafe(action: () -> R): R? {
             return try {
                 action()
             } catch (t: Throwable) {
@@ -127,4 +164,10 @@ private class CreateCompilerArgumentsContextImpl(
             }
         }
     }
+
+    private class ContributeCompilerArgumentsContextImpl<T : CommonToolArguments>(
+        arguments: T,
+        includedArgumentTypes: Set<KotlinCompilerArgumentsProducer.ArgumentType>,
+        isLenient: Boolean
+    ) : ContributeCompilationArgumentsContextImpl<T>(arguments, includedArgumentTypes, isLenient), ContributeCompilerArgumentsContext<T>
 }

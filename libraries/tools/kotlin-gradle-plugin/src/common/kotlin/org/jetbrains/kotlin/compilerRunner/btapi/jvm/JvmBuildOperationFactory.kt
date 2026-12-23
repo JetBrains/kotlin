@@ -5,37 +5,30 @@
 
 package org.jetbrains.kotlin.compilerRunner.btapi.jvm
 
-import org.jetbrains.kotlin.buildtools.api.DelicateBuildToolsApi
+import org.jetbrains.kotlin.buildtools.api.KotlinReleaseVersion
 import org.jetbrains.kotlin.buildtools.api.KotlinToolchains
 import org.jetbrains.kotlin.buildtools.api.jvm.JvmPlatformToolchain.Companion.jvm
 import org.jetbrains.kotlin.buildtools.api.jvm.operations.JvmCompilationOperation
 import org.jetbrains.kotlin.buildtools.api.jvm.operations.JvmCompilationOperation.Companion.KOTLINSCRIPT_EXTENSIONS
-import org.jetbrains.kotlin.cli.common.arguments.K2JVMCompilerArguments
-import org.jetbrains.kotlin.cli.common.arguments.parseCommandLineArguments
 import org.jetbrains.kotlin.compilerRunner.btapi.BuildOperationFactory
-import org.jetbrains.kotlin.compilerRunner.btapi.extractSourceFiles
-import org.jetbrains.kotlin.compilerRunner.toArgumentStrings
-import org.jetbrains.kotlin.gradle.utils.destinationAsFile
+import org.jetbrains.kotlin.compilerRunner.btapi.arguments.applyTo
+import org.jetbrains.kotlin.gradle.plugin.diagnostics.ExecutionTimeDiagnostic
+import java.io.File
 
-internal class JvmBuildOperationFactory(val compilerArgs: List<String>, val kotlinScriptExtensions: List<String>) :
-    BuildOperationFactory<JvmCompilationOperation.Builder> {
+internal class JvmBuildOperationFactory(
+    private val arguments: KgpJvmCompilationArguments,
+    private val kotlinScriptExtensions: List<String>,
+    private val compilerVersion: KotlinReleaseVersion,
+    private val reportDiagnostic: (ExecutionTimeDiagnostic) -> Unit,
+) : BuildOperationFactory<JvmCompilationOperation.Builder> {
     override fun createOperation(kotlinToolchains: KotlinToolchains): JvmCompilationOperation.Builder {
-        /*
-         * GradleCompilerRunner.runCompilerAsync transforms arguments adding the freeArgs separator (`--`)
-         * This way, even incorrect arguments are surviving the `parseCommandLineArguments` call (by staying in `args.freeArgs`)
-         * and can be passed to BTA.
-         * If you rework this, please make sure that the freeArgs separator is not reaching BTA.
-         */
-        val args: K2JVMCompilerArguments = parseCommandLineArguments(compilerArgs)
         val compilationOperationBuilder = kotlinToolchains.jvm.jvmCompilationOperationBuilder(
-            extractSourceFiles(args.freeArgs),
-            args.destinationAsFile.toPath()
-        ).also { compilationOperationBuilder ->
-            args.destination = null // TODO: KT-85394 refactor setting up arguments to avoid this hack
-            compilationOperationBuilder[KOTLINSCRIPT_EXTENSIONS] = kotlinScriptExtensions.toTypedArray()
-        }
-        @OptIn(DelicateBuildToolsApi::class)
-        compilationOperationBuilder.compilerArguments.applyCommandLineArguments(args.toArgumentStrings(allowArgFileInValues = false))
+            arguments.sources.map(File::toPath),
+            arguments.destination.toPath(),
+        )
+        compilationOperationBuilder[KOTLINSCRIPT_EXTENSIONS] = kotlinScriptExtensions.toTypedArray()
+
+        arguments.compilerArguments.applyTo(compilationOperationBuilder.compilerArguments, compilerVersion, reportDiagnostic)
         return compilationOperationBuilder
     }
 }

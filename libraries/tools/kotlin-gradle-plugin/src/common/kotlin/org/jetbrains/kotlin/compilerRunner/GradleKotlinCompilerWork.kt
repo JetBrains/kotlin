@@ -19,6 +19,7 @@ import org.jetbrains.kotlin.gradle.plugin.internal.state.getTaskLogger
 import org.jetbrains.kotlin.gradle.report.*
 import org.jetbrains.kotlin.gradle.tasks.*
 import org.jetbrains.kotlin.compilerRunner.btapi.BtaToolchain
+import org.jetbrains.kotlin.compilerRunner.btapi.KgpCompilationArguments
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.UsesKotlinToolingDiagnosticsParameters
 import org.jetbrains.kotlin.incremental.IncrementalModuleInfo
@@ -74,11 +75,21 @@ internal class GradleKotlinCompilerWorkArguments(
     val kotlinLanguageVersion: KotlinVersion,
     val compilerArgumentsLogLevel: KotlinCompilerArgumentsLogLevel,
     val btaToolchain: BtaToolchain? = null,
+    val btaCompilationArguments: KgpCompilationArguments? = null,
 ) : Serializable {
     companion object {
-        const val serialVersionUID: Long = 3L
+        const val serialVersionUID: Long = 4L
     }
 }
+
+/**
+ * Reporting is on the best effort and the method is called from `finally` blocks, so a failure to convert the BTA arguments
+ * must never replace the compilation result or exception.
+ */
+internal fun GradleKotlinCompilerWorkArguments.compilerArgumentsForReports(): Array<String> =
+    btaCompilationArguments
+        ?.let { runCatching { it.toCompilerArguments().toArgumentStrings().toTypedArray() }.getOrNull() }
+        ?: compilerArgs
 
 internal class GradleKotlinCompilerWork @Inject constructor(
     private val config: GradleKotlinCompilerWorkArguments,
@@ -98,6 +109,9 @@ internal class GradleKotlinCompilerWork @Inject constructor(
         get() = config.incrementalCompilationEnvironment != null
 
     override fun run() {
+        check(config.btaCompilationArguments == null) {
+            "Task '${config.taskPath}' has the Build Tools API compilation arguments, which only the Build Tools API compilation supports"
+        }
         metrics.addTimeMetric(START_WORKER_EXECUTION)
         metrics.startMeasure(RUN_COMPILATION_IN_WORKER)
         try {
