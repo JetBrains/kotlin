@@ -1,0 +1,77 @@
+fragment unrelated
+fragment main
+constructor() [sample/JavaClass/JavaClass/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "The `main` module does not depend on the `unrelated` one, so the links must stay unresolved:\n"
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "<UNRESOLVED>"
+    },
+    "label": [
+      {
+        "kind": "html",
+        "content": "unrelated.Unrelated"
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": " and "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "<UNRESOLVED>"
+    },
+    "label": [
+      {
+        "kind": "html",
+        "content": "unrelated.Unrelated#foo()"
+      }
+    ]
+  }
+]
+
+class JavaClass [sample/JavaClass///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "The `main` module does not depend on the `unrelated` one, so the links must stay unresolved:\n"
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "<UNRESOLVED>"
+    },
+    "label": [
+      {
+        "kind": "html",
+        "content": "unrelated.Unrelated"
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": " and "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "<UNRESOLVED>"
+    },
+    "label": [
+      {
+        "kind": "html",
+        "content": "unrelated.Unrelated#foo()"
+      }
+    ]
+  }
+]

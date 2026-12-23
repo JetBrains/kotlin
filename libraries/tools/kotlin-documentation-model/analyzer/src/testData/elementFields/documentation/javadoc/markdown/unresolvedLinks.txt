@@ -22,7 +22,7 @@ constructor() [example/Test/Test/#/PointingToDeclaration/].documentation:
     "kind": "link",
     "target": {
       "kind": "element",
-      "elementId": "java.util/HashMap///PointingToDeclaration/"
+      "elementId": "java.util/HashMap"
     },
     "label": [
       {
@@ -60,7 +60,7 @@ class Test [example/Test///PointingToDeclaration/].documentation:
     "kind": "link",
     "target": {
       "kind": "element",
-      "elementId": "java.util/HashMap///PointingToDeclaration/"
+      "elementId": "java.util/HashMap"
     },
     "label": [
       {

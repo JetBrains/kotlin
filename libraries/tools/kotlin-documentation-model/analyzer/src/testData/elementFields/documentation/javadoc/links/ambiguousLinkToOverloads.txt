@@ -9,7 +9,7 @@ fun doc(): Unit [sample/Overloads/doc/#/PointingToDeclaration/].documentation:
     "kind": "link",
     "target": {
       "kind": "element",
-      "elementId": "sample/Overloads/foo/#int/PointingToDeclaration/"
+      "elementId": "sample/Overloads#foo#hDKzvCWNlUY"
     },
     "label": [
       {
