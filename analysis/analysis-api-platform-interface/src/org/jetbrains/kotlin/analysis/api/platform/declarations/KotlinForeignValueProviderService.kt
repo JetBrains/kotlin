@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.analysis.api.platform.declarations
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.components.serviceOrNull
 import org.jetbrains.kotlin.analysis.api.KaPlatformInterface
+import org.jetbrains.kotlin.analysis.api.compile.KaJvmForeignValueDescriptor
 import org.jetbrains.kotlin.analysis.api.platform.KotlinOptionalPlatformComponent
 import org.jetbrains.kotlin.psi.KtCodeFragment
 
@@ -24,15 +25,30 @@ import org.jetbrains.kotlin.psi.KtCodeFragment
 @KaPlatformInterface
 public interface KotlinForeignValueProviderService : KotlinOptionalPlatformComponent {
     /**
+     * Returns the ordered map of foreign values in the format: `mapOf(name to descriptor)`,
+     * where `name` is an allowed Kotlin identifier name, and `descriptor` is a [KaJvmForeignValueDescriptor] providing the value type.
+     */
+    public fun getForeignValueDescriptors(codeFragment: KtCodeFragment): Map<String, KaJvmForeignValueDescriptor> {
+        @Suppress("DEPRECATION")
+        return getForeignValues(codeFragment).mapValues { SignatureForeignValueDescriptor(typeSignature = it.value) }
+    }
+
+    /**
      * Returns the ordered map of foreign values in the format: `mapOf(name to signature)`,
      * where `name` is an allowed Kotlin identifier name, and `signature` is a JVM field signature
      * (see https://docs.oracle.com/javase/specs/jvms/se24/html/jvms-4.html#jvms-4.7.9.1),
      * or a field descriptor (https://docs.oracle.com/javase/specs/jvms/se24/html/jvms-4.html#jvms-4.3.2).
      */
-    public fun getForeignValues(codeFragment: KtCodeFragment): Map<String, String>
+    @Deprecated(
+        message = "Override 'getForeignValueDescriptors()' instead.",
+        replaceWith = ReplaceWith("getForeignValueDescriptors(codeFragment)"),
+    )
+    public fun getForeignValues(codeFragment: KtCodeFragment): Map<String, String> = emptyMap()
 
     @KaPlatformInterface
     public companion object {
         public fun getInstance(): KotlinForeignValueProviderService? = ApplicationManager.getApplication().serviceOrNull()
     }
 }
+
+private data class SignatureForeignValueDescriptor(override val typeSignature: String) : KaJvmForeignValueDescriptor
