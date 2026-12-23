@@ -1,4 +1,4 @@
-value class LegacyInline {
+inline value class LegacyInline {
   val x: Int
     field = x
     get
@@ -30,7 +30,7 @@ value class LegacyInline {
 
 }
 
-value class OptionalJvmInlineValue {
+inline value class OptionalJvmInlineValue {
   val x: Int
     field = x
     get

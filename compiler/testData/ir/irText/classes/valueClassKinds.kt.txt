@@ -71,7 +71,7 @@ value class FullValueWithTwoFields {
 
 }
 
-value class InlineValue {
+inline value class InlineValue {
   val x: Int
     field = x
     get
@@ -103,7 +103,7 @@ value class InlineValue {
 
 }
 
-value class LegacyInline {
+inline value class LegacyInline {
   val x: Int
     field = x
     get
@@ -135,7 +135,7 @@ value class LegacyInline {
 
 }
 
-value class OptionalJvmInlineValue {
+inline value class OptionalJvmInlineValue {
   val x: Int
     field = x
     get
@@ -180,7 +180,7 @@ class Regular {
 
 }
 
-value class ValueInline {
+inline value class ValueInline {
   val x: Int
     field = x
     get

@@ -97,7 +97,7 @@ FILE fqName:<root> fileName:/kt31649.kt
             GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:nn type:kotlin.Nothing? visibility:private [final]' type=kotlin.Nothing? origin=null
               receiver: GET_VAR '<this>: <root>.TestData declared in <root>.TestData.toString' type=<root>.TestData origin=null
             CONST String type=kotlin.String value=")"
-  CLASS CLASS name:TestInline modality:FINAL visibility:public [value] superTypes:[kotlin.Any]
+  CLASS CLASS name:TestInline modality:FINAL visibility:public [inline,value] superTypes:[kotlin.Any]
     thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.TestInline
     PROPERTY name:nn visibility:public modality:FINAL [val]
       FIELD PROPERTY_BACKING_FIELD name:nn type:kotlin.Nothing? visibility:private [final]
@@ -114,7 +114,7 @@ FILE fqName:<root> fileName:/kt31649.kt
       VALUE_PARAMETER kind:Regular name:nn index:0 type:kotlin.Nothing?
       BLOCK_BODY
         DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:TestInline modality:FINAL visibility:public [value] superTypes:[kotlin.Any]' type=kotlin.Unit
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:TestInline modality:FINAL visibility:public [inline,value] superTypes:[kotlin.Any]' type=kotlin.Unit
     FUN GENERATED_INLINE_CLASS_MEMBER name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [operator]
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.TestInline
       VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
