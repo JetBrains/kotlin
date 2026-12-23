@@ -12,7 +12,7 @@ fun kotlinBenchmarks(prefix: String = "", withLatestLtsJdk: Boolean = false) =
         val buildSrc = changeableFile("buildSrc/BuildPropertiesExtKt")
 
         defaultTasks(Tasks.DIST, Tasks.COMPILER_TEST_CLASSES, Tasks.KOTLIN_GRADLE_PLUGIN_COMPILE_JAVA)
-        defaultJdk = System.getenv("JDK_8")
+        defaultJdk = System.getenv("JDK_17")
 
         val noArgs = arrayOf<String>()
 
@@ -45,12 +45,12 @@ fun kotlinBenchmarks(prefix: String = "", withLatestLtsJdk: Boolean = false) =
 
         fun registerScenarios(withLatestLtsJdk: Boolean = false) {
             val jdkPrefix = if (withLatestLtsJdk) {
-                "JDK 17 "
+                "JDK 25 "
             } else {
-                ""
+                "JDK 17 "
             }
             val jdkPath = if (withLatestLtsJdk) {
-                System.getenv("JDK_17_0")
+                System.getenv("JDK_25_0")
             } else {
                 defaultJdk
             }
@@ -247,7 +247,7 @@ fun kotlinBenchmarks(prefix: String = "", withLatestLtsJdk: Boolean = false) =
 fun gavra0Benchmarks() =
     suite {
         defaultArguments("-Dorg.gradle.workers.max=8", "--parallel", "--watch-fs")
-        defaultJdk = System.getenv("JDK_8")
+        defaultJdk = System.getenv("JDK_17")
 
         val stdlibFileTreeWalk = changeableFile("gavra0/stdlib/FileTreeWalkKt")
         val coreDescriptorsClassDescriptorsBase = changeableFile("gavra0/coreDescriptors/ClassDescriptorBaseJava")
