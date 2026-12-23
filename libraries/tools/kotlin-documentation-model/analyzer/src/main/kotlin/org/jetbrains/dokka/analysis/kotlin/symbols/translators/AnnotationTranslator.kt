@@ -33,15 +33,6 @@ import org.jetbrains.kotlin.psi.KtFile
  */
 internal class AnnotationTranslator(private val logger: DokkaLogger) {
     context(_: KaSession)
-    private fun getFileLevelAnnotationsFrom(symbol: KaSymbol) =
-        if (symbol.origin != KaSymbolOrigin.SOURCE)
-            null
-        else
-            (symbol.psi?.containingFile as? KtFile)?.symbol?.annotations
-                ?.filter { mustBeDocumented(it) }
-                ?.map { toDokkaAnnotation(it) }
-
-    context(_: KaSession)
     private fun getDirectAnnotationsFrom(annotated: KaAnnotated) =
         annotated.annotations
             .filter { mustBeDocumented(it) }
@@ -57,17 +48,10 @@ internal class AnnotationTranslator(private val logger: DokkaLogger) {
         val directAnnotations = getDirectAnnotationsFrom(annotated)
         val backingFieldAnnotations =
             (annotated as? KaPropertySymbol)?.backingFieldSymbol?.let { getDirectAnnotationsFrom(it) }.orEmpty()
-        val fileLevelAnnotations = (annotated as? KaSymbol)?.let { getFileLevelAnnotationsFrom(it) }.orEmpty()
-        return directAnnotations + backingFieldAnnotations + fileLevelAnnotations
+        return directAnnotations + backingFieldAnnotations
     }
 
     private fun KaAnnotation.isNoExistedInKotlinSource() = psi == null
-    private fun AnnotationUseSiteTarget.toDokkaAnnotationScope(): Annotations.AnnotationScope = when (this) {
-        AnnotationUseSiteTarget.PROPERTY_GETTER -> Annotations.AnnotationScope.DIRECT // due to compatibility with Dokka K1
-        AnnotationUseSiteTarget.PROPERTY_SETTER -> Annotations.AnnotationScope.DIRECT // due to compatibility with Dokka K1
-        AnnotationUseSiteTarget.FILE -> Annotations.AnnotationScope.FILE
-        else -> Annotations.AnnotationScope.DIRECT
-    }
 
     context(_: KaSession)
     private fun mustBeDocumented(annotation: KaAnnotation): Boolean {
@@ -114,8 +98,6 @@ internal class AnnotationTranslator(private val logger: DokkaLogger) {
                     annotation
                 )
             },
-            scope = (annotation.psi as? KtAnnotationEntry)?.useSiteTarget?.getAnnotationUseSiteTarget()
-                ?.toDokkaAnnotationScope() ?: Annotations.AnnotationScope.DIRECT
         )
 
     @OptIn(ExperimentalUnsignedTypes::class)

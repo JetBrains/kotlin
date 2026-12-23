@@ -30,7 +30,7 @@ class JavaAnnotationsForParametersTest : AbstractModelTest("/src/main/kotlin/jav
             with((this / "java" / "Test").cast<DClass>()) {
                 with((this / "fn").cast<DFunction>()) {
                     val dri =
-                        parameters.first().extra[Annotations]?.directAnnotations?.flatMap { it.value }?.map { it.dri }
+                        parameters.first().extra[Annotations]?.annotations?.flatMap { it.value }?.map { it.dri }
                     assertEquals(listOf(DRI("java.lang", "Deprecated")), dri)
                 }
             }
@@ -57,7 +57,7 @@ class JavaAnnotationsForParametersTest : AbstractModelTest("/src/main/kotlin/jav
             with((this / "java" / "Test").cast<DClass>()) {
                 with((this / "foo").cast<DFunction>()) {
                     val annotations =
-                        parameters.first().extra[Annotations]?.directAnnotations?.flatMap { it.value }
+                        parameters.first().extra[Annotations]?.annotations?.flatMap { it.value }
                     val driOfHello = DRI("java", "Hello")
                     val annotationsValues = annotations?.flatMap { it.params.values }?.map { it.toString() }?.toList()
 
@@ -89,7 +89,7 @@ class JavaAnnotationsForParametersTest : AbstractModelTest("/src/main/kotlin/jav
         ) {
             with((this / "java" / "Test").cast<DClass>()) {
                 with((this / "foo").cast<DFunction>()) {
-                    val annotations = generics.first().extra[Annotations]?.directAnnotations?.flatMap { it.value }
+                    val annotations = generics.first().extra[Annotations]?.annotations?.flatMap { it.value }
                     val driOfHello = DRI("java", "Hello")
                     val annotationsValues = annotations?.flatMap { it.params.values }?.map { it.toString() }?.toList()
 
@@ -123,7 +123,7 @@ class JavaAnnotationsForParametersTest : AbstractModelTest("/src/main/kotlin/jav
             with((this / "java" / "Test").cast<DClass>()) {
                 with((this / "foo").cast<DFunction>()) {
                     val annotations = (generics.first().bounds.first().lowerBoundIfFlexible as GenericTypeConstructor)
-                        .extra[Annotations]?.directAnnotations?.flatMap { it.value }
+                        .extra[Annotations]?.annotations?.flatMap { it.value }
                     val driOfHello = DRI("java", "Hello")
                     val annotationsValues = annotations?.flatMap { it.params.values }?.map { it.toString() }?.toList()
 

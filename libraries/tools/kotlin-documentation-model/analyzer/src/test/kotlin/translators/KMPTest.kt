@@ -95,7 +95,7 @@ class KMPTest : AbstractModelTest("/src/main/kotlin/kmp/Test.kt", "kmp") {
             configuration = configuration
         ) {
             with((this / "example" / "f").cast<DFunction>()) {
-                val annotation = extra[Annotations]?.directAnnotations?.values?.first()?.first().notNull("annotation")
+                val annotation = extra[Annotations]?.annotations?.values?.first()?.first().notNull("annotation")
                 assertEquals("ExperimentalWasmInterop", annotation.dri.classNames)
                 assertEquals("kotlin.wasm", annotation.dri.packageName)
                 assertEquals(0, logger.warnMessages.size)
@@ -125,7 +125,7 @@ class KMPTest : AbstractModelTest("/src/main/kotlin/kmp/Test.kt", "kmp") {
             configuration = configuration
         ) {
             with((this / "example" / "f").cast<DFunction>()) {
-                assertNull(extra[Annotations]?.directAnnotations?.values?.first()?.first(), "annotation should be null")
+                assertNull(extra[Annotations]?.annotations?.values?.first()?.first(), "annotation should be null")
             }
         }
     }
