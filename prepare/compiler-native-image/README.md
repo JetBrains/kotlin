@@ -119,6 +119,7 @@ Kotlin Compiler Native Image by default only supports a limited list of built-in
 * noarg
 * power-assert
 * sam-with-receiver
+* scripting
 * kotlinx-serialization
 
 Attempting to use other plugins will result in a runtime error on the compiler startup.

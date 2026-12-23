@@ -234,6 +234,7 @@ internal data class NativeImageDistribution(val home: Path) {
             "noarg" to "org.jetbrains.kotlin.noarg.NoArgComponentRegistrar",
             "power-assert" to "org.jetbrains.kotlin.powerassert.PowerAssertCompilerPluginRegistrar",
             "sam-with-receiver" to "org.jetbrains.kotlin.samWithReceiver.SamWithReceiverComponentRegistrar",
+            "scripting" to "org.jetbrains.kotlin.scripting.compiler.plugin.ScriptingK2CompilerPluginRegistrar",
             "kotlinx-serialization" to "org.jetbrains.kotlinx.serialization.compiler.extensions.SerializationComponentRegistrar",
         )
 
