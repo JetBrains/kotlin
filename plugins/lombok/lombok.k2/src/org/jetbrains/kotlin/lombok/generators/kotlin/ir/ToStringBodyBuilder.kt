@@ -27,6 +27,7 @@ import org.jetbrains.kotlin.ir.types.IrType
 import org.jetbrains.kotlin.ir.types.classOrNull
 import org.jetbrains.kotlin.ir.util.findDeclaration
 import org.jetbrains.kotlin.ir.util.functions
+import org.jetbrains.kotlin.ir.util.isEnumClass
 import org.jetbrains.kotlin.ir.util.isInterface
 import org.jetbrains.kotlin.lombok.generators.ToStringGeneratorKey
 import org.jetbrains.kotlin.name.Name
@@ -35,6 +36,7 @@ import org.jetbrains.kotlin.utils.addToStdlib.runIf
 
 object ToStringBodyBuilder : IrBodyBuilder<ToStringGeneratorKey>() {
     private val DEEP_TO_STRING_NAME = Name.identifier("deepToString")
+    private val ENUM_NAME = Name.identifier("name")
 
     override fun IrBlockBodyBuilder.build(key: ToStringGeneratorKey, declaration: IrSimpleFunction) {
         val thisParam = declaration.dispatchReceiverParameter!!
@@ -48,12 +50,30 @@ object ToStringBodyBuilder : IrBodyBuilder<ToStringGeneratorKey>() {
     ): IrExpression {
         val superToStringCall = runIf(key.callSuper) { buildSuperToStringCall(irClass, thisParam) }
 
+        fun ToStringGeneratorKey.classOrEnumEntryName(suffix: String): IrExpression {
+            return if (!irClass.isEnumClass) {
+                irString("$className$suffix")
+            } else {
+                irConcat().apply {
+                    addArgument(irString("$className."))
+                    @OptIn(UnsafeDuringIrConstructionAPI::class)
+                    addArgument(
+                        irCall(irClass.findDeclaration<IrProperty> { it.name == ENUM_NAME }!!.getter!!).apply {
+                            arguments[0] =
+                                IrGetValueImpl(UNDEFINED_OFFSET, UNDEFINED_OFFSET, thisParam.type, thisParam.symbol)
+                        }
+                    )
+                    addArgument(irString(suffix))
+                }
+            }
+        }
+
         if (superToStringCall == null && key.propertyInfos.isEmpty()) {
-            return irString("${key.className}()")
+            return key.classOrEnumEntryName("()")
         }
 
         return irConcat().apply {
-            addArgument(irString("${key.className}("))
+            addArgument(key.classOrEnumEntryName("("))
 
             if (superToStringCall != null) {
                 addArgument(irString("super="))
