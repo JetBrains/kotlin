@@ -112,9 +112,9 @@ object ImplementationConfigurator : AbstractIrTreeImplementationConfigurator() {
 
         impl(`class`) {
             additionalImports(ArbitraryImportable("org.jetbrains.kotlin.ir.declarations", "IrParameterKind"))
-            defaultNull("valueClassRepresentation")
+            default("valueClassKind", "IrValueClassKind.NonValue")
             defaultEmptyList("superTypes", "sealedSubclasses")
-            defaultFalse("isExternal", "isCompanion", "isInner", "isData", "isValue", "isExpect", "isFun", "isError", "hasEnumEntries")
+            defaultFalse("isExternal", "isCompanion", "isInner", "isData", "isExpect", "isFun", "isError", "hasEnumEntries")
             default("thisReceiver") {
                 value = "null"
                 customSetter = """

@@ -45,11 +45,13 @@ internal fun IrFactory.buildClass(builder: IrClassBuilder): IrClass = with(build
         isCompanion = isCompanion,
         isInner = isInner,
         isData = isData,
-        isValue = isValue,
+        valueClassKind = valueClassKind,
         isExpect = isExpect,
         isFun = isFun,
         hasEnumEntries = hasEnumEntries,
-    )
+    ).also {
+        it.valueClassKind = computeValueClassKind(it)
+    }
 }
 
 inline fun IrFactory.buildClass(builder: IrClassBuilder.() -> Unit) =

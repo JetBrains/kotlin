@@ -82,7 +82,7 @@ abstract class IrTypeVisitorVoid : IrTypeVisitor<Unit, Nothing?>() {
     }
 
     open fun visitClass(declaration: IrClass) {
-        declaration.valueClassRepresentation?.mapUnderlyingType {
+        declaration.valueClassKind.mapUnderlyingType {
             visitTypeRecursively(declaration, it)
             it
         }
