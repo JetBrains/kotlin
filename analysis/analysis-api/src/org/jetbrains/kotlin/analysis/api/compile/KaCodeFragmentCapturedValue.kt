@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.analysis.api.compile
 
 import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
+import org.jetbrains.kotlin.analysis.api.KaImplementationDetail
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
 
@@ -25,7 +26,7 @@ public sealed class KaCodeFragmentCapturedValue(
 
     /** Represents a local variable or a parameter. */
     @KaExperimentalApi
-    public class Local(
+    public class Local @KaImplementationDetail public constructor(
         name: Name,
         isMutated: Boolean,
         isCrossingInlineBounds: Boolean,
@@ -34,7 +35,7 @@ public sealed class KaCodeFragmentCapturedValue(
 
     /** Represents a delegated local variable (`val local by...`). */
     @KaExperimentalApi
-    public class LocalDelegate(
+    public class LocalDelegate @KaImplementationDetail public constructor(
         name: Name,
         isMutated: Boolean,
         isCrossingInlineBounds: Boolean,
@@ -46,7 +47,7 @@ public sealed class KaCodeFragmentCapturedValue(
 
     /** Represents a backing field (a `field` variable inside a property accessor). */
     @KaExperimentalApi
-    public class BackingField(
+    public class BackingField @KaImplementationDetail public constructor(
         name: Name,
         isMutated: Boolean,
         isCrossingInlineBounds: Boolean,
@@ -58,7 +59,7 @@ public sealed class KaCodeFragmentCapturedValue(
 
     /** Represents a captured outer class. */
     @KaExperimentalApi
-    public class ContainingClass(
+    public class ContainingClass @KaImplementationDetail public constructor(
         private val classId: ClassId,
         isCrossingInlineBounds: Boolean,
         depthRelativeToCurrentFrame: Int
@@ -72,7 +73,7 @@ public sealed class KaCodeFragmentCapturedValue(
 
     /** Represents a captured super class (`super.foo()`). */
     @KaExperimentalApi
-    public class SuperClass(
+    public class SuperClass @KaImplementationDetail public constructor(
         private val classId: ClassId,
         isCrossingInlineBounds: Boolean,
         depthRelativeToCurrentFrame: Int
@@ -83,7 +84,7 @@ public sealed class KaCodeFragmentCapturedValue(
 
     /** Represents an extension receiver. */
     @KaExperimentalApi
-    public class ExtensionReceiver(
+    public class ExtensionReceiver @KaImplementationDetail public constructor(
         labelName: String,
         isCrossingInlineBounds: Boolean,
         depthRelativeToCurrentFrame: Int
@@ -94,7 +95,7 @@ public sealed class KaCodeFragmentCapturedValue(
 
     /** Represents a context receiver. */
     @KaExperimentalApi
-    public class ContextReceiver(
+    public class ContextReceiver @KaImplementationDetail public constructor(
         public val index: Int,
         labelName: Name,
         isCrossingInlineBounds: Boolean,
@@ -106,7 +107,7 @@ public sealed class KaCodeFragmentCapturedValue(
 
     /** Represents an externally provided value. */
     @KaExperimentalApi
-    public class ForeignValue(
+    public class ForeignValue @KaImplementationDetail public constructor(
         name: Name,
         isCrossingInlineBounds: Boolean,
         depthRelativeToCurrentFrame: Int
@@ -114,7 +115,7 @@ public sealed class KaCodeFragmentCapturedValue(
 
     /** Represents a `coroutineContext` call. */
     @KaExperimentalApi
-    public class CoroutineContext(
+    public class CoroutineContext @KaImplementationDetail public constructor(
         isCrossingInlineBounds: Boolean,
         depthRelativeToCurrentFrame: Int
     ) : KaCodeFragmentCapturedValue("coroutineContext", isMutated = false, isCrossingInlineBounds, depthRelativeToCurrentFrame)
