@@ -87,7 +87,6 @@ private val FirNamedFunctionSymbol.isCollectableAccordingToSource: Boolean
             || source?.kind is KtFakeSourceElementKind.DataClassGeneratedMembers
             || isGeneratedEnumMember
 
-/** Whether this is one of the generated `entries`, `values()` and `valueOf(String)` of an enum class. */
 internal val FirBasedSymbol<*>.isGeneratedEnumMember: Boolean
     get() = source?.kind is KtFakeSourceElementKind.EnumGeneratedDeclaration
 
