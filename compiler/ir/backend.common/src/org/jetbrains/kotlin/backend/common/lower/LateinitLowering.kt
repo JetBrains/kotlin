@@ -97,6 +97,8 @@ open class LateinitLowering(
             staticLateinitVals += property
             return
         }
+        // The sentinel is stored before the super constructor call, because the super constructor can already read or assign the property.
+        // See https://github.com/Kotlin/KEEP/blob/main/proposals/KEEP-0455-lateinit-val.md#early-initialization
         for (constructor in irClass.constructors) {
             val body = constructor.body as? IrBlockBody ?: continue
             if (body.statements.any { it is IrDelegatingConstructorCall && it.symbol.owner.parent == irClass }) continue
