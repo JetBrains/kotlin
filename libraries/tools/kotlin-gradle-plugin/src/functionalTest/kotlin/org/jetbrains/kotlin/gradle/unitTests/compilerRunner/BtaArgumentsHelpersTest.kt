@@ -132,6 +132,22 @@ class BtaArgumentsHelpersTest {
     }
 
     @Test
+    fun `list argument present in command-line arguments under deprecated name is passed as command-line arguments before them`() {
+        val arguments = KgpJvmCompilerArgumentsBuilder().apply {
+            this[CommonCompilerArguments.OPT_IN] = listOf("a.A")
+            applyCommandLineArguments(listOf("-Xopt-in=b.B"))
+        }
+        val recording = RecordingBuilder(JvmCompilerArguments.Builder::class.java)
+
+        arguments.applyTo(recording.builder, compilerVersion, reportDiagnostic)
+
+        assertEquals(
+            listOf(Call(APPLY_COMMAND_LINE_ARGUMENTS, listOf("-opt-in=a.A", "-Xopt-in=b.B"))),
+            recording.calls,
+        )
+    }
+
+    @Test
     fun `array argument present in command-line arguments is passed as command-line arguments before them`() {
         val arguments = KgpJvmCompilerArgumentsBuilder().apply {
             this[CommonCompilerArguments.X_DISABLE_IR_CHECKERS] = arrayOf("a")
