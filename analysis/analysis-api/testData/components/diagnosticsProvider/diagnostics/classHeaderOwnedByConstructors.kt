@@ -13,5 +13,3 @@ enum class WithConstructorInEntry {
         constructor()
     }
 }
-
-// SUPPRESS_INDIVIDUAL_DIAGNOSTICS_CHECK: the constructors own the diagnostics reported on the supertypes
