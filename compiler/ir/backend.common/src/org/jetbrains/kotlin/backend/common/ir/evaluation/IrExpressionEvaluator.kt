@@ -46,14 +46,19 @@ fun evaluate(
     return evaluationResult ?: inlineResult
 }
 
+private fun IrExpression.asConstantOperand(): IrConst? =
+    (this as? IrConst)?.takeUnless { it.value.isNaNValue() }
+
+private fun Any?.isNaNValue(): Boolean {
+    return this is Float && this.isNaN() || this is Double && this.isNaN()
+}
+
 private class IrExpressionEvaluator(
     private val irBuiltIns: IrBuiltIns,
     private val isFloatingPointOptimizationEnabled: Boolean,
 ) : IrVisitor<IrExpression?, Nothing?>() {
-    private fun IrExpression.evaluateAsConst(): IrConst? {
-        val const = this.accept(this@IrExpressionEvaluator, null) as? IrConst
-        return const.takeUnless { it?.value.isNaNValue() }
-    }
+    private fun IrExpression.evaluateAsConst(): IrConst? =
+        this.accept(this@IrExpressionEvaluator, null)?.asConstantOperand()
 
     override fun visitElement(element: IrElement, data: Nothing?): IrExpression? = null
 
@@ -252,10 +257,6 @@ private class IrExpressionEvaluator(
             if (!owner.hasShape(dispatchReceiver = true, regularParameters = 0)) return false
             val property = owner.correspondingPropertySymbol?.owner ?: return false
             return this.dispatchReceiver is IrGetEnumValue && property.name.asString() == "name"
-        }
-
-        private fun Any?.isNaNValue(): Boolean {
-            return this is Float && this.isNaN() || this is Double && this.isNaN()
         }
 
         private fun Any?.toIrConstOrNull(irType: IrType, startOffset: Int = SYNTHETIC_OFFSET, endOffset: Int = SYNTHETIC_OFFSET): IrConst? {
