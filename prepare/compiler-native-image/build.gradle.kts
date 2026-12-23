@@ -36,7 +36,12 @@ val pluginsRuntime = configurations.create("pluginsRuntime") {
 dependencies {
     nativeImageClasspath(project(":kotlin-compiler-embeddable", configuration = "runtimeElements"))
     nativeImageClasspath(project(":compiler:build-tools:kotlin-build-tools-cri-impl"))
-    // Bundled plugins
+    /**
+     * Bundled plugins
+     * When bundling new plugins make sure to:
+     * - include them in the README
+     * - include them in the list of supported plugins in BTAs executionPolicyImpls
+     */
     nativeImageClasspath(project(":kotlin-scripting-compiler-embeddable"))
     nativeImageClasspath(project(":kotlinx-serialization-compiler-plugin.embeddable"))
     nativeImageClasspath(project(":kotlin-allopen-compiler-plugin.embeddable"))
