@@ -35,6 +35,16 @@ sourceSets {
     "testFixtures" { projectDefault() }
 }
 
+dependencyAnalysis {
+    issues {
+        onDuplicateClassWarnings {
+            // `:kotlin-util-klib` embeds the classes of `:core:metadata`, so `BuiltInsBinaryVersion` is on the classpath twice. Both copies
+            // are built from the same sources, so the classpath order doesn't matter.
+            excludeRegex("org/jetbrains/kotlin/metadata/builtins/.*")
+        }
+    }
+}
+
 tasks.withType<KotlinJvmCompile>().configureEach {
     compilerOptions.optIn.addAll(
         "org.jetbrains.kotlin.analysis.api.KaExperimentalApi",
