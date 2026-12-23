@@ -238,7 +238,6 @@ class SwiftExportMetadataConsumptionIT : KGPBaseTest() {
                         }
 
                         sourceSets.commonMain {
-                            compileStubSourceWithSourceSetName()
                             compileSource(
                                 """
                             package $transitiveRootPackage
@@ -288,7 +287,6 @@ class SwiftExportMetadataConsumptionIT : KGPBaseTest() {
                     }
 
                     sourceSets.commonMain {
-                        compileStubSourceWithSourceSetName()
                         val transitiveClassReference = if (transitiveRootPackage != null) {
                             "val libBar: $transitiveRootPackage.LibBar"
                         } else {
@@ -356,7 +354,6 @@ class SwiftExportMetadataConsumptionIT : KGPBaseTest() {
                         }
 
                         sourceSets.commonMain {
-                            compileStubSourceWithSourceSetName()
                             // Compiling against the dependency proves its klib is resolved for the consumer's own compilation too.
                             compileSource("fun useLibFoo(libFoo: $rootPackage.LibFoo) {}")
 
