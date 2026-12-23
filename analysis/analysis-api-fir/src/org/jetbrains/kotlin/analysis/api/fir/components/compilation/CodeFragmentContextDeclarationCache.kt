@@ -6,7 +6,8 @@
 package org.jetbrains.kotlin.analysis.api.fir.components.compilation
 
 import com.intellij.psi.PsiElement
-import org.jetbrains.kotlin.analysis.low.level.api.fir.element.builder.getNonLocalContainingOrThisDeclaration
+import org.jetbrains.kotlin.analysis.low.level.api.fir.api.LLResolutionFacade
+import org.jetbrains.kotlin.analysis.low.level.api.fir.api.getNonLocalContainingOrThisDeclaration
 import org.jetbrains.kotlin.analysis.low.level.api.fir.util.psi
 import org.jetbrains.kotlin.backend.jvm.JvmBackendContext
 import org.jetbrains.kotlin.backend.jvm.JvmEvaluatorData
@@ -32,8 +33,8 @@ import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
  *
  * @see getNonLocalContainingOrThisDeclaration
  */
-internal fun PsiElement.getNonLocalContainingOrThisDeclarationWithIrMetadata(): KtDeclaration? {
-    return getNonLocalContainingOrThisDeclaration { it is KtDeclaration && it !is KtBackingField }
+internal fun PsiElement.getNonLocalContainingOrThisDeclarationWithIrMetadata(resolutionFacade: LLResolutionFacade): KtDeclaration? {
+    return getNonLocalContainingOrThisDeclaration(resolutionFacade) { it is KtDeclaration && it !is KtBackingField }
 }
 
 /**

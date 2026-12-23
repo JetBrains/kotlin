@@ -9,6 +9,8 @@ import com.intellij.psi.PsiElement
 import org.jetbrains.annotations.TestOnly
 import org.jetbrains.kotlin.analysis.low.level.api.fir.symbols.isSymbolRestorationSupported
 import org.jetbrains.kotlin.analysis.low.level.api.fir.symbols.restoreSymbol
+import org.jetbrains.kotlin.analysis.low.level.api.fir.element.builder.LLNonLocalContainerCache
+import org.jetbrains.kotlin.analysis.low.level.api.fir.sessions.llFirResolvableSession
 import org.jetbrains.kotlin.analysis.low.level.api.fir.util.nonLocalContainerForFirLookup
 import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.declarations.FirDeclaration
@@ -55,7 +57,9 @@ internal fun checkDeclarationSymbolIdRestoration(
             val symbolId = symbol.symbolId as? LLRealPsiSymbolId<*> ?: return
 
             // TODO KT-90512: Check the restoration of local declarations as well.
-            if (symbolId.psi.isLocalForRestoration) return
+            // A binary session restores every declaration as a non-local one
+            val cache = declaration.llFirResolvableSession?.moduleComponents?.nonLocalContainerCache
+            if (cache != null && symbolId.psi.isLocalForRestoration(cache)) return
 
             // We restore the symbol directly instead of discarding it first, which would be a destructive operation. Since the original
             // symbol is still alive, a correct restoration finds exactly this symbol.
@@ -87,12 +91,11 @@ internal fun checkDeclarationSymbolIdRestoration(
  * Whether [restoreSymbol] restores the symbol of this PSI element as a local declaration, which requires body resolution of its non-local
  * container.
  */
-private val PsiElement.isLocalForRestoration: Boolean
-    get() = when (this) {
-        is KtDeclaration -> nonLocalContainerForFirLookup != this
+private fun PsiElement.isLocalForRestoration(cache: LLNonLocalContainerCache): Boolean = when (this) {
+    is KtDeclaration -> nonLocalContainerForFirLookup(cache) != this
 
-        // Receiver type references are restored through their owner.
-        is KtTypeReference -> (parent as? KtDeclaration)?.isLocalForRestoration == true
+    // Receiver type references are restored through their owner.
+    is KtTypeReference -> (parent as? KtDeclaration)?.isLocalForRestoration(cache) == true
 
-        else -> false
-    }
+    else -> false
+}

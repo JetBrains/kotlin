@@ -8,9 +8,12 @@ package org.jetbrains.kotlin.analysis.low.level.api.fir.sessions.cache
 import com.intellij.openapi.project.Project
 import com.intellij.psi.util.PsiModificationTracker
 import org.jetbrains.kotlin.analysis.api.KaImplementationDetail
+import org.jetbrains.kotlin.analysis.api.platform.modification.KotlinGlobalSourceOutOfBlockModificationEvent
 import org.jetbrains.kotlin.analysis.api.platform.modification.KotlinModificationEvent
 import org.jetbrains.kotlin.analysis.api.platform.modification.KotlinModificationEventListener
+import org.jetbrains.kotlin.analysis.api.platform.modification.KotlinModuleOutOfBlockModificationEvent
 import org.jetbrains.kotlin.analysis.api.projectStructure.KaModule
+import org.jetbrains.kotlin.analysis.low.level.api.fir.file.structure.LLFirDeclarationModificationService
 
 /**
  * [LLFirSessionInvalidationService] listens to [modification events][KotlinModificationEvent] and invalidates
@@ -38,6 +41,11 @@ class LLFirSessionInvalidationService(private val project: Project) {
      * @see LLFirSessionCacheStorageInvalidator.invalidate
      */
     fun invalidate(event: KotlinModificationEvent) {
+        // Counted first, as the invalidation notifies the session invalidation listeners synchronously, and they must see the new count
+        if (event is KotlinModuleOutOfBlockModificationEvent || event is KotlinGlobalSourceOutOfBlockModificationEvent) {
+            LLFirDeclarationModificationService.getInstance(project).countOutOfBlockModification()
+        }
+
         invalidator.invalidate(event)
     }
 

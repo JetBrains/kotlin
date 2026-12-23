@@ -7,12 +7,10 @@ package org.jetbrains.kotlin.analysis.low.level.api.fir.element.builder
 
 import com.intellij.psi.PsiElement
 import com.intellij.psi.util.parentOfType
-import org.jetbrains.kotlin.analysis.api.KaImplementationDetail
 import org.jetbrains.kotlin.analysis.low.level.api.fir.LLFirModuleResolveComponents
 import org.jetbrains.kotlin.analysis.low.level.api.fir.file.structure.FileStructure
 import org.jetbrains.kotlin.analysis.low.level.api.fir.file.structure.FirElementsRecorder
 import org.jetbrains.kotlin.analysis.low.level.api.fir.file.structure.KtToFirMapping
-import org.jetbrains.kotlin.analysis.low.level.api.fir.lazy.resolve.elementCanBeLazilyResolved
 import org.jetbrains.kotlin.analysis.low.level.api.fir.util.findSourceNonLocalFirDeclaration
 import org.jetbrains.kotlin.analysis.low.level.api.fir.util.isPartialBodyResolvable
 import org.jetbrains.kotlin.analysis.low.level.api.fir.util.requireTypeIntersectionWith
@@ -35,7 +33,7 @@ import org.jetbrains.kotlin.utils.exceptions.withPsiEntry
  *
  * @see getOrBuildFirFor
  * @see org.jetbrains.kotlin.analysis.low.level.api.fir.file.structure.FileStructure
- * @see getNonLocalContainingOrThisElement
+ * @see LLNonLocalContainerCache
  */
 @ThreadSafe
 internal class FirElementBuilder(private val moduleComponents: LLFirModuleResolveComponents) {
@@ -117,7 +115,7 @@ internal class FirElementBuilder(private val moduleComponents: LLFirModuleResolv
             return null
         }
 
-        val nonLocalContainer = element.getNonLocalContainingOrThisElement()
+        val nonLocalContainer = moduleComponents.nonLocalContainerCache.getNonLocalContainingOrThisElement(element) { true }
         tryGetFirWithoutBodyResolve(nonLocalContainer, element)?.let { return it }
 
         val psi = getPsiAsFirElementSource(element) ?: return null
@@ -399,52 +397,16 @@ private fun FirTypeParameterRef.findBoundTypeRef(typeReference: KtTypeReference)
 
 /**
  * Returns **true** if [this] element is a unit of resolution and can be treated as non-local.
- * The property is supposed to be used only in the pair with
- * [getNonLocalContainingOrThisElement] or [getNonLocalContainingOrThisDeclaration].
+ * The property is supposed to be used only as a predicate of [LLNonLocalContainerCache.getNonLocalContainingOrThisElement].
  *
  * Property accessors and explicit backing fields are lazily resolvable, but they are resolved together with the owning property,
  * so the property is the unit of resolution for them.
- *
- * @see getNonLocalContainingOrThisElement
  */
 internal val KtElement.isAutonomousElement: Boolean
     get() = when (this) {
         is KtPropertyAccessor, is KtBackingField, is KtParameter, is KtTypeParameter -> false
         else -> true
     }
-
-/**
- * Returns the first non-local element from [parentsWithSelf] that matches [predicate] if it is a [KtDeclaration],
- * or `null` otherwise.
- *
- * Non-local elements that are not declarations, such as a non-local dangling [KtModifierList] or a [KtFile],
- * are passed to [predicate] as well. For example, the non-local container of an element inside a class-level dangling
- * modifier list is the modifier list, not the class, so with the default [predicate] the result is `null` for this element.
- * A caller that needs the declaration around such elements has to skip them explicitly with `it is KtDeclaration`.
- *
- * @see getNonLocalContainingOrThisElement
- */
-@KaImplementationDetail
-fun PsiElement.getNonLocalContainingOrThisDeclaration(predicate: (KtElement) -> Boolean = { true }): KtDeclaration? {
-    return getNonLocalContainingOrThisElement(predicate) as? KtDeclaration
-}
-
-/**
- * Returns the first non-local element from [parentsWithSelf] that contains the given elements, based on the specified predicate.
- *
- * The resulting element can be considered reachable at [RAW_FIR][FirResolvePhase.RAW_FIR] phase.
- *
- * @see org.jetbrains.kotlin.analysis.low.level.api.fir.file.structure.FileStructure
- */
-internal fun PsiElement.getNonLocalContainingOrThisElement(predicate: (KtElement) -> Boolean = { true }): KtElement? {
-    for (parent in parentsWithSelf) {
-        if (parent is KtElement && elementCanBeLazilyResolved(parent) && predicate(parent)) {
-            return parent
-        }
-    }
-
-    return null
-}
 
 private inline fun <reified T : KtElement> PsiElement.parentsOfType(stopElement: KtElement?): Sequence<T> {
     return parentsWithSelf.takeWhile { it !== stopElement }.filterIsInstance<T>()

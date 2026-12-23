@@ -74,7 +74,7 @@ internal fun retrieveInlineStackData(
             depth
         )
         if (!stackIterator.hasNext()) {
-            firstNonInlineNonLocalFunInStack = previousExprPsi.getNonLocalContainingOrThisDeclarationWithIrMetadata()
+            firstNonInlineNonLocalFunInStack = previousExprPsi.getNonLocalContainingOrThisDeclarationWithIrMetadata(resolutionFacade)
         }
     }
 
