@@ -1,1 +1,1 @@
-repo/gradle-build-conventions/buildsrc-compat/src/main/kotlin/BuildPropertiesExt.kt
+repo/gradle-build-conventions/utilities/src/main/kotlin/BuildPropertiesExt.kt

@@ -32,8 +32,8 @@ fun kotlinBenchmarks(prefix: String = "", additionalDefaultProperties: Array<Str
             "--info",
             "--no-build-cache",
             "--watch-fs",
-            "-x", "compileKotlinWasm",
-            "-x", "serializeJvm",
+            "-x", "compileKotlinWasmJs",
+            "-x", "compileKotlinWasmWasi",
             *additionalDefaultProperties
         )
 
