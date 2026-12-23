@@ -33,6 +33,7 @@ import org.jetbrains.kotlin.fir.scopes.impl.declaredMemberScope
 import org.jetbrains.kotlin.fir.symbols.impl.*
 import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.name.ClassIdBasedLocality
+import org.jetbrains.kotlin.psi.KtDeclaration
 import org.jetbrains.kotlin.psi.psiUtil.hasExpectModifier
 import org.jetbrains.kotlin.psi.psiUtil.isExpectDeclaration
 import org.jetbrains.kotlin.resolve.calls.mpp.AbstractExpectActualMatcher
@@ -151,7 +152,8 @@ private fun computeExpectsForLibraryClass(
                 continue
             }
 
-            val declarationPlatforms = resolutionFacade.getModule(declaration).targetPlatform
+            val declarationModule = declaration.getContainingLibraryModule() ?: continue
+            val declarationPlatforms = declarationModule.targetPlatform
             if (declarationPlatforms.intersect(implementingPlatform.componentPlatforms).isEmpty()) {
                 continue
             }
@@ -251,6 +253,10 @@ private fun computeExpectsForLibraryCallable(
                 continue
             }
 
+            if (candidate.getContainingLibraryModule() == null) {
+                continue
+            }
+
             val expectSymbol = candidate.resolveToFirSymbolOfType<FirCallableSymbol<*>>(resolutionFacade)
             handle(expectSymbol, expectClass = null, actualClass = null)
         }
@@ -258,3 +264,20 @@ private fun computeExpectsForLibraryCallable(
 
     return result
 }
+
+/**
+ * Returns the library module which contains this declaration, or `null` if the declaration doesn't belong to a library module.
+ *
+ * [computeExpectsForActual] searches for `expect` candidates in the project-wide libraries scope, but not every candidate belongs to a
+ * library module. The libraries scope covers all files under library roots. In contrast, the Analysis API excludes some of these files from
+ * the content scope of their library module, such as `.kotlin_metadata` files in a JVM library. The libraries scope isn't aware of this
+ * Analysis API-specific exclusion. Candidates from excluded files cannot be resolved, so they have to be skipped. The search scope cannot
+ * be restricted up front, because which files are excluded depends on the platform of the containing library.
+ *
+ * Finding the module is more expensive than PSI checks, so the declaration should be checked for `expect` first.
+ *
+ * @see org.jetbrains.kotlin.analysis.api.fir.projectStructure.KaFirLibraryTargetPlatformContentScopeRefiner
+ */
+context(analysisSession: KaFirSession)
+private fun KtDeclaration.getContainingLibraryModule(): KaModule? =
+    resolutionFacade.getModule(this).takeIf { it is KaLibraryModule || it is KaLibrarySourceModule }

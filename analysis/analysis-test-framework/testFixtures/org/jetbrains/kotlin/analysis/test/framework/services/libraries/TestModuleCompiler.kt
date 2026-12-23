@@ -42,7 +42,8 @@ abstract class TestModuleCompiler : TestService {
         val filesByBinaryRoot = module.files.groupBy { it.directives[Directives.BINARY_ROOT].singleOrNull() }
         for ([binaryRootName, files] in filesByBinaryRoot) {
             // Resource files are not compiled. They are embedded into the produced library by `compile`.
-            val [resourceFiles, sourceFiles] = files.partition { Directives.LIBRARY_RESOURCE in it.directives }
+            val [resourceFiles, compiledFiles] = files.partition { Directives.LIBRARY_RESOURCE in it.directives }
+            val [commonMetadataFiles, sourceFiles] = compiledFiles.partition { Directives.LIBRARY_LEGACY_COMMON_METADATA in it.directives }
             val sourcesTempDirectory = writeFiles(sourceFiles) ?: error("No sources found")
             val commonSourcesTestDirectory = writeFiles(commonTestFiles)
 
@@ -54,17 +55,22 @@ abstract class TestModuleCompiler : TestService {
                 }
             }
 
-            binary.add(
-                compile(
-                    sourcesTempDirectory,
-                    commonSourcesTestDirectory,
-                    module,
-                    libraryName,
-                    dependencyBinaryRoots,
-                    resourceFiles,
-                    testServices,
-                )
+            val library = compile(
+                sourcesTempDirectory,
+                commonSourcesTestDirectory,
+                module,
+                libraryName,
+                dependencyBinaryRoots,
+                resourceFiles,
+                testServices,
             )
+
+            if (commonMetadataFiles.isNotEmpty()) {
+                val commonMetadataSourcesDirectory = writeFiles(commonMetadataFiles) ?: error("No common metadata sources found")
+                LegacyCommonMetadataEmbedder.embed(library, commonMetadataSourcesDirectory, createTemporaryDirectory(testServices))
+            }
+
+            binary.add(library)
             sources.add(compileSources(sourceFiles, module, testServices))
         }
 
@@ -140,6 +146,12 @@ abstract class TestModuleCompiler : TestService {
 
         val LIBRARY_RESOURCE by directive(
             "Embeds the file verbatim as a resource in the compiled library, regardless of its extension. Such a file is not compiled.",
+            DirectiveApplicability.File,
+        )
+
+        val LIBRARY_LEGACY_COMMON_METADATA by directive(
+            "Compiles the file to legacy common metadata (`.kotlin_metadata` files) and embeds it in the compiled JVM library, next to its " +
+                    "class files. This imitates JARs which bundle a legacy common metadata JAR, such as `kotlin-stdlib-common`.",
             DirectiveApplicability.File,
         )
     }

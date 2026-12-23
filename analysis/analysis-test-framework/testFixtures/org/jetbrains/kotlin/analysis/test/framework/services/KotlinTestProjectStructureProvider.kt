@@ -6,13 +6,16 @@
 package org.jetbrains.kotlin.analysis.test.framework.services
 
 import com.intellij.openapi.project.Project
+import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.PsiElement
+import com.intellij.psi.PsiFile
 import com.intellij.psi.PsiFileSystemItem
 import org.jetbrains.kotlin.analysis.api.platform.projectStructure.asDebugString
 import org.jetbrains.kotlin.analysis.api.projectStructure.KaBuiltinsModule
 import org.jetbrains.kotlin.analysis.api.projectStructure.KaModule
 import org.jetbrains.kotlin.analysis.api.projectStructure.KaNotUnderContentRootModule
 import org.jetbrains.kotlin.analysis.api.standalone.fir.projectStructure.KotlinStaticProjectStructureProvider
+import org.jetbrains.kotlin.analysis.test.framework.projectStructure.KaNotUnderContentRootModuleImpl
 import org.jetbrains.kotlin.analysis.test.framework.projectStructure.KtTestModuleStructure
 import org.jetbrains.kotlin.config.LanguageVersionSettings
 import org.jetbrains.kotlin.psi.psiUtil.contains
@@ -40,9 +43,7 @@ class KotlinTestProjectStructureProvider(
                 return builtinsModule
             }
 
-            ktTestModuleStructure.binaryModules
-                .firstOrNull { binaryModule -> virtualFile in binaryModule.contentScope }
-                ?.let { return it }
+            findBinaryModule(containingFile, virtualFile)?.let { return it }
         }
 
         computeSpecialModule(containingFile)?.let { return it }
@@ -57,6 +58,21 @@ class KotlinTestProjectStructureProvider(
                     virtualFile?.path ?: containingFile.name,
                     allModules.joinToString(separator = System.lineSeparator()) { it.asDebugString() }
                 )
+    }
+
+    /**
+     * Finds the binary module for [file], or creates a not-under-content-root module if the file is part of a library, but excluded from
+     * its content scope. Production platforms treat such files in the same way.
+     *
+     * The content scopes of all binary modules have to be checked first: A file excluded from one module may be part of another module's
+     * content scope. Also, a content scope may contain files outside the base content scope due to enlargement scopes.
+     */
+    private fun findBinaryModule(file: PsiFile, virtualFile: VirtualFile): KaModule? {
+        val binaryModules = ktTestModuleStructure.binaryModules
+        binaryModules.firstOrNull { virtualFile in it.contentScope }?.let { return it }
+
+        val excludingModule = binaryModules.firstOrNull { virtualFile in it.baseContentScope } ?: return null
+        return KaNotUnderContentRootModuleImpl("excluded library file", file, excludingModule.targetPlatform)
     }
 
     override fun getImplementingModules(module: KaModule): List<KaModule> {
