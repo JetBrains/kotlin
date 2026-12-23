@@ -1,0 +1,61 @@
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: false
+// - Show declarations: true
+
+// Library unique name: <main>
+final value class /FullValue { // /FullValue|null[0]
+    final val x // /FullValue.x|{}x[0]
+        final fun <get-x>(): kotlin/Int // /FullValue.x.<get-x>|<get-x>(){}[0]
+    constructor <init>(kotlin/Int) // /FullValue.<init>|<init>(kotlin.Int){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // /FullValue.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // /FullValue.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // /FullValue.toString|toString(){}[0]
+}
+final value class /FullValueWithTwoFields { // /FullValueWithTwoFields|null[0]
+    final val x // /FullValueWithTwoFields.x|{}x[0]
+        final fun <get-x>(): kotlin/Int // /FullValueWithTwoFields.x.<get-x>|<get-x>(){}[0]
+    final val y // /FullValueWithTwoFields.y|{}y[0]
+        final fun <get-y>(): kotlin/String // /FullValueWithTwoFields.y.<get-y>|<get-y>(){}[0]
+    constructor <init>(kotlin/Int, kotlin/String) // /FullValueWithTwoFields.<init>|<init>(kotlin.Int;kotlin.String){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // /FullValueWithTwoFields.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // /FullValueWithTwoFields.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // /FullValueWithTwoFields.toString|toString(){}[0]
+}
+final value class /InlineValue { // /InlineValue|null[0]
+    final val x // /InlineValue.x|{}x[0]
+        final fun <get-x>(): kotlin/Int // /InlineValue.x.<get-x>|<get-x>(){}[0]
+    constructor <init>(kotlin/Int) // /InlineValue.<init>|<init>(kotlin.Int){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // /InlineValue.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // /InlineValue.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // /InlineValue.toString|toString(){}[0]
+}
+final value class /LegacyInline { // /LegacyInline|null[0]
+    final val x // /LegacyInline.x|{}x[0]
+        final fun <get-x>(): kotlin/Int // /LegacyInline.x.<get-x>|<get-x>(){}[0]
+    constructor <init>(kotlin/Int) // /LegacyInline.<init>|<init>(kotlin.Int){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // /LegacyInline.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // /LegacyInline.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // /LegacyInline.toString|toString(){}[0]
+}
+final value class /OptionalJvmInlineValue { // /OptionalJvmInlineValue|null[0]
+    final val x // /OptionalJvmInlineValue.x|{}x[0]
+        final fun <get-x>(): kotlin/Int // /OptionalJvmInlineValue.x.<get-x>|<get-x>(){}[0]
+    constructor <init>(kotlin/Int) // /OptionalJvmInlineValue.<init>|<init>(kotlin.Int){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // /OptionalJvmInlineValue.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // /OptionalJvmInlineValue.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // /OptionalJvmInlineValue.toString|toString(){}[0]
+}
+final class /Regular { // /Regular|null[0]
+    final val x // /Regular.x|{}x[0]
+        final fun <get-x>(): kotlin/Int // /Regular.x.<get-x>|<get-x>(){}[0]
+    constructor <init>(kotlin/Int) // /Regular.<init>|<init>(kotlin.Int){}[0]
+}
+final value class /ValueInline { // /ValueInline|null[0]
+    final val x // /ValueInline.x|{}x[0]
+        final fun <get-x>(): kotlin/Int // /ValueInline.x.<get-x>|<get-x>(){}[0]
+    constructor <init>(kotlin/Int) // /ValueInline.<init>|<init>(kotlin.Int){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // /ValueInline.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // /ValueInline.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // /ValueInline.toString|toString(){}[0]
+}

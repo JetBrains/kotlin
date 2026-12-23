@@ -1,0 +1,63 @@
+value class LegacyInline {
+  val x: Int
+    field = x
+    get
+
+  constructor(x: Int) /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+  override operator fun equals(other: Any?): Boolean {
+    when {
+      other !is LegacyInline -> return false
+    }
+    val tmp_0: LegacyInline = other /*as LegacyInline */
+    when {
+      EQEQ(arg0 = <this>.#x, arg1 = tmp_0.#x).not() -> return false
+    }
+    return true
+  }
+
+  override fun hashCode(): Int {
+    return <this>.#x.hashCode()
+  }
+
+  override fun toString(): String {
+    return "LegacyInline(" + "x=" + <this>.#x + ")"
+  }
+
+}
+
+value class OptionalJvmInlineValue {
+  val x: Int
+    field = x
+    get
+
+  constructor(x: Int) /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+  override operator fun equals(other: Any?): Boolean {
+    when {
+      other !is OptionalJvmInlineValue -> return false
+    }
+    val tmp_1: OptionalJvmInlineValue = other /*as OptionalJvmInlineValue */
+    when {
+      EQEQ(arg0 = <this>.#x, arg1 = tmp_1.#x).not() -> return false
+    }
+    return true
+  }
+
+  override fun hashCode(): Int {
+    return <this>.#x.hashCode()
+  }
+
+  override fun toString(): String {
+    return "OptionalJvmInlineValue(" + "x=" + <this>.#x + ")"
+  }
+
+}
