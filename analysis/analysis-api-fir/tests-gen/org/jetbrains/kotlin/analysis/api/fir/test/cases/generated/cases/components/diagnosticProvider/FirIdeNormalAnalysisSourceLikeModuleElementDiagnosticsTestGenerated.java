@@ -110,6 +110,12 @@ public class FirIdeNormalAnalysisSourceLikeModuleElementDiagnosticsTestGenerated
   }
 
   @Test
+  @TestMetadata("javaMethod.kt")
+  public void testJavaMethod() {
+    run("javaMethod.kt");
+  }
+
+  @Test
   @TestMetadata("javaScriptStableName.kt")
   public void testJavaScriptStableName() {
     run("javaScriptStableName.kt");

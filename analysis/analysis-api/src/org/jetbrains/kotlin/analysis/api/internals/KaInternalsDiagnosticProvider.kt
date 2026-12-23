@@ -5,12 +5,12 @@
 
 package org.jetbrains.kotlin.analysis.api.internals
 
+import com.intellij.psi.PsiElement
 import org.jetbrains.kotlin.analysis.api.KaImplementationDetail
 import org.jetbrains.kotlin.analysis.api.diagnostics.KaDiagnostics
-import org.jetbrains.kotlin.psi.KtElement
 
 @KaImplementationDetail
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaInternalsDiagnosticProvider {
-    public fun diagnostics(element: KtElement): KaDiagnostics
+    public fun diagnostics(element: PsiElement): KaDiagnostics
 }

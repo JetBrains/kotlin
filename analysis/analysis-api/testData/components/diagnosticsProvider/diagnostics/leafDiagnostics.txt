@@ -1,0 +1,22 @@
+Diagnostics from file:
+  for PSI element of type KtNameReferenceExpression at (4,14-19)
+    ARGUMENT_TYPE_MISMATCH      text ranges: [(67,72)]
+      PSI: KtNameReferenceExpression at (4,14-19)
+  for PSI element of type KtCallExpression at (15,38-55)
+    DELEGATE_SPECIAL_FUNCTION_MISSING      text ranges: [(249,251)]
+      PSI: KtCallExpression at (15,38-55)
+  for PSI element of type LeafPsiElement at (4,13-14)
+    NON_VARARG_SPREAD      text ranges: [(66,67)]
+      PSI: LeafPsiElement at (4,13-14)
+  for PSI element of type KtNamedFunction at (7,1-40)
+    REDUNDANT_VISIBILITY_MODIFIER      text ranges: [(77,83)]
+      PSI: KtNamedFunction at (7,1-40)
+  for PSI element of type LeafPsiElement at (10,13-20)
+    REPEATED_MODIFIER      text ranges: [(159,166)]
+      PSI: LeafPsiElement at (10,13-20)
+  for PSI element of type LeafPsiElement at (7,8-14)
+    REPEATED_MODIFIER      text ranges: [(84,90)]
+      PSI: LeafPsiElement at (7,8-14)
+  for PSI element of type LeafPsiElement at (17,1-9)
+    WRONG_MODIFIER_TARGET      text ranges: [(271,279)]
+      PSI: LeafPsiElement at (17,1-9)

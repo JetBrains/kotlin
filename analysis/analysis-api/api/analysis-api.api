@@ -566,7 +566,8 @@ public abstract interface class org/jetbrains/kotlin/analysis/api/dataflow/KaSma
 }
 
 public final class org/jetbrains/kotlin/analysis/api/diagnostics/DiagnosticsProviderKt {
-	public static final fun diagnostics (Lorg/jetbrains/kotlin/analysis/api/KaSession;Lorg/jetbrains/kotlin/psi/KtElement;)Lorg/jetbrains/kotlin/analysis/api/diagnostics/KaDiagnostics;
+	public static final fun diagnostics (Lorg/jetbrains/kotlin/analysis/api/KaSession;Lcom/intellij/psi/PsiElement;)Lorg/jetbrains/kotlin/analysis/api/diagnostics/KaDiagnostics;
+	public static final synthetic fun diagnostics (Lorg/jetbrains/kotlin/analysis/api/KaSession;Lorg/jetbrains/kotlin/psi/KtElement;)Lorg/jetbrains/kotlin/analysis/api/diagnostics/KaDiagnostics;
 }
 
 public abstract interface class org/jetbrains/kotlin/analysis/api/diagnostics/KaDiagnostic : org/jetbrains/kotlin/analysis/api/lifetime/KaLifetimeOwner {
