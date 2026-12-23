@@ -319,7 +319,8 @@ public final class org/jetbrains/kotlin/analysis/api/platform/declarations/Kotli
 
 public abstract interface class org/jetbrains/kotlin/analysis/api/platform/declarations/KotlinForeignValueProviderService : org/jetbrains/kotlin/analysis/api/platform/KotlinOptionalPlatformComponent {
 	public static final field Companion Lorg/jetbrains/kotlin/analysis/api/platform/declarations/KotlinForeignValueProviderService$Companion;
-	public abstract fun getForeignValues (Lorg/jetbrains/kotlin/psi/KtCodeFragment;)Ljava/util/Map;
+	public fun getForeignValueDescriptors (Lorg/jetbrains/kotlin/psi/KtCodeFragment;)Ljava/util/Map;
+	public fun getForeignValues (Lorg/jetbrains/kotlin/psi/KtCodeFragment;)Ljava/util/Map;
 }
 
 public final class org/jetbrains/kotlin/analysis/api/platform/declarations/KotlinForeignValueProviderService$Companion {

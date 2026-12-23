@@ -1,5 +1,6 @@
 Captured values:
 ForeignValue[name: foo_DebugLabel; isMutated: false; displayText: foo_DebugLabel]
+    descriptor: TestForeignValue[name: foo_DebugLabel; typeSignature: Ljava/lang/String;]
     lval foo_DebugLabel: R|kotlin/String!|
     R|kotlin/String!|
 No captured files
