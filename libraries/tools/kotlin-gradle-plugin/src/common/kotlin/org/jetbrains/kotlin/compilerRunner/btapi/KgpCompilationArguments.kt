@@ -5,9 +5,18 @@
 
 package org.jetbrains.kotlin.compilerRunner.btapi
 
+import org.jetbrains.kotlin.cli.common.arguments.CommonToolArguments
+import org.jetbrains.kotlin.gradle.InternalKotlinGradlePluginApi
 import java.io.Serializable
 
 /**
  * Typed input of a compilation via the Build Tools API, passed into Gradle workers.
  */
-internal interface KgpCompilationArguments : Serializable
+@InternalKotlinGradlePluginApi
+interface KgpCompilationArguments : Serializable {
+    /**
+     * Converts these arguments to the compiler CLI arguments, e.g. for the IDE import, build reports and statistics.
+     */
+    @InternalKotlinGradlePluginApi
+    fun toCompilerArguments(): CommonToolArguments
+}

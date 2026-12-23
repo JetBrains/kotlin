@@ -30,7 +30,6 @@ import org.jetbrains.kotlin.compilerRunner.btapi.arguments.KgpJvmCompilerArgumen
 import org.jetbrains.kotlin.compilerRunner.btapi.arguments.btaArgumentId
 import org.jetbrains.kotlin.compilerRunner.btapi.arguments.setTypedValuesTo
 import org.jetbrains.kotlin.compilerRunner.btapi.jvm.KgpJvmCompilationArguments
-import org.jetbrains.kotlin.compilerRunner.btapi.jvm.toK2JVMCompilerArguments
 import org.jetbrains.kotlin.compilerRunner.toArgumentStrings
 import org.jetbrains.kotlin.gradle.utils.destinationAsFile
 import java.io.ByteArrayInputStream
@@ -230,7 +229,7 @@ internal class BtaToCompilerArgumentsConverterTest {
         compilationArguments: KgpJvmCompilationArguments,
         expected: K2JVMCompilerArguments,
     ) {
-        assertEquals(expected.toArgumentStrings(), compilationArguments.toK2JVMCompilerArguments().toArgumentStrings())
+        assertEquals(expected.toArgumentStrings(), compilationArguments.toCompilerArguments().toArgumentStrings())
     }
 
     @Test
