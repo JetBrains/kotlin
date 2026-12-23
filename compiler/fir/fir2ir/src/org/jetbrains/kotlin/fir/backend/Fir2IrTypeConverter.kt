@@ -9,7 +9,6 @@ import org.jetbrains.kotlin.fir.backend.utils.ConversionTypeOrigin
 import org.jetbrains.kotlin.fir.backend.utils.toIrSymbol
 import org.jetbrains.kotlin.fir.declarations.getAnnotationsByClassId
 import org.jetbrains.kotlin.fir.expressions.FirAnnotation
-import org.jetbrains.kotlin.fir.expressions.unexpandedConeClassLikeType
 import org.jetbrains.kotlin.fir.resolve.diagnostics.ConeUnresolvedError
 import org.jetbrains.kotlin.fir.resolve.fullyExpandedType
 import org.jetbrains.kotlin.fir.resolve.toSymbol
@@ -158,10 +157,8 @@ class Fir2IrTypeConverter(
                 }
 
                 for (attributeAnnotation in type.typeAnnotations) {
-                    val isAlreadyPresentInAnnotations = annotations.any {
-                        it.unexpandedConeClassLikeType == attributeAnnotation.unexpandedConeClassLikeType
-                    }
-                    if (isAlreadyPresentInAnnotations) continue
+                    // The same FirAnnotation occurrence can appear on the type reference and in its attributes.
+                    if (annotations.any { it === attributeAnnotation }) continue
                     typeAnnotations += callGenerator.convertToIrAnnotation(attributeAnnotation) as? IrAnnotation ?: continue
                 }
                 val approximatedType = type.approximateForIrOrSelf()
