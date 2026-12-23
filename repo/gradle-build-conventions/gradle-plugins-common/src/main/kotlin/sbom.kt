@@ -42,9 +42,7 @@ fun Project.configureSbom(
             // adjust properties of the document
             document {
                 name.set(documentName ?: project.name)
-                // NOTE: The URI does not have to be accessible. It is only intended to provide a unique ID.
-                // In many cases, the URI will point to a Web accessible document, but this should not be assumed to be the case.
-                namespace.set("https://www.jetbrains.com/spdxdocs/${UUID.randomUUID()}")
+                namespace.set(spdxDocumentNamespace(targetName))
                 creator.set("Organization: JetBrains s.r.o.")
                 packageSupplier.set("Organization: JetBrains s.r.o.")
             }
@@ -127,9 +125,7 @@ fun Project.configureSbomForTarget(
             // adjust properties of the document
             document {
                 name.set(publication.artifactId)
-                // NOTE: The URI does not have to be accessible. It is only intended to provide a unique ID.
-                // In many cases, the URI will point to a Web accessible document, but this should not be assumed to be the case.
-                namespace.set("https://www.jetbrains.com/spdxdocs/${UUID.randomUUID()}")
+                namespace.set(target.project.spdxDocumentNamespace(targetName))
                 creator.set("Organization: JetBrains s.r.o.")
                 packageSupplier.set("Organization: JetBrains s.r.o.")
             }
@@ -148,4 +144,11 @@ fun Project.configureSbomForTarget(
     publication.artifact(spdxSbomTask) {
         extension = "spdx.json"
     }
+}
+
+// NOTE: The URI does not have to be accessible. It is only intended to provide a unique ID.
+// In many cases, the URI will point to a Web accessible document, but this should not be assumed to be the case.
+private fun Project.spdxDocumentNamespace(targetName: String): String {
+    val uuid = UUID.nameUUIDFromBytes("$path:$targetName:$version".toByteArray())
+    return "https://www.jetbrains.com/spdxdocs/$uuid"
 }
