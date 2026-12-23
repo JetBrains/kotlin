@@ -23,7 +23,7 @@ fun f(x: Int, s: String): String {
     return buildString {
         for (i in a) { appendLine("$s i") }
     }
-// CHECK-LABEL: epilogue:
+// CHECK-LABEL: define
 }
 
 fun box(): String {
