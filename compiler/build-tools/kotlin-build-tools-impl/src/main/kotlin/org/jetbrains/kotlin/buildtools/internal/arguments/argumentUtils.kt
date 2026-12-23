@@ -74,8 +74,14 @@ internal fun CommonToolArgumentsImpl.reportArgumentParseWarnings(
 
 internal fun Path.absolutePathStringOrThrow(): String = toFile().absolutePath
 
-internal inline fun <reified T : Enum<T>> Enum<*>.toApiEnum(): T =
+/**
+ * Returns `null` if the loaded kotlin-build-tools-api has no such entry, which happens when it is older than the implementation.
+ */
+internal inline fun <reified T : Enum<T>> Enum<*>.toApiEnumOrNull(): T? =
     enumValues<T>().firstOrNull { it.name == name }
+
+internal inline fun <reified T : Enum<T>> Enum<*>.toApiEnum(): T =
+    toApiEnumOrNull<T>()
         ?: throw CompilerArgumentsParseException(
             "Value '$name' of ${T::class.simpleName} is not available in the loaded kotlin-build-tools-api; " +
                     "it exists in kotlin-build-tools-impl ${KotlinCompilerVersion.VERSION}."

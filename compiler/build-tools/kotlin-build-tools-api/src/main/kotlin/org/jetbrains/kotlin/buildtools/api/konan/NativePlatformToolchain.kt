@@ -36,6 +36,18 @@ public interface NativePlatformToolchain : KotlinToolchains.Toolchain {
         destination: Path,
     ): NativeKlibCompilationOperation.Builder
 
+    /**
+     * The hosts that the Kotlin/Native compiler of this toolchain can run on.
+     *
+     * The list describes the compiler version and does not depend on the machine it is requested on. A machine that is not listed,
+     * such as Linux ARM64, is not supported. The list and the sets in it are read-only.
+     *
+     * @throws UnsupportedOperationException if the compiler version is 2.5.20-Beta1, which has this toolchain but does not report its hosts.
+     */
+    public val supportedHosts: List<NativeHost>
+        // Not abstract: the implementation from 2.5.20-Beta1 does not have this property, and reading it would fail with AbstractMethodError.
+        get() = throw UnsupportedOperationException("supportedHosts is available from Kotlin compiler version 2.5.20-Beta2")
+
     public companion object {
         /**
          * Gets a [NativePlatformToolchain] instance from [KotlinToolchains].
