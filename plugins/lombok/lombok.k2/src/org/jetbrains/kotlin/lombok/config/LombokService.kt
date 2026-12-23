@@ -10,8 +10,10 @@ import org.jetbrains.kotlin.fir.caches.FirCache
 import org.jetbrains.kotlin.fir.caches.createCache
 import org.jetbrains.kotlin.fir.caches.firCachesFactory
 import org.jetbrains.kotlin.fir.caches.getValue
+import org.jetbrains.kotlin.fir.declarations.utils.isEnumClass
 import org.jetbrains.kotlin.fir.extensions.FirExtensionSessionComponent
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.lombok.config.ConeLombokAnnotations.AbstractLog
 import org.jetbrains.kotlin.lombok.config.ConeLombokAnnotations.Accessors
 import org.jetbrains.kotlin.lombok.config.ConeLombokAnnotations.AllArgsConstructor
@@ -147,7 +149,7 @@ class LombokService(session: FirSession, configFile: File?) : FirExtensionSessio
 
     fun getToString(symbol: FirBasedSymbol<*>): ToString? {
         return toStringCache.getValue(symbol)
-            ?: dataCache.getValue(symbol)?.toToString()
+            ?: dataCache.getValue(symbol)?.toToString()?.takeUnless { symbol is FirRegularClassSymbol && symbol.isEnumClass }
     }
 
     fun getEqualsAndHashCode(symbol: FirBasedSymbol<*>): EqualsAndHashCode? {

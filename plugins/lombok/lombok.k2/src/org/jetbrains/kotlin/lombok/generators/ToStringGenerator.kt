@@ -13,7 +13,6 @@ import org.jetbrains.kotlin.fir.caches.FirCache
 import org.jetbrains.kotlin.fir.caches.firCachesFactory
 import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
 import org.jetbrains.kotlin.fir.declarations.findArgumentByName
-import org.jetbrains.kotlin.fir.declarations.utils.isEnumClass
 import org.jetbrains.kotlin.fir.declarations.utils.isStatic
 import org.jetbrains.kotlin.fir.expressions.FirLiteralExpression
 import org.jetbrains.kotlin.fir.extensions.FirDeclarationGenerationExtension
@@ -101,14 +100,14 @@ class ToStringGenerator(session: FirSession) : FirDeclarationGenerationExtension
      * generated for. Only classes and objects get them. Note: enum entry is a wrong annotation target.
      */
     private fun getApplicableAnnotation(classSymbol: FirClassSymbol<*>): ConeLombokAnnotations.ToString? {
-        if (classSymbol !is FirRegularClassSymbol || !classSymbol.isSupportedLombokTarget || classSymbol.isEnumClass) return null
+        if (classSymbol !is FirRegularClassSymbol || !classSymbol.isSupportedLombokTarget) return null
         return session.lombokService.getToString(classSymbol)
     }
 
     private fun initializeToStringIfNeeded(classSymbol: FirClassSymbol<*>, context: MemberGenerationContext): FirNamedFunctionSymbol? {
         // Again, only regular classes and objects are possible here.
         // All other kinds are already reported as `ANNOTATION_HAS_NO_EFFECT`.
-        if (classSymbol !is FirRegularClassSymbol || !classSymbol.isSupportedLombokTarget || classSymbol.isEnumClass) return null
+        if (classSymbol !is FirRegularClassSymbol || !classSymbol.isSupportedLombokTarget) return null
 
         val toStringConfig = session.lombokService.getToString(classSymbol) ?: return null
         val declaredScope = context.declaredScope
