@@ -195,6 +195,24 @@ pluginManagement {
 ```
 </details>
 
+##### Infra properties of a test project build
+
+Mandatory infra properties (like `cacheRedirectorEnabled` or `test.fixes.android.debugKeystore`) reach a test
+project's build through two channels:
+
+* **Command line arguments** (`infraGradlePropertyArguments` in `testDsl.kt`): passed to every runner build —
+  `build`, `buildAndFail`, `buildModel`, `runBuildAction` — and also visible to buildSrc and included builds.
+  Unlike project files, they cannot be lost when a test rewrites `gradle.properties` mid-test.
+  A test overrides a property by passing its own `-P<name>=<value>` argument (later arguments win).
+* **`gradle.properties` of the project**, written by the `project()` setup: the fallback for builds started
+  outside the runner — xcodebuild build phases, `makeSnapshotTo` snapshots, manual reruns of a kept test
+  directory. Those builds see no runner arguments; `prepareForXcodebuild` re-appends what the xcodebuild flow needs.
+
+The `project()` setup also wires the cache redirector into the settings' `pluginManagement` block
+(`apply from: 'gradle/cache-redirector.settings.gradle.kts'`). That wiring cannot be passed as an argument,
+so every runner build asserts it is still in place (`assertCacheRedirectorAppliedToSettings`); a test that
+deliberately needs bare settings opts out with `allowMissingCacheRedirector()`.
+
 ## <a name="injections"></a> build.gradle.kts injections from main test code
 
 It is possible to inject code from IT test directly into the build files of the test project. 

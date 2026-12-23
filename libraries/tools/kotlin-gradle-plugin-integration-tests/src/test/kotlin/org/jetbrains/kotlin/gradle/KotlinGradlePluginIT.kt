@@ -498,6 +498,7 @@ class KotlinGradleIT : KGPBaseTest() {
     @GradleTest
     fun testApplyPluginFromBuildSrc(gradleVersion: GradleVersion) {
         project("kotlinProjectWithBuildSrc", gradleVersion) {
+            allowMissingCacheRedirector()
             settingsGradle.writeText(
                 //language=Groovy
                 """
