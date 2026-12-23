@@ -1,4 +1,5 @@
 // RUN_PIPELINE_TILL: FRONTEND
+// IGNORE_DIRECT_DIAGNOSTICS_CONSISTENCY: KT-93007
 @file:OptIn(kotlinx.parcelize.Experimental::class)
 package test
 
