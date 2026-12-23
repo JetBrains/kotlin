@@ -51,7 +51,6 @@ internal data class Annotations(
     data class Annotation(
         val dri: DRI,
         val params: Map<String, AnnotationParameterValue>,
-        val mustBeDocumented: Boolean = false,
         val scope: AnnotationScope = AnnotationScope.DIRECT
     ) {
         override fun equals(other: Any?): Boolean = when (other) {

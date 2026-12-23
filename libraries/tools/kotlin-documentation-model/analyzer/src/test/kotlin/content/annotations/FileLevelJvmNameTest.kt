@@ -80,14 +80,12 @@ class FileLevelJvmNameTest : BaseAbstractTest() {
                     dri = DRI("kotlin.jvm", "JvmName"),
                     params = mapOf("name" to StringValue("CustomJvmName")),
                     scope = Annotations.AnnotationScope.FILE,
-                    mustBeDocumented = true
                 )
                 val function = modules.flatMap { it.packages }.first().functions.first()
                 val annotation = function.extra[Annotations]?.fileLevelAnnotations?.entries?.first()?.value?.single()
                 assertEquals(emptyMap(), function.extra[Annotations]?.directAnnotations)
                 assertEquals(expectedAnnotation, annotation)
                 assertEquals(expectedAnnotation.scope, annotation?.scope)
-                assertEquals(expectedAnnotation.mustBeDocumented, annotation?.mustBeDocumented)
             }
         }
     }
@@ -103,14 +101,12 @@ class FileLevelJvmNameTest : BaseAbstractTest() {
                     dri = DRI("kotlin.jvm", "JvmName"),
                     params = mapOf("name" to StringValue("CustomJvmName")),
                     scope = Annotations.AnnotationScope.FILE,
-                    mustBeDocumented = true
                 )
                 val properties = modules.flatMap { it.packages }.first().properties.first()
                 val annotation = properties.extra[Annotations]?.fileLevelAnnotations?.entries?.first()?.value?.single()
                 assertEquals(emptyMap(), properties.extra[Annotations]?.directAnnotations)
                 assertEquals(expectedAnnotation, annotation)
                 assertEquals(expectedAnnotation.scope, annotation?.scope)
-                assertEquals(expectedAnnotation.mustBeDocumented, annotation?.mustBeDocumented)
             }
         }
     }

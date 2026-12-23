@@ -178,7 +178,9 @@ class DefaultPsiToDocumentableTranslatorTest : BaseAbstractTest() {
             """
             |/src/main/java/sample/PackageAnnotation.java
             |package sample;
+            |import java.lang.annotation.Documented;
             |@java.lang.annotation.Target(java.lang.annotation.ElementType.PACKAGE)
+            |@Documented
             |public @interface PackageAnnotation {
             |}
             |
@@ -268,6 +270,7 @@ class DefaultPsiToDocumentableTranslatorTest : BaseAbstractTest() {
             |
             |/src/main/java/test/JavaAnnotation.java
             |package test;
+            |import java.lang.annotation.Documented;
             |@Documented
             |public @interface JavaAnnotation {
             |    byte byteValue();

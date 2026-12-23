@@ -421,15 +421,15 @@ class ClassesTest : AbstractModelTest("/src/main/kotlin/classes/Test.kt", "class
     @Test
     fun annotatedClass() {
         inlineModelTest(
-            """@Suppress("abc") class Foo() {}"""
+            """@SinceKotlin("abc") class Foo() {}"""
         ) {
             with((this / "classes" / "Foo").cast<DClass>()) {
                 with(
                     extra[Annotations]?.directAnnotations?.values?.firstOrNull()?.firstOrNull()
                         .assertNotNull("annotations")
                 ) {
-                    dri.toString() equals "kotlin/Suppress///PointingToDeclaration/"
-                    (params["names"].assertNotNull("param") as ArrayValue).value equals listOf(StringValue("abc"))
+                    dri.toString() equals "kotlin/SinceKotlin///PointingToDeclaration/"
+                    (params["version"].assertNotNull("version") as StringValue).value equals "abc"
                 }
             }
         }
