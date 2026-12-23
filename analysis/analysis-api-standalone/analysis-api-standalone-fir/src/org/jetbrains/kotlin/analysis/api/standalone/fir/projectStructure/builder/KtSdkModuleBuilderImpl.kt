@@ -34,9 +34,9 @@ internal class KtSdkModuleBuilderImpl(
         libraryScopeConstructionMode,
         platform,
         libraryName,
-        librarySources,
         isSdk = true,
         coreApplicationEnvironment,
         project,
+        librarySourcesProvider = { librarySources },
     )
 }

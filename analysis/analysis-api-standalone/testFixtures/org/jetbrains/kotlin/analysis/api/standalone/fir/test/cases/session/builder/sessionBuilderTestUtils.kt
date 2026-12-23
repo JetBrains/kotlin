@@ -9,14 +9,30 @@ import com.intellij.mock.MockVirtualFileSystem
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.openapi.vfs.VirtualFileSystem
+import com.intellij.psi.JavaPsiFacade
+import com.intellij.psi.PsiClass
+import com.intellij.psi.PsiFile
+import com.intellij.psi.PsiManager
+import com.intellij.psi.PsiPrimitiveType
+import com.intellij.psi.PsiTypes
+import com.intellij.psi.impl.source.PsiClassReferenceType
+import com.intellij.psi.search.GlobalSearchScope
 import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
+import org.jetbrains.kotlin.analysis.api.javaInterop.asPsiClass
+import org.jetbrains.kotlin.analysis.api.projectStructure.KaModule
 import org.jetbrains.kotlin.analysis.api.resolution.*
 import org.jetbrains.kotlin.analysis.api.session.analyze
 import org.jetbrains.kotlin.analysis.api.symbols.KaFunctionSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaNamedFunctionSymbol
+import org.jetbrains.kotlin.analysis.api.symbols.findClass
 import org.jetbrains.kotlin.name.CallableId
+import org.jetbrains.kotlin.name.ClassId
+import org.jetbrains.kotlin.name.FqName
+import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.psi.KtCallExpression
+import org.jetbrains.kotlin.psi.KtFile
 import org.jetbrains.kotlin.psi.KtPsiFactory
+import org.jetbrains.kotlin.psi.psiUtil.findDescendantOfType
 import org.jetbrains.kotlin.test.MockLibraryUtil
 import org.jetbrains.kotlin.test.services.StandardLibrariesPathProviderForKotlinProject
 import org.junit.jupiter.api.Assertions
@@ -58,6 +74,82 @@ fun KtCallExpression.assertIsCallOf(
         Assertions.assertEquals(callableId, symbol.callableId)
         additionalCheck.invoke(symbol)
     }
+}
+
+@OptIn(KaExperimentalApi::class)
+fun KtCallExpression.assertIsUnresolvedCall() {
+    analyze(this) {
+        Assertions.assertNull(tryResolveCall()?.successful, "The call `$text` must not be resolved")
+    }
+}
+
+/**
+ * Checks that the call in the single file of [files] is resolved to `foo` from the `otherModuleUsage` test data.
+ */
+fun checkOtherModuleUsage(files: List<PsiFile>) {
+    val ktFile = files.single() as KtFile
+    val ktCallExpression = ktFile.findDescendantOfType<KtCallExpression>()!!
+    ktCallExpression.assertIsSuccessfulCallOf(CallableId(FqName.ROOT, Name.identifier("foo")))
+}
+
+/**
+ * Checks the call in `main.kt` of [files] from the `conflict` test data with [check].
+ */
+fun checkConflictUsage(
+    files: List<PsiFile>,
+    check: KtCallExpression.(CallableId, (KaFunctionSymbol) -> Unit) -> Unit,
+    additionalCheck: (KaFunctionSymbol) -> Unit,
+) {
+    val ktFile = files.first { it.name == "main.kt" } as KtFile
+    val ktCallExpression = ktFile.findDescendantOfType<KtCallExpression>()!!
+    check.invoke(
+        ktCallExpression,
+        CallableId(
+            FqName.ROOT,
+            FqName.fromSegments(listOf("Foo", "Companion")),
+            Name.identifier("foo")
+        ),
+        additionalCheck
+    )
+}
+
+/**
+ * Finds `org.test.KotlinClass` from the `lightClasses` test data as a [PsiClass] through the Analysis API.
+ */
+@OptIn(KaExperimentalApi::class)
+fun KaModule.findKotlinClassAsPsi(): PsiClass? = analyze(this) {
+    findClass(ClassId.fromString("org/test/KotlinClass"))!!.asPsiClass()
+}
+
+fun Project.findLightClass(fqName: String): PsiClass? =
+    JavaPsiFacade.getInstance(this).findClass(fqName, GlobalSearchScope.projectScope(this))
+
+fun Project.findLibraryClass(fqName: String): PsiClass? =
+    JavaPsiFacade.getInstance(this).findClass(fqName, GlobalSearchScope.allScope(this))
+
+fun Project.findDecompiledFile(psiClass: PsiClass): KtFile =
+    PsiManager.getInstance(this).findFile(psiClass.containingFile.virtualFile) as KtFile
+
+/**
+ * Whether the stub of the file is loaded. Unlike [KtFile.getStub], it doesn't build the stub.
+ */
+@Suppress("UnstableApiUsage")
+val KtFile.isStubLoaded: Boolean
+    get() = derefStub() != null
+
+/**
+ * Checks the light class of `org.test.KotlinClass` from the `lightClasses` test data.
+ */
+fun checkKotlinPsiClass(kotlinPsiClass: PsiClass) {
+    val fooMethod = kotlinPsiClass.methods.single { it.name == "foo" }
+    val fooParameter = fooMethod.parameterList.getParameter(0)!!
+
+    val fooParameterType = fooParameter.type as PsiPrimitiveType
+    assert(fooParameterType == PsiTypes.intType())
+
+    val fooReturnType = fooMethod.returnType as PsiClassReferenceType
+    assert(fooReturnType.canonicalText == "java.lang.String")
+    assert(fooReturnType.resolve() == null)
 }
 
 internal fun compileCommonKlib(kLibSourcesRoot: Path, outputParentDirectory: Path): Path {

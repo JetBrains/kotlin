@@ -17,3 +17,10 @@ package org.jetbrains.kotlin.analysis.api.standalone
 )
 @RequiresOptIn("This API is provided as a workaround. Please read the API's documentation before opting in.")
 public annotation class StandaloneWorkaroundApi
+
+/**
+ * DSL marker for the [KaEnvironmentBuilder] DSL.
+ */
+@DslMarker
+@Target(AnnotationTarget.CLASS)
+public annotation class KaEnvironmentDsl

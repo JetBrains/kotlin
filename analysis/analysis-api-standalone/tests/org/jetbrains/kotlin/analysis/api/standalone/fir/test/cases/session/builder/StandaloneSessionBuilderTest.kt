@@ -17,7 +17,6 @@ import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.KaImplementationDetail
 import org.jetbrains.kotlin.analysis.api.KaNonPublicApi
 import org.jetbrains.kotlin.analysis.api.diagnostics.diagnostics
-import org.jetbrains.kotlin.analysis.api.javaInterop.asPsiClass
 import org.jetbrains.kotlin.analysis.api.platform.java.KotlinJavaModuleAccessibilityChecker
 import org.jetbrains.kotlin.analysis.api.platform.java.KotlinJavaModuleAccessibilityError
 import org.jetbrains.kotlin.analysis.api.platform.modification.publishGlobalSourceOutOfBlockModificationEvent
@@ -391,7 +390,7 @@ class StandaloneSessionBuilderTest : AbstractStandaloneTest() {
                 )
             }
         }
-        checkOtherModuleUsage(session, sourceModule)
+        checkOtherModuleUsage(session.modulesWithFiles.getValue(sourceModule))
     }
 
     @Test
@@ -423,7 +422,7 @@ class StandaloneSessionBuilderTest : AbstractStandaloneTest() {
                 )
             }
         }
-        checkOtherModuleUsage(session, sourceModule)
+        checkOtherModuleUsage(session.modulesWithFiles.getValue(sourceModule))
     }
 
     @Test
@@ -466,7 +465,7 @@ class StandaloneSessionBuilderTest : AbstractStandaloneTest() {
                 )
             }
         }
-        checkOtherModuleUsage(session, sourceModule)
+        checkOtherModuleUsage(session.modulesWithFiles.getValue(sourceModule))
     }
 
     @Test
@@ -507,15 +506,6 @@ class StandaloneSessionBuilderTest : AbstractStandaloneTest() {
             (decompiledFunction.symbol.returnType as KaClassType).classId
         }
         assertEquals(StandardClassIds.Unit, returnTypeClassId)
-    }
-
-    private fun checkOtherModuleUsage(
-        session: StandaloneAnalysisAPISession,
-        sourceModule: KaSourceModule,
-    ) {
-        val ktFile = session.modulesWithFiles.getValue(sourceModule).single() as KtFile
-        val ktCallExpression = ktFile.findDescendantOfType<KtCallExpression>()!!
-        ktCallExpression.assertIsSuccessfulCallOf(CallableId(FqName.ROOT, Name.identifier("foo")))
     }
 
     @Test
@@ -967,7 +957,7 @@ class StandaloneSessionBuilderTest : AbstractStandaloneTest() {
                 )
             }
         }
-        checkConflictUsage(session, sourceModule, KtCallExpression::assertIsCallOf) { symbol ->
+        checkConflictUsage(session.modulesWithFiles.getValue(sourceModule), KtCallExpression::assertIsCallOf) { symbol ->
             Assertions.assertEquals(KaSymbolOrigin.JAVA_SOURCE, symbol.origin)
         }
     }
@@ -990,7 +980,7 @@ class StandaloneSessionBuilderTest : AbstractStandaloneTest() {
                 )
             }
         }
-        checkConflictUsage(session, sourceModule, KtCallExpression::assertIsSuccessfulCallOf) { symbol ->
+        checkConflictUsage(session.modulesWithFiles.getValue(sourceModule), KtCallExpression::assertIsSuccessfulCallOf) { symbol ->
             Assertions.assertEquals(KaSymbolOrigin.SOURCE, symbol.origin)
         }
     }
@@ -1013,28 +1003,9 @@ class StandaloneSessionBuilderTest : AbstractStandaloneTest() {
                 )
             }
         }
-        checkConflictUsage(session, sourceModule, KtCallExpression::assertIsSuccessfulCallOf) { symbol ->
+        checkConflictUsage(session.modulesWithFiles.getValue(sourceModule), KtCallExpression::assertIsSuccessfulCallOf) { symbol ->
             Assertions.assertEquals(KaSymbolOrigin.SOURCE, symbol.origin)
         }
-    }
-
-    private fun checkConflictUsage(
-        session: StandaloneAnalysisAPISession,
-        sourceModule: KaSourceModule,
-        check: KtCallExpression.(CallableId, (KaFunctionSymbol) -> Unit) -> Unit,
-        additionalCheck: (KaFunctionSymbol) -> Unit,
-    ) {
-        val ktFile = session.modulesWithFiles.getValue(sourceModule).first { it.name == "main.kt" } as KtFile
-        val ktCallExpression = ktFile.findDescendantOfType<KtCallExpression>()!!
-        check.invoke(
-            ktCallExpression,
-            CallableId(
-                FqName.ROOT,
-                FqName.fromSegments(listOf("Foo", "Companion")),
-                Name.identifier("foo")
-            ),
-            additionalCheck
-        )
     }
 
     @Test
@@ -1042,7 +1013,7 @@ class StandaloneSessionBuilderTest : AbstractStandaloneTest() {
         val kotlinPsiClass = mainModule.findKotlinClassAsPsi()
         require(kotlinPsiClass != null)
 
-        val kotlinPsiClassFromFacade = findLightClass("org.test.KotlinClass")
+        val kotlinPsiClassFromFacade = project.findLightClass("org.test.KotlinClass")
         require(kotlinPsiClassFromFacade == kotlinPsiClass)
 
         checkKotlinPsiClass(kotlinPsiClass)
@@ -1053,7 +1024,7 @@ class StandaloneSessionBuilderTest : AbstractStandaloneTest() {
         val kotlinPsiClass = mainModule.findKotlinClassAsPsi()
         require(kotlinPsiClass != null)
 
-        val kotlinPsiClassFromFacade = findLightClass("org.test.KotlinClass")
+        val kotlinPsiClassFromFacade = project.findLightClass("org.test.KotlinClass")
         require(kotlinPsiClassFromFacade == kotlinPsiClass)
 
         checkKotlinPsiClass(kotlinPsiClass)
@@ -1068,10 +1039,10 @@ class StandaloneSessionBuilderTest : AbstractStandaloneTest() {
         val libraryRoots = listOf(ForTestCompileRuntime.runtimeJarForTests().toPath(), compileToJar(root.resolve("library"), tempDir))
 
         testLightClasses(JvmPlatforms.defaultJvmPlatform, root.resolve("main"), libraryRoots, withJdk = true) {
-            val itemList = findLightClass("org.test.ItemList")!!
+            val itemList = project.findLightClass("org.test.ItemList")!!
             assertEquals("kotlin.collections.AbstractList", itemList.superClass?.qualifiedName)
 
-            val librarySubclass = findLightClass("org.test.LibrarySubclass")!!
+            val librarySubclass = project.findLightClass("org.test.LibrarySubclass")!!
             assertEquals("lib.LibraryClass", librarySubclass.superClass?.qualifiedName)
             assertEquals(listOf("lib.LibraryInterface"), librarySubclass.interfaces.map { it.qualifiedName })
         }
@@ -1120,21 +1091,21 @@ class StandaloneSessionBuilderTest : AbstractStandaloneTest() {
         val libraryRoots = listOf(ForTestCompileRuntime.runtimeJarForTests().toPath())
 
         testLightClasses(JvmPlatforms.defaultJvmPlatform, libraryRoots = libraryRoots) {
-            val abstractList = findLibraryClass("kotlin.collections.AbstractList")!!
+            val abstractList = project.findLibraryClass("kotlin.collections.AbstractList")!!
 
-            val collectionsKt = findLibraryClass("kotlin.collections.CollectionsKt")!!
+            val collectionsKt = project.findLibraryClass("kotlin.collections.CollectionsKt")!!
             assertTrue(collectionsKt.findMethodsByName("listOf", true).isNotEmpty())
 
             val parts = generateSequence(collectionsKt.superClass) { it.superClass }.toList()
             assertTrue(parts.isNotEmpty())
             assertTrue(parts.all { "CollectionsKt__" in it.name!! }, parts.map { it.name }.toString())
 
-            val decompiledFiles = (listOf(abstractList, collectionsKt) + parts).map { findDecompiledFile(it) }
+            val decompiledFiles = (listOf(abstractList, collectionsKt) + parts).map { project.findDecompiledFile(it) }
             assertEquals(emptyList(), decompiledFiles.filter { it.isStubLoaded }.map { it.name })
             assertEquals(emptyList(), decompiledFiles.filter { it.isContentsLoaded }.map { it.name })
 
             // The navigation element of the class file is computed on demand
-            assertEquals(findDecompiledFile(abstractList), abstractList.containingFile.navigationElement)
+            assertEquals(project.findDecompiledFile(abstractList), abstractList.containingFile.navigationElement)
         }
     }
 
@@ -1143,7 +1114,7 @@ class StandaloneSessionBuilderTest : AbstractStandaloneTest() {
         // By default, light classes are not available for non-JVM platforms
         require(mainModule.findKotlinClassAsPsi() == null)
 
-        val unavailableKotlinClassFromFacade = findLightClass("org.test.KotlinClass")
+        val unavailableKotlinClassFromFacade = project.findLightClass("org.test.KotlinClass")
         require(unavailableKotlinClassFromFacade == null)
 
         runWriteAction {
@@ -1161,7 +1132,7 @@ class StandaloneSessionBuilderTest : AbstractStandaloneTest() {
             val kotlinPsiClass = mainModule.findKotlinClassAsPsi()
             require(kotlinPsiClass != null)
 
-            val kotlinPsiClassFromFacade = findLightClass("org.test.KotlinClass")
+            val kotlinPsiClassFromFacade = project.findLightClass("org.test.KotlinClass")
 
             // Inside withMultiplatformLightClassSupport, 'JavaPsiFacade' doesn't return Kotlin LC
             require(kotlinPsiClassFromFacade == null)
@@ -1169,26 +1140,6 @@ class StandaloneSessionBuilderTest : AbstractStandaloneTest() {
             checkKotlinPsiClass(kotlinPsiClass)
         }
     }
-
-    private fun KaModule.findKotlinClassAsPsi(): PsiClass? = analyze(this) {
-        findClass(ClassId.fromString("org/test/KotlinClass"))!!.asPsiClass()
-    }
-
-    private fun StandaloneAnalysisAPISession.findLightClass(fqName: String): PsiClass? =
-        JavaPsiFacade.getInstance(project).findClass(fqName, GlobalSearchScope.projectScope(project))
-
-    private fun StandaloneAnalysisAPISession.findLibraryClass(fqName: String): PsiClass? =
-        JavaPsiFacade.getInstance(project).findClass(fqName, GlobalSearchScope.allScope(project))
-
-    private fun StandaloneAnalysisAPISession.findDecompiledFile(psiClass: PsiClass): KtFile =
-        PsiManager.getInstance(project).findFile(psiClass.containingFile.virtualFile) as KtFile
-
-    /**
-     * Whether the stub of the file is loaded. Unlike [KtFile.getStub], it doesn't build the stub.
-     */
-    @Suppress("UnstableApiUsage")
-    private val KtFile.isStubLoaded: Boolean
-        get() = derefStub() != null
 
     private fun testLightClasses(
         platform: TargetPlatform,
@@ -1235,17 +1186,5 @@ class StandaloneSessionBuilderTest : AbstractStandaloneTest() {
 
         val mainModule = session.modulesWithFiles.keys.single()
         session.block(mainModule)
-    }
-
-    private fun checkKotlinPsiClass(kotlinPsiClass: PsiClass) {
-        val fooMethod = kotlinPsiClass.methods.single { it.name == "foo" }
-        val fooParameter = fooMethod.parameterList.getParameter(0)!!
-
-        val fooParameterType = fooParameter.type as PsiPrimitiveType
-        assert(fooParameterType == PsiTypes.intType())
-
-        val fooReturnType = fooMethod.returnType as PsiClassReferenceType
-        assert(fooReturnType.canonicalText == "java.lang.String")
-        assert(fooReturnType.resolve() == null)
     }
 }
