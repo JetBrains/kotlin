@@ -1,10 +1,9 @@
 import org.jetbrains.kotlin.build.benchmarks.dsl.*
 import java.io.File
 
-fun historyFilesBenchmarks() = kotlinBenchmarks(additionalDefaultProperties = arrayOf("-Pkotlin.incremental.useClasspathSnapshot=false"))
-fun abiSnapshotBenchmarks() = kotlinBenchmarks(prefix = "ABI_SNAPSHOT: ", arrayOf("-Pkotlin.incremental.classpath.snapshot.enabled=true"))
-fun artifactTransformBenchmarks() = kotlinBenchmarks(prefix = "TRANSFORMATION: ", arrayOf("-Pkotlin.incremental.useClasspathSnapshot=true"), withLatestLtsJdk = true)
-
+fun historyFilesBenchmarks() = kotlinBenchmarks()
+fun abiSnapshotBenchmarks() = kotlinBenchmarks(prefix = "ABI_SNAPSHOT: ")
+fun artifactTransformBenchmarks() = kotlinBenchmarks(prefix = "TRANSFORMATION: ", withLatestLtsJdk = true)
 
 //move prefix to suite
 fun kotlinBenchmarks(prefix: String = "", additionalDefaultProperties: Array<String> = emptyArray(), withLatestLtsJdk: Boolean = false) =
@@ -237,7 +236,7 @@ fun kotlinBenchmarks(prefix: String = "", additionalDefaultProperties: Array<Str
 
             scenario("$jdkPrefix${prefix}(leaf, kotlin gradle plugin) measure backup outputs without optimizations") {
                 jdk = jdkPath
-                arguments(*nonParallelBuild, "-Pkotlin.compiler.preciseCompilationResultsBackup=false", "-Pkotlin.compiler.keepIncrementalCompilationCachesInMemory=false")
+                arguments(*nonParallelBuild)
                 step {
                     changeFile(kotlinGradlePluginConfigurationPhaseAware, TypeOfChange.ADD_PRIVATE_FUNCTION)
                     runTasks(":kotlin-gradle-plugin:assemble")
@@ -247,7 +246,7 @@ fun kotlinBenchmarks(prefix: String = "", additionalDefaultProperties: Array<Str
 
             scenario("$jdkPrefix${prefix}(leaf, kotlin gradle plugin) measure backup outputs with optimizations") {
                 jdk = jdkPath
-                arguments(*nonParallelBuild, "-Pkotlin.compiler.preciseCompilationResultsBackup=true", "-Pkotlin.compiler.keepIncrementalCompilationCachesInMemory=true")
+                arguments(*nonParallelBuild)
                 step {
                     changeFile(kotlinGradlePluginConfigurationPhaseAware, TypeOfChange.ADD_PRIVATE_FUNCTION)
                     runTasks(":kotlin-gradle-plugin:assemble")
