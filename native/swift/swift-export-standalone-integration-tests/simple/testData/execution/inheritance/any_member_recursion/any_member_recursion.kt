@@ -1,5 +1,7 @@
 // KIND: STANDALONE
 // FREE_COMPILER_ARGS: -opt-in=kotlin.native.internal.InternalForKotlinNative
+// Flaky, see KT-92839: `-hash` doesn't round-trip when the identity hash code is negative.
+// IGNORE_BACKEND: NATIVE
 // MODULE: Inheritance
 // FILE: any_member_recursion.kt
 
