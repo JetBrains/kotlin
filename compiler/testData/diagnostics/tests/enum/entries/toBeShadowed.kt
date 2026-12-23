@@ -5,7 +5,7 @@
 
 enum class E05 {
     ;
-    object entries
+    object <!REDECLARATION_DEPRECATION_WARNING!>entries<!>
 }
 
 fun test05() {

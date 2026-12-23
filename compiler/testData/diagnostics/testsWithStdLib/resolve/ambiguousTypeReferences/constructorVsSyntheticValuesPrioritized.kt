@@ -6,7 +6,7 @@
 enum class SomeClass {
     FIRST, LAST;
 
-    class entries {
+    class <!REDECLARATION_DEPRECATION_WARNING!>entries<!> {
         companion object
     }
 }

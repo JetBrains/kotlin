@@ -23,7 +23,6 @@ import org.jetbrains.kotlin.fir.declarations.utils.isReplSnippetDeclaration
 import org.jetbrains.kotlin.fir.declarations.utils.isStatic
 import org.jetbrains.kotlin.fir.declarations.utils.nameOrSpecialName
 import org.jetbrains.kotlin.fir.expressions.FirBlock
-import org.jetbrains.kotlin.fir.languageVersionSettings
 import org.jetbrains.kotlin.fir.resolve.fullyExpandedType
 import org.jetbrains.kotlin.fir.resolve.providers.firProvider
 import org.jetbrains.kotlin.fir.scopes.FirScope
@@ -550,13 +549,8 @@ private fun FirDeclarationCollector<*>.getConflictState(
     }
 
     if (declaration.isGeneratedEnumMember || conflicting.isGeneratedEnumMember) {
-        if (!session.languageVersionSettings.supportsFeature(CompanionBlocks) ||
-            // Enum entries named `entries` are already reported as `DECLARATION_OF_ENUM_ENTRY_ENTRIES`.
-            declaration is FirEnumEntrySymbol ||
-            conflicting is FirEnumEntrySymbol
-        ) {
-            return ConflictState.NoConflict
-        }
+        // Enum entries named `entries` are already reported as `DECLARATION_OF_ENUM_ENTRY_ENTRIES`.
+        if (declaration is FirEnumEntrySymbol || conflicting is FirEnumEntrySymbol) return ConflictState.NoConflict
     }
 
     val declarationIsLowPriority = hasLowPriorityAnnotation(declaration.resolvedAnnotationsWithClassIds)

@@ -13,7 +13,7 @@ enum class SomeClass {
     class values {
         companion object
     }
-    class entries {
+    class <!REDECLARATION_DEPRECATION_WARNING!>entries<!> {
         companion object
     }
 }

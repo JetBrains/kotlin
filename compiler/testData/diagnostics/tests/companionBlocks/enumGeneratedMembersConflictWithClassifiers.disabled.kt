@@ -6,31 +6,31 @@
 enum class NestedClass {
     A;
 
-    class entries
+    class <!REDECLARATION_DEPRECATION_WARNING!>entries<!>
 }
 
 enum class NestedInterface {
     A;
 
-    interface entries
+    interface <!REDECLARATION_DEPRECATION_WARNING!>entries<!>
 }
 
 enum class NestedObject {
     A;
 
-    object entries
+    object <!REDECLARATION_DEPRECATION_WARNING!>entries<!>
 }
 
 enum class NamedCompanionObject {
     A;
 
-    companion object entries
+    companion object <!REDECLARATION_DEPRECATION_WARNING!>entries<!>
 }
 
 enum class NestedTypeAlias {
     A;
 
-    typealias entries = String
+    typealias <!REDECLARATION_DEPRECATION_WARNING!>entries<!> = String
 }
 
 enum class OtherGeneratedMembers {

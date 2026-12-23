@@ -754,6 +754,15 @@ private fun KaDiagnosticConverterBuilder.addConversions9() {
             token,
         )
     }
+    add(FirErrors.REDECLARATION_DEPRECATION_WARNING) { firDiagnostic ->
+        RedeclarationDeprecationWarningImpl(
+            firDiagnostic.a.map { firBasedSymbol ->
+                firSymbolBuilder.buildSymbol(firBasedSymbol)
+            },
+            firDiagnostic as KtDiagnosticWithSource,
+            token,
+        )
+    }
     add(FirErrors.WRONG_SETTER_PARAMETER_TYPE) { firDiagnostic ->
         WrongSetterParameterTypeImpl(
             firSymbolBuilder.typeBuilder.buildKtType(firDiagnostic.a),
