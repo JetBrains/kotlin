@@ -33,6 +33,15 @@ fun extractCompiledKotlinFiles(output: String): List<Path> {
 }
 
 /**
+ * Extracts the arguments of each javac invocation from the build output.
+ *
+ * Note: Log level of output must be set to [org.gradle.api.logging.LogLevel.DEBUG].
+ */
+fun extractJavacArguments(output: String): List<List<String>> {
+    return javaSrcRegex.findAll(output).map { matchResult -> matchResult.groups[1]!!.value.split(" ") }.toList()
+}
+
+/**
  * Extracts the list of compiled .java files from the build output.
  *
  * The returned paths are relative to the project directory.
@@ -40,8 +49,7 @@ fun extractCompiledKotlinFiles(output: String): List<Path> {
  * Note: Log level of output must be set to [org.gradle.api.logging.LogLevel.DEBUG].
  */
 fun extractCompiledJavaFiles(projectDir: File, output: String): List<Path> {
-    return javaSrcRegex.findAll(output).asIterable()
-        .flatMap { matchResult -> matchResult.groups[1]!!.value.split(" ") }
+    return extractJavacArguments(output).flatten()
         .filter { filePath -> filePath.endsWith(".java", ignoreCase = true) }
         .map { javaFilePath -> projectDir.toPath().relativize(Paths.get(javaFilePath)) }
 }
