@@ -34,14 +34,12 @@ class IrConstFieldInliner(
     override fun visitConst(expression: IrConst, data: Nothing?): IrConst = expression
 
     override fun visitCall(expression: IrCall, data: Nothing?): IrExpression? {
-        val field = expression.correspondingProperty?.backingField ?: return null
-        if (!field.canBeInlined()) return null
+        val field = expression.getInlinableConstField() ?: return null
         return expression.tryToInline(field)
     }
 
     override fun visitGetField(expression: IrGetField, data: Nothing?): IrExpression? {
-        val field = expression.symbol.owner
-        if (!field.canBeInlined()) return null
+        val field = expression.getInlinableConstField() ?: return null
         return expression.tryToInline(field)
     }
 
@@ -81,6 +79,10 @@ class IrConstFieldInliner(
     }
 
     companion object {
+        fun IrCall.getInlinableConstField(): IrField? = correspondingProperty?.backingField?.takeIf { it.canBeInlined() }
+
+        fun IrGetField.getInlinableConstField(): IrField? = symbol.owner.takeIf { it.canBeInlined() }
+
         private fun IrField.isMarkedAsConst(property: IrProperty): Boolean {
             val implicitConst =
                 isFinal && isStatic && origin == IrDeclarationOrigin.IR_EXTERNAL_JAVA_DECLARATION_STUB && initializer != null
