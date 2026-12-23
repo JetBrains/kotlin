@@ -15,10 +15,6 @@ import org.jetbrains.kotlin.documentation.KdAnnotationArgumentValue.*
 
 // region Annotations
 
-/** Annotations themselves annotated `@MustBeDocumented`/`@Documented`, as computed by Dokka's translators. */
-internal fun List<Annotations.Annotation>.toKdAnnotations(): List<KdAnnotation> =
-    filter { it.mustBeDocumented }.map { it.toKdAnnotation() }
-
 private fun Annotations.Annotation.toKdAnnotation(): KdAnnotation =
     KdAnnotation(
         classLikeId = dri.toKdElementId(),
@@ -49,7 +45,7 @@ private fun AnnotationParameterValue.toKdAnnotationArgumentValue(): KdAnnotation
  */
 internal fun <C : AnnotationTarget> PropertyContainer<C>.annotationsIn(sourceSet: DokkaSourceSet): List<KdAnnotation> {
     val annotations = this.get<Annotations>(Annotations) ?: return emptyList()
-    return annotations.directAnnotations[sourceSet].orEmpty().toKdAnnotations()
+    return annotations.directAnnotations[sourceSet].orEmpty().map { it.toKdAnnotation() }
 }
 
 // endregion

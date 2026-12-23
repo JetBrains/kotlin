@@ -41,8 +41,10 @@ class JavaAnnotationsTest : BaseAbstractTest() {
             |
             |/src/main/java/annotation/SimpleAnnotation.java
             |package annotation;
+            |import java.lang.annotation.Documented;
             |@Retention(RetentionPolicy.RUNTIME)
             |@Target(ElementType.METHOD)
+            |@Documented
             |public @interface SimpleAnnotation {
             |    Class<?> clazz();
             |}
@@ -87,12 +89,16 @@ class JavaAnnotationsTest : BaseAbstractTest() {
             |
             |/src/main/java/annotation/XmlElementRefs.java
             |package annotation;
+            |import java.lang.annotation.Documented;
+            |@Documented
             |public @interface XmlElementRefs {
             |    XmlElementRef[] value();
             |}
             |
             |/src/main/java/annotation/XmlElementRef.java
             |package annotation;
+            |import java.lang.annotation.Documented;
+            |@Documented
             |public @interface XmlElementRef {
             |    String name();
             |
@@ -105,6 +111,8 @@ class JavaAnnotationsTest : BaseAbstractTest() {
             |
             |/src/main/java/annotation/JAXBElement.java
             |package annotation;
+            |import java.lang.annotation.Documented;
+            |@Documented
             |public class JAXBElement<T> {
             |}
             """.trimIndent(),
@@ -167,6 +175,8 @@ class JavaAnnotationsTest : BaseAbstractTest() {
             |
             |/src/main/java/annotation/TestAnnotate.java
             |package annotation;
+            |import java.lang.annotation.Documented;
+            |@Documented
             |public @interface TestAnnotate {
             |    Class<?> value();
             |}
@@ -239,7 +249,6 @@ class JavaAnnotationsTest : BaseAbstractTest() {
                     Annotations.Annotation(
                         dri = DRI("javax.management", "DescriptorKey"),
                         params = mapOf("value" to StringValue("")),
-                        mustBeDocumented = true
                     ), annotation
                 )
 
@@ -250,7 +259,6 @@ class JavaAnnotationsTest : BaseAbstractTest() {
                     Annotations.Annotation(
                         dri = DRI("javax.management", "DescriptorKey"),
                         params = mapOf("value" to StringValue("")),
-                        mustBeDocumented = true
                     ), annotation2
                 )
             }
