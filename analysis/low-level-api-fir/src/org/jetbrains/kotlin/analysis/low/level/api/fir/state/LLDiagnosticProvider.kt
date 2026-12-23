@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.analysis.low.level.api.fir.state
 
 import com.intellij.psi.PsiElement
+import com.intellij.psi.PsiWhiteSpace
 import org.jetbrains.kotlin.analysis.api.KaImplementationDetail
 import org.jetbrains.kotlin.analysis.low.level.api.fir.api.DiagnosticCheckerFilter
 import org.jetbrains.kotlin.analysis.low.level.api.fir.api.LLDiagnostic
@@ -34,10 +35,13 @@ internal class LLSourceDiagnosticProvider(
     private val sessionProvider: LLSessionProvider,
 ) : LLDiagnosticProvider {
     override fun diagnostics(element: PsiElement, filter: DiagnosticCheckerFilter, isRecursive: Boolean): Sequence<LLDiagnostic> {
-        if (element.containingFile !is KtFile) return emptySequence()
+        // Diagnostics are never reported on whitespace, and clients which query every PSI element of a file meet a lot of it
+        if (element is PsiWhiteSpace) return emptySequence()
 
-        val module = moduleProvider.getModule(element)
+        val file = element.containingFile as? KtFile ?: return emptySequence()
+
+        val module = moduleProvider.getModule(file)
         val moduleComponents = sessionProvider.getResolvableSession(module).moduleComponents
-        return moduleComponents.diagnosticsCollector.diagnostics(element, filter, isRecursive)
+        return moduleComponents.diagnosticsCollector.diagnostics(file, element, filter, isRecursive)
     }
 }
