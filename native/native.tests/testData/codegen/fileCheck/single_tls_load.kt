@@ -23,7 +23,10 @@ fun f(x: Int, s: String): String {
     return buildString {
         for (i in a) { appendLine("$s i") }
     }
-// CHECK-LABEL: epilogue:
+// Terminate the CHECK-NOT region at the next function definition: under -opt f's epilogue
+// block is merged into its last basic block, so no "epilogue:" label remains, and the
+// functions defined after f (e.g. the module initializer) access TLS themselves.
+// CHECK-LABEL: define
 }
 
 fun box(): String {
