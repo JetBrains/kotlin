@@ -42,6 +42,11 @@ fun IrElement.copyAttributes(other: IrElement, includeAll: Boolean = false) {
  *
  * See [ValueClassRepresentation] documentation for more details about value class types.
  */
+@DeprecatedCompilerApi(
+    CompilerVersionOfApiDeprecation._2_5_20,
+    message = "Use `valueClassKind` instead",
+    replaceWith = "valueClassKind is IrValueClassKind.Inline",
+)
 val IrClass.isInlineClass: Boolean
     get() = valueClassKind is IrValueClassKind.Inline
 

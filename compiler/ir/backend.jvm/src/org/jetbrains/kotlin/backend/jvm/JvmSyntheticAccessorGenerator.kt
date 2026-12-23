@@ -210,7 +210,7 @@ class JvmSyntheticAccessorGenerator(context: JvmBackendContext) :
         if (constructor.hiddenConstructorMangledParams != null) return true
         return constructor.isOrShouldBeHiddenDueToOrigin &&
                 !DescriptorVisibilities.isPrivate(constructor.visibility) &&
-                !constructor.constructedClass.isInlineClass &&
+                constructor.constructedClass.valueClassKind !is IrValueClassKind.Inline &&
                 (constructor.hasMangledParameters() || constructor.referencesUnionTypes()) &&
                 !constructor.hasIntroducedAtAnnotatedParameter() &&
                 !constructor.constructedClass.isAnonymousObject &&
@@ -230,7 +230,7 @@ class JvmSyntheticAccessorGenerator(context: JvmBackendContext) :
     fun shouldBecomeAccessorOfConstructorWithBoxingMarker(constructor: IrConstructor): Boolean =
         constructor.isOrShouldBeHiddenDueToOrigin &&
                 !DescriptorVisibilities.isPrivate(constructor.visibility) &&
-                !constructor.constructedClass.isInlineClass &&
+                constructor.constructedClass.valueClassKind !is IrValueClassKind.Inline &&
                 constructor.constructedClass.modality != Modality.SEALED &&
                 constructor.hasMangledParameters() &&
                 constructor.hasIntroducedAtAnnotatedParameter() &&
