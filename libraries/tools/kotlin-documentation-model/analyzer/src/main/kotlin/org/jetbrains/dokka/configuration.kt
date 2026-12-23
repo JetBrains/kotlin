@@ -23,7 +23,6 @@ internal object DokkaDefaults {
     const val suppressGeneratedFiles: Boolean = true
 
     const val skipEmptyPackages: Boolean = true
-    const val skipDeprecated: Boolean = false
 
     const val reportUndocumented: Boolean = false
 
@@ -154,7 +153,6 @@ internal interface DokkaConfiguration : Serializable {
 
         val perPackageOptions: List<PackageOptions>
         val skipEmptyPackages: Boolean
-        val skipDeprecated: Boolean
     }
 
     interface DokkaModuleDescription : Serializable {
@@ -168,7 +166,6 @@ internal interface DokkaConfiguration : Serializable {
         val matchingRegex: String
 
         val reportUndocumented: Boolean?
-        val skipDeprecated: Boolean
     }
 
 }

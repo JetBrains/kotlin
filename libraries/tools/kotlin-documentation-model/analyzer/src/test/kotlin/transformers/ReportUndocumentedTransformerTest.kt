@@ -912,10 +912,8 @@ class ReportUndocumentedTransformerTest : BaseAbstractTest() {
     private fun packageOptions(
         matchingRegex: String,
         reportUndocumented: Boolean?,
-        skipDeprecated: Boolean = false,
     ) = PackageOptionsImpl(
         matchingRegex = matchingRegex,
         reportUndocumented = reportUndocumented,
-        skipDeprecated = skipDeprecated,
     )
 }
