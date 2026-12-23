@@ -127,7 +127,7 @@ class My(
     @all:ParamGetterSetter
     @all:Default
     <!WRONG_ANNOTATION_TARGET_WITH_USE_SITE_TARGET!>@all:Inapplicable<!>
-    <!WRONG_ANNOTATION_TARGET!>@all:JavaAnn<!>
+    @all:JavaAnn
     val valWithoutField: Int
         get() = 3
 
@@ -162,7 +162,7 @@ class My(
 
     @all:ParamOnly
     @all:ParamProperty
-    <!WRONG_ANNOTATION_TARGET!>@all:ParamField<!>
+    @all:ParamField
     @all:PropertyField
     @all:ParamPropertyField
     @all:GetterSetter
@@ -170,7 +170,7 @@ class My(
     @all:ParamGetterSetter
     @all:Default
     <!WRONG_ANNOTATION_TARGET_WITH_USE_SITE_TARGET!>@all:Inapplicable<!>
-    <!WRONG_ANNOTATION_TARGET!>@all:JavaAnn<!>
+    @all:JavaAnn
     var varWithoutField: Int
         get() = 6
         set(param) {}

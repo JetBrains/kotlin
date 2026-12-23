@@ -676,7 +676,7 @@ open class FirTypeResolveTransformer(
                         // Because
                         // useSiteTarget == null && annotated is FirProperty && annotated.fromPrimaryConstructor == true && CONSTRUCTOR_PARAMETER in allowedTargets
                         // we know that the annotation is also on the constructor parameter, so this annotation gets a fake source kind
-                        setFakeSourceKind()
+                        setFakeSourceKind(KtFakeSourceElementKind.AnnotationCopyFromConstructorParameter)
                         true
                     }
                     annotated.backingField != null && propertyAnnotationShouldBeMovedToField(allowedTargets) -> {
@@ -684,7 +684,7 @@ open class FirTypeResolveTransformer(
                             val backingField = annotated.backingField!!
                             // Same as above,
                             // we know that the annotation is also on the constructor parameter, so this one gets a fake source kind
-                            setFakeSourceKind()
+                            setFakeSourceKind(KtFakeSourceElementKind.AnnotationCopyFromConstructorParameter)
                             backingField.replaceAnnotations(backingField.annotations + this)
                         }
                         false
@@ -735,15 +735,12 @@ open class FirTypeResolveTransformer(
 
                     if (addedSomewhere || PROPERTY in allowedTargets) {
                         // This is definitely not the only instance of the annotation, so we apply the fake source kind
-                        copy.setFakeSourceKind()
+                        copy.setFakeSourceKind(KtFakeSourceElementKind.FromAllSiteTarget)
                     }
 
                     addedSomewhere = true
                 }
 
-                if (FIELD in allowedTargets && annotated.delegate == null) {
-                    annotated.backingField?.addAnnotationWithoutUseSiteTarget(this)
-                }
                 if (PROPERTY_GETTER in allowedTargets) {
                     annotated.getter?.addAnnotationWithoutUseSiteTarget(this)
                 }
@@ -756,7 +753,13 @@ open class FirTypeResolveTransformer(
                     // Because
                     // useSiteTarget == ALL && annotated is FirProperty && annotated.fromPrimaryConstructor == true && CONSTRUCTOR_PARAMETER in allowedTargets
                     // we know that the annotation is also on the constructor parameter, so this annotation gets a fake source kind
-                    setFakeSourceKind()
+                    setFakeSourceKind(KtFakeSourceElementKind.FromAllSiteTarget)
+                }
+                if (FIELD in allowedTargets &&
+                    annotated.delegate == null &&
+                    classDeclarationsStack.lastOrNull()?.classKind != ClassKind.ANNOTATION_CLASS
+                ) {
+                    annotated.backingField?.addAnnotationWithoutUseSiteTarget(this)
                 }
                 // If annotation isn't applicable anywhere or the property is delegated, we keep it at property to report an error later
                 PROPERTY in allowedTargets || !addedSomewhere || annotated.delegate != null
@@ -768,8 +771,8 @@ open class FirTypeResolveTransformer(
     }
 
     @OptIn(FirImplementationDetail::class)
-    private fun FirAnnotation.setFakeSourceKind() {
-        replaceSource(source?.fakeElement(KtFakeSourceElementKind.AnnotationCopyFromConstructorParameter))
+    private fun FirAnnotation.setFakeSourceKind(kind: KtFakeSourceElementKind) {
+        replaceSource(source?.fakeElement(kind))
     }
 
     /**
