@@ -323,6 +323,12 @@ val FirValueParameter.hasValOrVar: Boolean
         return source.getChild(KotlinSyntaxIdSets.VAL_VAR) != null
     }
 
+context(context: CheckerContext)
+fun FirAnnotationContainer.isIgnoredPropertyAnnotation(annotation: FirAnnotation): Boolean =
+    this is FirValueParameter &&
+            LanguageFeature.ReportPropertyAnnotationsOnNonPropertyParameters.isDisabled() &&
+            isMisplacedPropertyAnnotation(annotation)
+
 fun KotlinTypeMarker.isSupertypeOf(context: TypeCheckerProviderContext, type: KotlinTypeMarker?): Boolean =
     type != null && AbstractTypeChecker.isSubtypeOf(context, type, this)
 

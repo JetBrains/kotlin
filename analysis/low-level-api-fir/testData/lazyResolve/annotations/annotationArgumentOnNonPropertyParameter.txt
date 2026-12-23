@@ -12,7 +12,7 @@ FILE: [ResolvedTo(RAW_FIR)] annotationArgumentOnNonPropertyParameter.kt
     public? final? const [ResolvedTo(RAW_FIR)] val CONST: <implicit> = LAZY_EXPRESSION
         public? [ResolvedTo(RAW_FIR)] get(): <implicit>
     public final? [ResolvedTo(RAW_FIR)] class Test1 : R|kotlin/Any| {
-        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Test1] constructor([ResolvedTo(RAW_FIR)] bar: Int): R|Test1| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Test1] constructor([ResolvedTo(RAW_FIR)] @FIELD:Anno[Unresolved](LAZY_EXPRESSION) bar: Int): R|Test1| {
             LAZY_super<R|kotlin/Any|>
         }
 
@@ -32,7 +32,7 @@ FILE: [ResolvedTo(IMPORTS)] annotationArgumentOnNonPropertyParameter.kt
     public? final? const [ResolvedTo(RAW_FIR)] val CONST: <implicit> = LAZY_EXPRESSION
         public? [ResolvedTo(RAW_FIR)] get(): <implicit>
     public final? [ResolvedTo(RAW_FIR)] class Test1 : R|kotlin/Any| {
-        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Test1] constructor([ResolvedTo(RAW_FIR)] bar: Int): R|Test1| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Test1] constructor([ResolvedTo(RAW_FIR)] @FIELD:Anno[Unresolved](LAZY_EXPRESSION) bar: Int): R|Test1| {
             LAZY_super<R|kotlin/Any|>
         }
 
@@ -52,7 +52,7 @@ FILE: [ResolvedTo(IMPORTS)] annotationArgumentOnNonPropertyParameter.kt
     public? final? const [ResolvedTo(RAW_FIR)] val CONST: <implicit> = LAZY_EXPRESSION
         public? [ResolvedTo(RAW_FIR)] get(): <implicit>
     public final? [ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] class Test1 : R|kotlin/Any| {
-        public? [ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] [ContainingClassKey=Test1] constructor([ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] bar: Int): R|Test1| {
+        public? [ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] [ContainingClassKey=Test1] constructor([ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] @FIELD:Anno[Unresolved](LAZY_EXPRESSION) bar: Int): R|Test1| {
             LAZY_super<R|kotlin/Any|>
         }
 
@@ -72,7 +72,7 @@ FILE: [ResolvedTo(IMPORTS)] annotationArgumentOnNonPropertyParameter.kt
     public? final? const [ResolvedTo(RAW_FIR)] val CONST: <implicit> = LAZY_EXPRESSION
         public? [ResolvedTo(RAW_FIR)] get(): <implicit>
     public final? [ResolvedTo(COMPANION_GENERATION)] class Test1 : R|kotlin/Any| {
-        public? [ResolvedTo(COMPANION_GENERATION)] [ContainingClassKey=Test1] constructor([ResolvedTo(COMPANION_GENERATION)] bar: Int): R|Test1| {
+        public? [ResolvedTo(COMPANION_GENERATION)] [ContainingClassKey=Test1] constructor([ResolvedTo(COMPANION_GENERATION)] @FIELD:Anno[Unresolved](LAZY_EXPRESSION) bar: Int): R|Test1| {
             LAZY_super<R|kotlin/Any|>
         }
 
@@ -92,7 +92,7 @@ FILE: [ResolvedTo(IMPORTS)] annotationArgumentOnNonPropertyParameter.kt
     public? final? const [ResolvedTo(RAW_FIR)] val CONST: <implicit> = LAZY_EXPRESSION
         public? [ResolvedTo(RAW_FIR)] get(): <implicit>
     public final? [ResolvedTo(SUPER_TYPES)] class Test1 : R|kotlin/Any| {
-        public? [ResolvedTo(SUPER_TYPES)] [ContainingClassKey=Test1] constructor([ResolvedTo(SUPER_TYPES)] bar: Int): R|Test1| {
+        public? [ResolvedTo(SUPER_TYPES)] [ContainingClassKey=Test1] constructor([ResolvedTo(SUPER_TYPES)] @FIELD:Anno[Unresolved](LAZY_EXPRESSION) bar: Int): R|Test1| {
             LAZY_super<R|kotlin/Any|>
         }
 
@@ -112,7 +112,7 @@ FILE: [ResolvedTo(IMPORTS)] annotationArgumentOnNonPropertyParameter.kt
     public? final? const [ResolvedTo(RAW_FIR)] val CONST: <implicit> = LAZY_EXPRESSION
         public? [ResolvedTo(RAW_FIR)] get(): <implicit>
     public final? [ResolvedTo(TYPES)] class Test1 : R|kotlin/Any| {
-        public? [ResolvedTo(TYPES)] [ContainingClassKey=Test1] constructor([ResolvedTo(TYPES)] bar: R|kotlin/Int|): R|Test1| {
+        public? [ResolvedTo(TYPES)] [ContainingClassKey=Test1] constructor([ResolvedTo(TYPES)] @FIELD:R|Anno|[Types](LAZY_EXPRESSION) bar: R|kotlin/Int|): R|Test1| {
             LAZY_super<R|kotlin/Any|>
         }
 
@@ -132,7 +132,7 @@ FILE: [ResolvedTo(IMPORTS)] annotationArgumentOnNonPropertyParameter.kt
     public? final? const [ResolvedTo(RAW_FIR)] val CONST: <implicit> = LAZY_EXPRESSION
         public? [ResolvedTo(RAW_FIR)] get(): <implicit>
     public final [ResolvedTo(STATUS)] class Test1 : R|kotlin/Any| {
-        public [ResolvedTo(STATUS)] [ContainingClassKey=Test1] constructor([ResolvedTo(STATUS)] bar: R|kotlin/Int|): R|Test1| {
+        public [ResolvedTo(STATUS)] [ContainingClassKey=Test1] constructor([ResolvedTo(STATUS)] @FIELD:R|Anno|[Types](LAZY_EXPRESSION) bar: R|kotlin/Int|): R|Test1| {
             LAZY_super<R|kotlin/Any|>
         }
 
@@ -152,7 +152,7 @@ FILE: [ResolvedTo(IMPORTS)] annotationArgumentOnNonPropertyParameter.kt
     public? final? const [ResolvedTo(RAW_FIR)] val CONST: <implicit> = LAZY_EXPRESSION
         public? [ResolvedTo(RAW_FIR)] get(): <implicit>
     public final [ResolvedTo(EXPECT_ACTUAL_MATCHING)] class Test1 : R|kotlin/Any| {
-        public [ResolvedTo(EXPECT_ACTUAL_MATCHING)] [ContainingClassKey=Test1] constructor([ResolvedTo(EXPECT_ACTUAL_MATCHING)] bar: R|kotlin/Int|): R|Test1| {
+        public [ResolvedTo(EXPECT_ACTUAL_MATCHING)] [ContainingClassKey=Test1] constructor([ResolvedTo(EXPECT_ACTUAL_MATCHING)] @FIELD:R|Anno|[Types](LAZY_EXPRESSION) bar: R|kotlin/Int|): R|Test1| {
             LAZY_super<R|kotlin/Any|>
         }
 
@@ -172,7 +172,7 @@ FILE: [ResolvedTo(IMPORTS)] annotationArgumentOnNonPropertyParameter.kt
     public? final? const [ResolvedTo(RAW_FIR)] val CONST: <implicit> = LAZY_EXPRESSION
         public? [ResolvedTo(RAW_FIR)] get(): <implicit>
     public final [ResolvedTo(CONTRACTS)] class Test1 : R|kotlin/Any| {
-        public [ResolvedTo(CONTRACTS)] [ContainingClassKey=Test1] constructor([ResolvedTo(CONTRACTS)] bar: R|kotlin/Int|): R|Test1| {
+        public [ResolvedTo(CONTRACTS)] [ContainingClassKey=Test1] constructor([ResolvedTo(CONTRACTS)] @FIELD:R|Anno|[Types](LAZY_EXPRESSION) bar: R|kotlin/Int|): R|Test1| {
             LAZY_super<R|kotlin/Any|>
         }
 
@@ -192,7 +192,7 @@ FILE: [ResolvedTo(IMPORTS)] annotationArgumentOnNonPropertyParameter.kt
     public? final? const [ResolvedTo(RAW_FIR)] val CONST: <implicit> = LAZY_EXPRESSION
         public? [ResolvedTo(RAW_FIR)] get(): <implicit>
     public final [ResolvedTo(IMPLICIT_TYPES_BODY_RESOLVE)] class Test1 : R|kotlin/Any| {
-        public [ResolvedTo(IMPLICIT_TYPES_BODY_RESOLVE)] [ContainingClassKey=Test1] constructor([ResolvedTo(IMPLICIT_TYPES_BODY_RESOLVE)] bar: R|kotlin/Int|): R|Test1| {
+        public [ResolvedTo(IMPLICIT_TYPES_BODY_RESOLVE)] [ContainingClassKey=Test1] constructor([ResolvedTo(IMPLICIT_TYPES_BODY_RESOLVE)] @FIELD:R|Anno|[Types](LAZY_EXPRESSION) bar: R|kotlin/Int|): R|Test1| {
             LAZY_super<R|kotlin/Any|>
         }
 
@@ -212,7 +212,7 @@ FILE: [ResolvedTo(IMPORTS)] annotationArgumentOnNonPropertyParameter.kt
     public? final? const [ResolvedTo(RAW_FIR)] val CONST: <implicit> = LAZY_EXPRESSION
         public? [ResolvedTo(RAW_FIR)] get(): <implicit>
     public final [ResolvedTo(CONSTANT_EVALUATION)] class Test1 : R|kotlin/Any| {
-        public [ResolvedTo(CONSTANT_EVALUATION)] [ContainingClassKey=Test1] constructor([ResolvedTo(CONSTANT_EVALUATION)] bar: R|kotlin/Int|): R|Test1| {
+        public [ResolvedTo(CONSTANT_EVALUATION)] [ContainingClassKey=Test1] constructor([ResolvedTo(CONSTANT_EVALUATION)] @FIELD:R|Anno|[Types](LAZY_EXPRESSION) bar: R|kotlin/Int|): R|Test1| {
             LAZY_super<R|kotlin/Any|>
         }
 
@@ -220,19 +220,19 @@ FILE: [ResolvedTo(IMPORTS)] annotationArgumentOnNonPropertyParameter.kt
 
 ANNOTATION_ARGUMENTS:
 FILE: [ResolvedTo(IMPORTS)] annotationArgumentOnNonPropertyParameter.kt
-    public final? [ResolvedTo(RAW_FIR)] annotation class Anno : R|kotlin/Annotation| {
-        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Anno] constructor([ResolvedTo(RAW_FIR)] [CorrespondingProperty=/Anno.s] s: String): R|Anno| {
+    public final [ResolvedTo(STATUS)] annotation class Anno : R|kotlin/Annotation| {
+        public [ResolvedTo(STATUS)] [ContainingClassKey=Anno] constructor([ResolvedTo(STATUS)] [CorrespondingProperty=/Anno.s] s: R|kotlin/String|): R|Anno| {
             LAZY_super<R|kotlin/Any|>
         }
 
-        public? final? [ResolvedTo(RAW_FIR)] [IsFromPrimaryConstructor=true] val s: String = R|<local>/s|
-            public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Anno] get(): String
+        public final [ResolvedTo(STATUS)] [IsFromPrimaryConstructor=true] val s: R|kotlin/String| = R|<local>/s|
+            public [ResolvedTo(STATUS)] [ContainingClassKey=Anno] get(): R|kotlin/String|
 
     }
-    public? final? const [ResolvedTo(RAW_FIR)] val CONST: <implicit> = LAZY_EXPRESSION
-        public? [ResolvedTo(RAW_FIR)] get(): <implicit>
+    public final const [ResolvedTo(IMPLICIT_TYPES_BODY_RESOLVE)] val CONST: R|kotlin/String| = String()
+        public [ResolvedTo(IMPLICIT_TYPES_BODY_RESOLVE)] get(): R|kotlin/String|
     public final [ResolvedTo(ANNOTATION_ARGUMENTS)] class Test1 : R|kotlin/Any| {
-        public [ResolvedTo(ANNOTATION_ARGUMENTS)] [ContainingClassKey=Test1] constructor([ResolvedTo(ANNOTATION_ARGUMENTS)] bar: R|kotlin/Int|): R|Test1| {
+        public [ResolvedTo(ANNOTATION_ARGUMENTS)] [ContainingClassKey=Test1] constructor([ResolvedTo(ANNOTATION_ARGUMENTS)] @FIELD:R|Anno|[Types](s = R|/CONST| [evaluated = String()]) bar: R|kotlin/Int|): R|Test1| {
             LAZY_super<R|kotlin/Any|>
         }
 
@@ -240,19 +240,19 @@ FILE: [ResolvedTo(IMPORTS)] annotationArgumentOnNonPropertyParameter.kt
 
 BODY_RESOLVE:
 FILE: [ResolvedTo(IMPORTS)] annotationArgumentOnNonPropertyParameter.kt
-    public final? [ResolvedTo(RAW_FIR)] annotation class Anno : R|kotlin/Annotation| {
-        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Anno] constructor([ResolvedTo(RAW_FIR)] [CorrespondingProperty=/Anno.s] s: String): R|Anno| {
+    public final [ResolvedTo(STATUS)] annotation class Anno : R|kotlin/Annotation| {
+        public [ResolvedTo(STATUS)] [ContainingClassKey=Anno] constructor([ResolvedTo(STATUS)] [CorrespondingProperty=/Anno.s] s: R|kotlin/String|): R|Anno| {
             LAZY_super<R|kotlin/Any|>
         }
 
-        public? final? [ResolvedTo(RAW_FIR)] [IsFromPrimaryConstructor=true] val s: String = R|<local>/s|
-            public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Anno] get(): String
+        public final [ResolvedTo(STATUS)] [IsFromPrimaryConstructor=true] val s: R|kotlin/String| = R|<local>/s|
+            public [ResolvedTo(STATUS)] [ContainingClassKey=Anno] get(): R|kotlin/String|
 
     }
-    public? final? const [ResolvedTo(RAW_FIR)] val CONST: <implicit> = LAZY_EXPRESSION
-        public? [ResolvedTo(RAW_FIR)] get(): <implicit>
+    public final const [ResolvedTo(IMPLICIT_TYPES_BODY_RESOLVE)] val CONST: R|kotlin/String| = String()
+        public [ResolvedTo(IMPLICIT_TYPES_BODY_RESOLVE)] get(): R|kotlin/String|
     public final [ResolvedTo(ANNOTATION_ARGUMENTS)] class Test1 : R|kotlin/Any| {
-        public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=Test1] constructor([ResolvedTo(BODY_RESOLVE)] bar: R|kotlin/Int|): R|Test1| {
+        public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=Test1] constructor([ResolvedTo(BODY_RESOLVE)] @FIELD:R|Anno|[Types](s = R|/CONST| [evaluated = String()]) bar: R|kotlin/Int|): R|Test1| {
             super<R|kotlin/Any|>()
         }
 
@@ -272,7 +272,7 @@ FILE: [ResolvedTo(BODY_RESOLVE)] annotationArgumentOnNonPropertyParameter.kt
     public final const [ResolvedTo(BODY_RESOLVE)] [EvaluatedValue=String()] val CONST: R|kotlin/String| = String()
         public [ResolvedTo(BODY_RESOLVE)] get(): R|kotlin/String|
     public final [ResolvedTo(BODY_RESOLVE)] class Test1 : R|kotlin/Any| {
-        public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=Test1] constructor([ResolvedTo(BODY_RESOLVE)] bar: R|kotlin/Int|): R|Test1| {
+        public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=Test1] constructor([ResolvedTo(BODY_RESOLVE)] @FIELD:R|Anno|[Types](s = R|/CONST| [evaluated = String()]) bar: R|kotlin/Int|): R|Test1| {
             super<R|kotlin/Any|>()
         }
 

@@ -1,14 +1,15 @@
 // RUN_PIPELINE_TILL: FRONTEND
 // ISSUE: KT-91817
 // WITH_STDLIB
+// LANGUAGE_FEATURE_TOGGLED: ReportPropertyAnnotationsOnNonPropertyParameters
 
 annotation class Anno(val s: String)
 
-data class D(val x: Int, <!DATA_CLASS_NOT_PROPERTY_PARAMETER!>@field:Anno("") a: Int<!>)
-annotation class A(<!MISSING_VAL_ON_ANNOTATION_PARAMETER!>@field:Anno("") a: Int<!>)
-@JvmInline value class V(<!VALUE_CLASS_CONSTRUCTOR_NOT_FINAL_READ_ONLY_PARAMETER!>@field:Anno("") a: Int<!>)
+data class D(val x: Int, <!DATA_CLASS_NOT_PROPERTY_PARAMETER!><!WRONG_ANNOTATION_TARGET_WITH_USE_SITE_TARGET!>@field:Anno("")<!> a: Int<!>)
+annotation class A(<!MISSING_VAL_ON_ANNOTATION_PARAMETER!><!WRONG_ANNOTATION_TARGET_WITH_USE_SITE_TARGET!>@field:Anno("")<!> a: Int<!>)
+@JvmInline value class V(<!VALUE_CLASS_CONSTRUCTOR_NOT_FINAL_READ_ONLY_PARAMETER!><!WRONG_ANNOTATION_TARGET_WITH_USE_SITE_TARGET!>@field:Anno("")<!> a: Int<!>)
 
-class Secondary(@field:Anno("") a: Int) {
+class Secondary(<!WRONG_ANNOTATION_TARGET_WITH_USE_SITE_TARGET!>@field:Anno("")<!> a: Int) {
     constructor(<!WRONG_ANNOTATION_TARGET_WITH_USE_SITE_TARGET!>@field:Anno("")<!> b: String) : this(1)
 }
 

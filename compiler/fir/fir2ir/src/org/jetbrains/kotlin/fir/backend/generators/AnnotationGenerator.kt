@@ -10,6 +10,7 @@ import org.jetbrains.kotlin.fir.backend.Fir2IrComponents
 import org.jetbrains.kotlin.fir.declarations.FirBackingField
 import org.jetbrains.kotlin.fir.declarations.FirProperty
 import org.jetbrains.kotlin.fir.declarations.FirValueParameter
+import org.jetbrains.kotlin.fir.declarations.utils.isMisplacedPropertyAnnotation
 import org.jetbrains.kotlin.fir.expressions.FirAnnotation
 import org.jetbrains.kotlin.ir.declarations.*
 import org.jetbrains.kotlin.ir.expressions.IrAnnotation
@@ -37,7 +38,9 @@ class AnnotationGenerator(private val components: Fir2IrComponents) : Fir2IrComp
     }
 
     fun generate(irValueParameter: IrValueParameter, firValueParameter: FirValueParameter) {
-        irValueParameter.annotations += firValueParameter.annotations.toIrAnnotations()
+        irValueParameter.annotations += firValueParameter.annotations
+            .filterNot { firValueParameter.isMisplacedPropertyAnnotation(it) }
+            .toIrAnnotations()
     }
 
     fun generate(irProperty: IrProperty, property: FirProperty) {

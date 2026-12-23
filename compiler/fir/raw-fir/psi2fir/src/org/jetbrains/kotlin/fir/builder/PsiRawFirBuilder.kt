@@ -879,7 +879,7 @@ open class PsiRawFirBuilder(
         private fun FirValueParameterBuilder.addAnnotationsFrom(ktParameter: KtParameter, isFromPrimaryConstructor: Boolean) {
             for (annotationEntry in ktParameter.annotationEntries) {
                 annotationEntry.convert<FirAnnotation>().takeIf {
-                    !isFromPrimaryConstructor || it.useSiteTarget.appliesToPrimaryConstructorParameter()
+                    !isFromPrimaryConstructor || !ktParameter.hasValOrVar() || it.useSiteTarget.appliesToPrimaryConstructorParameter()
                 }?.let {
                     annotations += it
                 }

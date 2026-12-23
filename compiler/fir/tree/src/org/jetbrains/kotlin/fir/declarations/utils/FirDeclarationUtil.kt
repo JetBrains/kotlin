@@ -6,7 +6,10 @@
 package org.jetbrains.kotlin.fir.declarations.utils
 
 import org.jetbrains.kotlin.KtFakeSourceElementKind
+import org.jetbrains.kotlin.descriptors.annotations.AnnotationUseSiteTarget
+import org.jetbrains.kotlin.fir.correspondingProperty
 import org.jetbrains.kotlin.fir.declarations.*
+import org.jetbrains.kotlin.fir.expressions.FirAnnotation
 import org.jetbrains.kotlin.fir.expressions.FirComponentCall
 import org.jetbrains.kotlin.fir.expressions.FirPropertyAccessExpression
 import org.jetbrains.kotlin.fir.expressions.FirReplExpressionReference
@@ -33,6 +36,20 @@ val FirClassLikeDeclaration.classId: ClassId
     get() = symbol.classId
 
 val FirClass.superConeTypes: List<ConeClassLikeType> get() = superTypeRefs.mapNotNull { it.coneTypeSafe() }
+
+fun AnnotationUseSiteTarget?.appliesToPrimaryConstructorParameter(): Boolean = this == null ||
+        this == AnnotationUseSiteTarget.CONSTRUCTOR_PARAMETER ||
+        this == AnnotationUseSiteTarget.RECEIVER ||
+        this == AnnotationUseSiteTarget.FILE ||
+        this == AnnotationUseSiteTarget.ALL
+
+/**
+ * Returns `true` if [annotation] is meant for a property, but [this] primary constructor parameter has no `val` or `var`.
+ */
+fun FirValueParameter.isMisplacedPropertyAnnotation(annotation: FirAnnotation): Boolean =
+    !annotation.useSiteTarget.appliesToPrimaryConstructorParameter() &&
+            correspondingProperty == null &&
+            (containingDeclarationSymbol as? FirConstructorSymbol)?.isPrimary == true
 
 @OptIn(DirectDeclarationsAccess::class)
 val FirClass.anonymousInitializers: List<FirAnonymousInitializer>

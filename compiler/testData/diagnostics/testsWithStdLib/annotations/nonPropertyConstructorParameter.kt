@@ -1,7 +1,8 @@
-// RUN_PIPELINE_TILL: CODEGEN
+// RUN_PIPELINE_TILL: FRONTEND
 // ISSUE: KT-91817
 // WITH_STDLIB
 // FULL_JDK
+// LANGUAGE_FEATURE_TOGGLED: ReportPropertyAnnotationsOnNonPropertyParameters
 
 annotation class Anno(val s: String)
 annotation class Anno2
@@ -27,71 +28,71 @@ class Host {
 }
 
 class Targets(
-    @field:Anno("") a: Int,
-    @get:Anno("") b: Int,
-    @set:Anno("") c: Int,
-    @setparam:Anno("") d: Int,
-    @property:Anno("") e: Int,
-    @delegate:Anno("") f: Int,
-    @field:[Anno("") Anno2] g: Int,
+    <!WRONG_ANNOTATION_TARGET_WITH_USE_SITE_TARGET!>@field:Anno("")<!> a: Int,
+    <!INAPPLICABLE_TARGET_ON_PROPERTY, WRONG_ANNOTATION_TARGET_WITH_USE_SITE_TARGET!>@get:Anno("")<!> b: Int,
+    <!INAPPLICABLE_TARGET_ON_PROPERTY, WRONG_ANNOTATION_TARGET_WITH_USE_SITE_TARGET!>@set:Anno("")<!> c: Int,
+    <!INAPPLICABLE_TARGET_ON_PROPERTY!>@setparam:Anno("")<!> d: Int,
+    <!INAPPLICABLE_TARGET_ON_PROPERTY, WRONG_ANNOTATION_TARGET_WITH_USE_SITE_TARGET!>@property:Anno("")<!> e: Int,
+    <!WRONG_ANNOTATION_TARGET_WITH_USE_SITE_TARGET!>@delegate:Anno("")<!> f: Int,
+    @field:[<!WRONG_ANNOTATION_TARGET_WITH_USE_SITE_TARGET!>Anno("")<!> <!WRONG_ANNOTATION_TARGET_WITH_USE_SITE_TARGET!>Anno2<!>] g: Int,
 )
 
 class Arguments(
-    @field:Anno(unresolved) a: Int,
-    @field:Unresolved b: Int,
-    @field:Anno(1) c: Int,
-    @field:Anno() d: Int,
-    @field:Anno(run { "" }) e: Int,
-    @field:Anno("", "") f: Int,
+    <!WRONG_ANNOTATION_TARGET_WITH_USE_SITE_TARGET!>@field:Anno(<!UNRESOLVED_REFERENCE!>unresolved<!>)<!> a: Int,
+    @field:<!UNRESOLVED_REFERENCE!>Unresolved<!> b: Int,
+    <!WRONG_ANNOTATION_TARGET_WITH_USE_SITE_TARGET!>@field:Anno(<!ARGUMENT_TYPE_MISMATCH!>1<!>)<!> c: Int,
+    <!WRONG_ANNOTATION_TARGET_WITH_USE_SITE_TARGET!>@field:<!NO_VALUE_FOR_PARAMETER!>Anno<!>()<!> d: Int,
+    <!WRONG_ANNOTATION_TARGET_WITH_USE_SITE_TARGET!>@field:Anno(<!ANNOTATION_ARGUMENT_MUST_BE_CONST!>run { "" }<!>)<!> e: Int,
+    <!WRONG_ANNOTATION_TARGET_WITH_USE_SITE_TARGET!>@field:Anno("", <!TOO_MANY_ARGUMENTS!>""<!>)<!> f: Int,
 )
 
 class AnnotationClasses(
-    @field:DeprecatedAnno a: Int,
-    @field:Host.PrivateAnno b: Int,
-    @field:ExperimentalAnno c: Int,
-    @field:Marker d: Int,
-    @get:Marker e: Int,
+    <!WRONG_ANNOTATION_TARGET_WITH_USE_SITE_TARGET!>@field:<!DEPRECATION_ERROR!>DeprecatedAnno<!><!> a: Int,
+    <!WRONG_ANNOTATION_TARGET_WITH_USE_SITE_TARGET!>@field:Host.<!INVISIBLE_REFERENCE, INVISIBLE_REFERENCE!>PrivateAnno<!><!> b: Int,
+    <!WRONG_ANNOTATION_TARGET_WITH_USE_SITE_TARGET!>@field:<!OPT_IN_USAGE_ERROR!>ExperimentalAnno<!><!> c: Int,
+    <!OPT_IN_MARKER_ON_WRONG_TARGET, WRONG_ANNOTATION_TARGET_WITH_USE_SITE_TARGET!>@field:Marker<!> d: Int,
+    <!INAPPLICABLE_TARGET_ON_PROPERTY, OPT_IN_MARKER_ON_WRONG_TARGET, WRONG_ANNOTATION_TARGET_WITH_USE_SITE_TARGET!>@get:Marker<!> e: Int,
 )
 
 class Repeated(
-    @field:Anno2 @field:Anno2 a: Int,
-    @Anno2 @field:Anno2 b: Int,
-    @field:RepeatableAnno @field:RepeatableAnno c: Int,
-    @RepeatableAnno @field:RepeatableAnno d: Int,
-    @field:AnnoWithContainer @field:AnnoWithContainer @field:AnnoContainer([]) e: Int,
+    <!WRONG_ANNOTATION_TARGET_WITH_USE_SITE_TARGET!>@field:Anno2<!> <!WRONG_ANNOTATION_TARGET_WITH_USE_SITE_TARGET!>@field:Anno2<!> a: Int,
+    @Anno2 <!WRONG_ANNOTATION_TARGET_WITH_USE_SITE_TARGET!>@field:Anno2<!> b: Int,
+    <!WRONG_ANNOTATION_TARGET_WITH_USE_SITE_TARGET!>@field:RepeatableAnno<!> <!WRONG_ANNOTATION_TARGET_WITH_USE_SITE_TARGET!>@field:RepeatableAnno<!> c: Int,
+    @RepeatableAnno <!WRONG_ANNOTATION_TARGET_WITH_USE_SITE_TARGET!>@field:RepeatableAnno<!> d: Int,
+    <!WRONG_ANNOTATION_TARGET_WITH_USE_SITE_TARGET!>@field:AnnoWithContainer<!> <!REPEATED_ANNOTATION_WITH_CONTAINER, WRONG_ANNOTATION_TARGET_WITH_USE_SITE_TARGET!>@field:AnnoWithContainer<!> <!WRONG_ANNOTATION_TARGET_WITH_USE_SITE_TARGET!>@field:AnnoContainer([])<!> e: Int,
 )
 
 class StandardAnnotations(
-    @field:Volatile a: Int,
-    @get:JvmName("x") b: Int,
-    @property:Deprecated("", level = DeprecationLevel.HIDDEN) c: Int,
-    @field:Suppress("UNRESOLVED_REFERENCE") d: Int,
-    @get:JvmSynthetic e: Int,
-    @field:JvmField f: Int,
-    @property:DeprecatedSinceKotlin(warningSince = "1.0") g: Int,
+    <!WRONG_ANNOTATION_TARGET_WITH_USE_SITE_TARGET!>@field:Volatile<!> a: Int,
+    <!INAPPLICABLE_TARGET_ON_PROPERTY, WRONG_ANNOTATION_TARGET_WITH_USE_SITE_TARGET!>@get:JvmName("x")<!> b: Int,
+    <!INAPPLICABLE_TARGET_ON_PROPERTY, WRONG_ANNOTATION_TARGET_WITH_USE_SITE_TARGET!>@property:Deprecated("", level = DeprecationLevel.HIDDEN)<!> c: Int,
+    <!WRONG_ANNOTATION_TARGET_WITH_USE_SITE_TARGET!>@field:Suppress(<!ERROR_SUPPRESSION!>"UNRESOLVED_REFERENCE"<!>)<!> d: Int,
+    <!INAPPLICABLE_TARGET_ON_PROPERTY, WRONG_ANNOTATION_TARGET_WITH_USE_SITE_TARGET!>@get:JvmSynthetic<!> e: Int,
+    <!WRONG_ANNOTATION_TARGET_WITH_USE_SITE_TARGET!>@field:JvmField<!> f: Int,
+    <!INAPPLICABLE_TARGET_ON_PROPERTY, WRONG_ANNOTATION_TARGET_WITH_USE_SITE_TARGET!>@property:<!DEPRECATED_SINCE_KOTLIN_OUTSIDE_KOTLIN_SUBPACKAGE, DEPRECATED_SINCE_KOTLIN_WITHOUT_DEPRECATED!>DeprecatedSinceKotlin<!>(warningSince = "1.0")<!> g: Int,
 ) {
     val usage = c
 }
 
-enum class E(@field:Anno("") a: Int) {
+enum class E(<!WRONG_ANNOTATION_TARGET_WITH_USE_SITE_TARGET!>@field:Anno("")<!> a: Int) {
     X(1)
 }
 
 fun local() {
-    class L(@field:Anno("") a: Int)
+    class L(<!WRONG_ANNOTATION_TARGET_WITH_USE_SITE_TARGET!>@field:Anno("")<!> a: Int)
 }
 
 class Outer {
-    inner class I(@field:Anno("") a: Int)
+    inner class I(<!WRONG_ANNOTATION_TARGET_WITH_USE_SITE_TARGET!>@field:Anno("")<!> a: Int)
 }
 
-class PrivateConstructor private constructor(@field:Anno("") a: Int)
+class PrivateConstructor private constructor(<!WRONG_ANNOTATION_TARGET_WITH_USE_SITE_TARGET!>@field:Anno("")<!> a: Int)
 
 class Parameters(
-    @field:Anno("") vararg a: Int,
-    @field:Anno("") b: Int = 1,
+    <!WRONG_ANNOTATION_TARGET_WITH_USE_SITE_TARGET!>@field:Anno("")<!> vararg a: Int,
+    <!WRONG_ANNOTATION_TARGET_WITH_USE_SITE_TARGET!>@field:Anno("")<!> b: Int = 1,
     @field:Anno("") c: Int = run { val x = 1; x },
-    @field:Anno("") d: Int,
+    <!WRONG_ANNOTATION_TARGET_WITH_USE_SITE_TARGET!>@field:Anno("")<!> d: Int,
 ) {
     val d = d
 }
