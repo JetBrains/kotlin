@@ -91,14 +91,6 @@ plugins) is checked and updated only with
 `analysis/test-data-manager/test-data-manager check|update --path <dir-or-file>`, never with the commands below;
 see [Working with Test Data](../analysis/AGENTS.md#working-with-test-data).
 
-For test data files, get the command from the MCP tool `get_kotlin_test_command` if it is available. It comes with the
-Kotlin Compiler DevKit plugin, on the same server as the [JetBrains IDE MCP](#jetbrains-ide-mcp---mandatory-for-the-project-files-and-operations).
-Pass it the test data files or directories. It returns `testDataManagerCommand` for managed test data, `gradleArguments` for `./gradlew`
-for the rest, or both. Run everything it returns, unchanged.
-It selects one standard runner by default; use its `runners` parameter for other backends.
-
-For other tests, or if the tool isn't available, write the command by hand.
-
 Use `-q` (quiet) flag to reduce output noise. Example of commands for areas WITHOUT specialized tooling:
 
 ```bash
