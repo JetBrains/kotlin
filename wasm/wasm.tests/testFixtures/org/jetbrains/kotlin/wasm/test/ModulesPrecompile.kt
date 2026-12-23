@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.wasm.test
 
 import org.jetbrains.kotlin.backend.common.phaser.then
+import org.jetbrains.kotlin.backend.wasm.WasmCompilerResult
 import org.jetbrains.kotlin.cli.common.arguments.CommonCompilerArgumentsConfigurator
 import org.jetbrains.kotlin.cli.common.arguments.KotlinWasmCompilerArguments
 import org.jetbrains.kotlin.cli.common.arguments.toLanguageVersionSettings
@@ -76,13 +77,36 @@ internal enum class PrecompileSetup(
 
 internal fun precompileWasmModules(setup: PrecompileSetup) {
     val debugMode = DebugMode.fromSystemProperty("kotlin.wasm.debugMode")
+    val configuration = createPrecompileConfiguration(setup, debugMode)
 
+    compileWasmModule(
+        configuration,
+        includes = stdlibPath,
+        libraries = listOf(stdlibPath),
+        outputName = precompiledStdlibOutputName,
+        outputDir = setup.stdlibOutputDir,
+    ).writeTo(setup.stdlibOutputDir, precompiledStdlibOutputName, debugMode)
+
+    val relativeStdlibPath = setup.stdlibOutputDir.relativeTo(setup.kotlinTestOutputDir).path.replace('\\', '/')
+    val rawResolutionMap = "<kotlin>:$relativeStdlibPath/$precompiledStdlibOutputName"
+    configuration.wasmDependencyResolutionMap = rawResolutionMap
+
+    compileWasmModule(
+        configuration,
+        includes = kotlinTestPath,
+        libraries = listOf(stdlibPath, kotlinTestPath),
+        outputName = precompiledKotlinTestOutputName,
+        outputDir = setup.kotlinTestOutputDir,
+    ).writeTo(setup.kotlinTestOutputDir, precompiledKotlinTestOutputName, debugMode)
+}
+
+private fun createPrecompileConfiguration(setup: PrecompileSetup, debugMode: DebugMode): CompilerConfiguration {
     val languageSettings = KotlinWasmCompilerArguments().toLanguageVersionSettings(
         CommonCompilerArgumentsConfigurator.Reporter.DoNothing,
         mapOf(allowFullyQualifiedNameInKClass to true)
     )
 
-    val configuration = CompilerConfiguration.create().also {
+    return CompilerConfiguration.create().also {
         it.wasmDebug = true
         it.wasmEnableArrayRangeChecks = true
         it.wasmCompilation = true
@@ -91,48 +115,34 @@ internal fun precompileWasmModules(setup: PrecompileSetup) {
         it.useDebuggerCustomFormatters = debugMode >= DebugMode.DEBUG
         it.languageVersionSettings = languageSettings
         it.testEnvironment = true
+        it.wasmIncludedModuleOnly = true
+        it.wasmUseNewExceptionProposal = setup.newExceptionProposal
+        it.wasmForceDebugFriendlyCompilation = setup.debugFriendly
+        it.wasmUseStackSwitchingProposal = setup.wasmCoroutinesStackSwitching
+    }
+}
+
+/** Compiles the KLIB at [includes] into a Wasm module of its own. */
+private fun compileWasmModule(
+    configuration: CompilerConfiguration,
+    includes: String,
+    libraries: List<String>,
+    outputName: String,
+    outputDir: File,
+): WasmCompilerResult {
+    with(configuration) {
+        this.outputDir = outputDir
+        this.outputName = outputName
+        this.libraries = libraries
+        this.includes = includes
     }
 
-    val input = ConfigurationPipelineArtifact(configuration) {}
-
-    fun compileWasmModule(includes: String, libraries: List<String>, outputName: String, outputDir: File) {
-        with(configuration) {
-            this.outputDir = outputDir
-            this.outputName = outputName
-            wasmIncludedModuleOnly = true
-            wasmUseNewExceptionProposal = setup.newExceptionProposal
-            wasmForceDebugFriendlyCompilation = setup.debugFriendly
-            wasmUseStackSwitchingProposal = setup.wasmCoroutinesStackSwitching
-            this.libraries = libraries
-            this.includes = includes
-        }
-
-        val compileResult = (WasmIrLoadingPipelinePhase then
-                WasmIrLinkingPipelinePhase then
-                WasmIrLoweringPipelinePhase then
-                WasmSingleModuleBackendIrGenerationPipelinePhase then
-                WasmOutputGenerationPipelinePhase)
-            .executePhaseIsolatedWithActions(input)!!
-            .result
-            .single()
-        compileResult.writeTo(outputDir, outputName, debugMode)
-    }
-
-    compileWasmModule(
-        includes = stdlibPath,
-        libraries = listOf(stdlibPath),
-        outputName = precompiledStdlibOutputName,
-        outputDir = setup.stdlibOutputDir,
-    )
-
-    val relativeStdlibPath = setup.stdlibOutputDir.relativeTo(setup.kotlinTestOutputDir).path.replace('\\', '/')
-    val rawResolutionMap = "<kotlin>:$relativeStdlibPath/$precompiledStdlibOutputName"
-    configuration.wasmDependencyResolutionMap = rawResolutionMap
-
-    compileWasmModule(
-        includes = kotlinTestPath,
-        libraries = listOf(stdlibPath, kotlinTestPath),
-        outputName = precompiledKotlinTestOutputName,
-        outputDir = setup.kotlinTestOutputDir
-    )
+    return (WasmIrLoadingPipelinePhase then
+            WasmIrLinkingPipelinePhase then
+            WasmIrLoweringPipelinePhase then
+            WasmSingleModuleBackendIrGenerationPipelinePhase then
+            WasmOutputGenerationPipelinePhase)
+        .executePhaseIsolatedWithActions(ConfigurationPipelineArtifact(configuration) {})!!
+        .result
+        .single()
 }
