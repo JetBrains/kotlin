@@ -38,17 +38,17 @@ internal actual fun getArguments(): List<String> = withScopedMemoryAllocator { a
         val stringSize = (element + Int.SIZE_BYTES).loadInt()
         loadString(Pointer(stringPtr.toUInt()), stringSize).also {
             // free the string memory allocated by cabi_realloc by the host
-            componentModelRealloc(stringPtr, /* each element (string char) is 1B big */ stringSize, /* newSize = 0 means 'free it' */ 0)
+            val _ = componentModelRealloc(stringPtr, /* each element (string char) is 1B big */ stringSize, /* newSize = 0 means 'free it' */ 0)
         }
     }.also {
         // free the list memory allocated by cabi_realloc by the host
-        componentModelRealloc(listElementsPtr, listSize * POINTER_AND_LENGTH_SIZE, /* free */ 0);
+        val _ = componentModelRealloc(listElementsPtr, listSize * POINTER_AND_LENGTH_SIZE, /* free */ 0);
     }
 
     // the return area is freed automatically by withScopedMemoryALlocator
 }
 
-@OptIn(UnsafeWasmMemoryApi::class)
+@OptIn(UnsafeWasmMemoryApi::class, ExperimentalWasmInterop::class)
 private fun loadString(address: Pointer, length: Int): String {
     val bytes = ByteArray(length)
     for (index in 0 until length) {
