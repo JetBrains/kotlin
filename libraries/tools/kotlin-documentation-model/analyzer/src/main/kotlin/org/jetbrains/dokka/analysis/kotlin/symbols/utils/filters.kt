@@ -7,6 +7,7 @@ package org.jetbrains.dokka.analysis.kotlin.symbols.utils
 
 import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.KaSession
+import org.jetbrains.kotlin.analysis.api.annotations.KaAnnotationValue
 import org.jetbrains.kotlin.analysis.api.scopes.combinedMemberScope
 import org.jetbrains.kotlin.analysis.api.scopes.staticMemberScope
 import org.jetbrains.kotlin.analysis.api.symbols.KaCallableSymbol
@@ -23,6 +24,8 @@ import org.jetbrains.kotlin.documentation.KdVisibility
 import org.jetbrains.kotlin.documentation.analyzer.KdAnalyzerFilters
 import org.jetbrains.kotlin.documentation.analyzer.internal.filtering.FilterResult
 import org.jetbrains.kotlin.documentation.analyzer.internal.filtering.FiltersMatcher
+import org.jetbrains.kotlin.name.JvmStandardClassIds
+import org.jetbrains.kotlin.name.StandardClassIds
 
 context(_: KaSession)
 internal fun <T : KaType> Sequence<T>.filterTypes(
@@ -88,6 +91,7 @@ private fun KaDeclarationSymbol.passesFilters(
 ): Boolean {
     val matcher = filters.matcher
     if (!this.isVisible(filters.visibilities, parentSymbol)) return false
+    if (this.isDeprecatedHidden) return false
     if (matcher.isEmpty) return true
 
     val result = matcher.testSymbol(this)
@@ -143,3 +147,15 @@ private val KaSymbolOrigin.isSource: Boolean
     get() = this == KaSymbolOrigin.SOURCE ||
             this == KaSymbolOrigin.SOURCE_MEMBER_GENERATED ||
             this == KaSymbolOrigin.JAVA_SOURCE
+
+context(_: KaSession)
+private val KaDeclarationSymbol.isDeprecatedHidden: Boolean
+    get() {
+        val deprecatedAnnotation = annotations.firstOrNull { it.classId == StandardClassIds.Annotations.Deprecated }
+
+        val level = deprecatedAnnotation?.arguments
+            ?.firstOrNull { it.name.asString() == "level" }
+            ?.expression as? KaAnnotationValue.EnumEntryValue
+
+        return level?.callableId?.callableName?.asString() == "HIDDEN"
+    }
