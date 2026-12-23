@@ -264,8 +264,7 @@ object JKlibFrontendPipelinePhase : PipelinePhase<ConfigurationPipelineArtifact,
         outputs.runPlatformCheckers(configuration.diagnosticsCollector)
 
         return JKlibFrontendPipelineArtifact(
-            AllModulesFrontendOutput(outputs), configuration, resolvedLibraries, projectEnvironment,
-            rootDisposable,
+            AllModulesFrontendOutput(outputs), configuration, resolvedLibraries
         )
     }
 }
@@ -293,8 +292,6 @@ object JKlibFir2IrPipelinePhase : PipelinePhase<JKlibFrontendPipelineArtifact, J
             configuration,
             input.frontendOutput,
             input.resolvedLibraries,
-            input.projectEnvironment,
-            input.rootDisposable,
         )
     }
 }
@@ -402,8 +399,6 @@ object JKlibKlibSerializationPhase : PipelinePhase<JKlibFir2IrPipelineArtifact, 
         return JKlibSerializationArtifact(
             destination.pathString,
             configuration,
-            input.projectEnvironment,
-            input.rootDisposable,
         )
     }
 }
@@ -470,8 +465,6 @@ object JKlibMetadataSerializationPhase : PipelinePhase<JKlibFrontendPipelineArti
         return JKlibSerializationArtifact(
             destination.pathString,
             configuration,
-            input.projectEnvironment,
-            input.rootDisposable,
         )
     }
 }

@@ -5,9 +5,7 @@
 
 package org.jetbrains.kotlin.cli.jklib.pipeline
 
-import com.intellij.openapi.Disposable
 import org.jetbrains.kotlin.cli.common.ExitCode
-import org.jetbrains.kotlin.cli.jvm.compiler.VfsBasedProjectEnvironment
 import org.jetbrains.kotlin.cli.pipeline.Fir2IrPipelineArtifact
 import org.jetbrains.kotlin.cli.pipeline.FrontendPipelineArtifact
 import org.jetbrains.kotlin.cli.pipeline.PipelineArtifact
@@ -21,8 +19,6 @@ data class JKlibFrontendPipelineArtifact(
     override val frontendOutput: AllModulesFrontendOutput,
     override val configuration: CompilerConfiguration,
     val resolvedLibraries: List<KotlinLibrary>,
-    val projectEnvironment: VfsBasedProjectEnvironment,
-    val rootDisposable: Disposable,
 ) : FrontendPipelineArtifact() {
 
     override fun withNewFrontendOutputImpl(newFrontendOutput: AllModulesFrontendOutput): FrontendPipelineArtifact {
@@ -40,8 +36,6 @@ data class JKlibFir2IrPipelineArtifact(
     override val configuration: CompilerConfiguration,
     val frontendOutput: AllModulesFrontendOutput,
     val resolvedLibraries: List<KotlinLibrary>,
-    val projectEnvironment: VfsBasedProjectEnvironment,
-    val rootDisposable: Disposable,
 ) : Fir2IrPipelineArtifact() {
     @CliPipelineInternals(OPT_IN_MESSAGE)
     override fun withCompilerConfiguration(newConfiguration: CompilerConfiguration): PipelineArtifact {
@@ -52,8 +46,6 @@ data class JKlibFir2IrPipelineArtifact(
 data class JKlibSerializationArtifact(
     val outputKlibPath: String,
     override val configuration: CompilerConfiguration,
-    val projectEnvironment: VfsBasedProjectEnvironment,
-    val rootDisposable: Disposable,
     override val exitCode: ExitCode = ExitCode.OK,
 ) : PipelineArtifactWithExitCode() {
     @CliPipelineInternals(OPT_IN_MESSAGE)
