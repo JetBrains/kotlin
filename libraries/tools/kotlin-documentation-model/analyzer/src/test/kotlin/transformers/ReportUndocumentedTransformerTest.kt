@@ -916,6 +916,5 @@ class ReportUndocumentedTransformerTest : BaseAbstractTest() {
     ) = PackageOptionsImpl(
         matchingRegex = matchingRegex,
         reportUndocumented = reportUndocumented,
-        skipDeprecated = skipDeprecated,
     )
 }

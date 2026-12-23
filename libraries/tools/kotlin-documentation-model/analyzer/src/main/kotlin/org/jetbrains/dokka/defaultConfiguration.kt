@@ -40,7 +40,6 @@ internal data class DokkaSourceSetImpl(
     override val includes: Set<File> = emptySet(),
     override val reportUndocumented: Boolean = DokkaDefaults.reportUndocumented,
     override val skipEmptyPackages: Boolean = DokkaDefaults.skipEmptyPackages,
-    override val skipDeprecated: Boolean = DokkaDefaults.skipDeprecated,
     override val jdkVersion: Int = DokkaDefaults.jdkVersion,
     override val perPackageOptions: List<PackageOptionsImpl> = mutableListOf(),
     override val languageVersion: String? = null,
@@ -67,5 +66,4 @@ internal data class DokkaModuleDescriptionImpl(
 internal data class PackageOptionsImpl(
     override val matchingRegex: String,
     override val reportUndocumented: Boolean?,
-    override val skipDeprecated: Boolean,
 ) : DokkaConfiguration.PackageOptions

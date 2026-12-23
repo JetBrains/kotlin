@@ -155,8 +155,6 @@ private fun TestDokkaSourceSet.toDokkaSourceSet(relativeToDir: File): DokkaConfi
             get() = throw NotImplementedError("Not expected to be used by analysis modules")
         override val skipEmptyPackages: Boolean
             get() = throw NotImplementedError("Not expected to be used by analysis modules")
-        override val skipDeprecated: Boolean
-            get() = throw NotImplementedError("Not expected to be used by analysis modules")
         override val jdkVersion: Int
             get() = throw NotImplementedError("Not expected to be used by analysis modules")
         override val perPackageOptions: List<DokkaConfiguration.PackageOptions>
