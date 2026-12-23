@@ -25,16 +25,16 @@ Tower Data Context:
     Element 9
         Scope: FirScriptDeclarationsScope
             Classifiers:
-                FirRegularClassSymbol public final class Base : R|kotlin/Any|
+                FirRegularClassSymbol public open class Base : R|kotlin/Any|
     Element 10
         Scope: FirLocalScope
             Classifiers:
-                FirRegularClassSymbol public final class Base : R|kotlin/Any|
+                FirRegularClassSymbol public open class Base : R|kotlin/Any|
     Element 11
-        Static scope owner symbol: FirRegularClassSymbol public final class Base : R|kotlin/Any|
+        Static scope owner symbol: FirRegularClassSymbol public open class Base : R|kotlin/Any|
     Element 12
         Implicit receiver:
-            FirRegularClassSymbol public final class Base : R|kotlin/Any|
+            FirRegularClassSymbol public open class Base : R|kotlin/Any|
                 Type: Base
     Element 13
         Scope: FirLocalScope
@@ -46,12 +46,12 @@ FILE: [ResolvedTo(IMPORTS)] allOpenScript.kts
         [ResolvedTo(TYPES)] <script receiver parameter>: R|kotlin/script/experimental/templates/ScriptWithArgs|
         [ResolvedTo(TYPES)] lval args: R|kotlin/Array<kotlin/String>|
 
-        @R|org/jetbrains/kotlin/plugin/sandbox/AllOpen|[Types]() public final [ResolvedTo(STATUS)] class Base : R|kotlin/Any| {
+        @R|org/jetbrains/kotlin/plugin/sandbox/AllOpen|[Types]() public open [ResolvedTo(STATUS)] class Base : R|kotlin/Any| {
             public [ResolvedTo(STATUS)] constructor(): R|Base| {
                 LAZY_super<R|kotlin/Any|>
             }
 
-            public final [ResolvedTo(BODY_RESOLVE)] fun foo(): R|kotlin/Unit| {
+            public open [ResolvedTo(BODY_RESOLVE)] fun foo(): R|kotlin/Unit| {
                 Int(1)
             }
 

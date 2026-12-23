@@ -100,7 +100,7 @@ FILE: [ResolvedTo(IMPORTS)] allOpenScript.kts
         [ResolvedTo(RAW_FIR)] <script receiver parameter>: R|kotlin/script/experimental/templates/ScriptWithArgs|
         [ResolvedTo(RAW_FIR)] lval args: R|kotlin/Array<kotlin/String>|
 
-        @R|org/jetbrains/kotlin/plugin/sandbox/AllOpen|[Types]() public final [ResolvedTo(STATUS)] [ContainingScriptKey=FirScriptSymbol <script-allOpenScript.kts>, ScriptTopLevelDeclaration=true] class Base : R|kotlin/Any| {
+        @R|org/jetbrains/kotlin/plugin/sandbox/AllOpen|[Types]() public open [ResolvedTo(STATUS)] [ContainingScriptKey=FirScriptSymbol <script-allOpenScript.kts>, ScriptTopLevelDeclaration=true] class Base : R|kotlin/Any| {
             public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Base] constructor(): R|Base| {
                 LAZY_super<R|kotlin/Any|>
             }
@@ -116,7 +116,7 @@ FILE: [ResolvedTo(IMPORTS)] allOpenScript.kts
         [ResolvedTo(RAW_FIR)] <script receiver parameter>: R|kotlin/script/experimental/templates/ScriptWithArgs|
         [ResolvedTo(RAW_FIR)] lval args: R|kotlin/Array<kotlin/String>|
 
-        @R|org/jetbrains/kotlin/plugin/sandbox/AllOpen|[Types]() public final [ResolvedTo(EXPECT_ACTUAL_MATCHING)] [ContainingScriptKey=FirScriptSymbol <script-allOpenScript.kts>, ScriptTopLevelDeclaration=true] class Base : R|kotlin/Any| {
+        @R|org/jetbrains/kotlin/plugin/sandbox/AllOpen|[Types]() public open [ResolvedTo(EXPECT_ACTUAL_MATCHING)] [ContainingScriptKey=FirScriptSymbol <script-allOpenScript.kts>, ScriptTopLevelDeclaration=true] class Base : R|kotlin/Any| {
             public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Base] constructor(): R|Base| {
                 LAZY_super<R|kotlin/Any|>
             }
@@ -132,7 +132,7 @@ FILE: [ResolvedTo(IMPORTS)] allOpenScript.kts
         [ResolvedTo(TYPES)] <script receiver parameter>: R|kotlin/script/experimental/templates/ScriptWithArgs|
         [ResolvedTo(TYPES)] lval args: R|kotlin/Array<kotlin/String>|
 
-        @R|org/jetbrains/kotlin/plugin/sandbox/AllOpen|[Types]() public final [ResolvedTo(CONTRACTS)] [ContainingScriptKey=FirScriptSymbol <script-allOpenScript.kts>, ScriptTopLevelDeclaration=true] class Base : R|kotlin/Any| {
+        @R|org/jetbrains/kotlin/plugin/sandbox/AllOpen|[Types]() public open [ResolvedTo(CONTRACTS)] [ContainingScriptKey=FirScriptSymbol <script-allOpenScript.kts>, ScriptTopLevelDeclaration=true] class Base : R|kotlin/Any| {
             public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Base] constructor(): R|Base| {
                 LAZY_super<R|kotlin/Any|>
             }
@@ -148,7 +148,7 @@ FILE: [ResolvedTo(IMPORTS)] allOpenScript.kts
         [ResolvedTo(TYPES)] <script receiver parameter>: R|kotlin/script/experimental/templates/ScriptWithArgs|
         [ResolvedTo(TYPES)] lval args: R|kotlin/Array<kotlin/String>|
 
-        @R|org/jetbrains/kotlin/plugin/sandbox/AllOpen|[Types]() public final [ResolvedTo(IMPLICIT_TYPES_BODY_RESOLVE)] [ContainingScriptKey=FirScriptSymbol <script-allOpenScript.kts>, ScriptTopLevelDeclaration=true] class Base : R|kotlin/Any| {
+        @R|org/jetbrains/kotlin/plugin/sandbox/AllOpen|[Types]() public open [ResolvedTo(IMPLICIT_TYPES_BODY_RESOLVE)] [ContainingScriptKey=FirScriptSymbol <script-allOpenScript.kts>, ScriptTopLevelDeclaration=true] class Base : R|kotlin/Any| {
             public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Base] constructor(): R|Base| {
                 LAZY_super<R|kotlin/Any|>
             }
@@ -164,7 +164,7 @@ FILE: [ResolvedTo(IMPORTS)] allOpenScript.kts
         [ResolvedTo(TYPES)] <script receiver parameter>: R|kotlin/script/experimental/templates/ScriptWithArgs|
         [ResolvedTo(TYPES)] lval args: R|kotlin/Array<kotlin/String>|
 
-        @R|org/jetbrains/kotlin/plugin/sandbox/AllOpen|[Types]() public final [ResolvedTo(CONSTANT_EVALUATION)] [ContainingScriptKey=FirScriptSymbol <script-allOpenScript.kts>, ScriptTopLevelDeclaration=true] class Base : R|kotlin/Any| {
+        @R|org/jetbrains/kotlin/plugin/sandbox/AllOpen|[Types]() public open [ResolvedTo(CONSTANT_EVALUATION)] [ContainingScriptKey=FirScriptSymbol <script-allOpenScript.kts>, ScriptTopLevelDeclaration=true] class Base : R|kotlin/Any| {
             public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Base] constructor(): R|Base| {
                 LAZY_super<R|kotlin/Any|>
             }
@@ -180,7 +180,7 @@ FILE: [ResolvedTo(IMPORTS)] allOpenScript.kts
         [ResolvedTo(TYPES)] <script receiver parameter>: R|kotlin/script/experimental/templates/ScriptWithArgs|
         [ResolvedTo(TYPES)] lval args: R|kotlin/Array<kotlin/String>|
 
-        @R|org/jetbrains/kotlin/plugin/sandbox/AllOpen|[Types]() public final [ResolvedTo(ANNOTATION_ARGUMENTS)] [ContainingScriptKey=FirScriptSymbol <script-allOpenScript.kts>, ScriptTopLevelDeclaration=true] class Base : R|kotlin/Any| {
+        @R|org/jetbrains/kotlin/plugin/sandbox/AllOpen|[Types]() public open [ResolvedTo(ANNOTATION_ARGUMENTS)] [ContainingScriptKey=FirScriptSymbol <script-allOpenScript.kts>, ScriptTopLevelDeclaration=true] class Base : R|kotlin/Any| {
             public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Base] constructor(): R|Base| {
                 LAZY_super<R|kotlin/Any|>
             }
@@ -196,12 +196,12 @@ FILE: [ResolvedTo(IMPORTS)] allOpenScript.kts
         [ResolvedTo(TYPES)] <script receiver parameter>: R|kotlin/script/experimental/templates/ScriptWithArgs|
         [ResolvedTo(TYPES)] lval args: R|kotlin/Array<kotlin/String>|
 
-        @R|org/jetbrains/kotlin/plugin/sandbox/AllOpen|[Types]() public final [ResolvedTo(BODY_RESOLVE)] [ContainingScriptKey=FirScriptSymbol <script-allOpenScript.kts>, ScriptTopLevelDeclaration=true] class Base : R|kotlin/Any| {
+        @R|org/jetbrains/kotlin/plugin/sandbox/AllOpen|[Types]() public open [ResolvedTo(BODY_RESOLVE)] [ContainingScriptKey=FirScriptSymbol <script-allOpenScript.kts>, ScriptTopLevelDeclaration=true] class Base : R|kotlin/Any| {
             public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=Base] constructor(): R|Base| {
                 super<R|kotlin/Any|>()
             }
 
-            public final [ResolvedTo(STATUS)] fun foo(): R|kotlin/Unit| { LAZY_BLOCK }
+            public open [ResolvedTo(STATUS)] fun foo(): R|kotlin/Unit| { LAZY_BLOCK }
 
         }
 
@@ -212,12 +212,12 @@ FILE: [ResolvedTo(BODY_RESOLVE)] allOpenScript.kts
         [ResolvedTo(BODY_RESOLVE)] <script receiver parameter>: R|kotlin/script/experimental/templates/ScriptWithArgs|
         [ResolvedTo(BODY_RESOLVE)] lval args: R|kotlin/Array<kotlin/String>|
 
-        @R|org/jetbrains/kotlin/plugin/sandbox/AllOpen|[Types]() public final [ResolvedTo(BODY_RESOLVE)] [ContainingScriptKey=FirScriptSymbol <script-allOpenScript.kts>, ScriptTopLevelDeclaration=true] class Base : R|kotlin/Any| {
+        @R|org/jetbrains/kotlin/plugin/sandbox/AllOpen|[Types]() public open [ResolvedTo(BODY_RESOLVE)] [ContainingScriptKey=FirScriptSymbol <script-allOpenScript.kts>, ScriptTopLevelDeclaration=true] class Base : R|kotlin/Any| {
             public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=Base] constructor(): R|Base| {
                 super<R|kotlin/Any|>()
             }
 
-            public final [ResolvedTo(BODY_RESOLVE)] fun foo(): R|kotlin/Unit| {
+            public open [ResolvedTo(BODY_RESOLVE)] fun foo(): R|kotlin/Unit| {
             }
 
         }
