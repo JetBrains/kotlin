@@ -191,6 +191,20 @@
             {
               "classLikeId": "kotlin.jvm/Synchronized///PointingToDeclaration/",
               "arguments": {}
+            },
+            {
+              "classLikeId": "kotlin.jvm/Throws///PointingToDeclaration/",
+              "arguments": {
+                "exceptionClasses": {
+                  "kind": "array",
+                  "elements": [
+                    {
+                      "kind": "classLike",
+                      "classLikeId": "java.io/IOException///PointingToDeclaration/"
+                    }
+                  ]
+                }
+              }
             }
           ]
         },

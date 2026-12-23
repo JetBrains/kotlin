@@ -193,7 +193,7 @@ class ClassesTest : AbstractModelTest("/src/main/kotlin/classes/Test.kt", "class
                 """
         ) {
             with((this / "classes" / "Foo").cast<DClass>()) {
-                with(extra[Annotations]!!.directAnnotations.entries.single().value.assertNotNull("Annotations")) {
+                with(extra[Annotations]!!.annotations.entries.single().value.assertNotNull("Annotations")) {
                     this counts 1
                     with(first()) {
                         dri.classNames equals "Deprecated"
@@ -359,7 +359,7 @@ class ClassesTest : AbstractModelTest("/src/main/kotlin/classes/Test.kt", "class
                 """
         ) {
             with((this / "classes" / "C").cast<DClass>()) {
-                with(extra[Annotations]!!.directAnnotations.entries.single().value.assertNotNull("Annotations")) {
+                with(extra[Annotations]!!.annotations.entries.single().value.assertNotNull("Annotations")) {
                     this counts 1
                     with(first()) {
                         dri.classNames equals "SinceKotlin"
@@ -421,15 +421,15 @@ class ClassesTest : AbstractModelTest("/src/main/kotlin/classes/Test.kt", "class
     @Test
     fun annotatedClass() {
         inlineModelTest(
-            """@Suppress("abc") class Foo() {}"""
+            """@SinceKotlin("abc") class Foo() {}"""
         ) {
             with((this / "classes" / "Foo").cast<DClass>()) {
                 with(
-                    extra[Annotations]?.directAnnotations?.values?.firstOrNull()?.firstOrNull()
+                    extra[Annotations]?.annotations?.values?.firstOrNull()?.firstOrNull()
                         .assertNotNull("annotations")
                 ) {
-                    dri.toString() equals "kotlin/Suppress///PointingToDeclaration/"
-                    (params["names"].assertNotNull("param") as ArrayValue).value equals listOf(StringValue("abc"))
+                    dri.toString() equals "kotlin/SinceKotlin///PointingToDeclaration/"
+                    (params["version"].assertNotNull("version") as StringValue).value equals "abc"
                 }
             }
         }
@@ -447,7 +447,7 @@ class ClassesTest : AbstractModelTest("/src/main/kotlin/classes/Test.kt", "class
             """
         ) {
             with((this / "classes" / "throws").cast<DAnnotation>()) {
-                with(extra[Annotations]!!.directAnnotations.entries.single().value.assertNotNull("Annotations")) {
+                with(extra[Annotations]!!.annotations.entries.single().value.assertNotNull("Annotations")) {
                     this counts 1
                     with(first()) {
                         dri.classNames equals "Retention"

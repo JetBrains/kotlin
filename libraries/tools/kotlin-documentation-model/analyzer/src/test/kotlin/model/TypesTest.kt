@@ -107,29 +107,6 @@ class TypesTest : AbstractModelTest("/src/main/kotlin/classes/Test.kt", "types")
     }
 
     @Test
-    fun `function types with a parameter name should have implicit @ParameterName annotations with mustBeDocumented=false`() {
-        inlineModelTest(
-            """
-            |val nF: (param: Int) -> String = { _ -> "" }"""
-        ) {
-            with((this / "types" / "nF").cast<DProperty>()) {
-                assertTrue(type is FunctionalTypeConstructor)
-                val parameterType =
-                    (type.projections[0] as Invariance<*>).inner as GenericTypeConstructor
-                val annotation = parameterType.extra[Annotations]?.directAnnotations?.values?.single()?.single()
-                assertEquals(
-                    Annotations.Annotation(
-                        dri = DRI("kotlin", "ParameterName"),
-                        params = mapOf("name" to StringValue("param")),
-                        mustBeDocumented = false
-                    ),
-                    annotation
-                )
-            }
-        }
-    }
-
-    @Test
     fun `explicit @ParameterName annotations should have mustBeDocumented=true`() {
         inlineModelTest(
             """
@@ -139,12 +116,11 @@ class TypesTest : AbstractModelTest("/src/main/kotlin/classes/Test.kt", "types")
                 assertTrue(type is FunctionalTypeConstructor)
                 val parameterType =
                     (type.projections[0] as Invariance<*>).inner as GenericTypeConstructor
-                val annotation = parameterType.extra[Annotations]?.directAnnotations?.values?.single()?.single()
+                val annotation = parameterType.extra[Annotations]?.annotations?.values?.single()?.single()
                 assertEquals(
                     Annotations.Annotation(
                         dri = DRI("kotlin", "ParameterName"),
                         params = mapOf("name" to StringValue("param")),
-                        mustBeDocumented = true
                     ),
                     annotation
                 )

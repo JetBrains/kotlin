@@ -164,6 +164,8 @@ object StandardNames {
         @JvmField val annotation: FqName = fqName("Annotation")
         @JvmField val target: FqName = annotationName("Target")
         @JvmField val targetClassId: ClassId = ClassId.topLevel(target)
+        @JvmField val throwsClassId: ClassId = ClassId.topLevel(fqName("Throws"))
+        @JvmField val throwsJvmClassId: ClassId = ClassId.topLevel(jvmName("Throws"))
         @JvmField val annotationTarget: FqName = annotationName("AnnotationTarget")
         @JvmField val annotationRetention: FqName = annotationName("AnnotationRetention")
         @JvmField val retention: FqName = annotationName("Retention")
@@ -289,6 +291,10 @@ object StandardNames {
 
         private fun concurrentAtomics(simpleName: String): FqName {
             return CONCURRENT_ATOMICS_PACKAGE_FQ_NAME.child(Name.identifier(simpleName))
+        }
+
+        private fun jvmName(simpleName: String): FqName {
+            return BUILT_INS_PACKAGE_FQ_NAME.child(Name.identifier("jvm")).child(Name.identifier(simpleName))
         }
     }
 

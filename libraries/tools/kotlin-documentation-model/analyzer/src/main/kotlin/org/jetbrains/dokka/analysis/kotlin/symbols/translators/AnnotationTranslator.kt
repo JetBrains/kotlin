@@ -32,16 +32,10 @@ import org.jetbrains.kotlin.psi.KtFile
  */
 internal class AnnotationTranslator(private val logger: DokkaLogger) {
     context(_: KaSession)
-    private fun getFileLevelAnnotationsFrom(symbol: KaSymbol) =
-        if (symbol.origin != KaSymbolOrigin.SOURCE)
-            null
-        else
-            (symbol.psi?.containingFile as? KtFile)?.symbol?.annotations
-                ?.map { toDokkaAnnotation(it) }
-
-    context(_: KaSession)
     private fun getDirectAnnotationsFrom(annotated: KaAnnotated) =
-        annotated.annotations.map { toDokkaAnnotation(it) }
+        annotated.annotations
+            .filter { mustBeDocumented(it) }
+            .map { toDokkaAnnotation(it) }
 
     /**
      * The examples of annotations from backing field are [JvmField], [JvmSynthetic].
@@ -53,8 +47,7 @@ internal class AnnotationTranslator(private val logger: DokkaLogger) {
         val directAnnotations = getDirectAnnotationsFrom(annotated)
         val backingFieldAnnotations =
             (annotated as? KaPropertySymbol)?.backingFieldSymbol?.let { getDirectAnnotationsFrom(it) }.orEmpty()
-        val fileLevelAnnotations = (annotated as? KaSymbol)?.let { getFileLevelAnnotationsFrom(it) }.orEmpty()
-        return directAnnotations + backingFieldAnnotations + fileLevelAnnotations
+        return directAnnotations + backingFieldAnnotations
     }
 
     private fun KaAnnotation.isNoExistedInKotlinSource() = psi == null
@@ -74,6 +67,11 @@ internal class AnnotationTranslator(private val logger: DokkaLogger) {
          * @see ParameterName
          */
         if (annotation.classId == StandardNames.FqNames.parameterNameClassId && annotation.isNoExistedInKotlinSource()) return false
+        /**
+         * Because of the bug in stdlib `Throws` annotation is not marked as `MustBeDocumented`. We forcefully preserve it here for now.
+         * TODO: remove this workaround after KT-93146 is fixed
+         */
+        if (annotation.classId == StandardNames.FqNames.throwsClassId || annotation.classId == StandardNames.FqNames.throwsJvmClassId) return true
 
         val annotationClass = findClass(annotation.classId ?: return false)
         return annotationClass?.let { mustBeDocumentedAnnotation in it.annotations } == true
@@ -105,7 +103,6 @@ internal class AnnotationTranslator(private val logger: DokkaLogger) {
                     annotation
                 )
             },
-            mustBeDocumented = mustBeDocumented(annotation),
             scope = (annotation.psi as? KtAnnotationEntry)?.useSiteTarget?.getAnnotationUseSiteTarget()
                 ?.toDokkaAnnotationScope() ?: Annotations.AnnotationScope.DIRECT
         )

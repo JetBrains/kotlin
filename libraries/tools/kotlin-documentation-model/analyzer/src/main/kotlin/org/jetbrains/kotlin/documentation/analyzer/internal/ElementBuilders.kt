@@ -43,7 +43,7 @@ private fun <C : DokkaAnnotationTarget> PropertyContainer<C>.annotationIn(
     packageName: String,
     className: String,
     sourceSet: DokkaSourceSet,
-): Annotations.Annotation? = this[Annotations]?.directAnnotations?.get(sourceSet)?.firstOrNull {
+): Annotations.Annotation? = this[Annotations]?.annotations?.get(sourceSet)?.firstOrNull {
     it.dri.packageName == packageName && it.dri.classNames == className
 }
 

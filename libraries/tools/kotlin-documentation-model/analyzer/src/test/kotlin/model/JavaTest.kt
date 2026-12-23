@@ -631,7 +631,7 @@ class JavaTest : BaseAbstractTest() {
         ) {
             documentablesTransformationStage = { module ->
                 with((module / "java" / "Attribute").cast<DAnnotation>()) {
-                    with(extra[Annotations]!!.directAnnotations.entries.single().value.assertNotNull("Annotations")) {
+                    with(extra[Annotations]!!.annotations.entries.single().value.assertNotNull("Annotations")) {
                         with(single()) {
                             dri.classNames equals "Target"
                             (params["value"].assertNotNull("value") as ArrayValue).value equals listOf(
@@ -705,7 +705,7 @@ class JavaTest : BaseAbstractTest() {
         ) {
             documentablesTransformationStage = { module ->
                 with((module / "java" / "JsonClass").cast<DAnnotation>()) {
-                    val annotation = extra[Annotations]?.directAnnotations?.entries
+                    val annotation = extra[Annotations]?.annotations?.entries
                         ?.firstOrNull()?.value //First sourceset
                         ?.firstOrNull()
 

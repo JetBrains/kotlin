@@ -51,7 +51,6 @@ internal data class Annotations(
     data class Annotation(
         val dri: DRI,
         val params: Map<String, AnnotationParameterValue>,
-        val mustBeDocumented: Boolean = false,
         val scope: AnnotationScope = AnnotationScope.DIRECT
     ) {
         override fun equals(other: Any?): Boolean = when (other) {
@@ -62,20 +61,8 @@ internal data class Annotations(
         override fun hashCode(): Int = dri.hashCode()
     }
 
-    @Deprecated("Use directAnnotations or fileLevelAnnotations")
-    val content: SourceSetDependent<List<Annotation>>
+    val annotations: SourceSetDependent<List<Annotation>>
         get() = myContent
-
-    val directAnnotations: SourceSetDependent<List<Annotation>> = annotationsByScope(AnnotationScope.DIRECT)
-
-    val fileLevelAnnotations: SourceSetDependent<List<Annotation>> = annotationsByScope(AnnotationScope.FILE)
-
-    private fun annotationsByScope(scope: AnnotationScope): SourceSetDependent<List<Annotation>> =
-        myContent.entries.mapNotNull { (key, value) ->
-            val withoutFileLevel = value.filter { it.scope == scope }
-            if (withoutFileLevel.isEmpty()) null
-            else Pair(key, withoutFileLevel)
-        }.toMap()
 
     enum class AnnotationScope {
         DIRECT, FILE, GETTER, SETTER
