@@ -70,18 +70,6 @@ class IrConstFieldInliner(
         return this is IrGetValue || this is IrGetObjectValue
     }
 
-    private fun IrField.isMarkedAsConst(property: IrProperty): Boolean {
-        val implicitConst =
-            isFinal && isStatic && origin == IrDeclarationOrigin.IR_EXTERNAL_JAVA_DECLARATION_STUB && initializer != null
-        return implicitConst || property.isConst
-    }
-
-    private fun IrField.canBeInlined(): Boolean {
-        val property = this.property ?: return false
-        val initializer = property.backingField?.initializer?.expression
-        return isMarkedAsConst(property) && initializer is IrConst
-    }
-
     private fun IrField.getInitializerAndReportInlining(original: IrExpression): IrConst {
         val const = this.initializer?.expression as IrConst
         inlineConstTracker?.reportOnIr(irFile, this, const)
@@ -92,13 +80,25 @@ class IrConstFieldInliner(
         }
     }
 
-    private val IrField.property: IrProperty?
-        get() = this.correspondingPropertySymbol?.owner
-
-    private val IrCall.correspondingProperty: IrProperty?
-        get() = this.symbol.owner.correspondingPropertySymbol?.owner
-
     companion object {
+        private fun IrField.isMarkedAsConst(property: IrProperty): Boolean {
+            val implicitConst =
+                isFinal && isStatic && origin == IrDeclarationOrigin.IR_EXTERNAL_JAVA_DECLARATION_STUB && initializer != null
+            return implicitConst || property.isConst
+        }
+
+        private fun IrField.canBeInlined(): Boolean {
+            val property = this.property ?: return false
+            val initializer = property.backingField?.initializer?.expression
+            return isMarkedAsConst(property) && initializer is IrConst
+        }
+
+        private val IrField.property: IrProperty?
+            get() = this.correspondingPropertySymbol?.owner
+
+        private val IrCall.correspondingProperty: IrProperty?
+            get() = this.symbol.owner.correspondingPropertySymbol?.owner
+
         fun InlineConstTracker.reportOnIr(irFile: IrFile, field: IrField, value: IrConst) {
             if (field.origin != IrDeclarationOrigin.IR_EXTERNAL_JAVA_DECLARATION_STUB) return
 
