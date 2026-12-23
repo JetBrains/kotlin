@@ -12,6 +12,7 @@ import org.jetbrains.kotlin.test.klib.CustomKlibCompiler
 import org.jetbrains.kotlin.test.klib.CustomKlibCompilerArtifacts
 import org.jetbrains.kotlin.test.klib.CustomKlibCompilerArtifacts.Companion.propertyNotFound
 import org.jetbrains.kotlin.test.klib.CustomKlibCompilerArtifacts.Companion.readProperty
+import org.jetbrains.kotlin.test.klib.auxiliaryKlibsFor
 import org.jetbrains.kotlin.test.klib.getTransitivesAndFriendsWithoutReflectionPackageNameHelper
 import org.jetbrains.kotlin.test.model.TestModule
 import org.jetbrains.kotlin.test.services.CompilationStage
@@ -102,6 +103,7 @@ fun TestModule.collectDependencies(
 
     val regularDependencies: Set<String> = buildSet {
         // After OSIP-740, add stdlib here as runtime dependency
+        testServices.auxiliaryKlibsFor(this@collectDependencies).mapTo(this) { it.absolutePath }
         transitiveLibraries.mapTo(this) { it.absolutePath }
     }
 
