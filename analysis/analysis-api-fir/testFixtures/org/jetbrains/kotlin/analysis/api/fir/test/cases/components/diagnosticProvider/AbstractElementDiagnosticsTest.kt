@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.analysis.api.fir.test.cases.components.diagnosticProvider
 
+import com.intellij.psi.PsiElement
 import org.jetbrains.kotlin.analysis.api.diagnostics.KaDiagnosticCheckerKind
 import org.jetbrains.kotlin.analysis.api.diagnostics.diagnostics
 import org.jetbrains.kotlin.analysis.test.framework.base.AbstractAnalysisApiBasedTest
@@ -18,7 +19,12 @@ import org.jetbrains.kotlin.test.services.TestServices
 import org.jetbrains.kotlin.test.services.assertions
 import org.jetbrains.kotlin.test.services.moduleStructure
 
-/** @see AbstractCollectDiagnosticsTest */
+/**
+ * Checks the direct diagnostics of the element at the caret or the selection in the main file. If the main file has neither, the element
+ * at the caret in a non-Kotlin file of the main module is checked.
+ *
+ * @see AbstractCollectDiagnosticsTest
+ */
 abstract class AbstractElementDiagnosticsTest : AbstractAnalysisApiBasedTest() {
     override val additionalDirectives: List<DirectivesContainer>
         get() = super.additionalDirectives + Directives
@@ -33,18 +39,27 @@ abstract class AbstractElementDiagnosticsTest : AbstractAnalysisApiBasedTest() {
     }
 
     override fun doTestByMainFile(mainFile: KtFile, mainModule: KtTestModule, testServices: TestServices) {
-        val targetDeclaration = testServices.expressionMarkerProvider.getBottommostElementOfTypeByDirective(
-            mainFile,
-            mainModule.testModule,
-            defaultType = KtElement::class,
-        ) as KtElement
+        val expressionMarkerProvider = testServices.expressionMarkerProvider
+        val hasTargetInMainFile = expressionMarkerProvider.getCaretOrNull(mainFile) != null ||
+                expressionMarkerProvider.getSelectionOrNull(mainFile) != null
+
+        val targetElement = if (hasTargetInMainFile) {
+            expressionMarkerProvider.getBottommostElementOfTypeByDirective(
+                file = mainFile,
+                module = mainModule.testModule,
+                defaultType = KtElement::class,
+            )
+        } else {
+            val nonKotlinFiles = mainModule.psiFiles.filter { it !is KtFile }
+            expressionMarkerProvider.getBottommostElementsOfTypeAtCarets<PsiElement>(nonKotlinFiles).single().first
+        }
 
         val checkerKinds = testServices.moduleStructure.allDirectives[Directives.CHECKER_KIND]
             .ifEmpty { listOf(KaDiagnosticCheckerKind.COMMON, KaDiagnosticCheckerKind.EXTENDED) }
             .toSet()
 
         analyzeForTest(mainFile) {
-            val diagnostics = targetDeclaration.diagnostics()
+            val diagnostics = targetElement.diagnostics()
                 .directOnly(true)
                 .withCheckers(checkerKinds)
                 .toList()

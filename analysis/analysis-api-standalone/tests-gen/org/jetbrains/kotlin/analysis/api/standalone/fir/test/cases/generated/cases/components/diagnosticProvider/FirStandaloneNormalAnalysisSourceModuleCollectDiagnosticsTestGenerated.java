@@ -393,6 +393,12 @@ public class FirStandaloneNormalAnalysisSourceModuleCollectDiagnosticsTestGenera
   }
 
   @Test
+  @TestMetadata("leafDiagnostics.kt")
+  public void testLeafDiagnostics() {
+    run("leafDiagnostics.kt");
+  }
+
+  @Test
   @TestMetadata("libraryDataClassCopy.kt")
   public void testLibraryDataClassCopy() {
     run("libraryDataClassCopy.kt");
