@@ -37,27 +37,37 @@ class BtaArgumentsHelpersTest {
     private class RecordingBuilder<T : CommonToolArguments.Builder>(
         builderInterface: Class<T>,
         private val failingKeyIds: Set<String> = emptySet(),
+        /** Simulates parsing of command-line arguments by the BTA implementation: updates argument values by id. */
+        private val commandLineEffect: (arguments: List<String>, values: MutableMap<String, Any?>) -> Unit = { _, _ -> },
     ) {
         val calls = mutableListOf<Call>()
+        val values = mutableMapOf<String, Any?>()
 
         val builder: T = builderInterface.cast(
             Proxy.newProxyInstance(builderInterface.classLoader, arrayOf(builderInterface)) { _, method, args ->
                 when (method.name) {
                     "set" -> {
                         val key = args[0]
-                        val id = key.javaClass.getMethod("getId").invoke(key)
+                        val id = key.id
                         if (id in failingKeyIds) throw IllegalStateException("$id is available only since 9.9.9")
                         calls += Call(key, args[1])
+                        values[id] = args[1]
                         null
                     }
+                    "get" -> values[args[0].id]
                     "applyCommandLineArguments" -> {
-                        calls += Call(APPLY_COMMAND_LINE_ARGUMENTS, args[0])
+                        @Suppress("UNCHECKED_CAST")
+                        val arguments = args[0] as List<String>
+                        calls += Call(APPLY_COMMAND_LINE_ARGUMENTS, arguments)
+                        commandLineEffect(arguments, values)
                         null
                     }
                     else -> throw UnsupportedOperationException(method.toString())
                 }
             }
         )
+
+        private val Any.id: String get() = javaClass.getMethod("getId").invoke(this) as String
     }
 
     private val compilerVersion = KotlinReleaseVersion(2, 5, 0)
@@ -103,6 +113,117 @@ class BtaArgumentsHelpersTest {
             ),
             recording.calls,
         )
+    }
+
+    @Test
+    fun `list argument present in command-line arguments is passed as command-line arguments before them`() {
+        val arguments = KgpJvmCompilerArgumentsBuilder().apply {
+            this[CommonCompilerArguments.OPT_IN] = listOf("a.A")
+            applyCommandLineArguments(listOf("-opt-in=b.B"))
+        }
+        val recording = RecordingBuilder(JvmCompilerArguments.Builder::class.java)
+
+        arguments.applyTo(recording.builder, compilerVersion, reportDiagnostic)
+
+        assertEquals(
+            listOf(Call(APPLY_COMMAND_LINE_ARGUMENTS, listOf("-opt-in=a.A", "-opt-in=b.B"))),
+            recording.calls,
+        )
+    }
+
+    @Test
+    fun `array argument present in command-line arguments is passed as command-line arguments before them`() {
+        val arguments = KgpJvmCompilerArgumentsBuilder().apply {
+            this[CommonCompilerArguments.X_DISABLE_IR_CHECKERS] = arrayOf("a")
+            applyCommandLineArguments(listOf("-Xdisable-ir-checkers=b"))
+        }
+        val recording = RecordingBuilder(JvmCompilerArguments.Builder::class.java)
+
+        arguments.applyTo(recording.builder, compilerVersion, reportDiagnostic)
+
+        assertEquals(
+            listOf(Call(APPLY_COMMAND_LINE_ARGUMENTS, listOf("-Xdisable-ir-checkers=a", "-Xdisable-ir-checkers=b"))),
+            recording.calls,
+        )
+    }
+
+    @Test
+    fun `list argument not changed by command-line arguments is set once`() {
+        val arguments = KgpJvmCompilerArgumentsBuilder().apply {
+            this[CommonCompilerArguments.OPT_IN] = listOf("a.A")
+            applyCommandLineArguments(listOf("-Xfoo"))
+        }
+        val recording = RecordingBuilder(JvmCompilerArguments.Builder::class.java)
+
+        arguments.applyTo(recording.builder, compilerVersion, reportDiagnostic)
+
+        assertEquals(
+            listOf(
+                Call(CommonCompilerArguments.OPT_IN, listOf("a.A")),
+                Call(APPLY_COMMAND_LINE_ARGUMENTS, listOf("-Xfoo")),
+            ),
+            recording.calls,
+        )
+    }
+
+    @Test
+    fun `single-valued list argument is overridden by command-line arguments without merging`() {
+        val arguments = KgpJvmCompilerArgumentsBuilder().apply {
+            this[JvmCompilerArguments.CLASSPATH] = listOf(Paths.get("/a.jar"))
+            applyCommandLineArguments(listOf("-classpath", "/a.jar:/b.jar"))
+        }
+        val recording = RecordingBuilder(JvmCompilerArguments.Builder::class.java) { _, values ->
+            values["CLASSPATH"] = listOf(Paths.get("/a.jar"), Paths.get("/b.jar"))
+        }
+
+        arguments.applyTo(recording.builder, compilerVersion, reportDiagnostic)
+
+        assertEquals(
+            listOf(
+                Call(JvmCompilerArguments.CLASSPATH, listOf(Paths.get("/a.jar"))),
+                Call(APPLY_COMMAND_LINE_ARGUMENTS, listOf("-classpath", "/a.jar:/b.jar")),
+            ),
+            recording.calls,
+        )
+        assertEquals(listOf(Paths.get("/a.jar"), Paths.get("/b.jar")), recording.values["CLASSPATH"])
+    }
+
+    @Test
+    fun `scalar argument is overridden by command-line arguments`() {
+        val arguments = KgpJvmCompilerArgumentsBuilder().apply {
+            this[JvmCompilerArguments.MODULE_NAME] = "typed"
+            applyCommandLineArguments(listOf("-module-name", "commandLine"))
+        }
+        val recording = RecordingBuilder(JvmCompilerArguments.Builder::class.java) { _, values ->
+            values["MODULE_NAME"] = "commandLine"
+        }
+
+        arguments.applyTo(recording.builder, compilerVersion, reportDiagnostic)
+
+        assertEquals(
+            listOf(
+                Call(JvmCompilerArguments.MODULE_NAME, "typed"),
+                Call(APPLY_COMMAND_LINE_ARGUMENTS, listOf("-module-name", "commandLine")),
+            ),
+            recording.calls,
+        )
+        assertEquals("commandLine", recording.values["MODULE_NAME"])
+    }
+
+    @Test
+    fun `list argument newer than the compiler is not merged with command-line arguments`() {
+        val arguments = KgpJvmCompilerArgumentsBuilder().apply {
+            this[JvmCompilerArguments.X_ADD_EXPORTS] = listOf("typed")
+            applyCommandLineArguments(listOf("-Xadd-exports=commandLine"))
+        }
+        val recording = RecordingBuilder(JvmCompilerArguments.Builder::class.java) { _, values ->
+            values["X_ADD_EXPORTS"] = listOf("commandLine")
+        }
+
+        arguments.applyTo(recording.builder, compilerVersion, reportDiagnostic)
+
+        assertEquals(listOf(Call(APPLY_COMMAND_LINE_ARGUMENTS, listOf("-Xadd-exports=commandLine"))), recording.calls)
+        assertEquals(listOf("commandLine"), recording.values["X_ADD_EXPORTS"])
     }
 
     @Test
