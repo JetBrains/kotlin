@@ -1,0 +1,18 @@
+FILE: annotationOnLocalFunction.kt
+    @R|org/jetbrains/kotlin/plugin/sandbox/AllOpen|() public open annotation class Open : R|kotlin/Annotation| {
+        public constructor(): R|Open| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final fun test(): R|kotlin/Unit| {
+        @R|org/jetbrains/kotlin/plugin/sandbox/AllOpen|() local open fun annotated(): R|kotlin/Unit| {
+        }
+
+        @R|Open|() local open fun metaAnnotated(): R|kotlin/Unit| {
+        }
+
+        local final fun notAnnotated(): R|kotlin/Unit| {
+        }
+
+    }
