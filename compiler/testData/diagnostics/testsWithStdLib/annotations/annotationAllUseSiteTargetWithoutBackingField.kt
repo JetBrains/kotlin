@@ -57,7 +57,7 @@ annotation class ParOnly
 
 // The reproducer from the issue
 
-annotation class A(<!WRONG_ANNOTATION_TARGET!>@all:JavaAnn<!> val x: String)
+annotation class A(@all:JavaAnn val x: String)
 annotation class B(@all:MethodOnly val x: String)
 
 class C {
@@ -68,10 +68,10 @@ class C {
 // Annotation targets
 
 class C10 { <!WRONG_ANNOTATION_TARGET!>@all:FG<!> val computed: String get() = "" }
-annotation class A11(<!WRONG_ANNOTATION_TARGET!>@all:FG<!> val x: String)
-annotation class A12(<!WRONG_ANNOTATION_TARGET!>@all:FPar<!> val x: String)
-annotation class A15(<!WRONG_ANNOTATION_TARGET!>@all:JavaFieldMethod<!> val x: String)
-annotation class A31(<!WRONG_ANNOTATION_TARGET!>@all:JavaFieldParam<!> val x: String)
+annotation class A11(@all:FG val x: String)
+annotation class A12(@all:FPar val x: String)
+annotation class A15(@all:JavaFieldMethod val x: String)
+annotation class A31(@all:JavaFieldParam val x: String)
 
 // Setter parameter
 
@@ -97,8 +97,8 @@ class C33(@all:JavaAnn val x: String) { <!WRONG_ANNOTATION_TARGET!>@all:JavaAnn<
 
 class C30 { <!WRONG_ANNOTATION_TARGET!>@all:FieldOnlyK<!> val computed: String get() = "" }
 class C21 { <!WRONG_ANNOTATION_TARGET!>@all:JavaFieldOnly<!> val computed: String get() = "" }
-annotation class A38(<!WRONG_ANNOTATION_TARGET!>@all:FieldOnlyK<!> val x: String)
-annotation class A39(<!WRONG_ANNOTATION_TARGET!>@all:JavaFieldOnly<!> val x: String)
+annotation class A38(<!WRONG_ANNOTATION_TARGET_WITH_USE_SITE_TARGET!>@all:FieldOnlyK<!> val x: String)
+annotation class A39(<!WRONG_ANNOTATION_TARGET_WITH_USE_SITE_TARGET!>@all:JavaFieldOnly<!> val x: String)
 
 // The property has a field
 
