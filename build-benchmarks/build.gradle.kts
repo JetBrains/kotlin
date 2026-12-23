@@ -4,7 +4,7 @@ version = "1.0-SNAPSHOT"
 plugins {
     java
     application
-    kotlin("jvm") version "1.9.10"
+    kotlin("jvm") version "2.4.21"
 }
 
 repositories {
