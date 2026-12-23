@@ -108,6 +108,19 @@ class CompilerPluginSettingsTest {
     }
 
     @Test
+    fun `powerAssert settings - addRuntimeDependency is not a compiler plugin option`() {
+        val settings = PowerAssertSettings().apply {
+            functions = listOf("kotlin.assert")
+            addRuntimeDependency = false
+        }
+
+        assertEquals(
+            listOf("plugin:org.jetbrains.kotlin.powerassert:function=kotlin.assert"),
+            renderedOptions(settings)
+        )
+    }
+
+    @Test
     fun `dataframe settings - options become dataframe plugin options`() {
         val settings = DataFrameSettings().apply {
             disableTopLevelExtensionProperties = true
