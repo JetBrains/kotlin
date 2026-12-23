@@ -28,7 +28,7 @@ import org.jetbrains.kotlin.test.klib.AuxiliaryKlibCompiler
 import org.jetbrains.kotlin.test.model.DependencyKind
 import org.jetbrains.kotlin.test.model.FrontendKinds
 import org.jetbrains.kotlin.test.services.sourceProviders.AdditionalDiagnosticsSourceFilesProvider
-import org.jetbrains.kotlin.test.services.sourceProviders.CoroutineHelpersSourceFilesProvider
+import org.jetbrains.kotlin.test.services.sourceProviders.CoroutineHelpersLibraryProvider
 import org.jetbrains.kotlin.utils.bind
 
 
@@ -75,9 +75,11 @@ fun TestConfigurationBuilder.commonConfigurationForNativeCodegenTest(
     useAdditionalService<AuxiliaryKlibCompiler>(::NativeAuxiliaryKlibCompiler.bind(currentCustomNativeCompilerSettings))
 
     useAdditionalSourceProviders(
-        ::CoroutineHelpersSourceFilesProvider,
         ::AdditionalDiagnosticsSourceFilesProvider,
     )
+
+    // The coroutine helpers are the same for all modules and tests, so they are compiled once, apart from the tests.
+    useAuxiliaryLibraryProviders(::CoroutineHelpersLibraryProvider)
 }
 
 /**
