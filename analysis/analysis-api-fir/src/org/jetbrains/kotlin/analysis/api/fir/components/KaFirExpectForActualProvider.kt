@@ -144,7 +144,7 @@ private fun computeExpectsForLibraryClass(
     val implementingPlatform = actualModule.targetPlatform
 
     // Even for a type alias, the 'expect' counterpart will be a class ('expect typealias' is prohibited)
-    val declarations = expectDeclarationProvider.getAllClassesByClassId(actualSymbol.classId).filterLibraryDeclarations()
+    val declarations = expectDeclarationProvider.getAllClassesByClassId(actualSymbol.classId)
 
     return buildList {
         for (declaration in declarations) {
@@ -152,7 +152,8 @@ private fun computeExpectsForLibraryClass(
                 continue
             }
 
-            val declarationPlatforms = resolutionFacade.getModule(declaration).targetPlatform
+            val declarationModule = declaration.getContainingLibraryModule() ?: continue
+            val declarationPlatforms = declarationModule.targetPlatform
             if (declarationPlatforms.intersect(implementingPlatform.componentPlatforms).isEmpty()) {
                 continue
             }
@@ -244,11 +245,15 @@ private fun computeExpectsForLibraryCallable(
             is FirFunctionSymbol -> expectDeclarationProvider.getTopLevelFunctions(callableId)
             is FirPropertySymbol -> expectDeclarationProvider.getTopLevelProperties(callableId)
             else -> emptyList()
-        }.filterLibraryDeclarations()
+        }
 
         for (candidate in candidates) {
             if (!candidate.hasExpectModifier() || candidate.hasModifier(KtTokens.PRIVATE_KEYWORD)) {
                 // Quick PSI-level check for inapplicable declarations (required 'expect' and 'EXPECTED_PRIVATE_DECLARATION')
+                continue
+            }
+
+            if (candidate.getContainingLibraryModule() == null) {
                 continue
             }
 
@@ -261,15 +266,18 @@ private fun computeExpectsForLibraryCallable(
 }
 
 /**
- * Keeps only declarations which belong to a library module.
+ * Returns the library module which contains this declaration, or `null` if the declaration doesn't belong to a library module.
  *
- * The libraries scope covers all files under library roots, including files which are excluded from the content scope of their library
- * module, such as `.kotlin_metadata` files in a JVM library. The restriction depends on the platform of the containing library, so it
- * cannot be expressed as a single scope for the whole search.
+ * [computeExpectsForActual] searches for `expect` candidates in the project-wide libraries scope, but not every candidate belongs to a
+ * library module. The libraries scope covers all files under library roots. In contrast, the Analysis API excludes some of these files from
+ * the content scope of their library module, such as `.kotlin_metadata` files in a JVM library. The libraries scope isn't aware of this
+ * Analysis API-specific exclusion. Candidates from excluded files cannot be resolved, so they have to be skipped. The search scope cannot
+ * be restricted up front, because which files are excluded depends on the platform of the containing library.
+ *
+ * Finding the module is more expensive than PSI checks, so the declaration should be checked for `expect` first.
+ *
+ * @see org.jetbrains.kotlin.analysis.api.fir.projectStructure.KaFirLibraryTargetPlatformContentScopeRefiner
  */
 context(analysisSession: KaFirSession)
-private fun <D : KtDeclaration> Collection<D>.filterLibraryDeclarations(): List<D> =
-    filter { declaration ->
-        val module = resolutionFacade.getModule(declaration)
-        module is KaLibraryModule || module is KaLibrarySourceModule
-    }
+private fun KtDeclaration.getContainingLibraryModule(): KaModule? =
+    resolutionFacade.getModule(this).takeIf { it is KaLibraryModule || it is KaLibrarySourceModule }
