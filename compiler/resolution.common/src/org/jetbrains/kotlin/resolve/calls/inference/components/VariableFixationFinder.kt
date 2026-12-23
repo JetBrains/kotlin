@@ -383,6 +383,7 @@ inline fun KotlinTypeMarker.isProperTypeForFixation(
     return isProper(this) && extractProjectionsForAllCapturedTypes().all(isProper)
 }
 
+// TODO(KT-93126): Returning an empty set here doesn't fail any diagnostics test, so investigate whether it can be removed completely
 context(c: TypeSystemInferenceExtensionContext)
 fun KotlinTypeMarker.extractProjectionsForAllCapturedTypes(): Set<KotlinTypeMarker> {
     return buildSet {
