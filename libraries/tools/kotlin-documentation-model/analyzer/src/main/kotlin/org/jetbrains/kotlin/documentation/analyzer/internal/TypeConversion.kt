@@ -45,7 +45,7 @@ private fun AnnotationParameterValue.toKdAnnotationArgumentValue(): KdAnnotation
  */
 internal fun <C : AnnotationTarget> PropertyContainer<C>.annotationsIn(sourceSet: DokkaSourceSet): List<KdAnnotation> {
     val annotations = this.get<Annotations>(Annotations) ?: return emptyList()
-    return annotations.directAnnotations[sourceSet].orEmpty().map { it.toKdAnnotation() }
+    return annotations.annotations[sourceSet].orEmpty().map { it.toKdAnnotation() }
 }
 
 // endregion

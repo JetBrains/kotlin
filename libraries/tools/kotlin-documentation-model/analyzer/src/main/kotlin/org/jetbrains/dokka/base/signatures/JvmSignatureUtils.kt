@@ -24,7 +24,7 @@ internal interface JvmSignatureUtils {
     }
 
     fun <T : AnnotationTarget> WithExtraProperties<T>.annotations(): SourceSetDependent<List<Annotations.Annotation>> =
-        extra[Annotations]?.directAnnotations ?: emptyMap()
+        extra[Annotations]?.annotations ?: emptyMap()
 
     @Suppress("UNCHECKED_CAST")
     operator fun <T : Iterable<*>> SourceSetDependent<T>.plus(other: SourceSetDependent<T>): SourceSetDependent<T> {
@@ -36,9 +36,9 @@ internal interface JvmSignatureUtils {
     }
 
     fun DProperty.annotations(): SourceSetDependent<List<Annotations.Annotation>> {
-        return (extra[Annotations]?.directAnnotations ?: emptyMap()) +
-                (getter?.annotations() ?: emptyMap()).mapValues { it.value.map { it.copy( scope = Annotations.AnnotationScope.GETTER) } } +
-                (setter?.annotations() ?: emptyMap()).mapValues { it.value.map { it.copy( scope = Annotations.AnnotationScope.SETTER) } }
+        return (extra[Annotations]?.annotations ?: emptyMap()) +
+                (getter?.annotations() ?: emptyMap()) +
+                (setter?.annotations() ?: emptyMap())
     }
 
 

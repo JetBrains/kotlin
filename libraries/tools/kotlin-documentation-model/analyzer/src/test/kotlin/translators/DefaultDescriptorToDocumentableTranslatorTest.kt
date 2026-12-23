@@ -300,7 +300,7 @@ class DefaultDescriptorToDocumentableTranslatorTest : BaseAbstractTest() {
                 val type = module.packages.single().functions.single().type as GenericTypeConstructor
                 assertEquals(
                     Annotations.Annotation(DRI("sample", "Hello"), emptyMap()),
-                    type.extra[Annotations]?.directAnnotations?.values?.single()?.single()
+                    type.extra[Annotations]?.annotations?.values?.single()?.single()
                 )
             }
         }
@@ -327,7 +327,7 @@ class DefaultDescriptorToDocumentableTranslatorTest : BaseAbstractTest() {
                 val type = module.packages.single().functions.single().type as GenericTypeConstructor
                 assertEquals(
                     Annotations.Annotation(DRI("sample", "Hello"), emptyMap()),
-                    type.extra[Annotations]?.directAnnotations?.values?.single()?.single()
+                    type.extra[Annotations]?.annotations?.values?.single()?.single()
                 )
                 assertEquals("kotlin/Int///PointingToDeclaration/", type.dri.toString())
             }
