@@ -12,6 +12,7 @@ import org.jetbrains.kotlin.analysis.low.level.api.fir.caches.cleanable.ValueRef
 import org.jetbrains.kotlinx.lincheck.RandomProvider
 import org.jetbrains.kotlinx.lincheck.annotations.Operation
 import org.jetbrains.kotlinx.lincheck.annotations.Param
+import org.jetbrains.kotlinx.lincheck.annotations.Validate
 import org.jetbrains.kotlinx.lincheck.check
 import org.jetbrains.kotlinx.lincheck.paramgen.ParameterGenerator
 import org.jetbrains.kotlinx.lincheck.paramgen.StringGen
@@ -29,11 +30,15 @@ import java.util.IdentityHashMap
  * the choice of reference and Lincheck tests can be expensive, we avoid a duplicate test for the soft value cache.
  *
  * While this test cannot rely on garbage collector and reference queue semantics to test cleanup after garbage collection, it still
- * verifies that values are cleaned up after they have been removed with [remove] and [put]. We can't check the same for the compute
- * functions as they don't return the removed value.
+ * verifies the cleanup of values which are removed from the cache by its operations:
  *
- * Also, we cannot test that operations returning a new value always return values which haven't been cleaned up yet, because the value
- * might be cleaned up by another thread between the return point of the operation and cleanup checking.
+ * - [put] and [remove] check that the removed value has been cleaned up by the time the operation returns. The compute functions cannot
+ *   check this because they don't return the removed value.
+ * - [everyAddedValueIsEitherCachedOrCleanedUp] checks the final state of each invocation. It covers all operations, including the compute
+ *   functions, and also finds values which have been cleaned up although they are still in the cache.
+ *
+ * We cannot test that operations returning a new value always return values which haven't been cleaned up yet, because the value might be
+ * cleaned up by another thread between the return point of the operation and cleanup checking.
  *
  * Lincheck checks the results of concurrent executions against [SequentialSpecification], not against the cache itself. See its KDoc for
  * the reason.
@@ -52,18 +57,23 @@ import java.util.IdentityHashMap
 @ResourceLock(LINCHECK_RESOURCE_LOCK)
 class CleanableWeakValueReferenceCacheLincheckTest {
     /**
-     * The values which [cache] has cleaned up in the current invocation. The set is based on identity, because [Value] compares names.
+     * The values which have been added to [cache] in the current invocation, regardless of whether they are still cached. See
+     * [cleanedUpValues] for why the test instance tracks this state.
+     */
+    private val addedValues: MutableSet<Value> = createIdentitySet()
+
+    /**
+     * The values which [cache] has cleaned up in the current invocation.
      *
      * The test has to track cleanup in its own instance instead of in the values: Lincheck runs all invocations of a scenario with the
      * same argument objects, so cleanup state stored in a value in one invocation would still be visible in all later invocations. Such
      * stale state would hide a cleanup which the cache misses only under a specific interleaving. The test instance, on the other hand, is
      * created anew for each invocation.
      *
-     * The cache's references hold [cleaner] and, through it, this set. A value in the set therefore can't be garbage-collected while the
-     * cache references it. This is fine: the set only contains values which have already been removed from the cache, and Lincheck keeps
-     * all arguments strongly reachable anyway.
+     * [addedValues] and this set reference their values strongly, so the values can't be garbage-collected during an invocation. This is
+     * fine: the test doesn't cover cleanup after garbage collection, and Lincheck keeps all arguments strongly reachable anyway.
      */
-    private val cleanedUpValues: MutableSet<Value> = Collections.synchronizedSet(Collections.newSetFromMap(IdentityHashMap()))
+    private val cleanedUpValues: MutableSet<Value> = createIdentitySet()
 
     private val cleaner = ValueReferenceCleaner<Value> { value ->
         // The value cannot have been garbage-collected, since Lincheck keeps all arguments strongly reachable.
@@ -72,7 +82,11 @@ class CleanableWeakValueReferenceCacheLincheckTest {
         }
     }
 
-    private val cache = CleanableWeakValueReferenceCache<Int, Value> { cleaner }
+    private val cache = CleanableWeakValueReferenceCache<Int, Value> { value ->
+        // The cache requests the cleaner of a value exactly once, when it adds the value.
+        addedValues.add(value)
+        cleaner
+    }
 
     @Operation
     fun get(key: Int): Value? = cache[key]
@@ -112,6 +126,22 @@ class CleanableWeakValueReferenceCacheLincheckTest {
 
     @Operation
     fun remove(key: Int): RemovalResult? = withRemovalResult { cache.remove(key) }
+
+    /**
+     * Checks that every value which was added to the cache is either still cached or has been cleaned up, but not both.
+     *
+     * Lincheck calls this function at the end of each invocation, when all operations have finished. No removed value can still be waiting
+     * for its cleanup at that point.
+     */
+    @Validate
+    fun everyAddedValueIsEitherCachedOrCleanedUp() {
+        val cachedValues = cache.values
+        for (value in addedValues) {
+            val isCached = cachedValues.any { it === value }
+            val isCleanedUp = value in cleanedUpValues
+            check(isCached != isCleanedUp) { "$value: isCached = $isCached, isCleanedUp = $isCleanedUp" }
+        }
+    }
 
     /**
      * A value of the tested cache. [ValueGenerator] creates a distinct [Value] object for each argument, which [cleanedUpValues] and
@@ -217,6 +247,11 @@ class CleanableWeakValueReferenceCacheLincheckTest {
          * budgets.
          */
         const val INVOCATIONS_PER_ITERATION = 1000
+
+        /**
+         * Creates a thread-safe set which is based on identity, because [Value] compares names.
+         */
+        fun createIdentitySet(): MutableSet<Value> = Collections.synchronizedSet(Collections.newSetFromMap(IdentityHashMap()))
     }
 }
 
