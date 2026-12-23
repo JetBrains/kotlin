@@ -68,18 +68,14 @@ internal class KaFirDiagnostics(
     override fun iterator(): Iterator<KaDiagnosticWithPsi<*>> = entryPointImplementation {
         // There is nothing to compute if no checkers were requested
         if (checkerKinds.isEmpty()) {
-            emptyList<KaDiagnosticWithPsi<*>>().iterator()
-        } else {
-            compute().iterator()
+            return emptyList<KaDiagnosticWithPsi<*>>().iterator()
         }
-    }
 
-    private fun compute(): Sequence<KaDiagnosticWithPsi<*>> = entryPointImplementation(element) {
-        val filter = checkerKinds.asLLFilter()
-
-        element.diagnostics(resolutionFacade = resolutionFacade, filter = filter, isRecursive = !directOnly)
+        // The element has been checked when the query was created, and the query is bound to the same session
+        element.diagnostics(resolutionFacade = resolutionFacade, filter = checkerKinds.asLLFilter(), isRecursive = !directOnly)
             .filter { includingSuppressed || !it.isSuppressed }
             .map { it.asKaDiagnostic() }
+            .iterator()
     }
 
     private fun Set<KaDiagnosticCheckerKind>.asLLFilter() = DiagnosticCheckerFilter(

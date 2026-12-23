@@ -13,10 +13,12 @@ import org.jetbrains.kotlin.psi.KtFile
 
 internal class DiagnosticsCollector(private val fileStructureCache: FileStructureCache) {
     /**
+     * Returns the diagnostics of the [element] in the [file] which contains it.
+     *
      * @see org.jetbrains.kotlin.analysis.low.level.api.fir.state.LLDiagnosticProvider.diagnostics
      */
-    fun diagnostics(element: PsiElement, filter: DiagnosticCheckerFilter, isRecursive: Boolean): Sequence<LLDiagnostic> {
-        val fileStructure = fileStructureCache.getFileStructure(element.containingFile as KtFile)
+    fun diagnostics(file: KtFile, element: PsiElement, filter: DiagnosticCheckerFilter, isRecursive: Boolean): Sequence<LLDiagnostic> {
+        val fileStructure = fileStructureCache.getFileStructure(file)
         return if (isRecursive) {
             fileStructure.diagnostics(element, filter)
         } else {
