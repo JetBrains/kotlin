@@ -31,7 +31,7 @@ import org.jetbrains.kotlin.test.services.configuration.CommonEnvironmentConfigu
 import org.jetbrains.kotlin.test.services.configuration.WasmFirstStageEnvironmentConfigurator
 import org.jetbrains.kotlin.test.services.configuration.WasmSecondStageEnvironmentConfigurator
 import org.jetbrains.kotlin.test.services.sourceProviders.AdditionalDiagnosticsSourceFilesProvider
-import org.jetbrains.kotlin.test.services.sourceProviders.CoroutineHelpersSourceFilesProvider
+import org.jetbrains.kotlin.test.services.sourceProviders.CoroutineHelpersLibraryProvider
 import org.jetbrains.kotlin.test.testInfraError
 import org.jetbrains.kotlin.utils.bind
 import org.jetbrains.kotlin.wasm.test.converters.WasmAuxiliaryKlibCompiler
@@ -123,7 +123,6 @@ fun <R : ResultingArtifact.FrontendOutput<R>, I : ResultingArtifact.BackendInput
 
     useAdditionalSourceProviders(
         ::WasmAdditionalSourceProvider,
-        ::CoroutineHelpersSourceFilesProvider,
         ::AdditionalDiagnosticsSourceFilesProvider,
     )
 
@@ -131,8 +130,8 @@ fun <R : ResultingArtifact.FrontendOutput<R>, I : ResultingArtifact.BackendInput
         useAdditionalSourceProviders(it)
     }
 
-    @OptIn(org.jetbrains.kotlin.test.TestInfrastructureInternals::class)
-    useModuleStructureTransformers(WasmCoroutineHelpersModuleTransformer)
+    // The coroutine helpers are the same for all modules and tests, so they are compiled once, apart from the tests.
+    useAuxiliaryLibraryProviders(::CoroutineHelpersLibraryProvider)
 }
 
 fun TestConfigurationBuilder.setupStepsForWasmFirstStageUpToSerialization(
