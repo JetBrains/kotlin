@@ -18,23 +18,33 @@ import org.jetbrains.kotlin.backend.wasm.ir2wasm.getRuntimeClass
 import org.jetbrains.kotlin.backend.wasm.ir2wasm.isExternalType
 import org.jetbrains.kotlin.backend.wasm.jsFunctionForExternalAdapterFunction
 import org.jetbrains.kotlin.descriptors.ClassKind
+import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
 import org.jetbrains.kotlin.ir.IrStatement
 import org.jetbrains.kotlin.ir.backend.js.utils.findUnitGetInstanceFunction
 import org.jetbrains.kotlin.ir.builders.*
+import org.jetbrains.kotlin.ir.builders.declarations.addValueParameter
+import org.jetbrains.kotlin.ir.builders.declarations.buildFun
 import org.jetbrains.kotlin.ir.declarations.IrClass
 import org.jetbrains.kotlin.ir.declarations.IrFile
+import org.jetbrains.kotlin.ir.declarations.IrSimpleFunction
 import org.jetbrains.kotlin.ir.declarations.IrTypeParameter
 import org.jetbrains.kotlin.ir.declarations.IrVariable
 import org.jetbrains.kotlin.ir.expressions.*
+import org.jetbrains.kotlin.ir.symbols.IrClassSymbol
 import org.jetbrains.kotlin.ir.types.*
 import org.jetbrains.kotlin.ir.util.*
 import org.jetbrains.kotlin.ir.util.isNullable
-import org.jetbrains.kotlin.ir.visitors.transformChildrenVoid
+import org.jetbrains.kotlin.name.Name
 
 
 class WasmTypeOperatorLowering(val context: WasmBackendContext) : FileLoweringPass {
     override fun lower(irFile: IrFile) {
-        irFile.transformChildrenVoid(WasmBaseTypeOperatorTransformer(context))
+        val anchor = irFile.declarations.firstOrNull() ?: return
+        val transformer = WasmBaseTypeOperatorTransformer(context)
+        context.irFactory.stageController.restrictTo(anchor) {
+            irFile.transform(transformer, null)
+        }
+        irFile.declarations += transformer.newCceHelpers
     }
 }
 
@@ -44,6 +54,15 @@ class WasmBaseTypeOperatorTransformer(val context: WasmBackendContext) : IrEleme
     private val jsToKotlinAnyAdapter get() = symbols.jsRelatedSymbols.jsInteropAdapters.jsToKotlinAnyAdapter
     private val kotlinToJsAnyAdapter get() = symbols.jsRelatedSymbols.jsInteropAdapters.kotlinToJsAnyAdapter
     private val unitGetInstance by lazy { context.findUnitGetInstanceFunction() }
+
+    // Out-of-line failure paths of checked casts to interfaces and external classes, per target type, for non-nullable
+    // and nullable target types respectively.
+    private val cceHelpers = mutableMapOf<IrClassSymbol, IrSimpleFunction>()
+    private val nullableCceHelpers = mutableMapOf<IrClassSymbol, IrSimpleFunction>()
+
+    /** The helpers created while transforming the file, for the caller to add to it. */
+    val newCceHelpers: List<IrSimpleFunction>
+        get() = cceHelpers.values + nullableCceHelpers.values
 
     private lateinit var builder: DeclarationIrBuilder
 
@@ -112,17 +131,51 @@ class WasmBaseTypeOperatorTransformer(val context: WasmBackendContext) : IrEleme
             return builder.irCall(context.symbols.throwTypeCastException)
         }
 
-        val kClass = builder.irCall(context.reflectionSymbols.getKClass).also { getKClassCall ->
-            getKClassCall.typeArguments[0] = klass.defaultType
-        }
-
         val value = narrowType(fromType, context.irBuiltIns.anyNType, valueProvider())
+        val isNullable = toType.isNullable()
 
-        return builder.irCall(context.symbols.throwTypeCastWithInfoException).also { cceCall ->
-            cceCall.arguments[0] = value
-            cceCall.arguments[1] = kClass
-            cceCall.arguments[2] = builder.irBoolean(toType.isNullable())
+        // A class's KClass is just a wrapper of its rtti, which is a plain value we can pass along. So a single stdlib
+        // function builds the KClass on the failure path for every class, and no per-type helper is needed.
+        if (!klass.isInterface && !klass.isEffectivelyExternal()) {
+            return builder.irCall(symbols.throwTypeCastWithRttiException).also { cceCall ->
+                cceCall.arguments[0] = value
+                cceCall.arguments[1] = builder.irCall(symbols.wasmGetTypeRtti).also { it.typeArguments[0] = klass.defaultType }
+                cceCall.arguments[2] = builder.irBoolean(isNullable)
+            }
         }
+
+        // An interface's (or external class's) KClass has to be materialized from its TypeInfoData instead, which is
+        // per-type code (including name strings). Move it out of the cast site into a helper shared per target type
+        // within the file; Binaryen merges identical helpers across files.
+        val helpers = if (isNullable) nullableCceHelpers else cceHelpers
+        val helper = helpers.getOrPut(klass.symbol) {
+            createCceHelper(klass, isNullable, index = cceHelpers.size + nullableCceHelpers.size)
+        }
+
+        return builder.irCall(helper).also { it.arguments[0] = value }
+    }
+
+    private fun createCceHelper(klass: IrClass, isNullable: Boolean, index: Int): IrSimpleFunction {
+        val helper = context.irFactory.buildFun {
+            name = Name.identifier("throwCce\$$index\$${klass.name.asStringStripSpecialMarkers()}")
+            returnType = builtIns.nothingType
+            visibility = DescriptorVisibilities.PRIVATE
+        }
+        helper.parent = currentFile
+        val value = helper.addValueParameter("value", builtIns.anyNType)
+        val throwCce = context.symbols.throwTypeCastWithInfoException
+        val getKClass = context.reflectionSymbols.getKClass
+
+        helper.body = context.createIrBuilder(helper.symbol).irBlockBody {
+            +irCall(throwCce).also { cceCall ->
+                cceCall.arguments[0] = irGet(value)
+                cceCall.arguments[1] = irCall(getKClass).also { getKClassCall ->
+                    getKClassCall.typeArguments[0] = klass.defaultType
+                }
+                cceCall.arguments[2] = irBoolean(isNullable)
+            }
+        }
+        return helper
     }
 
     private fun generateTypeCheck(

@@ -42,6 +42,10 @@ internal fun THROW_CCE_WITH_INFO(obj: Any?, klass: KClass<*>, isNullable: Boolea
 }
 
 @UsedFromCompilerGeneratedCode
+internal fun THROW_CCE_WITH_RTTI(obj: Any?, rtti: kotlin.wasm.internal.reftypes.structref, isNullable: Boolean): Nothing =
+    THROW_CCE_WITH_INFO(obj, KClassImpl<Any>(rtti), isNullable)
+
+@UsedFromCompilerGeneratedCode
 internal fun THROW_NPE(): Nothing {
     throw NullPointerException()
 }
