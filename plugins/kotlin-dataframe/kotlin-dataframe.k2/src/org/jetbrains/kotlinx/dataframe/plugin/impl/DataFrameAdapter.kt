@@ -5,7 +5,7 @@ import org.jetbrains.kotlinx.dataframe.DataColumn
 import org.jetbrains.kotlinx.dataframe.DataFrame
 import org.jetbrains.kotlinx.dataframe.api.asColumn
 import org.jetbrains.kotlinx.dataframe.api.asDataColumn
-import org.jetbrains.kotlinx.dataframe.api.cast
+import org.jetbrains.kotlinx.dataframe.api.castUnchecked
 import org.jetbrains.kotlinx.dataframe.api.convert
 import org.jetbrains.kotlinx.dataframe.api.dataFrameOf
 import org.jetbrains.kotlinx.dataframe.columns.ColumnGroup
@@ -51,8 +51,8 @@ private fun List<SimpleCol>.map(): DataFrame<ConeTypesAdapter> {
         it.asDataColumn()
     }
     // avoiding UnequalColumnSize exception in dataFrameOf for an empty column group
-    if (columns.isEmpty()) return DataFrame.empty(nrow = 1).cast()
-    return dataFrameOf(columns).cast()
+    if (columns.isEmpty()) return DataFrame.empty(nrow = 1).castUnchecked()
+    return dataFrameOf(columns).castUnchecked()
 }
 
 fun SimpleCol.asDataColumn(): DataColumn<*> {

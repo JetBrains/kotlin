@@ -8,7 +8,7 @@ import org.jetbrains.kotlin.fir.types.constructClassLikeType
 import org.jetbrains.kotlin.fir.types.isMarkedNullable
 import org.jetbrains.kotlin.fir.types.isSubtypeOf
 import org.jetbrains.kotlinx.dataframe.api.asColumnGroup
-import org.jetbrains.kotlinx.dataframe.api.cast
+import org.jetbrains.kotlinx.dataframe.api.castUnchecked
 import org.jetbrains.kotlinx.dataframe.api.pathOf
 import org.jetbrains.kotlinx.dataframe.api.select
 import org.jetbrains.kotlinx.dataframe.columns.*
@@ -818,7 +818,7 @@ fun KotlinTypeFacade.stringApiColumnResolver(path: ColumnPath, type: ConeKotlinT
         override val path: ColumnPath = path
 
         override fun resolve(context: ColumnResolutionContext): List<ColumnWithPath<Any?>> {
-            return resolve(context.df.cast<ConeTypesAdapter>().toPluginDataFrameSchema())
+            return resolve(context.df.castUnchecked<ConeTypesAdapter>().toPluginDataFrameSchema())
                 .map { ColumnWithPath(it.column.asDataColumn(), it.path) }
         }
 
