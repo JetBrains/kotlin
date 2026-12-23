@@ -9,6 +9,7 @@ import org.jetbrains.kotlin.js.test.JsAdditionalSourceProvider
 import org.jetbrains.kotlin.js.test.converters.*
 import org.jetbrains.kotlin.js.test.converters.incremental.RecompileModuleJsIrBackendFacade
 import org.jetbrains.kotlin.js.test.handlers.*
+import org.jetbrains.kotlin.js.test.klib.JsAuxiliaryKlibCompiler
 import org.jetbrains.kotlin.js.test.runners.AbstractJsBlackBoxCodegenTestBase.JsBackendFacades
 import org.jetbrains.kotlin.platform.js.JsPlatforms
 import org.jetbrains.kotlin.test.Constructor
@@ -25,6 +26,7 @@ import org.jetbrains.kotlin.test.directives.DiagnosticsDirectives
 import org.jetbrains.kotlin.test.directives.JsEnvironmentConfigurationDirectives
 import org.jetbrains.kotlin.test.directives.model.ValueDirective
 import org.jetbrains.kotlin.test.frontend.fir.handlers.FirDiagnosticsHandler
+import org.jetbrains.kotlin.test.klib.AuxiliaryKlibCompiler
 import org.jetbrains.kotlin.test.model.*
 import org.jetbrains.kotlin.test.runners.AbstractKotlinCompilerJsTest
 import org.jetbrains.kotlin.test.services.AbstractEnvironmentConfigurator
@@ -228,6 +230,8 @@ fun TestConfigurationBuilder.commonServicesConfigurationForJsCodegenTest(
     } else {
         useConfigurators(*customConfigurators.toTypedArray())
     }
+
+    useAdditionalService<AuxiliaryKlibCompiler>(::JsAuxiliaryKlibCompiler)
 
     useAdditionalSourceProviders(
         ::JsAdditionalSourceProvider,
