@@ -21,6 +21,7 @@ import org.jetbrains.kotlin.test.directives.JsEnvironmentConfigurationDirectives
 import org.jetbrains.kotlin.test.directives.KlibBasedCompilerTestDirectives
 import org.jetbrains.kotlin.test.directives.model.DirectivesContainer
 import org.jetbrains.kotlin.test.directives.model.RegisteredDirectives
+import org.jetbrains.kotlin.test.klib.auxiliaryKlibsFor
 import org.jetbrains.kotlin.test.model.TestModule
 import org.jetbrains.kotlin.test.services.*
 import org.jetbrains.kotlin.test.util.joinToArrayString
@@ -97,18 +98,21 @@ abstract class JsEnvironmentConfigurator(testServices: TestServices) : Environme
         fun isFullJsRuntimeNeeded(module: TestModule): Boolean =
             JsEnvironmentConfigurationDirectives.KJS_WITH_FULL_RUNTIME in module.directives || ConfigurationDirectives.WITH_STDLIB in module.directives
 
-        fun getRuntimePathsForModule(module: TestModule, testServices: TestServices): List<String> {
-            val result = mutableListOf<String>()
-
+        /** The standard library the module needs and, along with the full one, kotlin-test. */
+        fun getStandardLibrariesPathsForModule(module: TestModule, testServices: TestServices): List<String> {
             val pathProvider = testServices.standardLibrariesPathProvider
-            if (isFullJsRuntimeNeeded(module)) {
-                result += pathProvider.fullJsStdlib().absolutePath
-                result += pathProvider.kotlinTestJsKLib().absolutePath
+            return if (isFullJsRuntimeNeeded(module)) {
+                listOf(pathProvider.fullJsStdlib().absolutePath, pathProvider.kotlinTestJsKLib().absolutePath)
             } else {
-                result += pathProvider.defaultJsStdlib().absolutePath
+                listOf(pathProvider.defaultJsStdlib().absolutePath)
             }
+        }
+
+        fun getRuntimePathsForModule(module: TestModule, testServices: TestServices): List<String> {
+            val result = getStandardLibrariesPathsForModule(module, testServices).toMutableList()
             val runtimeClasspaths = testServices.runtimeClasspathProviders.flatMap { it.runtimeClassPaths(module) }
             runtimeClasspaths.mapTo(result) { it.absolutePath }
+            testServices.auxiliaryKlibsFor(module).mapTo(result) { it.absolutePath }
             return result
         }
 
