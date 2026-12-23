@@ -132,7 +132,7 @@ object AbstractTypeMapper {
             typeConstructor.isUnion() ->
                 mapType(
                     context,
-                    if (type.isMarkedNullable()) nullableAnyType() else nullableAnyType().withNullability(false),
+                    nullableAnyType(),
                     mode,
                     sw,
                     materialized
