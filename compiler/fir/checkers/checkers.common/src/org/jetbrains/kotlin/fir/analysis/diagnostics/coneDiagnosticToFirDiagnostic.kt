@@ -655,18 +655,22 @@ private fun ConeDiagnostic.mapOtherDiagnostic(
     is ConeVariableExpectedError -> FirErrors.VARIABLE_EXPECTED.createOn(source, session)
 
     is ConeUnexpectedTypeArgumentsError -> FirErrors.TYPE_ARGUMENTS_NOT_ALLOWED.createOn(
-        this.source ?: source,
+        source,
         "for type parameters",
         session
     )
     is ConeIllegalAnnotationError -> FirErrors.NOT_AN_ANNOTATION_CLASS.createOn(source, this.name.asString(), session)
     is ConePlaceholderProjectionInQualifierResolution -> FirErrors.PLACEHOLDER_PROJECTION_IN_QUALIFIER.createOn(source, session)
     is ConeWrongNumberOfTypeArgumentsError ->
-        FirErrors.WRONG_NUMBER_OF_TYPE_ARGUMENTS.createOn(this.source, this.desiredCount, this.symbol, session)
+        FirErrors.WRONG_NUMBER_OF_TYPE_ARGUMENTS.createOn(
+            sourceToReportOn(elementSource = source, session), this.desiredCount, this.symbol, session
+        )
     is ConeTypeArgumentsForOuterClassWhenNestedReferencedError ->
-        FirErrors.TYPE_ARGUMENTS_FOR_OUTER_CLASS_WHEN_NESTED_REFERENCED.createOn(this.source, session)
+        FirErrors.TYPE_ARGUMENTS_FOR_OUTER_CLASS_WHEN_NESTED_REFERENCED.createOn(sourceToReportOn(elementSource = source, session), session)
     is ConeNestedClassAccessedViaInstanceReference ->
-        FirErrors.NESTED_CLASS_ACCESSED_VIA_INSTANCE_REFERENCE.createOn(this.source, this.symbol, session)
+        FirErrors.NESTED_CLASS_ACCESSED_VIA_INSTANCE_REFERENCE.createOn(
+            sourceToReportOn(elementSource = source, session), this.symbol, session
+        )
 
     is ConeOuterClassArgumentsRequired ->
         FirErrors.OUTER_CLASS_ARGUMENTS_REQUIRED.createOn(callOrAssignmentSource ?: source, this.symbol, session)
@@ -723,7 +727,12 @@ private fun ConeDiagnostic.mapOtherDiagnostic(
     }
     is ConeForbiddenIntersection -> null // reported in FirDefinitelyNotNullableChecker
 
+    // Both are errors about labeled expressions.
+    // `source` is the expression without the label, so we can't call `sourceToReportOn`.
+    // Because they aren't reported on types, they shouldn't be copied to unrelated places.
     is ConeUnderscoreIsReserved -> FirErrors.UNDERSCORE_IS_RESERVED.createOn(this.source, session)
+    is ConeMultipleLabelsAreForbidden -> FirErrors.MULTIPLE_LABELS_ARE_FORBIDDEN.createOn(this.source, session)
+
     is ConeAmbiguousSuper -> FirErrors.AMBIGUOUS_SUPER.createOn(source, this.candidateTypes, session)
     is ConeUnresolvedParentInImport -> null // reported in FirUnresolvedImportChecker
     is ConeAmbiguousAlteredAssign -> FirErrors.AMBIGUOUS_ALTERED_ASSIGN.createOn(source, this.altererNames, session)
@@ -743,7 +752,6 @@ private fun ConeDiagnostic.mapOtherDiagnostic(
         session
     )
     is ConeUnsupportedClassLiteralsWithEmptyLhs -> FirErrors.UNSUPPORTED_CLASS_LITERALS_WITH_EMPTY_LHS.createOn(source, session)
-    is ConeMultipleLabelsAreForbidden -> FirErrors.MULTIPLE_LABELS_ARE_FORBIDDEN.createOn(this.source, session)
     is ConeTypeMismatch -> FirErrors.TYPE_MISMATCH.createOn(source, lowerType, upperType, false, session)
     is ConeDynamicUnsupported -> FirErrors.UNSUPPORTED.createOn(source, FirDynamicUnsupportedChecker.MESSAGE, session)
     is ConeContextParameterWithDefaultValue -> FirErrors.CONTEXT_PARAMETER_WITH_DEFAULT.createOn(source, session)
@@ -754,6 +762,28 @@ private fun ConeDiagnostic.mapOtherDiagnostic(
         FirErrors.UNRESOLVED_COLLECTION_LITERAL.createOn(source, incompatibleBound, session)
     }
     else -> throw IllegalArgumentException("Unsupported diagnostic type: ${this.javaClass}")
+}
+
+/**
+ * Chooses the source for an error in a type.
+ *
+ * Usually, it is the source stored in the diagnostic, because it is the most precise one. For example, if `A` has no type parameters,
+ * it is only the `<Int>` in `val x: A<Int>`, while [elementSource] is the whole `A<Int>`.
+ *
+ * However, an expression can get its type, including the error, from another declaration:
+ * ```
+ * fun foo(f: A<Int>.() -> Unit) {}
+ * fun bar() = foo { this } // the type of `this` is `A<Int>`
+ * ```
+ * When we check `this`, the source stored in the diagnostic is still the `<Int>` in `foo`, which may even be in another file.
+ * It isn't a part of `this`, so we highlight `this` instead, which is the [elementSource].
+ */
+private fun ConeDiagnosticWithSource.sourceToReportOn(elementSource: KtSourceElement?, session: FirSession): KtSourceElement? {
+    val realElementSource = elementSource?.realElement() ?: return null
+    val isInsideElement = with(session.syntaxService) {
+        generateSequence(source) { it.findParentSource(KtRealSourceElementKind) }.any { it == realElementSource }
+    }
+    return if (isInsideElement) this.source else elementSource
 }
 
 context(session: FirSession)
