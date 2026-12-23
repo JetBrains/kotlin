@@ -14,11 +14,13 @@ import org.jetbrains.kotlin.gradle.dsl.kotlinExtensionOrNull
 import org.jetbrains.kotlin.gradle.plugin.KotlinProjectSetupAction
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics.LanguageOrApiVersionInFreeCompilerArgs
 import org.jetbrains.kotlin.gradle.plugin.getKotlinPluginVersion
-import org.jetbrains.kotlin.gradle.plugin.mpp.compilationImpl.selectedCompilerVersion
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask
 import org.jetbrains.kotlin.gradle.utils.API_VERSION_ARGUMENT
 import org.jetbrains.kotlin.gradle.utils.LANGUAGE_VERSION_ARGUMENT
+import org.jetbrains.kotlin.gradle.utils.compilerLanguageVersion
 import org.jetbrains.kotlin.gradle.utils.findLastArgumentValueOrNull
+import org.jetbrains.kotlin.gradle.utils.toKotlinToolingVersionOrNull
+import org.jetbrains.kotlin.tooling.core.KotlinToolingVersion
 
 internal val LanguageOrApiVersionInFreeCompilerArgsSetupAction = KotlinProjectSetupAction {
     val pluginVersion = getKotlinPluginVersion()
@@ -55,7 +57,9 @@ private fun UsesKotlinToolingDiagnostics.reportVersionInFreeCompilerArgs(
         val fallbackVersionFromFreeArgs = fallbackArgument?.let(freeArgs::findLastArgumentValueOrNull)
         val overriddenVersionSource = overriddenVersionSource(
             typedVersion.orNull, versionFromFreeArgs, fallbackVersionFromFreeArgs,
-            usesBundledCompiler, compilerVersion.getOrElse(pluginVersion), pluginVersion,
+            usesBundledCompiler,
+            compilerVersion.getOrElse(pluginVersion).toKotlinToolingVersionOrNull(),
+            KotlinToolingVersion(pluginVersion),
         )
         val projectPath = toolingDiagnosticsContext.get().projectPath
         toolingDiagnosticsCollector.get().report(
@@ -72,12 +76,12 @@ internal fun overriddenVersionSource(
     versionFromFreeArgs: String,
     fallbackVersionFromFreeArgs: String?,
     usesBundledCompiler: Boolean,
-    compilerVersion: String,
-    pluginVersion: String,
+    compilerVersion: KotlinToolingVersion?,
+    pluginVersion: KotlinToolingVersion,
 ): String? {
     if (overriddenVersion?.stringValue == versionFromFreeArgs) return null
     if (fallbackVersionFromFreeArgs != null && overriddenVersion?.stringValue == fallbackVersionFromFreeArgs) return null
-    val defaultVersion = if (usesBundledCompiler) null else selectedCompilerVersion(compilerVersion, pluginVersion)
+    val defaultVersion = if (usesBundledCompiler) null else compilerVersion?.let { compilerLanguageVersion(it, pluginVersion) }
     return when {
         overriddenVersion != defaultVersion -> "the 'compilerOptions' DSL"
         usesBundledCompiler || compilerVersion == pluginVersion -> "the Kotlin Gradle plugin version"

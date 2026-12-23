@@ -209,7 +209,7 @@ abstract class DefaultKotlinBasePlugin : KotlinBasePlugin {
                 )
                 val compilerVersionCheck = project.provider {
                     if (task.runViaBuildToolsApi.get()) {
-                        project.checkKotlinCompilerVersionResolves(pluginVersion)
+                        project.checkKotlinCompilerVersionResolves()
                     } else {
                         project.checkKotlinCompilerVersionWithoutBuildToolsApi(task, pluginVersion)
                     }

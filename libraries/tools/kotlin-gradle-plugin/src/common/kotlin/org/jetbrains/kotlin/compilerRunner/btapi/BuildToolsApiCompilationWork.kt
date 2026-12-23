@@ -58,6 +58,8 @@ import org.jetbrains.kotlin.gradle.report.TaskExecutionInfo
 import org.jetbrains.kotlin.gradle.report.TaskExecutionResult
 import org.jetbrains.kotlin.gradle.report.collectIcTags
 import org.jetbrains.kotlin.gradle.tasks.*
+import org.jetbrains.kotlin.gradle.utils.toKotlinReleaseVersion
+import org.jetbrains.kotlin.gradle.utils.toKotlinToolingVersionOrNull
 import org.jetbrains.kotlin.tooling.core.KotlinToolingVersion
 import java.io.File
 import java.nio.file.Files
@@ -190,6 +192,7 @@ internal abstract class BuildToolsApiCompilationWork @Inject constructor(
         metrics.addTimeMetric(START_WORKER_EXECUTION)
         metrics.startMeasure(RUN_COMPILATION_IN_WORKER)
         val buildSession = obtainBuildSession()
+        val compilerToolingVersion = KotlinToolingVersion(buildSession.kotlinToolchains.getCompilerVersion())
         val exceptionReportingKotlinLogger = ExceptionReportingKotlinLogger()
         val unsupportedFlagReportingKotlinLogger = UnsupportedFlagReportingKotlinLogger()
         val printingLogger =
@@ -198,7 +201,7 @@ internal abstract class BuildToolsApiCompilationWork @Inject constructor(
                     taskPath,
                     null,
                     BuildToolsApiCompilationWork::class.java.simpleName,
-                    addLevelAsPrefix = !buildSession.kotlinToolchains.has(CompilerVersionTrait.COMPILER_RENDERS_LEVEL_PREFIX),
+                    addLevelAsPrefix = !compilerToolingVersion.has(CompilerVersionTrait.COMPILER_RENDERS_LEVEL_PREFIX),
                 ),
                 workArguments.reportingSettings.buildReportMode,
             )
@@ -216,7 +219,7 @@ internal abstract class BuildToolsApiCompilationWork @Inject constructor(
             workArguments.btaToolchain ?: error("btaToolchain is not set for task ${workArguments.taskPath}"),
             workArguments,
             metrics,
-            buildSession.kotlinToolchains.compilerReleaseVersion(),
+            compilerToolingVersion.toKotlinReleaseVersion(),
             icEventCollector,
         )
         val backup = initializeBackup(log)
@@ -257,7 +260,7 @@ internal abstract class BuildToolsApiCompilationWork @Inject constructor(
             // 2.4.20+ logs bad flags past the renderer (KT-85504).
             if (compilationResult == CompilationResult.COMPILATION_ERROR &&
                 !compilerMessageRenderer.hasRenderedErrors() &&
-                buildSession.kotlinToolchains.has(CompilerVersionTrait.COMPILER_LOGS_ARGUMENT_ERRORS)
+                compilerToolingVersion.has(CompilerVersionTrait.COMPILER_LOGS_ARGUMENT_ERRORS)
             ) {
                 reportArgumentsRejected(buildSession, rejection = null)
             } else if (compilationResult == CompilationResult.COMPILATION_ERROR && unsupportedFlags.isNotEmpty()) {
@@ -358,13 +361,11 @@ internal abstract class BuildToolsApiCompilationWork @Inject constructor(
         diagnostic: (compilerVersion: String, pluginVersion: String) -> ExecutionTimeDiagnostic,
     ) {
         val compilerVersion = buildSession.kotlinToolchains.getCompilerVersion()
-        val compiler = compilerVersion.toToolingVersionOrNull() ?: return
+        val compiler = compilerVersion.toKotlinToolingVersionOrNull() ?: return
         val pluginVersion = workArguments.kotlinPluginVersion
-        if (compiler == pluginVersion.toToolingVersionOrNull()) return
+        if (compiler == pluginVersion.toKotlinToolingVersionOrNull()) return
         parameters.toolingDiagnosticsCollector.orNull?.report(parameters, diagnostic(compilerVersion, pluginVersion))
     }
-
-    private fun String.toToolingVersionOrNull(): KotlinToolingVersion? = runCatching { KotlinToolingVersion(this) }.getOrNull()
 
     private fun obtainBuildSession(): KotlinToolchains.BuildSession = parameters.buildSessionService.get().getOrCreateBuildSession(
         parameters.classLoadersCachingService.get(),

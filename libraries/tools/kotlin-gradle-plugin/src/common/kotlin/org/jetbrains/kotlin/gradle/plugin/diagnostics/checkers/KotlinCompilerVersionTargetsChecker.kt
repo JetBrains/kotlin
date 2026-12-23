@@ -13,6 +13,7 @@ import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnosticsCollector
 import org.jetbrains.kotlin.gradle.plugin.getKotlinPluginVersion
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
+import org.jetbrains.kotlin.gradle.utils.isCustomCompilerVersion
 
 /**
  * Kotlin/Native targets don't compile through the Build Tools API, so they ignore `kotlin.compilerVersion`.
@@ -28,7 +29,7 @@ internal object KotlinCompilerVersionTargetsChecker : KotlinGradleProjectChecker
 
         val compilerVersion = extension.compilerVersion.orNull ?: return
         val pluginVersion = project.getKotlinPluginVersion()
-        if (compilerVersion == pluginVersion) return
+        if (!project.isCustomCompilerVersion(compilerVersion)) return
 
         collector.report(
             diagnosticsContext,

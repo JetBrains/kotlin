@@ -21,6 +21,7 @@ import org.jetbrains.kotlin.gradle.util.kotlin
 import org.jetbrains.kotlin.gradle.util.main
 import org.jetbrains.kotlin.gradle.utils.defaultKotlinVersion
 import org.jetbrains.kotlin.gradle.utils.languageVersionFromFreeArgsOrOptions
+import org.jetbrains.kotlin.tooling.core.KotlinToolingVersion
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -142,12 +143,12 @@ class FreeCompilerArgsLanguageAndApiVersionTest {
     @Test
     fun `overridden version source names where the typed version comes from`() {
         val default = defaultKotlinVersion
-        assertEquals("the Kotlin Gradle plugin version", overriddenVersionSource(default, "2.6", null, false, "2.5.20", "2.5.20"))
-        assertEquals("the Kotlin Gradle plugin version", overriddenVersionSource(null, "2.6", null, true, "2.4.0", "2.5.20"))
-        assertEquals("'kotlin.compilerVersion'", overriddenVersionSource(KotlinVersion.V2_4, "2.6", null, false, "2.4.0", "2.5.20"))
-        assertEquals("the 'compilerOptions' DSL", overriddenVersionSource(KotlinVersion.V2_3, "2.6", null, false, "2.5.20", "2.5.20"))
-        assertEquals(null, overriddenVersionSource(KotlinVersion.V2_3, "2.3", null, false, "2.5.20", "2.5.20"))
-        assertEquals(null, overriddenVersionSource(KotlinVersion.V2_4, "2.3", "2.4", false, "2.5.20", "2.5.20"))
+        assertEquals("the Kotlin Gradle plugin version", overriddenVersionSource(default, "2.6", null, false, KotlinToolingVersion("2.5.20"), KotlinToolingVersion("2.5.20")))
+        assertEquals("the Kotlin Gradle plugin version", overriddenVersionSource(null, "2.6", null, true, KotlinToolingVersion("2.4.0"), KotlinToolingVersion("2.5.20")))
+        assertEquals("'kotlin.compilerVersion'", overriddenVersionSource(KotlinVersion.V2_4, "2.6", null, false, KotlinToolingVersion("2.4.0"), KotlinToolingVersion("2.5.20")))
+        assertEquals("the 'compilerOptions' DSL", overriddenVersionSource(KotlinVersion.V2_3, "2.6", null, false, KotlinToolingVersion("2.5.20"), KotlinToolingVersion("2.5.20")))
+        assertEquals(null, overriddenVersionSource(KotlinVersion.V2_3, "2.3", null, false, KotlinToolingVersion("2.5.20"), KotlinToolingVersion("2.5.20")))
+        assertEquals(null, overriddenVersionSource(KotlinVersion.V2_4, "2.3", "2.4", false, KotlinToolingVersion("2.5.20"), KotlinToolingVersion("2.5.20")))
     }
 
     private fun jvmLanguageAndApiVersionArguments(configure: KotlinJvmProjectExtension.() -> Unit): Map<String, String?> {

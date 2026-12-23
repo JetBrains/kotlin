@@ -30,7 +30,7 @@ import org.jetbrains.kotlin.gradle.tasks.DefaultKotlinJavaToolchain
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 import org.jetbrains.kotlin.gradle.utils.detachedResolvable
 import org.jetbrains.kotlin.gradle.utils.registerTransformForArtifactType
-import org.jetbrains.kotlin.tooling.core.KotlinToolingVersion
+import org.jetbrains.kotlin.gradle.utils.toKotlinToolingVersionOrNull
 import java.io.File
 
 internal typealias KotlinCompileConfig = BaseKotlinCompileConfig<KotlinCompile>
@@ -73,16 +73,7 @@ internal open class BaseKotlinCompileConfig<TASK : KotlinCompile> : AbstractKotl
                         @Suppress("NULLABILITY_MISMATCH_BASED_ON_JAVA_ANNOTATIONS")
                         if (it) {
                             val btaConfiguration = project.configurations.named(BUILD_TOOLS_API_CLASSPATH_CONFIGURATION_NAME).get()
-                            val version = btaConfiguration.findBuildToolsApiImplVersion()
-                            if (version == "null") {
-                                null
-                            } else {
-                                try {
-                                    KotlinToolingVersion(version)
-                                } catch (_: IllegalArgumentException) {
-                                    null
-                                }
-                            }
+                            btaConfiguration.findBuildToolsApiImplVersion().toKotlinToolingVersionOrNull()
                         } else
                             project.kotlinToolingVersion
                     }
