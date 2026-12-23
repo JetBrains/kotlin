@@ -1,0 +1,170 @@
+FILE: toStringEnum.kt
+    @R|lombok/ToString|() public final enum class Planet : R|kotlin/Enum<Planet>| {
+        private constructor(mass: R|kotlin/String|, radius: R|kotlin/String|): R|Planet| {
+            super<R|kotlin/Enum<Planet>|>()
+        }
+
+        public final val mass: R|kotlin/String| = R|<local>/mass|
+            public get(): R|kotlin/String|
+
+        public final val radius: R|kotlin/String| = R|<local>/radius|
+            public get(): R|kotlin/String|
+
+        public final static enum entry MERCURY: R|Planet| = object : R|Planet| {
+            private constructor(): R|<anonymous>| {
+                super<R|Planet|>(String(small), String(tiny))
+            }
+
+        }
+
+        public final static enum entry VENUS: R|Planet| = object : R|Planet| {
+            private constructor(): R|<anonymous>| {
+                super<R|Planet|>(String(medium), String(small))
+            }
+
+        }
+
+        public final static fun values(): R|kotlin/Array<Planet>| {
+        }
+
+        public final static fun valueOf(value: R|kotlin/String|): R|Planet| {
+        }
+
+        public final static val entries: R|kotlin/enums/EnumEntries<Planet>|
+            public static get(): R|kotlin/enums/EnumEntries<Planet>|
+
+    }
+    @R|lombok/ToString|() public final enum class Direction : R|kotlin/Enum<Direction>| {
+        private constructor(): R|Direction| {
+            super<R|kotlin/Enum<Direction>|>()
+        }
+
+        public final static enum entry NORTH: R|Direction|
+        public final static enum entry SOUTH: R|Direction|
+        public final static enum entry EAST: R|Direction|
+        public final static enum entry WEST: R|Direction|
+        public final static fun values(): R|kotlin/Array<Direction>| {
+        }
+
+        public final static fun valueOf(value: R|kotlin/String|): R|Direction| {
+        }
+
+        public final static val entries: R|kotlin/enums/EnumEntries<Direction>|
+            public static get(): R|kotlin/enums/EnumEntries<Direction>|
+
+    }
+    @R|lombok/ToString|() public final enum class Status : R|kotlin/Enum<Status>| {
+        private constructor(code: R|kotlin/Int|, secret: R|kotlin/String|): R|Status| {
+            super<R|kotlin/Enum<Status>|>()
+        }
+
+        public final val code: R|kotlin/Int| = R|<local>/code|
+            public get(): R|kotlin/Int|
+
+        field:@R|lombok/ToString.Exclude|() public final val secret: R|kotlin/String| = R|<local>/secret|
+            public get(): R|kotlin/String|
+
+        public final static enum entry ACTIVE: R|Status| = object : R|Status| {
+            private constructor(): R|<anonymous>| {
+                super<R|Status|>(Int(1), String(a))
+            }
+
+        }
+
+        public final static enum entry INACTIVE: R|Status| = object : R|Status| {
+            private constructor(): R|<anonymous>| {
+                super<R|Status|>(Int(0), String(i))
+            }
+
+        }
+
+        public final static fun values(): R|kotlin/Array<Status>| {
+        }
+
+        public final static fun valueOf(value: R|kotlin/String|): R|Status| {
+        }
+
+        public final static val entries: R|kotlin/enums/EnumEntries<Status>|
+            public static get(): R|kotlin/enums/EnumEntries<Status>|
+
+    }
+    @R|lombok/ToString|(includeFieldNames = Boolean(false) [evaluated = Boolean(false)]) public final enum class Size : R|kotlin/Enum<Size>| {
+        private constructor(value: R|kotlin/Int|): R|Size| {
+            super<R|kotlin/Enum<Size>|>()
+        }
+
+        public final val value: R|kotlin/Int| = R|<local>/value|
+            public get(): R|kotlin/Int|
+
+        public final static enum entry SMALL: R|Size| = object : R|Size| {
+            private constructor(): R|<anonymous>| {
+                super<R|Size|>(Int(1))
+            }
+
+        }
+
+        public final static enum entry LARGE: R|Size| = object : R|Size| {
+            private constructor(): R|<anonymous>| {
+                super<R|Size|>(Int(2))
+            }
+
+        }
+
+        public final static fun values(): R|kotlin/Array<Size>| {
+        }
+
+        public final static fun valueOf(value: R|kotlin/String|): R|Size| {
+        }
+
+        public final static val entries: R|kotlin/enums/EnumEntries<Size>|
+            public static get(): R|kotlin/enums/EnumEntries<Size>|
+
+    }
+    @R|lombok/ToString|(onlyExplicitlyIncluded = Boolean(true) [evaluated = Boolean(true)]) public final enum class Priority : R|kotlin/Enum<Priority>| {
+        private constructor(label: R|kotlin/String|, level: R|kotlin/Int|): R|Priority| {
+            super<R|kotlin/Enum<Priority>|>()
+        }
+
+        field:@R|lombok/ToString.Include|() public final val label: R|kotlin/String| = R|<local>/label|
+            public get(): R|kotlin/String|
+
+        public final val level: R|kotlin/Int| = R|<local>/level|
+            public get(): R|kotlin/Int|
+
+        public final static enum entry HIGH: R|Priority| = object : R|Priority| {
+            private constructor(): R|<anonymous>| {
+                super<R|Priority|>(String(high), Int(3))
+            }
+
+        }
+
+        public final static enum entry LOW: R|Priority| = object : R|Priority| {
+            private constructor(): R|<anonymous>| {
+                super<R|Priority|>(String(low), Int(1))
+            }
+
+        }
+
+        public final static fun values(): R|kotlin/Array<Priority>| {
+        }
+
+        public final static fun valueOf(value: R|kotlin/String|): R|Priority| {
+        }
+
+        public final static val entries: R|kotlin/enums/EnumEntries<Priority>|
+            public static get(): R|kotlin/enums/EnumEntries<Priority>|
+
+    }
+    public final fun box(): R|kotlin/String| {
+        R|kotlin/test/assertEquals|<R|kotlin/String|>(String(Planet.MERCURY(mass=small, radius=tiny)), Q|Planet|.R|/Planet.MERCURY|.R|SubstitutionOverride</Planet.toString: R|kotlin/String|>|())
+        R|kotlin/test/assertEquals|<R|kotlin/String|>(String(Planet.VENUS(mass=medium, radius=small)), Q|Planet|.R|/Planet.VENUS|.R|SubstitutionOverride</Planet.toString: R|kotlin/String|>|())
+        R|kotlin/test/assertEquals|<R|kotlin/String|>(String(Direction.NORTH()), Q|Direction|.R|/Direction.NORTH|.R|SubstitutionOverride</Direction.toString: R|kotlin/String|>|())
+        R|kotlin/test/assertEquals|<R|kotlin/String|>(String(Direction.WEST()), Q|Direction|.R|/Direction.WEST|.R|SubstitutionOverride</Direction.toString: R|kotlin/String|>|())
+        R|kotlin/test/assertEquals|<R|kotlin/String|>(String(Status.ACTIVE(code=1)), Q|Status|.R|/Status.ACTIVE|.R|SubstitutionOverride</Status.toString: R|kotlin/String|>|())
+        R|kotlin/test/assertEquals|<R|kotlin/String|>(String(Status.INACTIVE(code=0)), Q|Status|.R|/Status.INACTIVE|.R|SubstitutionOverride</Status.toString: R|kotlin/String|>|())
+        R|kotlin/test/assertEquals|<R|kotlin/String|>(String(Size.SMALL(1)), Q|Size|.R|/Size.SMALL|.R|SubstitutionOverride</Size.toString: R|kotlin/String|>|())
+        R|kotlin/test/assertEquals|<R|kotlin/String|>(String(Size.LARGE(2)), Q|Size|.R|/Size.LARGE|.R|SubstitutionOverride</Size.toString: R|kotlin/String|>|())
+        R|kotlin/test/assertEquals|<R|kotlin/String|>(String(Priority.HIGH(label=high)), Q|Priority|.R|/Priority.HIGH|.R|SubstitutionOverride</Priority.toString: R|kotlin/String|>|())
+        R|kotlin/test/assertEquals|<R|kotlin/String|>(String(Priority.LOW(label=low)), Q|Priority|.R|/Priority.LOW|.R|SubstitutionOverride</Priority.toString: R|kotlin/String|>|())
+        ^box String(OK)
+    }
