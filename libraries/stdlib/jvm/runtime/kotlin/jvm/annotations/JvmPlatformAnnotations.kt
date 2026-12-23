@@ -96,6 +96,7 @@ public actual annotation class JvmSynthetic
  */
 @Target(AnnotationTarget.FUNCTION, AnnotationTarget.PROPERTY_GETTER, AnnotationTarget.PROPERTY_SETTER, AnnotationTarget.CONSTRUCTOR)
 @Retention(AnnotationRetention.SOURCE)
+@MustBeDocumented
 public annotation class Throws(vararg val exceptionClasses: KClass<out Throwable>)
 
 /**
