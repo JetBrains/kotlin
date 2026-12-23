@@ -9,6 +9,7 @@ import org.jetbrains.kotlin.analyzer.CompilationErrorException
 import org.jetbrains.kotlin.backend.common.linkage.partial.PartialLinkageDiagnostics
 import org.jetbrains.kotlin.cli.report
 import org.jetbrains.kotlin.config.CompilerConfiguration
+import org.jetbrains.kotlin.ir.util.IdSignature
 import org.jetbrains.kotlin.library.KotlinLibrary
 
 /**
@@ -20,6 +21,7 @@ import org.jetbrains.kotlin.library.KotlinLibrary
 fun CompilerConfiguration.buildKlibDAG(
     libraries: List<KotlinLibrary>,
     createSignaturesExtractor: (KotlinLibrary) -> IdSignaturesExtractor = ::IdSignaturesExtractorFromRegularKlib,
+    isSynthesizedByPlatformIrLinker: (IdSignature) -> Boolean = { false },
     isRoot: (KotlinLibrary) -> Boolean = { true },
 ): KlibDAG =
     KlibDAGBuilder(
@@ -28,6 +30,7 @@ fun CompilerConfiguration.buildKlibDAG(
             onWarning = ::reportIrLinkerWarning,
             onError = ::reportIrLinkerErrorAndInterruptCompilation,
             createSignaturesExtractor = createSignaturesExtractor,
+            isSynthesizedByPlatformIrLinker = isSynthesizedByPlatformIrLinker,
             isRoot = isRoot,
         )
     ).build()

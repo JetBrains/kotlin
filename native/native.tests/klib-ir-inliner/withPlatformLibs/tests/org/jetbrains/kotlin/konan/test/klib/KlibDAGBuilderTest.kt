@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.konan.test.klib
 import org.jetbrains.kotlin.backend.common.*
 import org.jetbrains.kotlin.backend.konan.library.createSignatureExtractorForKotlinNative
 import org.jetbrains.kotlin.backend.konan.library.deserialize
+import org.jetbrains.kotlin.backend.konan.library.isSynthesizedByKotlinNativeIrLinker
 import org.jetbrains.kotlin.backend.konan.library.serialize
 import org.jetbrains.kotlin.io.readProperties
 import org.jetbrains.kotlin.io.writeProperties
@@ -572,6 +573,48 @@ class KlibDAGBuilderTest : AbstractNativeSimpleTest() {
             assertEquals(setOf(stdlib, b), dag[c].allDependencies)
 
             assertLosslessDeserialization(dag)
+        }
+
+    @ParameterizedTest
+    @EnumSource
+    fun `only declarations that no library declares are unresolved`(mode: KlibDAGBuildingMode) =
+        context(mode) {
+            val moduleNameToLibraryPath: MutableMap<String, Path> = mutableMapOf()
+
+            /*
+             * A <-- B <-- C
+             *
+             * Apart from A, B uses stdlib and the declarations the IR linker makes up by itself:
+             * function interfaces and built-in operators. None of those is ever unresolved.
+             */
+            newSourceModules {
+                addRegularModule("A")
+                addRegularModule("B") {
+                    dependsOn("A")
+                    sourceFileAddend("fun min(x: Int, y: Int): () -> Int = if (x < y) { { x } } else { { y } }")
+                }
+                addRegularModule("C") { dependsOn("B") }
+            }.compileToKlibsViaCli { module, successKlib ->
+                moduleNameToLibraryPath[module.name] = successKlib.resultingArtifact.klibFile.toPath()
+            }
+            assertEquals(3, moduleNameToLibraryPath.size)
+            val [aPath, bPath, cPath] = listOf("A", "B", "C").map(moduleNameToLibraryPath::getValue)
+
+            fun KlibDAG.unresolvedDeclarations(): List<String> = unresolvedSignatures.map { it.substringBefore('|') }
+
+            // A is not passed.
+            val dagWithoutA = KlibDAGBuilder(buildParams(loadLibraries(others = listOf(bPath, cPath)))).build()
+            assertEquals(listOf("A/A"), dagWithoutA.unresolvedDeclarations())
+            assertLosslessDeserialization(dagWithoutA)
+
+            // Neither is B, and it is the only one who uses A.
+            val dagWithoutAAndB = KlibDAGBuilder(buildParams(loadLibraries(others = listOf(cPath)))).build()
+            assertEquals(listOf("B/B"), dagWithoutAAndB.unresolvedDeclarations())
+            assertLosslessDeserialization(dagWithoutAAndB)
+
+            val fullDag = KlibDAGBuilder(buildParams(loadLibraries(others = listOf(aPath, bPath, cPath)))).build()
+            assertEquals(emptyList<String>(), fullDag.unresolvedDeclarations())
+            assertLosslessDeserialization(fullDag)
         }
 
     @ParameterizedTest
@@ -1292,6 +1335,7 @@ class KlibDAGBuilderTest : AbstractNativeSimpleTest() {
         onWarning = onWarning,
         onError = KlibDAGCyclicDependencyException::createAndThrow,
         createSignaturesExtractor = ::createSignatureExtractorForKotlinNative,
+        isSynthesizedByPlatformIrLinker = ::isSynthesizedByKotlinNativeIrLinker,
         isRoot = isRoot,
     ).apply {
         @OptIn(InternalKlibDAGApi::class)

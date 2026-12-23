@@ -13,6 +13,7 @@ import org.jetbrains.kotlin.backend.common.reportIrLinkerErrorAndInterruptCompil
 import org.jetbrains.kotlin.backend.konan.ir.BridgesPolicy
 import org.jetbrains.kotlin.backend.konan.library.createSignatureExtractorForKotlinNative
 import org.jetbrains.kotlin.backend.konan.library.deserialize
+import org.jetbrains.kotlin.backend.konan.library.isSynthesizedByKotlinNativeIrLinker
 import org.jetbrains.kotlin.backend.konan.llvm.LlvmTargetSpec
 import org.jetbrains.kotlin.backend.konan.objcexport.ObjCEntryPoints
 import org.jetbrains.kotlin.backend.konan.objcexport.readObjCEntryPoints
@@ -490,6 +491,7 @@ class NativeSecondStageCompilationConfig(override val configuration: CompilerCon
         ) ?: configuration.buildKlibDAG(
                 libraries = loadedKlibs.all,
                 createSignaturesExtractor = ::createSignatureExtractorForKotlinNative,
+                isSynthesizedByPlatformIrLinker = ::isSynthesizedByKotlinNativeIrLinker,
                 isRoot = KotlinLibrary::isExplicitlySpecifiedByUserInCLIArgument,
         )
     }

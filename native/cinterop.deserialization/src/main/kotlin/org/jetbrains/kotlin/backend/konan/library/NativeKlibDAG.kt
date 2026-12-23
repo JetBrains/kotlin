@@ -12,10 +12,12 @@ import org.jetbrains.kotlin.backend.common.KlibDAG
 import org.jetbrains.kotlin.backend.common.KlibDAGBuilder
 import org.jetbrains.kotlin.backend.common.deserializeFrom
 import org.jetbrains.kotlin.backend.konan.serialization.IdSignaturesExtractorFromCInteropKlib
+import org.jetbrains.kotlin.ir.util.IdSignature
 import org.jetbrains.kotlin.konan.library.SerializedKlibDAG
 import org.jetbrains.kotlin.library.KotlinLibrary
 import org.jetbrains.kotlin.library.components.ir
 import org.jetbrains.kotlin.library.metadata.isCInteropLibrary
+import org.jetbrains.kotlin.name.NativeForwardDeclarationKind
 import org.jetbrains.kotlin.utils.mapToSetOrEmpty
 
 /**
@@ -31,12 +33,22 @@ fun createSignatureExtractorForKotlinNative(library: KotlinLibrary): IdSignature
 }
 
 /**
+ * Whether this is a signature of a declaration that no library declares, as it is synthesized by the Kotlin/Native IR linker:
+ * a forward declaration, see `KonanForwardDeclarationModuleDeserializer`.
+ *
+ * Supposed to be passed as [KlibDAGBuilder.Parameters.isSynthesizedByPlatformIrLinker].
+ */
+fun isSynthesizedByKotlinNativeIrLinker(signature: IdSignature): Boolean =
+    signature.packageFqName() in NativeForwardDeclarationKind.packageFqNameToKind
+
+/**
  * Serialize [KlibDAG] to [SerializedKlibDAG].
  */
 fun KlibDAG.serialize(): SerializedKlibDAG = SerializedKlibDAG(
     librariesReverseTopoSorted.associate { library ->
         library.canonicalPath to getDirectDependencies(library).mapToSetOrEmpty { it.canonicalPath }
-    }
+    },
+    unresolvedSignatures,
 )
 
 /**
@@ -50,5 +62,5 @@ fun KlibDAG.serialize(): SerializedKlibDAG = SerializedKlibDAG(
  */
 fun SerializedKlibDAG.deserialize(librariesUsedInCurrentCompilation: List<KotlinLibrary>, onError: (String) -> Nothing): KlibDAG {
     @OptIn(InternalKlibDAGApi::class)
-    return deserializeFrom(dag, librariesUsedInCurrentCompilation, onError)
+    return deserializeFrom(dag, unresolvedSignatures, librariesUsedInCurrentCompilation, onError)
 }
