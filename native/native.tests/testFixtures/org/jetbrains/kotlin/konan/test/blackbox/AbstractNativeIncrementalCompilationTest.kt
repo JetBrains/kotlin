@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.konan.test.blackbox
 
 import com.intellij.testFramework.TestDataFile
 import org.jetbrains.kotlin.codegen.*
+import org.jetbrains.kotlin.config.nativeBinaryOptions.BinaryOptions
 import org.jetbrains.kotlin.konan.test.blackbox.support.TestCompilerArgs
 import org.jetbrains.kotlin.konan.test.blackbox.support.TestDirectives
 import org.jetbrains.kotlin.konan.test.blackbox.support.compilation.CInteropCompilation
@@ -17,6 +18,7 @@ import org.jetbrains.kotlin.konan.test.blackbox.support.group.UsePartialLinkage
 import org.jetbrains.kotlin.konan.test.blackbox.support.group.isDisabledNative
 import org.jetbrains.kotlin.konan.test.blackbox.support.group.isIgnoredTarget
 import org.jetbrains.kotlin.konan.test.blackbox.support.settings.CacheMode
+import org.jetbrains.kotlin.konan.test.blackbox.support.settings.ExplicitBinaryOptions
 import org.jetbrains.kotlin.konan.test.blackbox.support.settings.KotlinNativeTargets
 import org.jetbrains.kotlin.konan.test.blackbox.support.settings.OptimizationMode
 import org.jetbrains.kotlin.konan.test.blackbox.support.settings.ThreadStateChecker
@@ -309,6 +311,8 @@ abstract class AbstractNativeIncrementalCompilationTest : AbstractNativeSimpleTe
             testRunSettings.get<OptimizationMode>() == OptimizationMode.DEBUG,
             testRunSettings.get<OptimizationMode>() == OptimizationMode.OPT,
             checkStateAtExternalCalls = testRunSettings.get<ThreadStateChecker>() == ThreadStateChecker.ENABLED,
+            useAddressSpace1 = testRunSettings.get<ExplicitBinaryOptions>()
+                .getOrNull(BinaryOptions.kotlinObjectAddressSpace1) ?: false,
         )
 
     private fun archivePath(cacheDir: File): String =

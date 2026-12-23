@@ -6,7 +6,8 @@ import kotlin.native.Retain
 
 class Node(var next: Node?)
 
-// CHECK-LABEL: define {{.*}}void @"kfun:#relink(Node;Node?){}"(ptr addrspace(1) {{.*}}%0, ptr addrspace(1) {{.*}}%1)
+// CHECK-AS1-LABEL: define {{.*}}void @"kfun:#relink(Node;Node?){}"(ptr addrspace(1) {{.*}}%0, ptr addrspace(1) {{.*}}%1)
+// CHECK-AS0-LABEL: define {{.*}}void @"kfun:#relink(Node;Node?){}"(ptr {{.*}}%0, ptr {{.*}}%1)
 // CHECK-NOT: call {{.*}}@UpdateHeapRef
 // CHECK: store ptr
 // CHECK-NOT: call {{.*}}@UpdateHeapRef

@@ -173,7 +173,11 @@ internal val PrintBitcodePhase = createSimpleNamedCompilerPhase<NativeBackendPha
 internal fun <T : BitcodePostProcessingContext> PhaseEngine<T>.runBitcodePostProcessing() {
     val bitcodeModule = context.llvmModule
     val originalDataLayout = LLVMGetDataLayout(bitcodeModule)!!.toKString()
-    val optimizerDataLayout = if (originalDataLayout.endsWith("-ni:1")) originalDataLayout else "$originalDataLayout-ni:1"
+    val optimizerDataLayout = if (context.config.useKotlinObjectAddressSpace1 && !originalDataLayout.endsWith("-ni:1")) {
+        "$originalDataLayout-ni:1"
+    } else {
+        originalDataLayout
+    }
     // Keep Kotlin references non-integral while optimizers run so they cannot be hidden in integers.
     LLVMSetDataLayout(bitcodeModule, optimizerDataLayout)
     val optimizationConfig = createLTOFinalPipelineConfig(

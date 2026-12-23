@@ -40,7 +40,7 @@ internal class Runtime(
     private fun createOpaqueStructType(name: String): LLVMTypeRef =
             LLVMStructCreateNamed(llvmContext, name) ?: error("failed to create struct $name")
 
-    val kotlinObjectAddressSpace = 1
+    val kotlinObjectAddressSpace = if (phaseContext.config.useKotlinObjectAddressSpace1) 1 else 0
     val pointerType = LLVMPointerTypeInContext(llvmContext, 0)!!
     val kotlinObjectPtrType = LLVMPointerTypeInContext(llvmContext, kotlinObjectAddressSpace)!!
 

@@ -230,6 +230,9 @@ sealed interface TestRunCheck {
                 val optimizationMode = settings.get<OptimizationMode>()
                 val checkPrefixes = buildList {
                     add("CHECK")
+                    val useAddressSpace1 = settings.get<ExplicitBinaryOptions>()
+                        .getOrNull(BinaryOptions.kotlinObjectAddressSpace1) ?: false
+                    add(if (useAddressSpace1) "CHECK-AS1" else "CHECK-AS0")
                     add("CHECK-${testTarget.abiInfoString}")
                     add("CHECK-${testTarget.name.toUpperCaseAsciiOnly()}")
                     if (testTarget.family.isAppleFamily) {

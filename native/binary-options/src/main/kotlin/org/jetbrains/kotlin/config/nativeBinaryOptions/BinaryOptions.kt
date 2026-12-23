@@ -16,6 +16,8 @@ object BinaryOptions : BinaryOptionRegistry() {
 
     val checkStateAtExternalCalls by booleanOption()
 
+    val kotlinObjectAddressSpace1 by booleanOption()
+
     val memoryModel by option<MemoryModel>()
 
     val freezing by option<Freezing>()

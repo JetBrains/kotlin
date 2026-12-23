@@ -266,12 +266,13 @@ sealed class CacheMode {
             debuggable: Boolean,
             optimized: Boolean,
             checkStateAtExternalCalls: Boolean,
+            useAddressSpace1: Boolean = false,
         ) = buildString {
             append(testTarget)
             if (debuggable) append("-g")
             if (optimized) append("-opt")
             append(cacheKind)
-            append("-address_space1")
+            if (useAddressSpace1) append("-address_space1")
             if (checkStateAtExternalCalls) append("-check_state_at_external_calls")
             append("-user")
             append("-pl")

@@ -96,8 +96,10 @@ fun computeCacheDirName(
     testTarget: KonanTarget,
     cacheKind: String,
     debuggable: Boolean,
-    partialLinkageEnabled: Boolean
-) = "$testTarget${if (debuggable) "-g" else ""}${cacheKind}-user${if (partialLinkageEnabled) "-pl" else ""}"
+    partialLinkageEnabled: Boolean,
+    useAddressSpace1: Boolean = false,
+) = "$testTarget${if (debuggable) "-g" else ""}${cacheKind}" +
+        "${if (useAddressSpace1) "-address_space1" else ""}-user${if (partialLinkageEnabled) "-pl" else ""}"
 
 fun TestProject.getFileCache(
     fileProjectName: String,

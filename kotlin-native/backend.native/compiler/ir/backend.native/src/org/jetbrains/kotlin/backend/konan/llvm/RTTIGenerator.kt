@@ -141,7 +141,7 @@ internal class RTTIGenerator(
     private fun kotlinStringLiteral(string: String?): ConstPointer = if (string == null) {
         llvm.nullPointer
     } else {
-        constPointer(LLVMConstAddrSpaceCast(staticData.kotlinStringLiteral(string).llvm, llvm.pointerType)!!)
+        staticData.kotlinStringLiteral(string).addrspacecast(llvm.pointerType)
     }
 
     private fun exportTypeInfoIfRequired(irClass: IrClass, typeInfoGlobal: LLVMValueRef?) {

@@ -263,6 +263,7 @@ internal fun CompilerConfiguration.setupCommonOptionsForCaches(config: NativeSec
     put(DEBUG, config.debug)
     put(OPTIMIZATION, config.optimizationsEnabled)
     put(BinaryOptions.enableReleaseBinaryCache, config.enableReleaseBinaryCache)
+    put(BinaryOptions.kotlinObjectAddressSpace1, config.useKotlinObjectAddressSpace1)
     config.configuration.phaseConfig?.let { phaseConfig = it }
     setupPartialLinkageConfig(config.partialLinkageConfig)
     putIfNotNull(EXTERNAL_DEPENDENCIES, config.externalDependenciesFile?.absolutePathString())

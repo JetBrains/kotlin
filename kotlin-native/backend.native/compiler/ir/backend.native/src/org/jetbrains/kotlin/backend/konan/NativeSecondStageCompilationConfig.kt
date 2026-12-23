@@ -120,6 +120,8 @@ class NativeSecondStageCompilationConfig(
 
     val assertsEnabled = configuration.enableAssertions
 
+    val useKotlinObjectAddressSpace1 = configuration.get(BinaryOptions.kotlinObjectAddressSpace1) ?: false
+
     val sanitizer = configuration.get(BinaryOptions.sanitizer)?.takeIf {
         when {
             it != SanitizerKind.THREAD -> "${it.name} sanitizer is not supported yet"
@@ -127,7 +129,8 @@ class NativeSecondStageCompilationConfig(
             produce == CompilerOutputKind.FRAMEWORK && produceStaticFramework -> "${it.name} sanitizer is unsupported for static framework"
             it.toObsoleteKind() !in target.supportedSanitizers() -> "${it.name} sanitizer is unsupported on ${target.name}"
             // Sanitizers do not instrument accesses through non-default address spaces.
-            else -> "${it.name} sanitizer is unsupported with address space 1"
+            useKotlinObjectAddressSpace1 -> "${it.name} sanitizer is unsupported with address space 1"
+            else -> return@takeIf true
         }.let { message ->
             configuration.report(CliDiagnostics.KONAN_ARGUMENT_STRONG_WARNING, message)
             return@takeIf false
@@ -503,7 +506,7 @@ class NativeSecondStageCompilationConfig(
         if (debug) append("-g")
         if (optimizationsEnabled) append("-opt")
         append("STATIC")
-        append("-address_space1")
+        if (useKotlinObjectAddressSpace1) append("-address_space1")
 
         if (perFileCacheForStdlib != defaultPerFileCacheForStdlib)
             append("-stdlib_cache${if (perFileCacheForStdlib) "PERFILE" else "MONOLITHIC"}")

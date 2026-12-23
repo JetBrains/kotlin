@@ -7,12 +7,14 @@ package org.jetbrains.kotlin.konan.test.blackbox
 
 import com.intellij.testFramework.TestDataPath
 import org.jetbrains.kotlin.codegen.forTestCompile.ForTestCompileRuntime
+import org.jetbrains.kotlin.config.nativeBinaryOptions.BinaryOptions
 import org.jetbrains.kotlin.konan.target.KonanTarget
 import org.jetbrains.kotlin.konan.test.blackbox.CachesAutoBuildTest.Companion.TEST_SUITE_PATH
 import org.jetbrains.kotlin.konan.test.blackbox.support.EnforcedHostTarget
 import org.jetbrains.kotlin.konan.test.blackbox.support.TestCompilerArgs
 import org.jetbrains.kotlin.konan.test.blackbox.support.compilation.TestCompilationArtifact.KLIB
 import org.jetbrains.kotlin.konan.test.blackbox.support.settings.CacheMode
+import org.jetbrains.kotlin.konan.test.blackbox.support.settings.ExplicitBinaryOptions
 import org.jetbrains.kotlin.konan.test.blackbox.support.settings.KotlinNativeTargets
 import org.jetbrains.kotlin.konan.test.blackbox.support.settings.OptimizationMode
 import org.jetbrains.kotlin.konan.test.blackbox.support.settings.ThreadStateChecker
@@ -47,6 +49,26 @@ class CachesAutoBuildTest : AbstractNativeSimpleTest() {
 
         assertTrue(main.exists())
         assertTrue(autoCacheDir.resolve(cacheFlavor).resolve("lib").exists())
+    }
+
+    @Test
+    @TestMetadata("simple")
+    fun testAddressSpaceCacheFlavor() {
+        val rootDir = ForTestCompileRuntime.transformTestDataPath("$TEST_SUITE_PATH/simple")
+        val lib = compileToLibrary(rootDir.resolve("lib"), buildDir)
+        val mainWithAS1 = compileToExecutable(
+            rootDir.resolve("main"), buildDir, emptyList(),
+            listOf("-Xbinary=kotlinObjectAddressSpace1=true"), lib
+        )
+        val mainWithoutAS1 = compileToExecutable(
+            rootDir.resolve("main"), buildDir, emptyList(),
+            listOf("-Xbinary=kotlinObjectAddressSpace1=false"), lib
+        )
+
+        assertTrue(mainWithAS1.exists())
+        assertTrue(mainWithoutAS1.exists())
+        assertTrue(autoCacheDir.resolve(computeCacheFlavor(useAddressSpace1 = true)).resolve("lib").exists())
+        assertTrue(autoCacheDir.resolve(computeCacheFlavor(useAddressSpace1 = false)).resolve("lib").exists())
     }
 
     @Test
@@ -121,14 +143,19 @@ class CachesAutoBuildTest : AbstractNativeSimpleTest() {
     }
 
     private val autoCacheDir: File get() = buildDir.resolve("__auto_cache__")
-    private val cacheFlavor: String
-        get() = CacheMode.computeCacheDirName(
-            testRunSettings.get<KotlinNativeTargets>().testTarget,
-            "STATIC",
-            testRunSettings.get<OptimizationMode>() == OptimizationMode.DEBUG,
-            testRunSettings.get<OptimizationMode>() == OptimizationMode.OPT,
-            checkStateAtExternalCalls = testRunSettings.get<ThreadStateChecker>() == ThreadStateChecker.ENABLED
-        )
+    private val cacheFlavor: String get() = computeCacheFlavor()
+
+    private fun computeCacheFlavor(
+        useAddressSpace1: Boolean = testRunSettings.get<ExplicitBinaryOptions>()
+            .getOrNull(BinaryOptions.kotlinObjectAddressSpace1) ?: false,
+    ) = CacheMode.computeCacheDirName(
+        testRunSettings.get<KotlinNativeTargets>().testTarget,
+        "STATIC",
+        testRunSettings.get<OptimizationMode>() == OptimizationMode.DEBUG,
+        testRunSettings.get<OptimizationMode>() == OptimizationMode.OPT,
+        checkStateAtExternalCalls = testRunSettings.get<ThreadStateChecker>() == ThreadStateChecker.ENABLED,
+        useAddressSpace1 = useAddressSpace1,
+    )
 
     companion object {
         const val TEST_SUITE_PATH = "native/native.tests/testData/caches/testAutoBuild"
