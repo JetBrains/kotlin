@@ -2,16 +2,16 @@
 // ISSUE: KT-93004
 class A
 
-typealias Bad = A<!WRONG_NUMBER_OF_TYPE_ARGUMENTS, WRONG_NUMBER_OF_TYPE_ARGUMENTS, WRONG_NUMBER_OF_TYPE_ARGUMENTS!><Int><!>
+typealias Bad = A<!WRONG_NUMBER_OF_TYPE_ARGUMENTS!><Int><!>
 
 fun lambdaReceiver(f: Bad.() -> Unit) {}
 
 fun use() {
-    lambdaReceiver { this }
+    lambdaReceiver { <!WRONG_NUMBER_OF_TYPE_ARGUMENTS!>this<!> }
 }
 
 fun Bad.extensionFunction() {
-    this
+    <!WRONG_NUMBER_OF_TYPE_ARGUMENTS!>this<!>
 }
 
 /* GENERATED_FIR_TAGS: classDeclaration, funWithExtensionReceiver, functionDeclaration, functionalType, lambdaLiteral,

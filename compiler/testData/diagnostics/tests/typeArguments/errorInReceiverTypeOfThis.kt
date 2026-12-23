@@ -11,33 +11,33 @@ class Outer<T> {
 }
 
 fun useOtherFile() {
-    otherFil<!WRONG_NUMBER_OF_TYPE_ARGUMENTS, WRONG_NUMBER_OF_TYPE_ARGUMENTS!>e { t<!>his }
+    otherFile <!WRONG_NUMBER_OF_TYPE_ARGUMENTS!>{ <!WRONG_NUMBER_OF_TYPE_ARGUMENTS!>this<!> }<!>
 }
 
-fun explicitThis(f: A<!WRONG_NUMBER_OF_TYPE_ARGUMENTS, WRONG_NUMBER_OF_TYPE_ARGUMENTS, WRONG_NUMBER_OF_TYPE_ARGUMENTS!><Int><!>.() -> Unit) {}
-fun labeledThis(f: A<!WRONG_NUMBER_OF_TYPE_ARGUMENTS, WRONG_NUMBER_OF_TYPE_ARGUMENTS, WRONG_NUMBER_OF_TYPE_ARGUMENTS!><Int><!>.() -> Unit) {}
-fun implicitThis(f: A<!WRONG_NUMBER_OF_TYPE_ARGUMENTS, WRONG_NUMBER_OF_TYPE_ARGUMENTS, WRONG_NUMBER_OF_TYPE_ARGUMENTS!><Int><!>.() -> Unit) {}
-fun missing(f: <!WRONG_NUMBER_OF_TYPE_ARGUMENTS, WRONG_NUMBER_OF_TYPE_ARGUMENTS, WRONG_NUMBER_OF_TYPE_ARGUMENTS!>List<!>.() -> Unit) {}
-fun outer(f: Outer<!TYPE_ARGUMENTS_FOR_OUTER_CLASS_WHEN_NESTED_REFERENCED, TYPE_ARGUMENTS_FOR_OUTER_CLASS_WHEN_NESTED_REFERENCED, TYPE_ARGUMENTS_FOR_OUTER_CLASS_WHEN_NESTED_REFERENCED!><Int><!>.Nested.() -> Unit) {}
-fun <T> typeParameter(t: T, f: T<!TYPE_ARGUMENTS_NOT_ALLOWED, TYPE_ARGUMENTS_NOT_ALLOWED, TYPE_ARGUMENTS_NOT_ALLOWED!><Int><!>.() -> Unit) {}
+fun explicitThis(f: A<!WRONG_NUMBER_OF_TYPE_ARGUMENTS!><Int><!>.() -> Unit) {}
+fun labeledThis(f: A<!WRONG_NUMBER_OF_TYPE_ARGUMENTS!><Int><!>.() -> Unit) {}
+fun implicitThis(f: A<!WRONG_NUMBER_OF_TYPE_ARGUMENTS!><Int><!>.() -> Unit) {}
+fun missing(f: <!WRONG_NUMBER_OF_TYPE_ARGUMENTS!>List<!>.() -> Unit) {}
+fun outer(f: Outer<!TYPE_ARGUMENTS_FOR_OUTER_CLASS_WHEN_NESTED_REFERENCED!><Int><!>.Nested.() -> Unit) {}
+fun <T> typeParameter(t: T, f: T<!TYPE_ARGUMENTS_NOT_ALLOWED!><Int><!>.() -> Unit) {}
 fun unresolved(f: <!UNRESOLVED_REFERENCE!>Unknown<!>.() -> Unit) {}
 
 fun use() {
-    explicitThis { this }
-    labeledThis { this@labeledThis }
-    implicitThis { toString() }
-    missing { this }
-    outer { this }
-    typeParameter(1) { this }
+    explicitThis <!WRONG_NUMBER_OF_TYPE_ARGUMENTS!>{ <!WRONG_NUMBER_OF_TYPE_ARGUMENTS!>this<!> }<!>
+    labeledThis <!WRONG_NUMBER_OF_TYPE_ARGUMENTS!>{ <!WRONG_NUMBER_OF_TYPE_ARGUMENTS!>this@labeledThis<!> }<!>
+    implicitThis <!WRONG_NUMBER_OF_TYPE_ARGUMENTS!>{ <!WRONG_NUMBER_OF_TYPE_ARGUMENTS!>toString()<!> }<!>
+    missing <!WRONG_NUMBER_OF_TYPE_ARGUMENTS!>{ <!WRONG_NUMBER_OF_TYPE_ARGUMENTS!>this<!> }<!>
+    outer <!TYPE_ARGUMENTS_FOR_OUTER_CLASS_WHEN_NESTED_REFERENCED!>{ <!TYPE_ARGUMENTS_FOR_OUTER_CLASS_WHEN_NESTED_REFERENCED!>this<!> }<!>
+    typeParameter(1) <!TYPE_ARGUMENTS_NOT_ALLOWED!>{ <!TYPE_ARGUMENTS_NOT_ALLOWED!>this<!> }<!>
     unresolved <!UNRESOLVED_REFERENCE!>{ <!UNRESOLVED_REFERENCE!>this<!> }<!>
 }
 
-fun A<!WRONG_NUMBER_OF_TYPE_ARGUMENTS, WRONG_NUMBER_OF_TYPE_ARGUMENTS, WRONG_NUMBER_OF_TYPE_ARGUMENTS!><Int><!>.extensionFunction() {
-    this
-    toString()
+fun A<!WRONG_NUMBER_OF_TYPE_ARGUMENTS!><Int><!>.extensionFunction() {
+    <!WRONG_NUMBER_OF_TYPE_ARGUMENTS!>this<!>
+    <!WRONG_NUMBER_OF_TYPE_ARGUMENTS!>toString()<!>
 }
 
-val A<!WRONG_NUMBER_OF_TYPE_ARGUMENTS, WRONG_NUMBER_OF_TYPE_ARGUMENTS!><Int><!>.extensionProperty get() = this
+val A<!WRONG_NUMBER_OF_TYPE_ARGUMENTS!><Int><!>.extensionProperty get() = <!WRONG_NUMBER_OF_TYPE_ARGUMENTS!>this<!>
 
 /* GENERATED_FIR_TAGS: classDeclaration, funWithExtensionReceiver, functionDeclaration, functionalType, getter,
 integerLiteral, lambdaLiteral, nestedClass, nullableType, propertyDeclaration, propertyWithExtensionReceiver,
