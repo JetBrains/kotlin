@@ -8,12 +8,14 @@ package org.jetbrains.kotlin.gradle.unitTests
 import org.gradle.api.Project
 import org.jetbrains.kotlin.buildtools.api.arguments.enums.KotlinVersion
 import org.jetbrains.kotlin.cli.common.arguments.*
+import org.jetbrains.kotlin.compilerRunner.btapi.KgpCompilationArguments
 import org.jetbrains.kotlin.compilerRunner.toArgumentStrings
 import org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension
 import org.jetbrains.kotlin.gradle.dsl.kotlinJvmExtension
 import org.jetbrains.kotlin.gradle.dsl.multiplatformExtension
 import org.jetbrains.kotlin.gradle.dsl.set
 import org.jetbrains.kotlin.gradle.plugin.KotlinCompilation
+import org.jetbrains.kotlin.gradle.plugin.KotlinCompilerArgumentsProducer
 import org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType
 import org.jetbrains.kotlin.gradle.plugin.KotlinPluginLifecycle
 import org.jetbrains.kotlin.gradle.plugin.await
@@ -28,6 +30,7 @@ import org.jetbrains.kotlin.gradle.utils.defaultKotlinVersion
 import org.jetbrains.kotlin.gradle.utils.nextKotlinVersion
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.fail
 
 class IdeCompilerArgumentsResolverTest {
@@ -74,6 +77,23 @@ class IdeCompilerArgumentsResolverTest {
                 fail("$compilation: Expected parsed arguments list to match origin arguments list")
             }
         }
+    }
+
+    @Test
+    fun `test - arguments failing to convert are not resolved instead of failing the import`() {
+        val producer = object : KotlinCompilerArgumentsProducer {
+            override fun createCompilerArguments(
+                context: KotlinCompilerArgumentsProducer.CreateCompilerArgumentsContext,
+            ): CommonToolArguments = fail("The BTA arguments must be preferred")
+
+            override fun createKgpCompilationArguments(
+                context: KotlinCompilerArgumentsProducer.CreateCompilerArgumentsContext,
+            ): KgpCompilationArguments = object : KgpCompilationArguments {
+                override fun toCompilerArguments(): CommonToolArguments = throw IllegalArgumentException("Cannot be converted")
+            }
+        }
+
+        assertNull(buildProjectWithJvm().kotlinIdeCompilerArgumentsResolver.resolveCompilerArguments(producer))
     }
 
     @Test

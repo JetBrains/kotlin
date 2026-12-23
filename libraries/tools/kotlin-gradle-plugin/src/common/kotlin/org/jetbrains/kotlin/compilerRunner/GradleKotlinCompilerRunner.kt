@@ -17,7 +17,13 @@ import org.gradle.workers.WorkerExecutor
 import org.jetbrains.kotlin.build.report.metrics.*
 import org.jetbrains.kotlin.cli.common.arguments.*
 import org.jetbrains.kotlin.cli.common.messages.MessageCollector
+import org.jetbrains.kotlin.buildtools.api.arguments.JvmCompilerArguments
+import org.jetbrains.kotlin.buildtools.api.arguments.CommonCompilerArguments as BtaCommonCompilerArguments
+import org.jetbrains.kotlin.buildtools.api.arguments.CommonToolArguments as BtaCommonToolArguments
 import org.jetbrains.kotlin.compilerRunner.btapi.BtaToolchain
+import org.jetbrains.kotlin.compilerRunner.btapi.KgpCompilationArguments
+import org.jetbrains.kotlin.compilerRunner.btapi.arguments.KgpCommonToolArgumentsBuilder
+import org.jetbrains.kotlin.compilerRunner.btapi.jvm.KgpJvmCompilationArguments
 import org.jetbrains.kotlin.compilerRunner.btapi.BuildSessionService
 import org.jetbrains.kotlin.compilerRunner.btapi.GradleBuildToolsApiCompilerRunner
 import org.jetbrains.kotlin.daemon.client.CompileServiceSession
@@ -62,6 +68,30 @@ const val CREATED_SESSION_FILE_PREFIX = "Created session-is-alive flag file: "
 const val EXISTING_SESSION_FILE_PREFIX = "Existing session-is-alive flag file: "
 const val DELETED_SESSION_FILE_PREFIX = "Deleted session-is-alive flag file: "
 const val COULD_NOT_CONNECT_TO_DAEMON_MESSAGE = "Could not connect to Kotlin compile daemon"
+
+/** The command-line form of [BtaCommonToolArguments.VERSION]. */
+private const val VERSION_ARGUMENT = "-version"
+
+/**
+ * Removes [BtaCommonToolArguments.VERSION] from these arguments, both the typed value and the command-line arguments.
+ *
+ * @return whether the compiler version was present in the compiler arguments
+ */
+internal fun KgpCommonToolArgumentsBuilder.removeVersionArgument(): Boolean {
+    var isVersionRequested = getOrDefault(BtaCommonToolArguments.VERSION, false)
+    if (isSet(BtaCommonToolArguments.VERSION)) {
+        this[BtaCommonToolArguments.VERSION] = false
+    }
+    val otherCommandLineArguments = commandLineArguments.filter { argument ->
+        val isVersionArgument = argument.substringBefore('=') == VERSION_ARGUMENT
+        if (isVersionArgument) {
+            isVersionRequested = argument.substringAfter('=', missingDelimiterValue = "true") != "false"
+        }
+        !isVersionArgument
+    }
+    replaceCommandLineArguments(otherCommandLineArguments)
+    return isVersionRequested
+}
 
 internal fun createGradleCompilerRunner(
     taskProvider: GradleCompileTaskProvider,
@@ -135,14 +165,39 @@ internal open class GradleCompilerRunner(
      * @see [GradleKotlinCompilerWork]
      */
     fun runJvmCompilerAsync(
-        args: K2JVMCompilerArguments,
+        arguments: KgpJvmCompilationArguments,
         environment: GradleCompilerEnvironment,
         jdkHome: File,
         taskOutputsBackup: TaskOutputsBackup?,
     ): WorkQueue? {
-        if (args.jdkHome == null && !args.noJdk) args.jdkHome = jdkHome.absolutePath
-        loggerProvider.kotlinInfo("Kotlin compilation 'jdkHome' argument: ${args.jdkHome}")
-        return runCompilerAsync(KotlinCompilerClass.JVM, args, environment, taskOutputsBackup)
+        val compilerArguments = arguments.compilerArguments
+        if (compilerArguments.getOrDefault(JvmCompilerArguments.JDK_HOME, null) == null &&
+            !compilerArguments.getOrDefault(JvmCompilerArguments.NO_JDK, false)
+        ) {
+            compilerArguments[JvmCompilerArguments.JDK_HOME] = jdkHome.absoluteFile.toPath()
+        }
+        val jdkHomeArgument = compilerArguments.getOrDefault(JvmCompilerArguments.JDK_HOME, null)
+        loggerProvider.kotlinInfo("Kotlin compilation 'jdkHome' argument: $jdkHomeArgument")
+        // As for other platforms, KGP logs the compiler version instead of the compiler
+        if (compilerArguments.removeVersionArgument()) {
+            logCompilerVersion(environment)
+        }
+
+        if (fusMetricsConsumer.isPresent) {
+            collectCompilerArgumentMetrics(arguments.toCompilerArguments())
+        }
+        val workArgs = createWorkArguments(
+            compilerClassName = KotlinCompilerClass.JVM,
+            // The compiler gets the arguments via `btaCompilationArguments`
+            compilerArgs = emptyArray(),
+            environment = environment,
+            isVerbose = compilerArguments.getOrDefault(BtaCommonToolArguments.VERBOSE, false),
+            allWarningsAsErrors = compilerArguments.getOrDefault(BtaCommonToolArguments.WERROR, false),
+            languageVersion = compilerArguments.getOrDefault(BtaCommonCompilerArguments.LANGUAGE_VERSION, null)?.stringValue,
+            btaToolchain = BtaToolchain.JVM,
+            btaCompilationArguments = arguments,
+        )
+        return runCompilerAsync(workArgs, environment, taskOutputsBackup)
     }
 
     /**
@@ -187,15 +242,35 @@ internal open class GradleCompilerRunner(
         taskOutputsBackup: TaskOutputsBackup? = null,
     ): WorkQueue? {
         if (compilerArgs.version) {
-            loggerProvider.lifecycle(
-                "Kotlin version " + loadCompilerVersion(environment.compilerClasspath) +
-                        " (JRE " + System.getProperty("java.runtime.version") + ")"
-            )
+            logCompilerVersion(environment)
             compilerArgs.version = false
         }
         // adds -- to separate free args from other args to survive KGP's parsing back until reaching BTA
         val argsArray = compilerArgs.toArgumentStrings(false, addFreeArgsDelimiter = this is GradleBuildToolsApiCompilerRunner).toTypedArray()
 
+        collectCompilerArgumentMetrics(compilerArgs)
+
+        val workArgs = createWorkArguments(
+            compilerClassName = compilerClassName,
+            compilerArgs = argsArray,
+            environment = environment,
+            isVerbose = compilerArgs.verbose,
+            allWarningsAsErrors = compilerArgs.allWarningsAsErrors,
+            languageVersion = compilerArgs.languageVersion,
+            btaToolchain = toBtaToolchain(compilerClassName, compilerArgs),
+            btaCompilationArguments = null,
+        )
+        return runCompilerAsync(workArgs, environment, taskOutputsBackup)
+    }
+
+    private fun logCompilerVersion(environment: GradleCompilerEnvironment) {
+        loggerProvider.lifecycle(
+            "Kotlin version " + loadCompilerVersion(environment.compilerClasspath) +
+                    " (JRE " + System.getProperty("java.runtime.version") + ")"
+        )
+    }
+
+    private fun collectCompilerArgumentMetrics(compilerArgs: CommonCompilerArguments) {
         fusMetricsConsumer.orNull?.let { metricsConsumer ->
             CompilerArgumentMetrics.collectMetrics(
                 compilerArgs,
@@ -206,10 +281,21 @@ internal open class GradleCompilerRunner(
             )
             KotlinCompilerRefIndexMetrics.collectMetrics(compilerExecutionSettings.generateCompilerRefIndex, metricsConsumer)
         }
+    }
 
+    private fun createWorkArguments(
+        compilerClassName: String,
+        compilerArgs: Array<String>,
+        environment: GradleCompilerEnvironment,
+        isVerbose: Boolean,
+        allWarningsAsErrors: Boolean,
+        languageVersion: String?,
+        btaToolchain: BtaToolchain?,
+        btaCompilationArguments: KgpCompilationArguments?,
+    ): GradleKotlinCompilerWorkArguments {
         val incrementalCompilationEnvironment = environment.incrementalCompilationEnvironment
         val modulesInfo = incrementalCompilationEnvironment?.let { incrementalModuleInfoProvider.orNull?.info }
-        val workArgs = GradleKotlinCompilerWorkArguments(
+        return GradleKotlinCompilerWorkArguments(
             projectFiles = ProjectFilesForCompilation(
                 loggerProvider,
                 projectDirProvider,
@@ -219,8 +305,8 @@ internal open class GradleCompilerRunner(
             ),
             compilerFullClasspath = environment.compilerFullClasspath(jdkToolsJar),
             compilerClassName = compilerClassName,
-            compilerArgs = argsArray,
-            isVerbose = compilerArgs.verbose,
+            compilerArgs = compilerArgs,
+            isVerbose = isVerbose,
             incrementalCompilationEnvironment = incrementalCompilationEnvironment,
             incrementalModuleInfo = modulesInfo,
             outputFiles = environment.outputFiles.toList(),
@@ -228,15 +314,23 @@ internal open class GradleCompilerRunner(
             reportingSettings = environment.reportingSettings,
             icEventReport = environment.icEventReport,
             kotlinScriptExtensions = environment.kotlinScriptExtensions,
-            allWarningsAsErrors = compilerArgs.allWarningsAsErrors,
+            allWarningsAsErrors = allWarningsAsErrors,
             compilerExecutionSettings = compilerExecutionSettings,
             errorsFiles = errorsFiles,
             kotlinPluginVersion = getKotlinPluginVersion(loggerProvider),
             //no need to log warnings in MessageCollector hear it will be logged by compiler
-            kotlinLanguageVersion = compilerArgs.languageVersion?.let(::parseKotlinVersion) ?: defaultKotlinVersion,
+            kotlinLanguageVersion = languageVersion?.let(::parseKotlinVersion) ?: defaultKotlinVersion,
             compilerArgumentsLogLevel = environment.compilerArgumentsLogLevel,
-            btaToolchain = toBtaToolchain(compilerClassName, compilerArgs),
+            btaToolchain = btaToolchain,
+            btaCompilationArguments = btaCompilationArguments,
         )
+    }
+
+    private fun runCompilerAsync(
+        workArgs: GradleKotlinCompilerWorkArguments,
+        environment: GradleCompilerEnvironment,
+        taskOutputsBackup: TaskOutputsBackup?,
+    ): WorkQueue? {
         TaskLoggers.put(pathProvider, loggerProvider)
         return runCompilerAsync(
             workArgs,

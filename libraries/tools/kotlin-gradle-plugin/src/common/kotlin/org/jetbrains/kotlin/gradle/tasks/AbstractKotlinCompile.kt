@@ -21,6 +21,7 @@ import org.jetbrains.kotlin.compilerRunner.*
 import org.jetbrains.kotlin.compilerRunner.CompilerExecutionSettings
 import org.jetbrains.kotlin.compilerRunner.GradleCompilerRunner
 import org.jetbrains.kotlin.compilerRunner.UsesCompilerSystemPropertiesService
+import org.jetbrains.kotlin.compilerRunner.btapi.KgpCompilationArguments
 import org.jetbrains.kotlin.compilerRunner.btapi.UsesBuildSessionService
 import org.jetbrains.kotlin.compilerRunner.createGradleCompilerRunner
 import org.jetbrains.kotlin.daemon.common.MultiModuleICSettings
@@ -331,15 +332,14 @@ abstract class AbstractKotlinCompile<T : CommonCompilerArguments> @Inject constr
             return
         }
 
-        val args = createCompilerArguments()
-
         taskBuildCacheableOutputDirectory.get().asFile.mkdirs()
         taskBuildLocalStateDirectory.get().asFile.mkdirs()
-        callCompilerAsync(
-            args,
-            inputChanges,
-            taskOutputsBackup
-        )
+        val compilationArguments = createKgpCompilationArguments()
+        if (compilationArguments != null) {
+            callCompilerAsync(compilationArguments, inputChanges, taskOutputsBackup)
+        } else {
+            callCompilerAsync(createCompilerArguments(), inputChanges, taskOutputsBackup)
+        }
     }
 
     @JvmOverloads
@@ -375,4 +375,16 @@ abstract class AbstractKotlinCompile<T : CommonCompilerArguments> @Inject constr
         inputChanges: InputChanges,
         taskOutputsBackup: TaskOutputsBackup?
     )
+
+    /**
+     * Calls the compiler using [KgpCompilationArguments].
+     *
+     * Compiler might be executed asynchronously. Do not do anything requiring end of compilation after this function is called.
+     * @see [GradleKotlinCompilerWork]
+     */
+    internal open fun callCompilerAsync(
+        arguments: KgpCompilationArguments,
+        inputChanges: InputChanges,
+        taskOutputsBackup: TaskOutputsBackup?,
+    ): Unit = throw UnsupportedOperationException("Task '$path' does not support the Build Tools API compilation arguments")
 }

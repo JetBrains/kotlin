@@ -24,8 +24,20 @@ import org.jetbrains.kotlin.compilerRunner.GradleCompilerEnvironment
 import org.jetbrains.kotlin.compilerRunner.IncrementalCompilationEnvironment
 import org.jetbrains.kotlin.compilerRunner.OutputItemsCollectorImpl
 import org.jetbrains.kotlin.config.JvmTarget
+import org.jetbrains.kotlin.buildtools.api.DeprecatedCompilerArgument
+import org.jetbrains.kotlin.buildtools.api.arguments.CommonCompilerArguments
+import org.jetbrains.kotlin.buildtools.api.arguments.CommonToolArguments
+import org.jetbrains.kotlin.buildtools.api.arguments.ExperimentalCompilerArgument
+import org.jetbrains.kotlin.buildtools.api.arguments.JvmCompilerArguments
 import org.jetbrains.kotlin.buildtools.api.RemovedCompilerArgument
 import org.jetbrains.kotlin.buildtools.api.arguments.enums.KotlinVersion
+import org.jetbrains.kotlin.buildtools.api.arguments.enums.ExplicitApiMode as BtaExplicitApiMode
+import org.jetbrains.kotlin.buildtools.api.arguments.enums.JvmDefaultMode as BtaJvmDefaultMode
+import org.jetbrains.kotlin.buildtools.api.arguments.enums.ReturnValueCheckerMode as BtaReturnValueCheckerMode
+import org.jetbrains.kotlin.compilerRunner.btapi.KgpCompilationArguments
+import org.jetbrains.kotlin.compilerRunner.btapi.arguments.KgpJvmCompilerArgumentsBuilder
+import org.jetbrains.kotlin.compilerRunner.btapi.jvm.KgpJvmCompilationArguments
+import org.jetbrains.kotlin.compilerRunner.btapi.jvm.KgpNonBtaArguments
 import org.jetbrains.kotlin.gradle.dsl.*
 import org.jetbrains.kotlin.gradle.dsl.jvm.JvmTargetValidationMode
 import org.jetbrains.kotlin.gradle.internal.UnsupportedKotlinLanguageVersionsMetadata
@@ -35,7 +47,6 @@ import org.jetbrains.kotlin.gradle.logging.GradleErrorMessageCollector
 import org.jetbrains.kotlin.gradle.logging.GradlePrintingMessageCollector
 import org.jetbrains.kotlin.gradle.logging.kotlinDebug
 import org.jetbrains.kotlin.gradle.plugin.KotlinCompilerArgumentsProducer
-import org.jetbrains.kotlin.gradle.plugin.KotlinCompilerArgumentsProducer.CreateCompilerArgumentsContext.Companion.create
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics.DeprecatedKotlinVersionKotlinDsl
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnosticsSeverity
@@ -195,106 +206,125 @@ abstract class KotlinCompile @Inject constructor(
 
     override fun createCompilerArguments(
         context: KotlinCompilerArgumentsProducer.CreateCompilerArgumentsContext,
-    ): K2JVMCompilerArguments = context.create<K2JVMCompilerArguments> {
-        primitive { args ->
-            args.multiPlatform = multiPlatformEnabled.get()
+    ): K2JVMCompilerArguments = createJvmCompilationArguments(context).toCompilerArguments()
 
-            args.pluginOptions = (pluginOptions.toSingleCompilerPluginOptions() + kotlinPluginData?.orNull?.options)
-                .arguments.toTypedArray()
+    override fun createKgpCompilationArguments(
+        context: KotlinCompilerArgumentsProducer.CreateCompilerArgumentsContext,
+    ): KgpCompilationArguments = createJvmCompilationArguments(context)
 
-            args.destinationAsFile = destinationDirectory.get().asFile
+    /**
+     * Creates the Kotlin/JVM [createKgpCompilationArguments] result. [createCompilerArguments] converts it to the compiler CLI arguments.
+     */
+    @OptIn(ExperimentalCompilerArgument::class, DeprecatedCompilerArgument::class)
+    internal open fun createJvmCompilationArguments(
+        context: KotlinCompilerArgumentsProducer.CreateCompilerArgumentsContext,
+    ): KgpJvmCompilationArguments {
+        val nonBtaArguments = KgpNonBtaArguments()
+        return context.contribute(KgpJvmCompilationArguments(destinationDirectory.get().asFile)) {
+            primitive { args ->
+                val compilerArguments = args.compilerArguments
+                nonBtaArguments.multiPlatform = multiPlatformEnabled.get()
 
-            args.javaPackagePrefix = javaPackagePrefix
+                nonBtaArguments.pluginOptions =
+                    (pluginOptions.toSingleCompilerPluginOptions() + kotlinPluginData?.orNull?.options).arguments
 
-            if (compilerOptions.usesK2.get() && multiPlatformEnabled.get()) {
-                args.fragments = multiplatformStructure.fragmentsCompilerArgs
-                args.fragmentRefines = multiplatformStructure.fragmentRefinesCompilerArgs
-            }
+                javaPackagePrefix?.let { compilerArguments[JvmCompilerArguments.X_JAVA_PACKAGE_PREFIX] = it }
 
-            if (reportingSettings().buildReportMode == BuildReportMode.VERBOSE) {
-                args.reportPerf = true
-            }
+                if (compilerOptions.usesK2.get() && multiPlatformEnabled.get()) {
+                    nonBtaArguments.fragments = multiplatformStructure.fragmentsCompilerArgs.toList()
+                    nonBtaArguments.fragmentRefines = multiplatformStructure.fragmentRefinesCompilerArgs.toList()
+                }
 
-            KotlinJvmCompilerOptionsHelper.fillCompilerArguments(compilerOptions, args)
+                if (reportingSettings().buildReportMode == BuildReportMode.VERBOSE) {
+                    compilerArguments[CommonCompilerArguments.X_REPORT_PERF] = true
+                }
 
-            requireNotNull(args.moduleName)
+                KotlinJvmCompilerOptionsHelper.fillBtaCompilerArguments(compilerOptions, compilerArguments)
 
-            val localExecutionTimeFreeCompilerArgs = executionTimeFreeCompilerArgs
-            if (localExecutionTimeFreeCompilerArgs != null) {
-                args.freeArgs = localExecutionTimeFreeCompilerArgs
-            }
+                requireNotNull(compilerArguments[JvmCompilerArguments.MODULE_NAME])
 
-            overrideXJvmDefaultInPresenceOfKotlinDslPlugin(args)
+                executionTimeFreeCompilerArgs?.let { compilerArguments.replaceCommandLineArguments(it) }
 
-            explicitApiMode.orNull?.run { args.explicitApi = toCompilerValue() }
-            returnValueCheckerMode.orNull?.run { args.returnValueChecker = toCompilerValue() }
+                compilerArguments.overrideLanguageAndApiVersionIfSetInFreeArgs()
+                overrideXJvmDefaultInPresenceOfKotlinDslPlugin(compilerArguments)
 
-            if (useFirRunner.get()) {
-                val languageVersion = compilerOptions.languageVersionFromFreeArgsOrOptions() ?: defaultKotlinVersion
-                @OptIn(RemovedCompilerArgument::class)
-                if (languageVersion < KotlinVersion.V2_0) {
-                    reportDiagnostic(
-                        KotlinToolingDiagnostics.IcFirMisconfigurationLV(
-                            taskPath = path,
-                            languageVersion = languageVersion
+                explicitApiMode.orNull?.let { mode ->
+                    compilerArguments[CommonCompilerArguments.X_EXPLICIT_API] =
+                        BtaExplicitApiMode.entries.single { it.stringValue == mode.toCompilerValue() }
+                }
+                // The disabled mode is the compiler default, so it is not set: the argument is unavailable before Kotlin 2.2.0
+                returnValueCheckerMode.orNull?.takeIf { it != ReturnValueCheckerMode.Disabled }?.let { mode ->
+                    compilerArguments[CommonCompilerArguments.X_RETURN_VALUE_CHECKER] =
+                        BtaReturnValueCheckerMode.entries.single { it.stringValue == mode.toCompilerValue() }
+                }
+
+                if (useFirRunner.get()) {
+                    val languageVersion = compilerOptions.languageVersionFromFreeArgsOrOptions() ?: defaultKotlinVersion
+                    @OptIn(RemovedCompilerArgument::class)
+                    if (languageVersion < KotlinVersion.V2_0) {
+                        reportDiagnostic(
+                            KotlinToolingDiagnostics.IcFirMisconfigurationLV(
+                                taskPath = path,
+                                languageVersion = languageVersion
+                            )
                         )
-                    )
+                    }
+
+                    compilerArguments[CommonCompilerArguments.X_USE_FIR_IC] = true
                 }
 
-                @Suppress("DEPRECATION")
-                args.useFirIC = true
+                nonBtaArguments.separateKmpCompilationScheme = separateKmpCompilation.get()
             }
 
-            args.separateKmpCompilationScheme = separateKmpCompilation.get()
-        }
+            pluginClasspath { _ ->
+                nonBtaArguments.pluginClasspaths = runSafe {
+                    listOfNotNull(
+                        pluginClasspath, kotlinPluginData?.orNull?.classpath
+                    ).reduce(FileCollection::plus).toPathsArray().toList()
+                }.orEmpty()
+            }
 
-        pluginClasspath { args ->
-            args.pluginClasspaths = runSafe {
-                listOfNotNull(
-                    pluginClasspath, kotlinPluginData?.orNull?.classpath
-                ).reduce(FileCollection::plus).toPathsArray()
-            } ?: emptyArray()
-        }
+            dependencyClasspath { args ->
+                args.compilerArguments[JvmCompilerArguments.X_FRIEND_PATHS] = friendPaths.map { it.normalize().absoluteFile.toPath() }
+                args.compilerArguments[JvmCompilerArguments.CLASSPATH] = runSafe {
+                    libraries.toList().filter { it.exists() }
+                }.orEmpty().map { it.absoluteFile.toPath() }
+            }
 
-        dependencyClasspath { args ->
-            args.friendPaths = friendPaths.toPathsArray()
-            args.classpathAsList = runSafe {
-                libraries.toList().filter { it.exists() }
-            }.orEmpty()
-        }
+            sources { args ->
+                val sourcesFiles = sources.asFileTree.files.toList()
+                val javaSourcesFiles = javaSources.files.toList()
+                val scriptSourcesFiles = scriptSources.asFileTree.files.toList()
 
-        sources { args ->
-            val sourcesFiles = sources.asFileTree.files.toList()
-            val javaSourcesFiles = javaSources.files.toList()
-            val scriptSourcesFiles = scriptSources.asFileTree.files.toList()
-
-            if (multiPlatformEnabled.get()) {
-                if (compilerOptions.usesK2.get()) {
-                    args.fragmentSources = multiplatformStructure.fragmentSourcesCompilerArgs(sourcesFiles, sourceFileFilter)
-                    if (separateKmpCompilation.get()) {
-                        args.fragmentDependencies = multiplatformStructure.fragmentDependenciesCompilerArgs
-                        args.fragmentFriendDependencies = multiplatformStructure.fragmentFriendsCompilerArgs
+                if (multiPlatformEnabled.get()) {
+                    if (compilerOptions.usesK2.get()) {
+                        nonBtaArguments.fragmentSources =
+                            multiplatformStructure.fragmentSourcesCompilerArgs(sourcesFiles, sourceFileFilter).toList()
+                        if (separateKmpCompilation.get()) {
+                            nonBtaArguments.fragmentDependencies = multiplatformStructure.fragmentDependenciesCompilerArgs.toList()
+                            nonBtaArguments.fragmentFriendDependencies = multiplatformStructure.fragmentFriendsCompilerArgs.toList()
+                        } else {
+                            nonBtaArguments.fragmentDependencies = emptyList()
+                            nonBtaArguments.fragmentFriendDependencies = emptyList()
+                        }
+                        if (isIncrementalCompilationEnabled() && enableUnsafeIncrementalCompilationForMultiplatform.get() && enableJvmClasspathMetadata.get()) {
+                            nonBtaArguments.useMetadataOnIncrementalClasspath = true
+                        }
                     } else {
-                        args.fragmentDependencies = emptyArray()
-                        args.fragmentFriendDependencies = emptyArray()
+                        nonBtaArguments.commonSources = commonSourceSet.asFileTree.toPathsArray().toList()
                     }
-                    if (isIncrementalCompilationEnabled() && enableUnsafeIncrementalCompilationForMultiplatform.get() && enableJvmClasspathMetadata.get()) {
-                        args.useMetadataOnIncrementalClasspath = true
-                    }
-                } else {
-                    args.commonSources = commonSourceSet.asFileTree.toPathsArray()
                 }
-            }
 
-            if (logger.isInfoEnabled) {
-                logger.info("Kotlin source files: ${sourcesFiles.joinToString()}")
-                logger.info("Java source files: ${javaSourcesFiles.joinToString()}")
-                logger.info("Script source files: ${scriptSourcesFiles.joinToString()}")
-                logger.info("Script file extensions: ${scriptExtensions.get().joinToString()}")
-            }
+                if (logger.isInfoEnabled) {
+                    logger.info("Kotlin source files: ${sourcesFiles.joinToString()}")
+                    logger.info("Java source files: ${javaSourcesFiles.joinToString()}")
+                    logger.info("Script source files: ${scriptSourcesFiles.joinToString()}")
+                    logger.info("Script file extensions: ${scriptExtensions.get().joinToString()}")
+                }
 
-            args.freeArgs += (scriptSourcesFiles + javaSourcesFiles + sourcesFiles).map { it.absolutePath }
-        }
+                args.sources = scriptSourcesFiles + javaSourcesFiles + sourcesFiles
+            }
+        }.also(nonBtaArguments::recordTo)
     }
 
     /**
@@ -305,9 +335,9 @@ abstract class KotlinCompile @Inject constructor(
      * KT-80931: For a compiler newer than KGP, deprecations missing from the metadata are predicted.
      * Removals are left to the compiler.
      *
-     * @param args Kotlin JVM compiler arguments used to determine API and language versions.
+     * @param args Kotlin JVM compiler arguments builder used to determine API and language versions.
      */
-    private fun validateKotlinVersionsInPresenceOfKotlinDslPlugin(args: K2JVMCompilerArguments) {
+    private fun validateKotlinVersionsInPresenceOfKotlinDslPlugin(args: KgpJvmCompilerArgumentsBuilder) {
         if (!kotlinDslPluginIsPresent.get()) return
 
         val pluginVersion = kotlinPluginVersion.get()
@@ -315,13 +345,15 @@ abstract class KotlinCompile @Inject constructor(
 
         val deprecatedVersions = buildList {
             // null means the default version which is always supported
-            val apiVersion = args.apiVersion?.toKotlinVersionOrNull()
+            val apiVersion = args.commandLineArguments.findLastArgumentValueOrNull(API_VERSION_ARGUMENT)?.toKotlinVersionOrNull()
+                ?: args.getOrDefault(CommonCompilerArguments.API_VERSION, null)
             val apiVersionSeverity = apiVersion?.kotlinDslDeprecationSeverity(compilerVersion, pluginVersion)
             if (apiVersion != null && apiVersionSeverity != null) {
                 add(DeprecatedKotlinVersionKotlinDsl.VersionMetadata(apiVersion, "API", "apiVersion", apiVersionSeverity))
             }
             // null means the default version which is always supported
-            val languageVersion = args.languageVersion?.toKotlinVersionOrNull()
+            val languageVersion = args.commandLineArguments.findLastArgumentValueOrNull(LANGUAGE_VERSION_ARGUMENT)?.toKotlinVersionOrNull()
+                ?: args.getOrDefault(CommonCompilerArguments.LANGUAGE_VERSION, null)
             val languageVersionSeverity = languageVersion?.kotlinDslDeprecationSeverity(compilerVersion, pluginVersion)
             if (languageVersion != null && languageVersionSeverity != null) {
                 add(
@@ -341,18 +373,19 @@ abstract class KotlinCompile @Inject constructor(
     }
 
     private fun overrideXJvmDefaultInPresenceOfKotlinDslPlugin(
-        args: K2JVMCompilerArguments,
+        arguments: KgpJvmCompilerArgumentsBuilder,
     ) {
         val kotlinCompilerVersion = kotlinCompilerVersion.orNull
         val shouldSkipCheck = kotlinCompilerVersion != null &&
                 kotlinCompilerVersion <= KotlinToolingVersion(2, 2, 19, null)
-        if (!shouldSkipCheck && kotlinDslPluginIsPresent.get() && args.freeArgs.any { it.startsWith("-Xjvm-default") }) {
-            val xJvmDefaultArg = args.freeArgs.first { it.startsWith("-Xjvm-default") }
+        val freeArgs = arguments.commandLineArguments
+        if (!shouldSkipCheck && kotlinDslPluginIsPresent.get() && freeArgs.any { it.startsWith("-Xjvm-default") }) {
+            val xJvmDefaultArg = freeArgs.first { it.startsWith("-Xjvm-default") }
             val xJvmDefaultArgValue = xJvmDefaultArg.substringAfter("=")
 
-            if (args.jvmDefaultStable != null) {
+            if (arguments.getOrDefault(JvmCompilerArguments.JVM_DEFAULT, null) != null) {
                 logger.info("Stable '-jvm-default' argument is configured in the presence of 'kotlin-dsl' plugin, no need to override.")
-                args.freeArgs = args.freeArgs - xJvmDefaultArg
+                arguments.replaceCommandLineArguments(freeArgs - xJvmDefaultArg)
                 return
             }
 
@@ -373,8 +406,9 @@ abstract class KotlinCompile @Inject constructor(
                 "Overriding '$xJvmDefaultArg' to stable compiler plugin argument '-jvm-default=${jvmDefaultArgValue.compilerArgument}' " +
                         "in the presence of 'kotlin-dsl' plugin."
             )
-            args.jvmDefaultStable = jvmDefaultArgValue.compilerArgument
-            args.freeArgs = args.freeArgs - xJvmDefaultArg
+            arguments[JvmCompilerArguments.JVM_DEFAULT] =
+                BtaJvmDefaultMode.entries.single { it.stringValue == jvmDefaultArgValue.compilerArgument }
+            arguments.replaceCommandLineArguments(freeArgs - xJvmDefaultArg)
         }
     }
 
@@ -384,11 +418,24 @@ abstract class KotlinCompile @Inject constructor(
         args: K2JVMCompilerArguments,
         inputChanges: InputChanges,
         taskOutputsBackup: TaskOutputsBackup?,
-    ) {
-        validateKotlinAndJavaHasSameTargetCompatibility(args)
-        validateKotlinVersionsInPresenceOfKotlinDslPlugin(args)
+    ): Unit = throw UnsupportedOperationException("Kotlin/JVM compiler should be called with the Build Tools API compilation arguments")
 
-        val gradlePrintingMessageCollector = GradlePrintingMessageCollector(logger, args.allWarningsAsErrors)
+    override fun callCompilerAsync(
+        arguments: KgpCompilationArguments,
+        inputChanges: InputChanges,
+        taskOutputsBackup: TaskOutputsBackup?,
+    ) {
+        require(arguments is KgpJvmCompilationArguments) {
+            "Expected Kotlin/JVM compilation arguments, got ${arguments.javaClass.name}"
+        }
+
+        validateKotlinAndJavaHasSameTargetCompatibility(arguments.compilerArguments)
+        validateKotlinVersionsInPresenceOfKotlinDslPlugin(arguments.compilerArguments)
+
+        val gradlePrintingMessageCollector = GradlePrintingMessageCollector(
+            logger,
+            arguments.compilerArguments.getOrDefault(CommonToolArguments.WERROR, false),
+        )
         val gradleMessageCollector =
             GradleErrorMessageCollector(
                 logger, gradlePrintingMessageCollector
@@ -423,7 +470,7 @@ abstract class KotlinCompile @Inject constructor(
             toolingDiagnosticsContext = toolingDiagnosticsContext,
         )
         compilerRunner.runJvmCompilerAsync(
-            args,
+            arguments,
             environment,
             defaultKotlinJavaToolchain.get().buildJvm.get().javaHome,
             taskOutputsBackup
@@ -432,7 +479,7 @@ abstract class KotlinCompile @Inject constructor(
     }
 
     private fun validateKotlinAndJavaHasSameTargetCompatibility(
-        args: K2JVMCompilerArguments,
+        arguments: KgpJvmCompilerArgumentsBuilder,
     ) {
         // Skip check in KMP projects and no Java sources
         if (multiplatformStructure.fragments.get().isNotEmpty() &&
@@ -454,14 +501,15 @@ abstract class KotlinCompile @Inject constructor(
                 else -> targetCompatibility
             }
 
-            val jvmTarget = args.jvmTarget ?: JvmTarget.DEFAULT.toString()
+            val configuredJvmTarget = arguments.getOrDefault(JvmCompilerArguments.JVM_TARGET, null)?.stringValue
+            val jvmTarget = configuredJvmTarget ?: JvmTarget.DEFAULT.toString()
             if (normalizedJavaTarget != jvmTarget) {
                 reportDiagnostic(
                     KotlinToolingDiagnostics.InconsistentTargetCompatibilityForKotlinAndJavaTasks(
                         javaTaskName = associatedJavaCompileTaskName.get(),
                         targetCompatibility = targetCompatibility,
                         kotlinTaskName = name,
-                        jvmTarget = args.jvmTarget ?: "not provided explicitly, picked up default ${JvmTarget.DEFAULT}",
+                        jvmTarget = configuredJvmTarget ?: "not provided explicitly, picked up default ${JvmTarget.DEFAULT}",
                         severity = severity
                     )
                 )

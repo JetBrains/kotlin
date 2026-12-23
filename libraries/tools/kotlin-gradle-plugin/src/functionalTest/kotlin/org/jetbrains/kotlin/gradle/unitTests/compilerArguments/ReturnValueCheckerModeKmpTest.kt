@@ -12,6 +12,7 @@ import org.jetbrains.kotlin.gradle.dsl.multiplatformExtension
 import org.jetbrains.kotlin.gradle.util.buildProjectWithMPP
 import kotlin.test.Test
 import kotlin.test.assertContains
+import kotlin.test.assertFalse
 
 class ReturnValueCheckerModeKmpTest : ReturnValueCheckerTestBase() {
     @Test
@@ -87,7 +88,12 @@ class ReturnValueCheckerModeKmpTest : ReturnValueCheckerTestBase() {
             val allArgs = project.compileArguments(compilation)
             // TODO: order of arguments is quite arbitrary. All compilations, but metadata has full after disable.
             assertContains(allArgs, "-Xreturn-value-checker=full")
-            assertContains(allArgs, "-Xreturn-value-checker=disable")
+            // Kotlin/JVM free compiler arguments are parsed, so only the last value is kept
+            if (compilation == "compileKotlinJvm") {
+                assertFalse("-Xreturn-value-checker=disable" in allArgs, "Arguments: $allArgs")
+            } else {
+                assertContains(allArgs, "-Xreturn-value-checker=disable")
+            }
         }
     }
 

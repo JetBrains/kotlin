@@ -10,23 +10,9 @@ import org.gradle.api.provider.ProviderFactory
 import org.jetbrains.kotlin.buildtools.api.arguments.enums.KotlinVersion
 import org.jetbrains.kotlin.buildtools.api.arguments.CommonCompilerArguments as BtaCommonCompilerArguments
 import org.jetbrains.kotlin.cli.common.arguments.CommonCompilerArguments
-import org.jetbrains.kotlin.cli.common.arguments.K2JVMCompilerArguments
 import org.jetbrains.kotlin.compilerRunner.btapi.arguments.KgpCommonCompilerArgumentsBuilder
 import org.jetbrains.kotlin.gradle.dsl.KotlinCommonCompilerOptions
 import org.jetbrains.kotlin.gradle.dsl.btaLanguageVersion
-import java.io.File
-
-internal var K2JVMCompilerArguments.destinationAsFile: File
-    get() = File(destination)
-    set(value) {
-        destination = value.absolutePath
-    }
-
-internal var K2JVMCompilerArguments.classpathAsList: List<File>
-    get() = classpath.orEmpty().split(File.pathSeparator).map(::File)
-    set(value) {
-        classpath = value.joinToString(separator = File.pathSeparator, transform = { it.absolutePath })
-    }
 
 internal const val LANGUAGE_VERSION_ARGUMENT = "-language-version"
 internal const val API_VERSION_ARGUMENT = "-api-version"

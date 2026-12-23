@@ -33,10 +33,12 @@ import org.jetbrains.kotlin.cli.common.ExitCode
 import org.jetbrains.kotlin.compilerRunner.GradleKotlinCompilerWorkArguments
 import org.jetbrains.kotlin.compilerRunner.KotlinCompilerArgumentsLogLevel
 import org.jetbrains.kotlin.compilerRunner.asFinishLogMessage
+import org.jetbrains.kotlin.compilerRunner.compilerArgumentsForReports
 import org.jetbrains.kotlin.compilerRunner.btapi.js.JsKlibBuildOperationFactory
 import org.jetbrains.kotlin.compilerRunner.btapi.js.JsKlibIncrementalConfigurationStrategy
 import org.jetbrains.kotlin.compilerRunner.btapi.js.JsLinkingBuildOperationFactory
 import org.jetbrains.kotlin.compilerRunner.btapi.jvm.JvmBuildOperationFactory
+import org.jetbrains.kotlin.compilerRunner.btapi.jvm.KgpJvmCompilationArguments
 import org.jetbrains.kotlin.compilerRunner.btapi.jvm.JvmIncrementalConfigurationStrategy
 import org.jetbrains.kotlin.compilerRunner.btapi.metadata.MetadataKlibBuildOperationFactory
 import org.jetbrains.kotlin.compilerRunner.btapi.wasm.WasmKlibBuildOperationFactory
@@ -218,6 +220,7 @@ internal abstract class BuildToolsApiCompilationWork @Inject constructor(
             metrics,
             buildSession.kotlinToolchains.compilerReleaseVersion(),
             icEventCollector,
+            reportDiagnostic = { parameters.toolingDiagnosticsCollector.orNull?.report(parameters, it) },
         )
         val backup = initializeBackup(log)
 
@@ -296,7 +299,11 @@ internal abstract class BuildToolsApiCompilationWork @Inject constructor(
             val taskInfo = TaskExecutionInfo(
                 kotlinLanguageVersion = workArguments.kotlinLanguageVersion,
                 changedFiles = workArguments.incrementalCompilationEnvironment?.changedFiles,
-                compilerArguments = if (workArguments.reportingSettings.includeCompilerArguments) workArguments.compilerArgs else emptyArray(),
+                compilerArguments = if (workArguments.reportingSettings.includeCompilerArguments) {
+                    workArguments.compilerArgumentsForReports()
+                } else {
+                    emptyArray()
+                },
                 tags = workArguments.incrementalCompilationEnvironment?.collectIcTags().orEmpty(),
             )
             workArguments.errorsFiles?.let {
@@ -379,6 +386,7 @@ private fun createRunner(
     metrics: BuildMetricsReporter<BuildTimeMetric, BuildPerformanceMetric>,
     compilerVersion: KotlinReleaseVersion,
     icEventCollector: IcEventCollectorImpl?,
+    reportDiagnostic: (ExecutionTimeDiagnostic) -> Unit,
 ): BtaCompilerRunner<*> {
     val icEnv = workArguments.incrementalCompilationEnvironment
     val outputDirs = workArguments.outputFiles.map(File::toPath)
@@ -396,7 +404,13 @@ private fun createRunner(
     return when (toolchain) {
         BtaToolchain.JVM -> BtaCompilerRunner(
             metrics,
-            JvmBuildOperationFactory(compilerArgs, workArguments.kotlinScriptExtensions.toList()),
+            JvmBuildOperationFactory(
+                workArguments.btaCompilationArguments as? KgpJvmCompilationArguments
+                    ?: error("Kotlin/JVM compilation arguments are not set for task ${workArguments.taskPath}"),
+                workArguments.kotlinScriptExtensions.toList(),
+                compilerVersion,
+                reportDiagnostic,
+            ),
             icEnv?.let {
                 JvmIncrementalConfigurationStrategy(icEnv, outputDirs, compilerVersion)
             } ?: IncrementalConfigurationStrategy.Default,

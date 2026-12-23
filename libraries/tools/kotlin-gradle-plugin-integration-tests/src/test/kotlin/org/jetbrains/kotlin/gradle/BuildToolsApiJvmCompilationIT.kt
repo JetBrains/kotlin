@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.gradle
 
+import org.gradle.api.logging.LogLevel
 import org.gradle.api.logging.configuration.WarningMode
 import org.gradle.testkit.runner.BuildResult
 import org.gradle.util.GradleVersion
@@ -264,6 +265,21 @@ class BuildToolsApiJvmCompilationIT : KGPBaseTest() {
                 assertOutputContains("Invalid argument: '-no-such-flag'.")
                 assertNoDiagnostic(KotlinToolingDiagnostics.KotlinCompilerArgumentsRejected)
                 assertNoDiagnostic(KotlinToolingDiagnostics.KotlinCompilationInDaemonHasFailed)
+            }
+        }
+    }
+
+    @GradleTest
+    @DisplayName("Compiler version requested via free compiler arguments is logged by KGP and not passed to the compiler")
+    fun versionFreeCompilerArgumentIsLoggedByKgp(gradleVersion: GradleVersion) {
+        project("simpleProject", gradleVersion, buildOptions = defaultBuildOptions.copy(logLevel = LogLevel.INFO)) {
+            addFreeCompilerArg("-version")
+            build("compileKotlin") {
+                assertOutputContains(Regex("Kotlin version \\S+ \\(JRE "))
+                // The compiler reports its version as 'kotlinc-jvm <version> (JRE <version>)'
+                assertOutputDoesNotContain("kotlinc-jvm ")
+                // Matches only a whole '-version' argument, not e.g. '-language-version'
+                assertOutputDoesNotContain(Regex("Kotlin compiler args: .*(?<!\\S)-version(=\\S*)?(?!\\S)"))
             }
         }
     }
