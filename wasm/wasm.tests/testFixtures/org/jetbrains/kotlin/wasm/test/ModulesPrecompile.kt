@@ -27,6 +27,7 @@ import org.jetbrains.kotlin.test.testInfraError
 import org.jetbrains.kotlin.wasm.config.*
 import org.jetbrains.kotlin.wasm.test.handlers.writeTo
 import java.io.File
+import java.util.concurrent.ConcurrentHashMap
 
 private val outputDir: File
     get() = File(System.getProperty("kotlin.wasm.test.root.out.dir") ?: testInfraError("Please set output dir path"))
@@ -98,6 +99,49 @@ internal fun precompileWasmModules(setup: PrecompileSetup) {
         outputName = precompiledKotlinTestOutputName,
         outputDir = setup.kotlinTestOutputDir,
     ).writeTo(setup.kotlinTestOutputDir, precompiledKotlinTestOutputName, debugMode)
+}
+
+private class PrecompiledAuxiliaryModule(val klib: File, val initFile: File)
+
+private val precompiledAuxiliaryModules = ConcurrentHashMap<Pair<PrecompileSetup, String>, PrecompiledAuxiliaryModule>()
+
+/**
+ * Compiles [klib], an auxiliary KLIB named after its module, into a Wasm module of its own, once per [setup],
+ * and returns the module's `.mjs` file. A single-module test imports it the way it imports the standard library.
+ */
+internal fun precompileAuxiliaryWasmModule(setup: PrecompileSetup, klib: File): File {
+    val moduleName = klib.nameWithoutExtension
+
+    val precompiledModule = precompiledAuxiliaryModules.computeIfAbsent(setup to moduleName) {
+        val debugMode = DebugMode.fromSystemProperty("kotlin.wasm.debugMode")
+        val configuration = createPrecompileConfiguration(setup, debugMode)
+        val moduleOutputDir = File(setup.stdlibOutputDir.parentFile, moduleName)
+
+        fun relativePath(dependencyOutputDir: File, dependencyOutputName: String): String =
+            dependencyOutputDir.relativeTo(moduleOutputDir).path.replace('\\', '/') + "/" + dependencyOutputName
+
+        configuration.wasmDependencyResolutionMap = listOf(
+            "<kotlin>:" + relativePath(setup.stdlibOutputDir, precompiledStdlibOutputName),
+            "<kotlin-test>:" + relativePath(setup.kotlinTestOutputDir, precompiledKotlinTestOutputName),
+        ).joinToString(",")
+
+        val compilerResult = compileWasmModule(
+            configuration,
+            includes = klib.canonicalPath,
+            libraries = listOf(stdlibPath, kotlinTestPath, klib.canonicalPath),
+            outputName = moduleName,
+            outputDir = moduleOutputDir,
+        )
+        // The files of a module refer to each other by the name the compiler gave them.
+        compilerResult.writeTo(moduleOutputDir, compilerResult.baseFileName, debugMode)
+
+        PrecompiledAuxiliaryModule(klib, File(moduleOutputDir, "${compilerResult.baseFileName}.mjs"))
+    }
+    if (precompiledModule.klib != klib) {
+        testInfraError("Two auxiliary KLIBs are named '$moduleName': ${precompiledModule.klib} and $klib")
+    }
+
+    return precompiledModule.initFile
 }
 
 private fun createPrecompileConfiguration(setup: PrecompileSetup, debugMode: DebugMode): CompilerConfiguration {

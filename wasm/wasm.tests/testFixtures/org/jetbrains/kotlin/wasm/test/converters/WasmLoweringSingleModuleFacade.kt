@@ -20,6 +20,7 @@ import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.test.backend.ir.DeserializedFromKlibBackendInput
 import org.jetbrains.kotlin.test.backend.ir.IrBackendInput
 import org.jetbrains.kotlin.test.frontend.fir.processErrorFromCliPhase
+import org.jetbrains.kotlin.test.klib.auxiliaryKlibsFor
 import org.jetbrains.kotlin.test.model.*
 import org.jetbrains.kotlin.test.services.TestServices
 import org.jetbrains.kotlin.test.services.compilerConfigurationProvider
@@ -31,6 +32,7 @@ import org.jetbrains.kotlin.util.PhaseType
 import org.jetbrains.kotlin.wasm.config.*
 import org.jetbrains.kotlin.wasm.test.PrecompileSetup
 import org.jetbrains.kotlin.wasm.test.handlers.getWasmTestOutputDirectory
+import org.jetbrains.kotlin.wasm.test.precompileAuxiliaryWasmModule
 import org.jetbrains.kotlin.wasm.test.precompiledKotlinTestOutputName
 import org.jetbrains.kotlin.wasm.test.precompiledStdlibOutputName
 import java.io.File
@@ -43,16 +45,26 @@ class WasmLoweringSingleModuleFacade(testServices: TestServices) :
         return true
     }
 
-    private fun configureModuleResolutionMap(configuration: CompilerConfiguration,currentSetup: PrecompileSetup) {
+    private fun configureModuleResolutionMap(configuration: CompilerConfiguration, currentSetup: PrecompileSetup, module: TestModule) {
         val stdlibInitFile = File(currentSetup.stdlibOutputDir, "$precompiledStdlibOutputName.mjs")
         val kotlinTestInitFile = File(currentSetup.kotlinTestOutputDir, "$precompiledKotlinTestOutputName.mjs")
 
         val outputDir = testServices.getWasmTestOutputDirectory()
 
-        val relativeStdlibPath = stdlibInitFile.relativeTo(outputDir).path.replace('\\', '/').substringBeforeLast('.')
-        val relativeKotlinTestPath = kotlinTestInitFile.relativeTo(outputDir).path.replace('\\', '/').substringBeforeLast('.')
+        fun File.relativePathWithoutExtension(): String =
+            relativeTo(outputDir).path.replace('\\', '/').substringBeforeLast('.')
 
-        configuration.wasmDependencyResolutionMap = "<kotlin>:$relativeStdlibPath,<kotlin-test>:$relativeKotlinTestPath"
+        // An auxiliary KLIB is not a test module, so nothing compiles it along with the test:
+        // like the standard library, it is precompiled into a Wasm module that the test imports.
+        val auxiliaryModules = testServices.auxiliaryKlibsFor(module).map { klib ->
+            val initFile = precompileAuxiliaryWasmModule(currentSetup, klib)
+            "<${klib.nameWithoutExtension}>:${initFile.relativePathWithoutExtension()}"
+        }
+
+        configuration.wasmDependencyResolutionMap = listOf(
+            "<kotlin>:${stdlibInitFile.relativePathWithoutExtension()}",
+            "<kotlin-test>:${kotlinTestInitFile.relativePathWithoutExtension()}",
+        ).plus(auxiliaryModules).joinToString(",")
     }
 
     override fun transform(module: TestModule, inputArtifact: IrBackendInput): BinaryArtifacts.Wasm? {
@@ -77,7 +89,7 @@ class WasmLoweringSingleModuleFacade(testServices: TestServices) :
             configuration.wasmUseStackSwitchingProposal -> PrecompileSetup.STACK_SWITCHING_PROPOSAL
             else -> PrecompileSetup.REGULAR
         }
-        configureModuleResolutionMap(configuration, currentSetup)
+        configureModuleResolutionMap(configuration, currentSetup, module)
 
         if (WasmEnvironmentConfigurator.isMainModule(module, testServices)) {
             configuration.outputName = WasmEnvironmentConfigurator.WASM_BASE_FILE_NAME
