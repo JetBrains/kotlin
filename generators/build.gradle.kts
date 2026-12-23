@@ -93,13 +93,10 @@ dependencies {
     testImplementation(testFixtures(project(":plugins:scripting:scripting-tests")))
     testImplementation(commonDependency("org.jetbrains.kotlin:kotlin-reflect")) { isTransitive = false }
     testImplementation(project(":compiler:arguments"))
-    testImplementation(project(":compiler:cli:cli-arguments-generator"))
     testImplementation(testFixtures(project(":compiler:test-infrastructure-utils")))
     testImplementation(testFixtures(project(":compiler:test-infrastructure")))
     testImplementation(testFixtures(project(":compiler:tests-common-new")))
     testImplementation(testFixtures(project(":js:js.tests")))
-    testImplementation(project(":kotlin-gradle-compiler-types"))
-    testImplementation(project(":compiler:build-tools:kotlin-build-tools-api"))
     testImplementation(project(":jps:jps-common"))
     testImplementation(platform(libs.junit.bom))
     testImplementation(libs.junit.jupiter.api)
@@ -133,23 +130,6 @@ val generateProtoBufCompare by generator(
     protobufCompareSourceSet,
     inputKind = RuntimeClasspath
 )
-
-val generateGradleOptions by generator(
-    "org.jetbrains.kotlin.generators.arguments.GenerateGradleOptionsKt",
-    testSourceSet,
-    inputKind = RuntimeClasspath
-) {
-    dependsOn(":gradle:generators:gradle-compiler-types:generateGradleCompilerTypes")
-    description = "Generate Gradle plugin compiler options"
-}
-
-val generateUnsupportedGradleLanguageVersionsMetadata by generator(
-    "org.jetbrains.kotlin.generators.arguments.GenerateUnsupportedGradleLanguageVersionsMetadataKt",
-    testSourceSet,
-    inputKind = RuntimeClasspath
-) {
-    description = "Generate Gradle plugin unsupported Kotlin language versions lifecycle metadata"
-}
 
 val generateKeywordStrings by generator(
     "org.jetbrains.kotlin.generators.frontend.GenerateKeywordStrings",

@@ -84,6 +84,7 @@ object BuildHealthBaselines {
         ":compiler:util",
         ":compose-compiler-gradle-plugin",
         ":generators",
+        ":gradle:generators:gradle-compiler-options-dsl",
         ":gradle:generators:gradle-compiler-types",
         ":gradle:kotlin-gradle-ecosystem-plugin",
         ":jps:jps-common",
