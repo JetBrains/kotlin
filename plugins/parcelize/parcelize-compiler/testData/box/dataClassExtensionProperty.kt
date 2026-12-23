@@ -30,7 +30,6 @@ data class ExternalJvmFieldWithExtension(@JvmField val x: Int) {
 // MODULE: main(lib)
 // FILE: main.kt
 
-@file:OptIn(kotlinx.parcelize.Experimental::class)
 @file:JvmName("TestKt")
 
 package test

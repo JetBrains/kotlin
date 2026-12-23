@@ -1,7 +1,6 @@
 // https://issuetracker.google.com/590046666
 // RUN_PIPELINE_TILL: CODEGEN
 // WITH_STDLIB
-@file:OptIn(kotlinx.parcelize.Experimental::class)
 
 import android.os.Parcelable
 import kotlinx.parcelize.DataClass
