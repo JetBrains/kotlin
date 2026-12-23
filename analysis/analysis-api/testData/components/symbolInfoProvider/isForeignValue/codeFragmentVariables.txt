@@ -1,0 +1,18 @@
+topLevel
+    isForeignValue: false
+    foreignValueDescriptor: null
+parameter
+    isForeignValue: false
+    foreignValueDescriptor: null
+local
+    isForeignValue: false
+    foreignValueDescriptor: null
+fragmentLocal
+    isForeignValue: false
+    foreignValueDescriptor: null
+foo_DebugLabel
+    isForeignValue: true
+    foreignValueDescriptor: TestForeignValue[name: foo_DebugLabel; typeSignature: Ljava/lang/String;]
+length
+    isForeignValue: false
+    foreignValueDescriptor: null

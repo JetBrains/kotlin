@@ -9,8 +9,10 @@ package org.jetbrains.kotlin.analysis.api.internals
 
 import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.KaImplementationDetail
+import org.jetbrains.kotlin.analysis.api.KaPlatformInterface
 import org.jetbrains.kotlin.analysis.api.annotations.KaAnnotationList
 import org.jetbrains.kotlin.analysis.api.annotations.KaAnnotationTarget
+import org.jetbrains.kotlin.analysis.api.compile.KaJvmForeignValueDescriptor
 import org.jetbrains.kotlin.analysis.api.symbols.*
 import org.jetbrains.kotlin.analysis.api.types.KaType
 import org.jetbrains.kotlin.name.FqName
@@ -29,6 +31,9 @@ public interface KaInternalsSymbolInformationProvider {
     public fun applicableAnnotationTargets(symbol: KaClassSymbol): Set<KaAnnotationTarget>?
 
     public fun isInline(symbol: KaKotlinPropertySymbol): Boolean
+
+    @KaPlatformInterface
+    public fun foreignValueDescriptor(symbol: KaVariableSymbol): KaJvmForeignValueDescriptor?
 
     public fun importableFqName(symbol: KaSymbol): FqName?
 

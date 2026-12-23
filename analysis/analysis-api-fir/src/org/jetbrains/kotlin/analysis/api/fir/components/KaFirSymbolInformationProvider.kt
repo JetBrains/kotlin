@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.analysis.api.fir.components
 
 import org.jetbrains.kotlin.analysis.api.annotations.KaAnnotationList
 import org.jetbrains.kotlin.analysis.api.annotations.KaAnnotationTarget
+import org.jetbrains.kotlin.analysis.api.compile.KaJvmForeignValueDescriptor
 import org.jetbrains.kotlin.analysis.api.fir.KaFirSession
 import org.jetbrains.kotlin.analysis.api.fir.annotations.KaFirEmptyAnnotationList
 import org.jetbrains.kotlin.analysis.api.fir.annotations.KaKlibDecompiledFileAnnotationList
@@ -18,6 +19,8 @@ import org.jetbrains.kotlin.analysis.api.fir.utils.withSymbolAttachment
 import org.jetbrains.kotlin.analysis.api.internals.KaInternalsSymbolInformationProvider
 import org.jetbrains.kotlin.analysis.api.symbols.*
 import org.jetbrains.kotlin.analysis.api.types.KaType
+import org.jetbrains.kotlin.analysis.low.level.api.fir.LLFirInternals
+import org.jetbrains.kotlin.analysis.low.level.api.fir.compile.foreignValueDescriptor
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.descriptors.annotations.AnnotationUseSiteTarget
 import org.jetbrains.kotlin.descriptors.annotations.KotlinTarget
@@ -49,6 +52,14 @@ internal class KaFirSymbolInformationProvider(
 
     override fun isInline(symbol: KaKotlinPropertySymbol): Boolean = entryPointImplementation {
         symbol.getter?.isInline == true && (symbol.isVal || symbol.setter?.isInline == true)
+    }
+
+    @OptIn(LLFirInternals::class)
+    override fun foreignValueDescriptor(symbol: KaVariableSymbol): KaJvmForeignValueDescriptor? = entryPointImplementation {
+        if (symbol !is KaFirLocalOrErrorVariableSymbol || symbol.backingPsi != null) return null
+
+        val firSymbol = symbol.firSymbol as? FirPropertySymbol ?: return null
+        return firSymbol.fir.foreignValueDescriptor
     }
 
     override fun applicableAnnotationTargets(symbol: KaClassSymbol): Set<KaAnnotationTarget>? = entryPointImplementation {
