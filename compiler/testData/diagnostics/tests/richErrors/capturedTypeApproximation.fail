@@ -1,0 +1,1 @@
+Caused by: java.lang.IllegalStateException: Unexpected type class org.jetbrains.kotlin.fir.types.ConeCapturedType in checkVarianceConflict
