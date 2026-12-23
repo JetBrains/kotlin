@@ -394,8 +394,13 @@ class Fir2IrIrGeneratedDeclarationsRegistrar(private val components: Fir2IrCompo
                 isInner = irClass.isInner
                 isCompanion = irClass.isCompanion
                 isData = irClass.isData
-                isInline = irClass.isValue
-                isValue = irClass.isValue
+                // Metadata has no flag for inline value classes. Instead, the serializer sets `IS_FULL_VALUE_CLASS` for every
+                // value class that isn't marked inline here. So all value classes except `Full` must be marked inline, otherwise
+                // modules using such a class would read it as a full value class.
+                // This includes `ExpectInline`, though it has no representation: the deserializer allows an inline class
+                // without an underlying property if the class is `expect`.
+                isInline = irClass.valueClassKind is IrValueClassKind.Inline || irClass.valueClassKind == IrValueClassKind.ExpectInline
+                isValue = irClass.valueClassKind != IrValueClassKind.NonValue
                 isFun = irClass.isFun
                 isExternal = irClass.isExternal
             }
