@@ -21,7 +21,7 @@ import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics
  * as a single [KotlinToolingDiagnostics.KotlinCompilerArgumentsUnavailable] diagnostic.
  *
  * Command-line arguments recorded by [KgpCommonToolArgumentsBuilder.applyCommandLineArguments] are applied last,
- * in the order of the recorded calls, so they override typed arguments.
+ * at once in the order of the recorded calls, so they override typed arguments.
  *
  * @throws CompilerArgumentsParseException if the compiler rejects a typed argument value or the command-line arguments
  */
@@ -51,8 +51,8 @@ internal fun KgpCommonToolArgumentsBuilder.applyTo(
         }
     }
 
-    for (arguments in commandLineArguments) {
-        builder.applyCommandLineArguments(arguments)
+    if (commandLineArguments.isNotEmpty()) {
+        builder.applyCommandLineArguments(commandLineArguments)
     }
 
     if (unavailableArguments.isNotEmpty()) {

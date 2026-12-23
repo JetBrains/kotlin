@@ -85,7 +85,7 @@ class BtaArgumentsHelpersTest {
     }
 
     @Test
-    fun `command-line arguments are applied after typed arguments in the order of calls`() {
+    fun `command-line arguments are applied after typed arguments in a single call`() {
         val arguments = KgpJvmCompilerArgumentsBuilder().apply {
             applyCommandLineArguments(listOf("-Xfoo", "-Xbar=1"))
             this[CommonToolArguments.VERBOSE] = true
@@ -99,8 +99,7 @@ class BtaArgumentsHelpersTest {
         assertEquals(
             listOf(
                 Call(CommonToolArguments.VERBOSE, true),
-                Call(APPLY_COMMAND_LINE_ARGUMENTS, listOf("-Xfoo", "-Xbar=1")),
-                Call(APPLY_COMMAND_LINE_ARGUMENTS, listOf("-Xbaz")),
+                Call(APPLY_COMMAND_LINE_ARGUMENTS, listOf("-Xfoo", "-Xbar=1", "-Xbaz")),
             ),
             recording.calls,
         )

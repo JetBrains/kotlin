@@ -137,7 +137,7 @@ class KgpCompilerArgumentsBuildersTest {
     }
 
     @Test
-    fun `command-line arguments are recorded without parsing`() {
+    fun `command-line arguments are recorded without parsing and concatenated`() {
         val arguments = KgpJvmCompilerArgumentsBuilder()
         val passed = mutableListOf("-Xfoo", "-Xbar=1")
 
@@ -146,8 +146,21 @@ class KgpCompilerArgumentsBuildersTest {
         arguments.applyCommandLineArguments(listOf("-Xbaz"))
         passed += "-Xmutated"
 
-        assertEquals(listOf(listOf("-Xfoo", "-Xbar=1"), listOf("-Xbaz")), arguments.commandLineArguments)
+        assertEquals(listOf("-Xfoo", "-Xbar=1", "-Xbaz"), arguments.commandLineArguments)
         assertEquals(emptyMap(), arguments.typedValues)
+    }
+
+    @Test
+    fun `recorded command-line arguments can be replaced`() {
+        val arguments = KgpJvmCompilerArgumentsBuilder().apply {
+            this[CommonToolArguments.VERBOSE] = true
+            applyCommandLineArguments(listOf("-Xfoo", "-Xbar"))
+        }
+
+        arguments.replaceCommandLineArguments(listOf("-Xbaz"))
+
+        assertEquals(listOf("-Xbaz"), arguments.commandLineArguments)
+        assertEquals(true, arguments[CommonToolArguments.VERBOSE])
     }
 
     @Test
@@ -162,7 +175,7 @@ class KgpCompilerArgumentsBuildersTest {
         val restored = ObjectInputStream(ByteArrayInputStream(bytes)).use { it.readObject() } as KgpJvmCompilerArgumentsBuilder
 
         assertEquals(arguments, restored)
-        assertEquals(listOf(listOf("-Xfoo")), restored.commandLineArguments)
+        assertEquals(listOf("-Xfoo"), restored.commandLineArguments)
     }
 
     @Test
