@@ -29,7 +29,13 @@ abstract class AbstractModelTest(val path: String? = null, val pkg: String) : Mo
                 }
             }
         }
-        val prepend = path.let { p -> p?.let { "|$it\n" } ?: "" } + if (prependPackage) "|package $pkg" else ""
+        val prepend = buildString {
+            path?.let { appendLine("|$it") }
+            if (prependPackage) {
+                val packageTerminator = if (path?.endsWith(".java") == true) ";" else ""
+                appendLine("|package $pkg$packageTerminator")
+            }
+        }.trim()
 
         testInline(
             query = ("$prepend\n$query").trim().trimIndent(),

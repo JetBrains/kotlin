@@ -41,8 +41,11 @@ class JavaAnnotationsForParametersTest : AbstractModelTest("/src/main/kotlin/jav
     fun `function with parameter that has custom annotation`() {
         inlineModelTest(
             """
+            |import java.util.List;
+            |import java.lang.annotation.Documented;
             |@Retention(RetentionPolicy.RUNTIME)
             |@Target(ElementType.PARAMETER)
+            |@Documented
             |public @interface Hello {
             |    public String bar() default "";
             |}
@@ -69,8 +72,11 @@ class JavaAnnotationsForParametersTest : AbstractModelTest("/src/main/kotlin/jav
     fun `function with annotated generic parameter`() {
         inlineModelTest(
             """
+            |import java.util.List;
+            |import java.lang.annotation.Documented;
             |@Retention(RetentionPolicy.RUNTIME)
             |@Target(ElementType.TYPE_PARAMETER)
+            |@Documented
             |@interface Hello {
             |    public String bar() default "";
             |}
@@ -98,8 +104,12 @@ class JavaAnnotationsForParametersTest : AbstractModelTest("/src/main/kotlin/jav
     fun `function with generic parameter that has annotated bounds`() {
         inlineModelTest(
             """
+            |import java.util.List;
+            |import kotlin.annotation.MustBeDocumented;
+            |
             |@Retention(RetentionPolicy.RUNTIME)
             |@Target({ElementType.TYPE_USE})
+            |@MustBeDocumented
             |@interface Hello {
             |    public String bar() default "";
             |}
@@ -128,8 +138,12 @@ class JavaAnnotationsForParametersTest : AbstractModelTest("/src/main/kotlin/jav
     fun `type parameter annotations should be visible even if type declaration has none`() {
         inlineModelTest(
             """
+            |import java.util.List;
+            |import kotlin.annotation.MustBeDocumented;
+            |
             |@Retention(RetentionPolicy.RUNTIME)
             |@Target(ElementType.PARAMETER)
+            |@MustBeDocumented
             |public @interface Hello {
             |    public String bar() default "";
             |}

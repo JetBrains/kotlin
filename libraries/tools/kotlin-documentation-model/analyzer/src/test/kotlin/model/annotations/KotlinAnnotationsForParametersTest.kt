@@ -20,7 +20,9 @@ class KotlinAnnotationsForParametersTest : AbstractModelTest("/src/main/kotlin/a
     fun `generic receiver with annotations`() {
         inlineModelTest(
             """
+             |import kotlin.annotation.MustBeDocumented
              |@Target(AnnotationTarget.TYPE_PARAMETER)
+             |@MustBeDocumented
              |annotation class Hello(val bar: String)
              |fun <@Hello("abc") T> foo(arg: String): List<T> = TODO()
             """.trimIndent()
@@ -40,7 +42,9 @@ class KotlinAnnotationsForParametersTest : AbstractModelTest("/src/main/kotlin/a
     fun `generic receiver with annotated bounds`() {
         inlineModelTest(
             """
+             |import kotlin.annotation.MustBeDocumented
              |@Target(AnnotationTarget.TYPE_PARAMETER)
+             |@MustBeDocumented
              |annotation class Hello(val bar: String)
              |fun <T: @Hello("abc") String> foo(arg: String): List<T> = TODO()
             """.trimIndent()
@@ -61,7 +65,9 @@ class KotlinAnnotationsForParametersTest : AbstractModelTest("/src/main/kotlin/a
     fun `type parameter annotations should be visible even if type declaration has none`() {
         inlineModelTest(
             """
+             |import kotlin.annotation.MustBeDocumented
              |@Target(AnnotationTarget.TYPE_PARAMETER, AnnotationTarget.TYPE)
+             |@MustBeDocumented
              |annotation class Hello
              |
              |fun <T> foo(param: List<@Hello T>) {}
