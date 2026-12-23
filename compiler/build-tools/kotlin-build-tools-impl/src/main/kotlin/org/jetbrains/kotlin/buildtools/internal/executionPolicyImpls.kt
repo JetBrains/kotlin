@@ -346,7 +346,7 @@ internal data class NativeImageDaemonExecutionPolicyImpl(
         if (!Path(compilerJdkHome).exists()) return null
         if (Path(compilerJdkHome).normalized() == Path(effectiveJdkHome).normalized()) return null
         return "The '-jdk-home' compiler argument '$compilerJdkHome' is ignored because the native image daemon runs with the JDK '$effectiveJdkHome'. " +
-                "Set the JDK_HOME option of the native image daemon execution policy to compile against a different JDK."
+                "Set the ${ExecutionPolicy.NativeImageDaemon::class.simpleName}.JDK_HOME option to compile against a different JDK."
     }
 
     private fun Path.normalized(): Path = absolute().normalize().toRealPath()
