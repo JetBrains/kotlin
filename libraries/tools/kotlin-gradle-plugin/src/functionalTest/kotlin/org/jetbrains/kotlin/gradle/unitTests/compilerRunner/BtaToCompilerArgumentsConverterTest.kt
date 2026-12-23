@@ -25,13 +25,15 @@ import org.jetbrains.kotlin.buildtools.api.arguments.enums.JvmTarget
 import org.jetbrains.kotlin.buildtools.api.arguments.enums.KotlinVersion
 import org.jetbrains.kotlin.buildtools.api.arguments.enums.ReturnValueCheckerMode
 import org.jetbrains.kotlin.cli.common.arguments.K2JVMCompilerArguments
+import org.jetbrains.kotlin.cli.common.arguments.parseCommandLineArguments
 import org.jetbrains.kotlin.compilerRunner.btapi.arguments.BtaArgumentLevel
 import org.jetbrains.kotlin.compilerRunner.btapi.arguments.KgpJvmCompilerArgumentsBuilder
 import org.jetbrains.kotlin.compilerRunner.btapi.arguments.btaArgumentId
 import org.jetbrains.kotlin.compilerRunner.btapi.arguments.setTypedValuesTo
 import org.jetbrains.kotlin.compilerRunner.btapi.jvm.KgpJvmCompilationArguments
+import org.jetbrains.kotlin.compilerRunner.btapi.jvm.KgpNonBtaArguments
+import org.jetbrains.kotlin.compilerRunner.btapi.jvm.destinationAsFile
 import org.jetbrains.kotlin.compilerRunner.toArgumentStrings
-import org.jetbrains.kotlin.gradle.utils.destinationAsFile
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -54,6 +56,8 @@ internal class BtaToCompilerArgumentsConverterTest {
     companion object {
         // The opt-in marker class can't be referenced in expressions
         private const val REMOVED_COMPILER_ARGUMENT_ANNOTATION = "org.jetbrains.kotlin.buildtools.api.RemovedCompilerArgument"
+
+        private const val LANGUAGE_FEATURE = "ProhibitOpenValDeferredInitialization"
 
         private val outputDirectory = File("out").absoluteFile
 
@@ -173,6 +177,18 @@ internal class BtaToCompilerArgumentsConverterTest {
                 )
             )
 
+            add(
+                Arguments.argumentSet(
+                    "language feature free compiler arguments",
+                    compilationArguments {
+                        compilerArguments.applyCommandLineArguments(listOf("-XXLanguage:+$LANGUAGE_FEATURE"))
+                    },
+                    cliArguments {
+                        manuallyConfiguredFeatures = arrayOf("+$LANGUAGE_FEATURE")
+                    },
+                )
+            )
+
             val source = File("src/A.kt").absoluteFile
             add(
                 Arguments.argumentSet(
@@ -180,17 +196,19 @@ internal class BtaToCompilerArgumentsConverterTest {
                     compilationArguments {
                         compilerArguments[JvmCompilerArguments.MODULE_NAME] = "my-module"
                         compilerArguments.applyCommandLineArguments(listOf("-Xfoo", "-P", "plugin:user:option=1", "-Xplugin=user.jar"))
-                        multiPlatform = true
-                        pluginOptions = listOf("plugin:kgp:option=2")
-                        pluginClasspaths = listOf("plugin.jar")
-                        fragments = listOf("common", "jvm")
-                        fragmentRefines = listOf("jvm:common")
-                        fragmentSources = listOf("common:common.kt")
-                        fragmentDependencies = listOf("common:common.klib")
-                        fragmentFriendDependencies = listOf("common:friend.klib")
-                        commonSources = listOf("common.kt")
-                        separateKmpCompilationScheme = true
-                        useMetadataOnIncrementalClasspath = true
+                        KgpNonBtaArguments().apply {
+                            multiPlatform = true
+                            pluginOptions = listOf("plugin:kgp:option=2")
+                            pluginClasspaths = listOf("plugin.jar")
+                            fragments = listOf("common", "jvm")
+                            fragmentRefines = listOf("jvm:common")
+                            fragmentSources = listOf("common:common.kt")
+                            fragmentDependencies = listOf("common:common.klib")
+                            fragmentFriendDependencies = listOf("common:friend.klib")
+                            commonSources = listOf("common.kt")
+                            separateKmpCompilationScheme = true
+                            useMetadataOnIncrementalClasspath = true
+                        }.recordTo(this)
                         sources = listOf(source)
                     },
                     // The unknown `-Xfoo` is reported in the diagnostics and is not kept
@@ -277,8 +295,10 @@ internal class BtaToCompilerArgumentsConverterTest {
         val compilationArguments = KgpJvmCompilationArguments(outputDirectory).apply {
             compilerArguments[JvmCompilerArguments.MODULE_NAME] = "my-module"
             compilerArguments.applyCommandLineArguments(listOf("-Xfoo"))
-            multiPlatform = true
-            pluginOptions = listOf("plugin:kgp:option=1")
+            KgpNonBtaArguments().apply {
+                multiPlatform = true
+                pluginOptions = listOf("plugin:kgp:option=1")
+            }.recordTo(this)
             sources = listOf(File("A.kt"))
         }
 
@@ -290,8 +310,66 @@ internal class BtaToCompilerArgumentsConverterTest {
         assertEquals(compilationArguments.compilerArguments, restored.compilerArguments)
         assertEquals(compilationArguments.sources, restored.sources)
         assertEquals(compilationArguments.destination, restored.destination)
-        assertEquals(compilationArguments.multiPlatform, restored.multiPlatform)
-        assertEquals(compilationArguments.pluginOptions, restored.pluginOptions)
+    }
+
+    @Test
+    fun `converted CLI arguments are serializable`() {
+        val compilationArguments = compilationArguments {
+            compilerArguments[JvmCompilerArguments.MODULE_NAME] = "my-module"
+            compilerArguments.applyCommandLineArguments(listOf("-XXLanguage:+$LANGUAGE_FEATURE", "-opt-in=a.A"))
+            KgpNonBtaArguments().apply { pluginOptions = listOf("plugin:kgp:option=1") }.recordTo(this)
+        }
+        val arguments = compilationArguments.toCompilerArguments()
+
+        val bytes = ByteArrayOutputStream().also { stream ->
+            ObjectOutputStream(stream).use { it.writeObject(arguments) }
+        }.toByteArray()
+        val restored = ObjectInputStream(ByteArrayInputStream(bytes)).use { it.readObject() } as K2JVMCompilerArguments
+
+        assertEquals(arguments.toArgumentStrings(), restored.toArgumentStrings())
+    }
+
+    @Test
+    fun `arguments without BTA keys are recorded before the free compiler arguments`() {
+        val compilationArguments = compilationArguments {
+            compilerArguments.applyCommandLineArguments(listOf("-P", "plugin:user:b=2"))
+            KgpNonBtaArguments().apply { pluginOptions = listOf("plugin:kgp:a=1") }.recordTo(this)
+        }
+
+        assertEquals(listOf("-P", "plugin:kgp:a=1", "-P", "plugin:user:b=2"), compilationArguments.compilerArguments.commandLineArguments)
+    }
+
+    @Test
+    fun `arguments without BTA keys are recorded in the form parsed by the compiler`() {
+        val compilationArguments = compilationArguments {
+            KgpNonBtaArguments().apply {
+                multiPlatform = true
+                pluginOptions = listOf("plugin:a:b=1", "plugin:c:d=2")
+                pluginClasspaths = listOf("a.jar", "c.jar")
+                fragments = listOf("common", "jvm")
+                fragmentRefines = listOf("jvm:common")
+                fragmentSources = listOf("common:common.kt", "jvm:jvm.kt")
+                fragmentDependencies = listOf("common:common.klib", "jvm:jvm.klib")
+                fragmentFriendDependencies = listOf("common:friend.klib", "jvm:friend.klib")
+                commonSources = listOf("common.kt", "other.kt")
+                separateKmpCompilationScheme = true
+                useMetadataOnIncrementalClasspath = true
+            }.recordTo(this)
+        }
+
+        val parsed = parseCommandLineArguments<K2JVMCompilerArguments>(compilationArguments.compilerArguments.commandLineArguments)
+        assertEquals(emptyList(), parsed.diagnostics.map { it.javaClass.simpleName })
+        assertEquals(true, parsed.multiPlatform)
+        assertEquals(listOf("plugin:a:b=1", "plugin:c:d=2"), parsed.pluginOptions.toList())
+        assertEquals(listOf("a.jar", "c.jar"), parsed.pluginClasspaths.toList())
+        assertEquals(listOf("common", "jvm"), parsed.fragments.toList())
+        assertEquals(listOf("jvm:common"), parsed.fragmentRefines.toList())
+        assertEquals(listOf("common:common.kt", "jvm:jvm.kt"), parsed.fragmentSources.toList())
+        assertEquals(listOf("common:common.klib", "jvm:jvm.klib"), parsed.fragmentDependencies.toList())
+        assertEquals(listOf("common:friend.klib", "jvm:friend.klib"), parsed.fragmentFriendDependencies.toList())
+        assertEquals(listOf("common.kt", "other.kt"), parsed.commonSources.toList())
+        assertEquals(true, parsed.separateKmpCompilationScheme)
+        assertEquals(true, parsed.useMetadataOnIncrementalClasspath)
     }
 
     /** BTA arguments are declared in companion objects, so the property annotations are read via Kotlin reflection. */
