@@ -66,7 +66,7 @@ internal class KaFirResolutionScope(
          * The Analysis API separates dangling files and original files into separate modules. A dangling file element should not be
          * analyzable in its context module's session.
          */
-        val psiFile = element.containingFile
+        val psiFile = element.containingFile ?: return false
         val virtualFile = psiFile.viewProvider.virtualFile
         return cachedSearchScopeContains(virtualFile)
     }

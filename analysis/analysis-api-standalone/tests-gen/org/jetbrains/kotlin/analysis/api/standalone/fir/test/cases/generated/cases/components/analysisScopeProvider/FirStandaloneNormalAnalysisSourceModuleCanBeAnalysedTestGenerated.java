@@ -116,6 +116,12 @@ public class FirStandaloneNormalAnalysisSourceModuleCanBeAnalysedTestGenerated e
   }
 
   @Test
+  @TestMetadata("package_ownModule.kt")
+  public void testPackage_ownModule() {
+    run("package_ownModule.kt");
+  }
+
+  @Test
   @TestMetadata("transitiveDependencyLibraryElement_appSourceModule.kt")
   public void testTransitiveDependencyLibraryElement_appSourceModule() {
     run("transitiveDependencyLibraryElement_appSourceModule.kt");
