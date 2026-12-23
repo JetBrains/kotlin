@@ -1,0 +1,7 @@
+Diagnostics from file:
+  for PSI element of type KtCallExpression at (5,16-19)
+    COMPONENT_FUNCTION_MISSING      text ranges: [(71,74)]
+      PSI: KtCallExpression at (5,16-19)
+  for PSI element of type KtCallExpression at (6,17-20)
+    COMPONENT_FUNCTION_RETURN_TYPE_MISMATCH      text ranges: [(91,94)]
+      PSI: KtCallExpression at (6,17-20)
