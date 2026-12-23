@@ -380,7 +380,9 @@ tasks {
     }
 
     testLifecycleTask("jvmCompilerTest", QualityGate.Master) {
-        dependsOn(":compiler:jvm.tests:test")
+        if (!isTeamcityBuild.get()) {
+            dependsOn(":compiler:jvm.tests:locaJjvmCompilerTests")
+        }
         dependsOn(":compiler:tests-common-new:test")
         dependsOn(":compiler:tests-java8:test")
     }
