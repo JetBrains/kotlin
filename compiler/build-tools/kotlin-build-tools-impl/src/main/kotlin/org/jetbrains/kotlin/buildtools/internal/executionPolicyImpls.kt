@@ -33,7 +33,6 @@ import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.io.path.Path
 import kotlin.io.path.absolute
-import kotlin.io.path.absolutePathString
 import kotlin.io.path.exists
 import kotlin.io.path.isDirectory
 import kotlin.io.path.readText
@@ -337,16 +336,16 @@ internal data class NativeImageDaemonExecutionPolicyImpl(
     )
 
     val effectiveJdkHome: String
-        get() = jdkHome?.absolutePathString() ?: CompilerSystemProperties.JAVA_HOME.safeValue
+        get() = jdkHome?.absolutePathStringOrThrow() ?: CompilerSystemProperties.JAVA_HOME.safeValue
 
-    fun jdkHomeMismatchWarning(arguments: CommonCompilerArguments): String? {
+    fun jdkHomeMismatchMessage(arguments: CommonCompilerArguments): String? {
         val jvmArguments = arguments as? K2JVMCompilerArguments ?: return null
         if (jvmArguments.noJdk) return null
         val compilerJdkHome = jvmArguments.jdkHome ?: return null
         // -jdk-home that does not exist is reported by the compiler itself
         if (!Path(compilerJdkHome).exists()) return null
         if (Path(compilerJdkHome).normalized() == Path(effectiveJdkHome).normalized()) return null
-        return "The '-jdk-home' compiler argument '$compilerJdkHome' is ignored because the native image daemon runs with the JDK '$effectiveJdkHome'. " +
+        return "The '-jdk-home' compiler argument '$compilerJdkHome' does not match the JDK '$effectiveJdkHome' that the native image daemon runs with. " +
                 "Set the ${ExecutionPolicy.NativeImageDaemon::class.simpleName}.JDK_HOME option to compile against a different JDK."
     }
 
