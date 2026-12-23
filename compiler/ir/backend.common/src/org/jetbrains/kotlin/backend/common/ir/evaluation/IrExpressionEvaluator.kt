@@ -46,7 +46,7 @@ fun evaluate(
     return evaluationResult ?: inlineResult
 }
 
-private fun IrExpression.asConstantOperand(): IrConst? =
+fun IrExpression.asConstantOperand(): IrConst? =
     (this as? IrConst)?.takeUnless { it.value == null || it.value.isNaNValue() }
 
 private fun Any?.isNaNValue(): Boolean {
@@ -190,7 +190,7 @@ private class IrExpressionEvaluator(
     }
 }
 
-private fun IrCall.isInterpretableKCallableNameCall(irBuiltIns: IrBuiltIns): Boolean {
+fun IrCall.isInterpretableKCallableNameCall(irBuiltIns: IrBuiltIns): Boolean {
     val receiver = this.dispatchReceiver
     if (receiver !is IrRichCallableReference<*>) {
         return false
@@ -214,14 +214,14 @@ private fun IrCall.isInterpretableKCallableNameCall(irBuiltIns: IrBuiltIns): Boo
     return name.asString() == "name"
 }
 
-private fun IrCall.isEnumName(): Boolean {
+fun IrCall.isEnumName(): Boolean {
     val owner = this.symbol.owner
     if (!owner.hasShape(dispatchReceiver = true, regularParameters = 0)) return false
     val property = owner.correspondingPropertySymbol?.owner ?: return false
     return this.dispatchReceiver is IrGetEnumValue && property.name.asString() == "name"
 }
 
-private fun IrCall.isCompileTimeBuiltinCall(): Boolean {
+fun IrCall.isCompileTimeBuiltinCall(): Boolean {
     if (isExcludedFromEvaluation()) return false
 
     val owner = this.symbol.owner
