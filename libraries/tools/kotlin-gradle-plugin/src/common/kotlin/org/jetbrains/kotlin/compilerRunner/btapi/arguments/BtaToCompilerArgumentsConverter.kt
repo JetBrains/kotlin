@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.compilerRunner.btapi.arguments
 
+import org.jetbrains.kotlin.cli.common.arguments.Argument
 import org.jetbrains.kotlin.cli.common.arguments.ArgumentField
 import org.jetbrains.kotlin.cli.common.arguments.CommonToolArguments
 import org.jetbrains.kotlin.cli.common.arguments.getArgumentsInfo
@@ -60,12 +61,19 @@ internal fun isCliAccumulatingArgument(argumentsClass: Class<out CommonToolArgum
     argumentFieldsByBtaId(argumentsClass)[id]?.setter?.parameterTypes?.singleOrNull() == Array<String>::class.java
 
 /**
- * Returns the compiler CLI argument name (e.g. `-opt-in`) of the Build Tools API argument [id], or `null` if there is no such CLI argument.
+ * Returns the compiler CLI argument of the Build Tools API argument [id], or `null` if there is no such CLI argument.
  *
  * @param argumentsClass the compiler CLI arguments class the argument [id] belongs to
  */
-internal fun cliArgumentName(argumentsClass: Class<out CommonToolArguments>, id: BtaArgumentId): String? =
-    argumentFieldsByBtaId(argumentsClass)[id]?.argument?.value
+internal fun cliArgument(argumentsClass: Class<out CommonToolArguments>, id: BtaArgumentId): Argument? =
+    argumentFieldsByBtaId(argumentsClass)[id]?.argument
+
+/**
+ * All the names the compiler CLI recognizes this argument by: the name itself (e.g. `-opt-in`),
+ * and also its short name and deprecated name (e.g. `-Xopt-in`) if the argument has them.
+ */
+internal val Argument.allNames: Set<String>
+    get() = setOf(value, shortName, deprecatedName).filterTo(LinkedHashSet()) { it.isNotEmpty() }
 
 private val argumentFieldsCache = ConcurrentHashMap<Class<*>, Map<BtaArgumentId, ArgumentField>>()
 

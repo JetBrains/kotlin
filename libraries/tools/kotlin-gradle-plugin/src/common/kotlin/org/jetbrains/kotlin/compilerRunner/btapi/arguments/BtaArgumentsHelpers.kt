@@ -43,9 +43,10 @@ internal fun KgpCommonToolArgumentsBuilder.applyTo(
             continue
         }
         if (value.isNonEmptyArrayValue && commandLineArguments.isNotEmpty() && isCliAccumulatingArgument(cliArgumentsClass, id)) {
-            val cliName = cliArgumentName(cliArgumentsClass, id)
-            if (cliName != null && commandLineArguments.any { it.substringBefore('=') == cliName }) {
-                value.arrayElements.mapTo(typedArrayArgumentsAsCommandLine) { "$cliName=$it" }
+            val cliArgument = cliArgument(cliArgumentsClass, id)
+            val cliNames = cliArgument?.allNames.orEmpty()
+            if (cliArgument != null && commandLineArguments.any { it.substringBefore('=') in cliNames }) {
+                value.arrayElements.mapTo(typedArrayArgumentsAsCommandLine) { "${cliArgument.value}=$it" }
                 continue
             }
         }
