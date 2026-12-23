@@ -8,35 +8,18 @@ package org.jetbrains.kotlin.gradle.generators.compileroptionsdsl
 import org.jetbrains.kotlin.arguments.dsl.types.KotlinVersion
 
 /**
- * Gradle-specific metadata of a compiler argument, see 'additionalMetadata' in 'GenerateGradleOptions.kt'.
+ * Gradle-specific settings of a compiler argument exposed as a Gradle option, see 'gradleOptions' in 'GenerateGradleOptions.kt'.
  *
- * @param value should be one of [DefaultValue] enum values
- * @param gradleInputType should be one of [GradleInputTypes] enum values
+ * @param shouldGenerateDeprecatedKotlinOptions whether the option is also generated into the deprecated 'KotlinOptions' interfaces.
+ * Only options which existed before the deprecation of 'KotlinOptions' are generated there, so new options must not set it.
+ * @param gradleName the name of the Gradle option if it differs from the name of the compiler argument property
  */
 internal class GradleOption(
-    val value: DefaultValue,
-    val gradleInputType: GradleInputTypes,
+    val gradleInputType: GradleInputTypes = GradleInputTypes.INPUT,
     val shouldGenerateDeprecatedKotlinOptions: Boolean = false,
-    val gradleName: String = "",
+    val deprecation: GradleDeprecatedOption? = null,
+    val gradleName: String? = null,
 )
-
-internal enum class DefaultValue {
-    BOOLEAN_FALSE_DEFAULT,
-    BOOLEAN_TRUE_DEFAULT,
-    BOOLEAN_NULL_DEFAULT,
-    STRING_NULL_DEFAULT,
-    EMPTY_STRING_LIST_DEFAULT,
-    EMPTY_STRING_ARRAY_DEFAULT,
-    LANGUAGE_VERSIONS,
-    API_VERSIONS,
-    JVM_TARGET_VERSIONS,
-    JVM_DEFAULT_MODES,
-    JS_ECMA_VERSIONS,
-    JS_MODULE_KINDS,
-    JS_SOURCE_MAP_CONTENT_MODES,
-    JS_MAIN,
-    JS_SOURCE_MAP_NAMES_POLICY,
-}
 
 internal enum class GradleInputTypes(val gradleType: String) {
     INPUT("org.gradle.api.tasks.Input"),
