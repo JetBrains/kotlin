@@ -26,6 +26,7 @@ import org.jetbrains.kotlin.resolve.calls.mpp.ExpectActualCollectionArgumentsCom
 import org.jetbrains.kotlin.resolve.calls.mpp.ExpectActualMatchingContext
 import org.jetbrains.kotlin.resolve.calls.mpp.ExpectActualMatchingContext.AnnotationCallInfo
 import org.jetbrains.kotlin.resolve.calls.mpp.ExpectActualMatchingContext.Companion.abstractMutableListModCountCallableId
+import org.jetbrains.kotlin.resolve.calls.mpp.ExpectActualMatchingContext.ValueClassKind
 import org.jetbrains.kotlin.resolve.checkers.OptInNames
 import org.jetbrains.kotlin.resolve.multiplatform.ExpectActualMatchingCompatibility
 import org.jetbrains.kotlin.types.AbstractTypeChecker
@@ -122,10 +123,17 @@ internal abstract class IrExpectActualMatchingContext(
         get() = asIr().isCompanion
     override val RegularClassSymbolMarker.isInner: Boolean
         get() = asIr().isInner
-    override val RegularClassSymbolMarker.isValue: Boolean
-        get() = asIr().let { it.isValue || it.isJavaValueClass }
-    override val RegularClassSymbolMarker.isInline: Boolean
-        get() = asIr().valueClassKind.let { it is IrValueClassKind.Inline || it == IrValueClassKind.ExpectInline }
+    override val RegularClassSymbolMarker.valueClassKind: ValueClassKind
+        get() {
+            val irClass = asIr()
+            return when (irClass.valueClassKind) {
+                is IrValueClassKind.Inline, IrValueClassKind.ExpectInline -> ValueClassKind.INLINE
+                IrValueClassKind.Full -> ValueClassKind.FULL
+                IrValueClassKind.NonValue ->
+                    if (irClass.isJavaValueClass) ValueClassKind.FULL
+                    else ValueClassKind.NON_VALUE
+            }
+        }
     override val RegularClassSymbolMarker.isFun: Boolean
         get() = asIr().isFun
     override val RegularClassSymbolMarker.isRichError: Boolean

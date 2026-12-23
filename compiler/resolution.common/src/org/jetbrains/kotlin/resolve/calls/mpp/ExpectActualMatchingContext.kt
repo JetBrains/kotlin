@@ -35,8 +35,7 @@ interface ExpectActualMatchingContext<T : DeclarationSymbolMarker> : TypeSystemC
 
     val RegularClassSymbolMarker.isCompanion: Boolean
     val RegularClassSymbolMarker.isInner: Boolean
-    val RegularClassSymbolMarker.isValue: Boolean
-    val RegularClassSymbolMarker.isInline: Boolean
+    val RegularClassSymbolMarker.valueClassKind: ValueClassKind
     val RegularClassSymbolMarker.isFun: Boolean
     val RegularClassSymbolMarker.isRichError: Boolean
 
@@ -49,6 +48,14 @@ interface ExpectActualMatchingContext<T : DeclarationSymbolMarker> : TypeSystemC
 
     val CallableSymbolMarker.modality: Modality?
     val CallableSymbolMarker.visibility: Visibility
+
+    enum class ValueClassKind {
+        NON_VALUE,
+        INLINE,
+
+        /** Also the kind of a Java value class. */
+        FULL,
+    }
 
     val mustUseMatcher: MustUseMatcher?
         get() = null
