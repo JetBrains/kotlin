@@ -23,8 +23,8 @@ annotation class A(val i: Int)
 
 // reference wrapped in if / elvis / !! / try
 fun t8(c: Boolean) = foo(<!ARGUMENT_TYPE_MISMATCH!>if (c) ::F else 1<!>)
-fun t9() = foo(<!ARGUMENT_TYPE_MISMATCH!>null ?: ::F<!>)
-fun t10() = foo(<!ARGUMENT_TYPE_MISMATCH!>(::F)!!<!>)
+fun t9() = foo(<!ARGUMENT_TYPE_MISMATCH!><!USELESS_ELVIS_LEFT_IS_NULL!>null ?:<!> ::F<!>)
+fun t10() = foo(<!ARGUMENT_TYPE_MISMATCH!>(::F)<!NOT_NULL_ASSERTION_ON_CALLABLE_REFERENCE!>!!<!><!>)
 fun t11() = foo(<!ARGUMENT_TYPE_MISMATCH!>try { ::F } finally {}<!>)
 
 // overloads and inference
