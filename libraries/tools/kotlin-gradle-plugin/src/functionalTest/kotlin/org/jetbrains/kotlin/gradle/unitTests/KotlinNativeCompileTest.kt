@@ -49,6 +49,19 @@ class KotlinNativeCompileTest {
     }
 
     @Test
+    fun `KotlinNativeCompile falls back from the Build Tools API enabled by default with an incompatible Kotlin Native version`() {
+        val project = buildNativeProject(nativeVersion = { INCOMPATIBLE_NATIVE_VERSION })
+
+        assertFalse(project.compileTask.runViaBuildToolsApi.get())
+        project.assertContainsDiagnostic(
+            KotlinToolingDiagnostics.KotlinNativeBuildToolsApiCompilationFallback(
+                INCOMPATIBLE_NATIVE_VERSION,
+                project.getKotlinPluginVersion(),
+            )
+        )
+    }
+
+    @Test
     fun `KotlinNativeCompile does not report the fallback when the Build Tools API is disabled with an incompatible Kotlin Native version`() {
         val project = buildNativeProject(nativeVersion = { INCOMPATIBLE_NATIVE_VERSION }, runViaBuildToolsApi = "false")
 

@@ -347,6 +347,8 @@ class SeparateKmpCompilationIT : KGPBaseTest() {
 
             buildAndFail(
                 ":assemble",
+                // Gradle summarizes the problems with the same id after 15 of them, so the report wouldn't contain all the diagnostics
+                "-Dorg.gradle.internal.problem.summary.threshold=1000",
                 buildOptions = buildOptions.copy(
                     continueAfterFailure = true,
                     separateCompilation = true,

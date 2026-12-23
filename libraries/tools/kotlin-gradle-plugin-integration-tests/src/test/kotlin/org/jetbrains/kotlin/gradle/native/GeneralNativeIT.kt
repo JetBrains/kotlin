@@ -1126,8 +1126,10 @@ class GeneralNativeIT : KGPBaseTest() {
                 )
                 for (task in tasksWithNativeCompilerArguments) {
                     val taskOutput = getOutputForTask(task, LogLevel.INFO)
+                    // The klib compilation tasks may run the compiler via the Build Tools API, which logs the arguments in another format
+                    val loggedArguments = runCatching { extractNativeCompilerCommandLineArguments(taskOutput, NativeToolKind.KONANC) }.getOrNull()
                     assertTrue(
-                        taskOutput.contains("Arguments = "),
+                        !loggedArguments.isNullOrEmpty(),
                         "Arguments were not logged by Task $task"
                     )
                 }
