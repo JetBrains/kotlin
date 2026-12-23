@@ -30,8 +30,3 @@ tasks.register("runGavra0", JavaExec::class) {
     classpath = sourceSets.main.get().runtimeClasspath
     mainClass = "RunGavra0BenchmarksKt"
 }
-
-tasks.register("runAbiSnapshot", JavaExec::class) {
-    classpath = sourceSets.main.get().runtimeClasspath
-    mainClass = "RunAbiSnapshotsBenchmarksKt"
-}

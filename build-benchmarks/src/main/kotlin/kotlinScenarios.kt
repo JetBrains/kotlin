@@ -1,11 +1,9 @@
 import org.jetbrains.kotlin.build.benchmarks.dsl.*
 
-fun historyFilesBenchmarks() = kotlinBenchmarks()
-fun abiSnapshotBenchmarks() = kotlinBenchmarks(prefix = "ABI_SNAPSHOT: ")
 fun artifactTransformBenchmarks() = kotlinBenchmarks(prefix = "TRANSFORMATION: ", withLatestLtsJdk = true)
 
 //move prefix to suite
-fun kotlinBenchmarks(prefix: String = "", additionalDefaultProperties: Array<String> = emptyArray(), withLatestLtsJdk: Boolean = false) =
+fun kotlinBenchmarks(prefix: String = "", withLatestLtsJdk: Boolean = false) =
     suite {
         val coreUtilStrings = changeableFile("coreUtil/StringsKt")
         val coreUtilCoreLib = changeableFile("coreUtil/CoreLibKt")
@@ -24,7 +22,6 @@ fun kotlinBenchmarks(prefix: String = "", additionalDefaultProperties: Array<Str
             "--watch-fs",
             "-x", "compileKotlinWasmJs",
             "-x", "compileKotlinWasmWasi",
-            *additionalDefaultProperties
         )
 
         val parallelRerunBuild = arrayOf(
@@ -222,16 +219,6 @@ fun kotlinBenchmarks(prefix: String = "", additionalDefaultProperties: Array<Str
                     changeFile(kotlinGradlePluginConfigurationPhaseAware, TypeOfChange.ADD_PUBLIC_FUNCTION)
                     runTasks(":kotlin-gradle-plugin:assemble")
                 }
-            }
-
-            scenario("$jdkPrefix${prefix}(leaf, kotlin gradle plugin) measure backup outputs without optimizations") {
-                jdk = jdkPath
-                arguments(*nonParallelBuild)
-                step {
-                    changeFile(kotlinGradlePluginConfigurationPhaseAware, TypeOfChange.ADD_PRIVATE_FUNCTION)
-                    runTasks(":kotlin-gradle-plugin:assemble")
-                }
-                repeat = 9U
             }
 
             scenario("$jdkPrefix${prefix}(leaf, kotlin gradle plugin) measure backup outputs with optimizations") {
