@@ -144,6 +144,8 @@ fun BuildResult.assertNoBuildWarnings(
         // An issue (KTI-1928) prevents us from using a snapshot version of Kotlin/Native during testing.
         // Diagnostics about outdated Kotlin/Native versions should be ignored in test environments.
         KotlinToolingDiagnostics.OldNativeVersionDiagnostic.id,
+        // For the same reason, the Kotlin/Native distribution may be incompatible with the Build Tools API compiler
+        KotlinToolingDiagnostics.KotlinNativeBuildToolsApiCompilationFallback.id,
     ) + additionalExpectedWarningIds
 
     val warnings = output

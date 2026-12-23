@@ -83,7 +83,8 @@ fun BuildResult.extractProjectsAndTheirDiagnostics(): String = extractProjectsAn
  *
  * [org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics.DisabledNativeTargetTaskWarning] is also
  * filtered because it is host-dependent and tested separately.
- * [org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics.OldNativeVersionDiagnostic] is also
+ * [org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics.OldNativeVersionDiagnostic] and
+ * [org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics.KotlinNativeBuildToolsApiCompilationFallback] are also
  * filtered because local Kotlin/Native versions may differ from CI setup.
  * [org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics.DeprecatedGradleVersionWarning] is also
  * filtered because it is a generic diagnostic that has a dedicated test.
@@ -136,7 +137,8 @@ fun BuildResult.extractProjectsAndTheirDiagnosticsInBlocks(): List<String> {
                 // Host-dependent and asserted separately in dedicated integration tests.
             }
 
-            KotlinToolingDiagnostics.OldNativeVersionDiagnostic.id in firstDiagnosticLine -> {
+            KotlinToolingDiagnostics.OldNativeVersionDiagnostic.id in firstDiagnosticLine ||
+                    KotlinToolingDiagnostics.KotlinNativeBuildToolsApiCompilationFallback.id in firstDiagnosticLine -> {
                 // Environment-dependent and expected to differ between local and CI setups.
             }
 

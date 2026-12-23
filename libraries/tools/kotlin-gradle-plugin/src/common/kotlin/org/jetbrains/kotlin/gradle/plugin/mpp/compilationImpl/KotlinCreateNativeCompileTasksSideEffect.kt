@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.gradle.plugin.mpp.compilationImpl
 
 import org.gradle.api.plugins.BasePlugin
+import org.jetbrains.kotlin.compilerRunner.btapi.konan.runKotlinNativeCompilerViaBuildToolsApi
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.artifacts.klibOutputDirectory
 import org.jetbrains.kotlin.gradle.dsl.ExplicitApiMode
@@ -61,7 +62,7 @@ internal val KotlinCreateNativeCompileTasksSideEffect = KotlinCompilationSideEff
         task.crossCompilationMetadata.setFrom(crossCompilationSharedData.files)
         task.destinationDirectory.set(project.klibOutputDirectory(compilationInfo).dir("klib"))
         task.runViaBuildToolsApi
-            .convention(project.kotlinPropertiesProvider.runKotlinNativeCompilerViaBuildToolsApi)
+            .convention(project.runKotlinNativeCompilerViaBuildToolsApi)
             .finalizeValueOnRead()
         task.buildIdService.value(buildIdService).disallowChanges()
         task.generateCompilerRefIndex.value(false).disallowChanges() // CRI is not supported for K/N
