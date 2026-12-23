@@ -192,6 +192,7 @@ val jsLowerings: List<NamedCompilerPhase<JsIrBackendContext, IrModuleFragment, I
     ::ES6ConstructorLowering,
     ::ES6ConstructorCallLowering,
     ::ES6ConstLetPreparationLowering,
+    ::PrimitiveIteratorLowering,
     ::CallsLowering,
     ::EscapedIdentifiersLowering,
     ::MainFunctionCallWrapperLowering,

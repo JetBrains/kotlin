@@ -17,7 +17,7 @@
 package org.jetbrains.kotlin.generators.builtins.iterators
 
 import org.jetbrains.kotlin.generators.builtins.PrimitiveType
-import org.jetbrains.kotlin.generators.builtins.generateBuiltIns.*
+import org.jetbrains.kotlin.generators.builtins.generateBuiltIns.BuiltInsSourceGenerator
 import java.io.PrintWriter
 
 class GenerateIterators(out: PrintWriter) : BuiltInsSourceGenerator(out, annotateAsBuiltinWithBytecode = true) {
@@ -61,6 +61,13 @@ class GenerateIterators(out: PrintWriter) : BuiltInsSourceGenerator(out, annotat
             out.println("public abstract class ${type}Iterator : Iterator<$type> {")
             out.println("    final override fun next(): $type = next$type()")
             out.println()
+            out.println("    // NOTE: In Kotlin/JS, we use compiler magic to merge `next` and `next$type`, since boxing is a non-issue for")
+            out.println("    // primitive types in JavaScript. Essentially, in the generated JavaScript this class has the following shape:")
+            out.println("    //     public abstract class ${type}Iterator : Iterator<$type> {")
+            out.println("    //         abstract override fun next(): $type")
+            out.println("    //     }")
+            out.println("    //")
+            out.println("    // All the call sites and overrides are adjusted accordingly.")
             out.println("""
     /**
      * Returns the next element in the iteration without boxing conversion.
