@@ -13,6 +13,7 @@ import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinGradleProjectChecker
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnosticsCollector
 import org.jetbrains.kotlin.gradle.plugin.getKotlinPluginVersion
+import org.jetbrains.kotlin.gradle.utils.isCustomCompilerVersion
 
 internal object KotlinCompilerVersionWithKotlinDslChecker : KotlinGradleProjectChecker {
     private const val KOTLIN_DSL_PLUGIN_ID = "org.gradle.kotlin.kotlin-dsl"
@@ -24,7 +25,7 @@ internal object KotlinCompilerVersionWithKotlinDslChecker : KotlinGradleProjectC
 
         val compilerVersion = project.kotlinExtensionOrNull?.compilerVersion?.orNull ?: return
         val pluginVersion = project.getKotlinPluginVersion()
-        if (compilerVersion == pluginVersion) return
+        if (!project.isCustomCompilerVersion(compilerVersion)) return
 
         collector.report(
             diagnosticsContext,

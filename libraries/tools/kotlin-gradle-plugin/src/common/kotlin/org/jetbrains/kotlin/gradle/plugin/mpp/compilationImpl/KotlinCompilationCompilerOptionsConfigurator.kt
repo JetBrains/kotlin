@@ -12,15 +12,16 @@ import org.jetbrains.kotlin.gradle.dsl.*
 import org.jetbrains.kotlin.gradle.dsl.KotlinJvmCompilerOptionsHelper
 import org.jetbrains.kotlin.gradle.dsl.KotlinNativeCompilerOptionsHelper
 import org.jetbrains.kotlin.gradle.internal.targetCompilerOptions
-import org.jetbrains.kotlin.gradle.plugin.getKotlinPluginVersion
+import org.jetbrains.kotlin.gradle.plugin.kotlinToolingVersion
 import org.jetbrains.kotlin.gradle.plugin.mpp.*
 import org.jetbrains.kotlin.gradle.plugin.mpp.compilationImpl.factory.KotlinCompilationImplFactory
 import org.jetbrains.kotlin.gradle.plugin.mpp.moduleNameForCompilation
-import org.jetbrains.kotlin.gradle.utils.defaultKotlinVersion
+import org.jetbrains.kotlin.gradle.utils.compilerLanguageVersion
 import org.jetbrains.kotlin.gradle.utils.jvmModuleName
 import org.jetbrains.kotlin.gradle.utils.languageVersionFromFreeArgs
 import org.jetbrains.kotlin.gradle.utils.mapOrNull
 import org.jetbrains.kotlin.gradle.utils.moduleName
+import org.jetbrains.kotlin.gradle.utils.toKotlinToolingVersionOrNull
 
 internal object KotlinCompilationCompilerOptionsFromTargetConfigurator : KotlinCompilationImplFactory.PostConfigure {
     override fun configure(compilation: DecoratedKotlinCompilation<*>) {
@@ -87,10 +88,10 @@ internal object KotlinCompilationCompilerOptionsFromTargetConfigurator : KotlinC
     }
 
     /** Empty on unknown level, then compiler uses its LATEST_STABLE, see [org.jetbrains.kotlin.cli.common.arguments.CommonCompilerArgumentsConfigurator]. */
-    private fun Project.compilerVersionLanguageLevel(): Provider<KotlinVersion> {
-        val pluginVersion = getKotlinPluginVersion()
-        return kotlinExtension.compilerVersion.mapOrNull(providers) { selectedCompilerVersion(it, pluginVersion) }
-    }
+    private fun Project.compilerVersionLanguageLevel(): Provider<KotlinVersion> =
+        kotlinExtension.compilerVersion.mapOrNull(providers) { compilerVersion ->
+            compilerVersion.toKotlinToolingVersionOrNull()?.let { compilerLanguageVersion(it, kotlinToolingVersion) }
+        }
 
     private fun DecoratedKotlinCompilation<*>.useTargetJsCompilerOptionsAsConvention(
         jsCompilerOptions: KotlinJsCompilerOptions
@@ -156,7 +157,3 @@ internal object KotlinCompilationCompilerOptionsFromTargetConfigurator : KotlinC
         return targetCompilerOptions
     }
 }
-
-internal fun selectedCompilerVersion(compilerVersion: String, pluginVersion: String): KotlinVersion? =
-    if (compilerVersion == pluginVersion) defaultKotlinVersion
-    else KotlinVersion.entries.firstOrNull { compilerVersion.startsWith("${it.stringValue}.") }

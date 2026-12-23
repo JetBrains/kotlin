@@ -5,8 +5,6 @@
 
 package org.jetbrains.kotlin.compilerRunner.btapi
 
-import org.jetbrains.kotlin.buildtools.api.KotlinReleaseVersion
-import org.jetbrains.kotlin.buildtools.api.KotlinToolchains
 import org.jetbrains.kotlin.tooling.core.KotlinToolingVersion
 
 // Compiler behavior that depends on the BTA compiler version. [since] inclusive, [before] exclusive.
@@ -29,7 +27,4 @@ internal enum class CompilerVersionTrait(
         (since == null || compilerVersion >= since) && (before == null || compilerVersion < before)
 }
 
-internal fun KotlinToolchains.has(trait: CompilerVersionTrait): Boolean = trait.appliesTo(KotlinToolingVersion(getCompilerVersion()))
-
-internal fun KotlinToolchains.compilerReleaseVersion(): KotlinReleaseVersion =
-    KotlinToolingVersion(getCompilerVersion()).let { KotlinReleaseVersion(it.major, it.minor, it.patch) }
+internal fun KotlinToolingVersion.has(trait: CompilerVersionTrait): Boolean = trait.appliesTo(this)
