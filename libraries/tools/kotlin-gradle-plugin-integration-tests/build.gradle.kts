@@ -329,7 +329,7 @@ val JunitTag.contractedDomains: List<Domain>
         JunitTag.JsBrowserKGP -> emptyList()
         JunitTag.WasmKGP, JunitTag.WasmJsKGP -> listOf(BuildToolsApi, Wasm)
         JunitTag.WasmWasiKGP -> listOf(Wasm)
-        JunitTag.NativeKGP -> listOf(CompilerInfrastructure, CompilerPlugins, Frontend, Native)
+        JunitTag.NativeKGP -> listOf(BuildToolsApi, CompilerInfrastructure, CompilerPlugins, Frontend, Native)
         JunitTag.MppKGP -> listOf(
             BuildInfrastructure, BuildToolsApi, CommonBackend, CompilerInfrastructure,
             CompilerPlugins, CoreLibs, Frontend, Js, Jvm, Native, Wasm,
