@@ -92,7 +92,7 @@ class GradleOptionsToBtaArgumentsTest {
             ),
             builder.typedValues,
         )
-        assertEquals(listOf(listOf("-Xfoo", "-Xbar=1")), builder.commandLineArguments)
+        assertEquals(listOf("-Xfoo", "-Xbar=1"), builder.commandLineArguments)
     }
 
     @Test
@@ -104,7 +104,7 @@ class GradleOptionsToBtaArgumentsTest {
 
         options.freeCompilerArgs.addAll("-Xfoo", "-opt-in=a.B")
         val withFreeArgs = KgpJvmCompilerArgumentsBuilder().also { KotlinJvmCompilerOptionsHelper.fillBtaCompilerArguments(options, it) }
-        assertEquals(listOf(listOf("-Xfoo", "-opt-in=a.B")), withFreeArgs.commandLineArguments)
+        assertEquals(listOf("-Xfoo", "-opt-in=a.B"), withFreeArgs.commandLineArguments)
         assertEquals(withoutFreeArgs.typedValues, withFreeArgs.typedValues)
     }
 
