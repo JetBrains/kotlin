@@ -128,13 +128,10 @@ private fun wasiReadLineImpl(): ByteArray? {
                 // this is the exact case that the null return value represents here
                 if (streamError == Streams.StreamError.Closed)
                     return null
-
-                // this now always throws
-                val _ = ret.getOrThrowWasiError("WASI stream read failed")
             }
 
-            // TODO(REVIEW): Technically this is one check too much, as we already know ret.value is valid, so we could just do `ret as List<UByte>`. Just a big ugly
-            val returnedListOfBytes = ret.getOrThrow()
+            // the error case of this is only reachable if the rror is not a StreamError.Closed, i.e., an error here is always of type `StreamError.LastOperationFailed`
+            val returnedListOfBytes = ret.getOrThrowWasiError("WASI stream read failed")
 
             val readSize = returnedListOfBytes.size
             check(readSize == 0 || readSize == 1) { "Unexpected WASI result" }
