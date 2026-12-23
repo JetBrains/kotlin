@@ -126,7 +126,7 @@ class LLResolutionFacade internal constructor(
     /**
      * @see LLDiagnosticProvider.diagnostics
      */
-    internal fun diagnostics(element: KtElement, filter: DiagnosticCheckerFilter, isRecursive: Boolean): Sequence<LLDiagnostic> {
+    internal fun diagnostics(element: PsiElement, filter: DiagnosticCheckerFilter, isRecursive: Boolean): Sequence<LLDiagnostic> {
         return diagnosticProvider.diagnostics(element, filter, isRecursive)
     }
 

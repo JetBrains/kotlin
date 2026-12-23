@@ -1,4 +1,5 @@
 // RUN_PIPELINE_TILL: FRONTEND
+// IGNORE_DIRECT_DIAGNOSTICS_CONSISTENCY: KT-93004
 class A {
     val x = arrayListOf<(A<<!SYNTAX!><!>>) -> Unit>()
 

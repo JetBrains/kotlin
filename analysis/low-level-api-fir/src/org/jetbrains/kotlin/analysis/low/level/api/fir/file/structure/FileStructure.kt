@@ -117,11 +117,11 @@ internal class FileStructure private constructor(
         }
     }
 
-    private fun getContainerKtElement(element: KtElement, nonLocalContainer: KtElement?): KtElement {
-        return getStructureKtElement(element, nonLocalContainer) ?: element.containingKtFile
+    private fun getContainerKtElement(element: PsiElement, nonLocalContainer: KtElement?): KtElement {
+        return getStructureKtElement(element, nonLocalContainer) ?: element.containingFile as KtFile
     }
 
-    private fun getStructureKtElement(element: KtElement, nonLocalContainer: KtElement?): KtElement? {
+    private fun getStructureKtElement(element: PsiElement, nonLocalContainer: KtElement?): KtElement? {
         val container = if (nonLocalContainer?.isAutonomousElement == true)
             nonLocalContainer
         else {
@@ -138,7 +138,7 @@ internal class FileStructure private constructor(
         return resultedContainer ?: container
     }
 
-    private fun KtClassOrObject.isPartOfSuperClassCall(element: KtElement): Boolean {
+    private fun KtClassOrObject.isPartOfSuperClassCall(element: PsiElement): Boolean {
         for (entry in superTypeListEntries) {
             if (entry !is KtSuperTypeCallEntry) continue
 
@@ -214,7 +214,7 @@ internal class FileStructure private constructor(
      * @see containersOf
      * @see coOwnersOf
      */
-    fun directDiagnostics(element: KtElement, filter: DiagnosticCheckerFilter): Sequence<LLDiagnostic> = sequence {
+    fun directDiagnostics(element: PsiElement, filter: DiagnosticCheckerFilter): Sequence<LLDiagnostic> = sequence {
         val closestContainer = getContainerKtElement(element, findNonLocalContainer(element))
         val owners = (coOwnersOf(element, closestContainer).asSequence() + containersOf(closestContainer)).distinct()
 
@@ -234,7 +234,7 @@ internal class FileStructure private constructor(
      *
      * @see getStructureElementsFor
      */
-    fun diagnostics(element: KtElement, filter: DiagnosticCheckerFilter): Sequence<LLDiagnostic> = sequence {
+    fun diagnostics(element: PsiElement, filter: DiagnosticCheckerFilter): Sequence<LLDiagnostic> = sequence {
         // A structure element of the whole file cannot contain diagnostics from the outside, so there is nothing to filter out.
         val isWholeFile = element is KtFile
 
@@ -264,7 +264,7 @@ internal class FileStructure private constructor(
      * Creating a structure element resolves its declaration, so this is the resolution order as well. It is intentionally bottom-up:
      * all nested declarations have to be fully resolved before the outer one (KT-65562).
      */
-    private fun getStructureElementsFor(element: KtElement): Sequence<FileStructureElement> {
+    private fun getStructureElementsFor(element: PsiElement): Sequence<FileStructureElement> {
         val closestContainer = getContainerKtElement(element, findNonLocalContainer(element))
 
         val innerElements = collectInnerAnchorsFor(element, closestContainer)
@@ -292,7 +292,7 @@ internal class FileStructure private constructor(
      * local and thus belongs to the container itself. Apart from being an optimization, this avoids a pointless traversal over the whole
      * subtree of an arbitrary expression, which is the most common request.
      */
-    private fun collectInnerAnchorsFor(element: KtElement, closestContainer: KtElement): List<KtElement> {
+    private fun collectInnerAnchorsFor(element: PsiElement, closestContainer: KtElement): List<KtElement> {
         if (!closestContainer.canHaveInnerStructureElements) {
             return emptyList()
         }
