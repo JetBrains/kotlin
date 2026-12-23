@@ -8,7 +8,6 @@ package org.jetbrains.kotlin.buildtools.tests.compilation
 import org.jetbrains.kotlin.buildtools.api.ExecutionPolicy
 import org.jetbrains.kotlin.buildtools.api.KotlinToolchains
 import org.jetbrains.kotlin.buildtools.api.arguments.JvmCompilerArguments
-import org.jetbrains.kotlin.buildtools.tests.compilation.assertions.assertLogContainsPatterns
 import org.jetbrains.kotlin.buildtools.tests.compilation.assertions.assertLogContainsSubstringExactlyTimes
 import org.jetbrains.kotlin.buildtools.tests.compilation.assertions.assertLogDoesNotContainPatterns
 import org.jetbrains.kotlin.buildtools.tests.compilation.assertions.expectFailWithError
@@ -78,9 +77,9 @@ class NativeImageDaemonJdkHomeTest : BaseCompilationTest() {
     }
 
     @Test
-    @DisplayName("Warns when the -jdk-home compiler argument differs from the JDK home of the daemon")
+    @DisplayName("Report error when the -jdk-home compiler argument differs from the JDK home of the daemon")
     @TestMetadata("jdk-home")
-    fun testJdkHomeCompilerArgumentMismatchWarning() {
+    fun testJdkHomeCompilerArgumentMismatchError() {
         val kotlinToolchains = KotlinToolchains.loadImplementation(btaClassloader)
         val jdk17Home = KtTestUtil.getJdk17Home().toPath()
         val jdk21Home = KtTestUtil.getJdk21Home().toPath()
@@ -91,7 +90,7 @@ class NativeImageDaemonJdkHomeTest : BaseCompilationTest() {
                 val module = module("jdk-home")
 
                 module.compile(strategyConfig = jdk21Policy) {
-                    assertLogDoesNotContainPatterns(LogLevel.WARN, JDK_HOME_MISMATCH_WARNING)
+                    assertLogDoesNotContainPatterns(LogLevel.ERROR, JDK_HOME_MISMATCH_ERROR)
                 }
 
                 module.compile(
@@ -100,14 +99,14 @@ class NativeImageDaemonJdkHomeTest : BaseCompilationTest() {
                         it.compilerArguments[JvmCompilerArguments.JDK_HOME] = jdk21Home.resolve("..").resolve(jdk21Home.fileName)
                     },
                 ) {
-                    assertLogDoesNotContainPatterns(LogLevel.WARN, JDK_HOME_MISMATCH_WARNING)
+                    assertLogDoesNotContainPatterns(LogLevel.ERROR, JDK_HOME_MISMATCH_ERROR)
                 }
 
                 module.compile(
                     strategyConfig = jdk21Policy,
                     compilationConfigAction = { it.compilerArguments[JvmCompilerArguments.JDK_HOME] = jdk17Home },
                 ) {
-                    assertLogContainsPatterns(LogLevel.WARN, JDK_HOME_MISMATCH_WARNING)
+                    expectFailWithError(JDK_HOME_MISMATCH_ERROR)
                 }
             }
         }
@@ -141,7 +140,7 @@ class NativeImageDaemonJdkHomeTest : BaseCompilationTest() {
     }
 
     private companion object {
-        val JDK_HOME_MISMATCH_WARNING =
-            "(?s).*The '-jdk-home' compiler argument .* is ignored because the native image daemon runs with the JDK .*".toRegex()
+        val JDK_HOME_MISMATCH_ERROR =
+            "(?s).*The '-jdk-home' compiler argument .* does not match the JDK .* that the native image daemon runs with.*".toRegex()
     }
 }

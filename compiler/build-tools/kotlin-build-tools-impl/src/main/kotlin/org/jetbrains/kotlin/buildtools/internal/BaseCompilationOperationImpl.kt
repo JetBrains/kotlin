@@ -295,8 +295,9 @@ internal abstract class BaseCompilationOperationImpl<BtaCompilerArgs : CommonCom
                     logger.error(problem)
                     return CompilationResult.COMPILER_INTERNAL_ERROR
                 }
-                executionPolicy.jdkHomeMismatchWarning(arguments)?.let {
-                    logger.warn(it)
+                executionPolicy.jdkHomeMismatchMessage(arguments)?.let { message ->
+                    logger.error(message)
+                    return CompilationResult.COMPILATION_ERROR
                 }
             }
         }
