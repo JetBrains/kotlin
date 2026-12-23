@@ -1,8 +1,6 @@
 // LANGUAGE: +RichErrors
 // WITH_STDLIB
 // ISSUE: KT-93091
-// IGNORE_BACKEND: ANY
-// ^ KT-93091: captured types are not approximated in union types
 
 error object MyError
 
