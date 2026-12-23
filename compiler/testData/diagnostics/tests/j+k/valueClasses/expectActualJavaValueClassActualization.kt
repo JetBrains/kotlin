@@ -9,7 +9,7 @@ expect abstract value class AbstractValueExpect()
 
 expect value class ValueExpect()
 
-expect inline value class InlineExpect
+<!EXPECT_ACTUAL_IR_INCOMPATIBILITY{JVM}!>expect<!> inline value class InlineExpect
 
 // MODULE: m2-jvm()()(m1-common)
 // FILE: JavaAbstractVal.java
