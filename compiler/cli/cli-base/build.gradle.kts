@@ -16,6 +16,7 @@ dependencies {
     implementation(project(":compiler:backend"))
     implementation(project(":compiler:frontend.common"))
     implementation(project(":compiler:frontend.common-psi"))
+    implementation(project(":compiler:fir:raw-fir:mp-parsing2fir"))
     implementation(project(":compiler:frontend.common.jvm"))
     implementation(project(":compiler:util"))
     implementation(project(":core:compiler.common.jvm"))
