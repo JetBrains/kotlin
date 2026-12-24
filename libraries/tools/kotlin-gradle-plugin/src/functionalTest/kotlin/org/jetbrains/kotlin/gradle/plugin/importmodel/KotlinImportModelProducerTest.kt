@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.gradle.plugin.importmodel
 
 import org.gradle.api.GradleException
 import org.gradle.api.Project
+import org.gradle.api.artifacts.Configuration
 import org.gradle.api.plugins.JavaPluginExtension
 import org.gradle.api.plugins.jvm.JvmTestSuite
 import org.gradle.api.tasks.bundling.Jar
@@ -36,6 +37,7 @@ import org.jetbrains.kotlin.importmodels.proto.ProjectModel
 import org.jetbrains.kotlin.importmodels.proto.Result
 import org.jetbrains.kotlin.importmodels.proto.CompilationUnitModelKt.parameters
 import org.jetbrains.kotlin.importmodels.proto.DependenciesModelKt.parameters as dependenciesParameters
+import org.jetbrains.kotlin.importmodels.proto.DependenciesModelKt.projectDependency
 import org.jetbrains.kotlin.importmodels.proto.SourceRoot
 import org.jetbrains.kotlin.importmodels.proto.Version
 import org.jetbrains.kotlin.importmodels.proto.compilationUnitId
@@ -59,20 +61,9 @@ class KotlinImportModelProducerTest {
         project.evaluate()
         val producer = KotlinImportModelProducer(project)
 
+        val unitRequests = listOf(KotlinImportModelIds.COMPILATION_UNIT) + List(6) { KotlinImportModelIds.DEPENDENCIES }
         assertEquals(
-            listOf(
-                KotlinImportModelIds.BASE,
-                KotlinImportModelIds.PROJECT_INFORMATION,
-                // One compilationUnit and three dependencies requests per unit, units ordered by id
-                KotlinImportModelIds.COMPILATION_UNIT,
-                KotlinImportModelIds.DEPENDENCIES,
-                KotlinImportModelIds.DEPENDENCIES,
-                KotlinImportModelIds.DEPENDENCIES,
-                KotlinImportModelIds.COMPILATION_UNIT,
-                KotlinImportModelIds.DEPENDENCIES,
-                KotlinImportModelIds.DEPENDENCIES,
-                KotlinImportModelIds.DEPENDENCIES,
-            ),
+            listOf(KotlinImportModelIds.BASE, KotlinImportModelIds.PROJECT_INFORMATION) + unitRequests + unitRequests,
             producer.enumerateRequests().map { it.modelId },
         )
 
@@ -122,6 +113,7 @@ class KotlinImportModelProducerTest {
         val dependenciesParameters = dependenciesRequestParameters(
             project.importModelUnits().singleNamed("main"),
             DependenciesModel.Scope.DEPENDENCY_SCOPE_COMPILE,
+            DependenciesModel.Coverage.DEPENDENCY_COVERAGE_ALL,
         )
         assertContentEquals(
             producer.serveRequest(KotlinImportModelIds.DEPENDENCIES, dependenciesParameters),
@@ -1086,6 +1078,49 @@ class KotlinImportModelProducerTest {
     }
 
     @Test
+    fun `serves the declared projects and files at LOCAL coverage without resolving`() {
+        val root = buildProject()
+        buildProjectWithJvm({ withParent(root).withName("producer") }) { }
+        buildProject({ withParent(root).withName("bom") })
+        val consumer = buildProjectWithJvm({ withParent(root).withName("consumer") }) {
+            projectDir.resolve("libs").also { it.mkdirs() }.resolve("tree.jar").writeBytes(byteArrayOf())
+            dependencies.add("compileOnly", files("local.jar"))
+            dependencies.add("implementation", files("local.jar"))
+            dependencies.add("implementation", fileTree("libs"))
+            dependencies.add("implementation", project(":producer"))
+            dependencies.add("implementation", dependencies.testFixtures(project(":producer")))
+            dependencies.add("implementation", dependencies.platform(project(":bom")))
+            dependencies.add("implementation", files(provider { throw GradleException("LOCAL read a lazily declared file") }))
+            dependencies.add("implementation", "org.jetbrains.missing:absent:1.0")
+        }
+        root.evaluate()
+        consumer.evaluate()
+
+        val model = KotlinImportModelProducer(consumer)
+            .serveMainDependencies(consumer, DependenciesModel.Coverage.DEPENDENCY_COVERAGE_LOCAL)
+
+        val (projects, files) = model.classpathEntriesList.partition { it.hasProject() }
+        assertEquals(
+            listOf(
+                projectDependency {
+                    buildPath = ":"
+                    projectPath = ":producer"
+                },
+            ),
+            projects.map { it.project },
+        )
+        assertEquals(
+            listOf("local.jar", "libs/tree.jar").map { consumer.projectDir.resolve(it).path },
+            files.map { model.artifactFileOf(it) },
+        )
+        assertEquals(0, model.unresolvedDependenciesCount)
+        assertEquals(
+            Configuration.State.UNRESOLVED,
+            consumer.importModelUnits().singleNamed("main").compileDependencyConfiguration.state,
+        )
+    }
+
+    @Test
     fun `answers INTERNAL_ERROR when a resolution hook throws`() {
         val project = buildProjectWithJvm(preApplyCode = noDefaultStdlib) {
             dependencies.add("implementation", files(rootDir.resolve("hooked.jar").also { it.writeBytes(byteArrayOf()) }))
@@ -1100,6 +1135,7 @@ class KotlinImportModelProducerTest {
             dependenciesRequestParameters(
                 project.importModelUnits().singleNamed("main"),
                 DependenciesModel.Scope.DEPENDENCY_SCOPE_COMPILE,
+                DependenciesModel.Coverage.DEPENDENCY_COVERAGE_ALL,
             ),
         )
 
@@ -1258,15 +1294,6 @@ class KotlinImportModelProducerTest {
 
         val unsupported = listOf(
             parametersOf(
-                DependenciesModel.Scope.DEPENDENCY_SCOPE_COMPILER_PLUGIN,
-                DependenciesModel.Coverage.DEPENDENCY_COVERAGE_LOCAL,
-            ),
-            parametersOf(
-                DependenciesModel.Scope.DEPENDENCY_SCOPE_RUNTIME,
-                DependenciesModel.Coverage.DEPENDENCY_COVERAGE_LOCAL,
-            ),
-            parametersOf(DependenciesModel.Scope.DEPENDENCY_SCOPE_COMPILE, DependenciesModel.Coverage.DEPENDENCY_COVERAGE_LOCAL),
-            parametersOf(
                 DependenciesModel.Scope.DEPENDENCY_SCOPE_COMPILE,
                 DependenciesModel.Coverage.DEPENDENCY_COVERAGE_UNSPECIFIED,
             ),
@@ -1322,30 +1349,27 @@ class KotlinImportModelProducerTest {
     }
 
     @Test
-    fun `enumerates the compile, runtime and compiler-plugin scopes at full coverage for every unit`() {
+    fun `enumerates the compile, runtime and compiler-plugin scopes at both coverages for every unit`() {
         val project = buildProjectWithJvm { }
         project.evaluate()
         val producer = KotlinImportModelProducer(project)
+
         val servedUnits = producer.serveRequest(KotlinImportModelIds.PROJECT_INFORMATION, null)
             .projectModel().compilationUnitIdsList.map { it.value }
-
         val requests = producer.enumerateRequests()
             .filter { it.modelId == KotlinImportModelIds.DEPENDENCIES }
             .map { DependenciesModel.Parameters.parseFrom(it.parameters!!) }
 
-        assertEquals(
-            servedUnits,
-            requests.filter { it.scope == DependenciesModel.Scope.DEPENDENCY_SCOPE_COMPILE }.map { it.compilationUnitId.value },
+        val scopes = listOf(
+            DependenciesModel.Scope.DEPENDENCY_SCOPE_COMPILE,
+            DependenciesModel.Scope.DEPENDENCY_SCOPE_RUNTIME,
+            DependenciesModel.Scope.DEPENDENCY_SCOPE_COMPILER_PLUGIN,
         )
+        val coverages = listOf(DependenciesModel.Coverage.DEPENDENCY_COVERAGE_LOCAL, DependenciesModel.Coverage.DEPENDENCY_COVERAGE_ALL)
         assertEquals(
-            servedUnits,
-            requests.filter { it.scope == DependenciesModel.Scope.DEPENDENCY_SCOPE_RUNTIME }.map { it.compilationUnitId.value },
+            servedUnits.flatMap { unit -> scopes.flatMap { scope -> coverages.map { coverage -> Triple(unit, scope, coverage) } } },
+            requests.map { Triple(it.compilationUnitId.value, it.scope, it.coverage) },
         )
-        assertEquals(
-            servedUnits,
-            requests.filter { it.scope == DependenciesModel.Scope.DEPENDENCY_SCOPE_COMPILER_PLUGIN }.map { it.compilationUnitId.value },
-        )
-        assertTrue(requests.all { it.coverage == DependenciesModel.Coverage.DEPENDENCY_COVERAGE_ALL })
     }
 
     @Test
@@ -1444,16 +1468,20 @@ private fun KotlinImportModelProducer.serveMainCompilationUnit(project: Project)
 private fun KotlinImportModelProducer.serveDependencies(
     unit: ImportModelUnit,
     scope: DependenciesModel.Scope,
+    coverage: DependenciesModel.Coverage = DependenciesModel.Coverage.DEPENDENCY_COVERAGE_ALL,
 ): DependenciesModel = serveRequest(
     KotlinImportModelIds.DEPENDENCIES,
-    dependenciesRequestParameters(unit, scope),
+    dependenciesRequestParameters(unit, scope, coverage),
 ).dependenciesModel()
 
-private fun KotlinImportModelProducer.serveMainDependencies(project: Project): DependenciesModel =
-    serveDependencies(
-        project.importModelUnits().singleNamed("main"),
-        DependenciesModel.Scope.DEPENDENCY_SCOPE_COMPILE,
-    )
+private fun KotlinImportModelProducer.serveMainDependencies(
+    project: Project,
+    coverage: DependenciesModel.Coverage = DependenciesModel.Coverage.DEPENDENCY_COVERAGE_ALL,
+): DependenciesModel = serveDependencies(
+    project.importModelUnits().singleNamed("main"),
+    DependenciesModel.Scope.DEPENDENCY_SCOPE_COMPILE,
+    coverage,
+)
 
 private fun CompilationUnitModel.kindOf(path: String): SourceRoot.Kind =
     sourceRootsList.single { it.path == path }.kind

@@ -7,13 +7,20 @@ package org.jetbrains.kotlin.gradle.plugin.importmodel
 
 import org.gradle.api.Project
 import org.gradle.api.artifacts.Configuration
+import org.gradle.api.artifacts.FileCollectionDependency
+import org.gradle.api.artifacts.ProjectDependency
 import org.gradle.api.artifacts.component.ComponentSelector
 import org.gradle.api.artifacts.component.ModuleComponentIdentifier
 import org.gradle.api.artifacts.component.ModuleComponentSelector
 import org.gradle.api.artifacts.component.ProjectComponentIdentifier
 import org.gradle.api.artifacts.result.ResolvedArtifactResult
+import org.gradle.api.attributes.Category
+import org.gradle.api.file.ConfigurableFileCollection
+import org.gradle.api.file.ConfigurableFileTree
+import org.gradle.api.file.FileSystemLocation
 import org.gradle.internal.resolve.ModuleVersionResolveException
 import org.jetbrains.kotlin.gradle.plugin.mpp.internal
+import org.jetbrains.kotlin.gradle.utils.currentBuildId
 import org.jetbrains.kotlin.importmodels.KotlinImportModelIds
 import org.jetbrains.kotlin.importmodels.proto.ArtifactPath
 import org.jetbrains.kotlin.importmodels.proto.DependenciesModel
@@ -26,6 +33,7 @@ import org.jetbrains.kotlin.importmodels.proto.artifactPath
 import org.jetbrains.kotlin.importmodels.proto.binaryDependency
 import org.jetbrains.kotlin.importmodels.proto.dependenciesModel
 import org.jetbrains.kotlin.importmodels.proto.mavenCoordinates
+import java.io.File
 import java.nio.file.Path
 import kotlin.io.path.invariantSeparatorsPathString
 
@@ -33,12 +41,19 @@ import kotlin.io.path.invariantSeparatorsPathString
 internal fun Project.dependenciesImportModel(
     parameters: DependenciesModel.Parameters,
     unit: ImportModelUnit,
-): DependenciesModel {
-    // TODO KT-92753 Serve LOCAL coverage
-    if (parameters.coverage != DependenciesModel.Coverage.DEPENDENCY_COVERAGE_ALL) unservableRequest(
+): DependenciesModel = when (parameters.coverage) {
+    DependenciesModel.Coverage.DEPENDENCY_COVERAGE_ALL -> resolvedDependenciesModel(parameters, unit)
+    DependenciesModel.Coverage.DEPENDENCY_COVERAGE_LOCAL -> declaredDependenciesModel(parameters, unit)
+    else -> unservableRequest(
         Error.Type.ERROR_TYPE_UNSUPPORTED_MODEL_PARAMS,
         "Kotlin import model '${KotlinImportModelIds.DEPENDENCIES}' does not serve coverage '${parameters.coverageValue}'",
     )
+}
+
+private fun Project.resolvedDependenciesModel(
+    parameters: DependenciesModel.Parameters,
+    unit: ImportModelUnit,
+): DependenciesModel {
     // Resolving the configuration runs no tasks, so a project's artifact may not be built yet
     val artifacts = dependencyConfigurationOf(parameters, unit)
         .incoming.artifactView { view -> view.isLenient = true }
@@ -68,12 +83,56 @@ internal fun Project.dependenciesImportModel(
     }
 }
 
-internal fun dependenciesRequestParameters(unit: ImportModelUnit, scope: DependenciesModel.Scope): ByteArray =
-    parameters {
-        compilationUnitId = unit.id
-        this.scope = scope
-        coverage = DependenciesModel.Coverage.DEPENDENCY_COVERAGE_ALL
-    }.toByteArray()
+private fun Project.declaredDependenciesModel(
+    parameters: DependenciesModel.Parameters,
+    unit: ImportModelUnit,
+): DependenciesModel {
+    val declared = dependencyConfigurationOf(parameters, unit).allDependencies
+    val projectPaths = declared.filterIsInstance<ProjectDependency>().filterNot(::isPlatform).map { it.path }.distinct()
+    val knownRoots = importModelArtifactRoots()
+    val rootedPaths = declared.filterIsInstance<FileCollectionDependency>().map { it.files }.filter(::isDeclaredByPath)
+        .flatten().distinct().map { file -> file.toPath().toRootedArtifactPath(knownRoots) }
+    val roots = rootedPaths.map { it.root }.distinct().sorted()
+    val rootIndexByRoot = roots.withIndex().associate { (index, root) -> root to index }
+    val currentBuildPath = currentBuildId().buildPath
+
+    return dependenciesModel {
+        id = KotlinImportModelIds.DEPENDENCIES
+        this.parameters = parameters
+        artifactRoots += roots.map(Path::invariantSeparatorsPathString)
+        classpathEntries += projectPaths.map { path ->
+            classpathEntry {
+                project = projectDependency {
+                    buildPath = currentBuildPath
+                    projectPath = path
+                }
+            }
+        }
+        classpathEntries += rootedPaths.map { rootedPath ->
+            classpathEntry { binary = binaryDependency { artifactPath = rootedPath.toArtifactPath(rootIndexByRoot) } }
+        }
+    }
+}
+
+private fun isPlatform(dependency: ProjectDependency): Boolean =
+    dependency.attributes.getAttribute(Category.CATEGORY_ATTRIBUTE)?.name in setOf(Category.REGULAR_PLATFORM, Category.ENFORCED_PLATFORM)
+
+// Reading any other source can resolve a configuration or fail
+private fun isDeclaredByPath(source: Any): Boolean = when (source) {
+    is ConfigurableFileCollection -> source.from.all(::isDeclaredByPath)
+    is CharSequence, is File, is Path, is FileSystemLocation, is ConfigurableFileTree -> true
+    else -> false
+}
+
+internal fun dependenciesRequestParameters(
+    unit: ImportModelUnit,
+    scope: DependenciesModel.Scope,
+    coverage: DependenciesModel.Coverage,
+): ByteArray = parameters {
+    compilationUnitId = unit.id
+    this.scope = scope
+    this.coverage = coverage
+}.toByteArray()
 
 internal val ImportModelUnit.compileDependencyConfiguration: Configuration
     get() = compilation.internal.configurations.compileDependencyConfiguration
