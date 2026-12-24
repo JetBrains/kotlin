@@ -95,17 +95,24 @@ Use `-q` (quiet) flag to reduce output noise. Example of commands for areas WITH
 
 ```bash
 # Run a specific test class
-./gradlew :compiler:test --tests "org.jetbrains.kotlin.codegen.BlackBoxCodegenTestGenerated" -q
+./gradlew :compiler:jvm.tests:test --tests "org.jetbrains.kotlin.test.runners.codegen.FirLightTreeBlackBoxCodegenTestGenerated" -q
 
 # Run a specific test method
-./gradlew :compiler:test --tests "org.jetbrains.kotlin.codegen.BlackBoxCodegenTestGenerated.testSomeTest"
+./gradlew :compiler:jvm.tests:test --tests "org.jetbrains.kotlin.test.runners.codegen.FirLightTreeBlackBoxCodegenTestGenerated.testSomeTest"
 
-# Run FIR compiler tests
-./gradlew :compiler:jvm.tests:test --tests "org.jetbrains.kotlin.test.runners.ir.FirLightTreeJvmIrTextTestGenerated"
+# Run a group of generated tests: the runners nest classes by test data directory (single quotes because of the `$`)
+./gradlew :compiler:jvm.tests:test --tests 'org.jetbrains.kotlin.test.runners.codegen.FirLightTreeBlackBoxCodegenTestGenerated$Box$Enum*' -q
 
 # Update test data files (when format changes)
-./gradlew :compiler:test --tests "TestClassName" -Pkotlin.test.update.test.data=true --continue
+./gradlew :compiler:jvm.tests:test --tests "org.jetbrains.kotlin.test.runners.ir.FirLightTreeJvmIrTextTestGenerated" -Pkotlin.test.update.test.data=true --continue
 ```
+
+**Pass full class names to `--tests`, with a wildcard only at the end.** Gradle matches patterns like `'*SomeTestGenerated*Enum*'`
+against every class and method of the module before the first test starts. In modules with big generated runners, this can take
+more than 10 minutes without any output.
+
+- To find the name of a nested class, search for the test method in the runner under `tests-gen/` or `build/tests-gen/`.
+- A filter that matches nothing is ignored silently if another one matches. Check in `build/test-results/` that the expected tests ran.
 
 ## Commit Guidelines
 
