@@ -75,13 +75,13 @@ fun main(args: Array<String>) {
     }
 }
 
-private fun TestGroup.TestClass.scenariosForEveryPlatform(excluded: Map<String, String>) {
+fun TestGroup.TestClass.scenariosForEveryPlatform(excluded: Map<String, String>) {
     for (folder in listOf("pureKotlin", "classHierarchyAffected", "inlineFunCallSite", "sealed", "resolution", "scopeExpansion")) {
         modelForDirectoryBasedTest("incremental", folder, extension = null, recursive = false, excludedPattern = excluded[folder])
     }
 }
 
-private object ExcludePattern {
+object ExcludePattern {
     // Tests excluded because of open IC bugs. Enable a test when its issue is fixed.
     // The JVM and JS test classes share this list.
     val KNOWN_ISSUES = listOf(

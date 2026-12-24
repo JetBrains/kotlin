@@ -33,6 +33,8 @@ import org.jetbrains.kotlin.cli.jvm.compiler.toVfsBasedProjectEnvironment
 import org.jetbrains.kotlin.cli.jvm.plugins.PluginCliParser
 import org.jetbrains.kotlin.cli.jvm.plugins.PluginsLoader
 import org.jetbrains.kotlin.cli.pipeline.CheckCompilationErrors.CheckDiagnosticCollector
+import org.jetbrains.kotlin.cli.pipeline.disableURLConnectionCaches
+import org.jetbrains.kotlin.cli.pipeline.wrapInFilterCollectorIfNeeded
 import org.jetbrains.kotlin.cli.report
 import org.jetbrains.kotlin.config.*
 import org.jetbrains.kotlin.io.canonicalPathString
@@ -92,6 +94,8 @@ class K2Native : CLICompiler<K2NativeCompilerArguments>() {
         services: Services,
         arguments: K2NativeCompilerArguments,
     ): ExitCode {
+        disableURLConnectionCaches()
+
         val performanceManager = createPerformanceManager(arguments, services).apply { compilerType = CompilerType.K2 }
         if (arguments.reportPerf || arguments.dumpPerf != null) {
             performanceManager.enableExtendedStats()
@@ -101,7 +105,8 @@ class K2Native : CLICompiler<K2NativeCompilerArguments>() {
 
         configuration.treatWarningsAsErrors = arguments.allWarningsAsErrors
 
-        val collector = GroupingMessageCollector(messageCollector, arguments.allWarningsAsErrors, arguments.reportAllWarnings).also {
+        val filteringMessageCollector = wrapInFilterCollectorIfNeeded(arguments, messageCollector)
+        val collector = GroupingMessageCollector(filteringMessageCollector, arguments.allWarningsAsErrors, arguments.reportAllWarnings).also {
             @OptIn(MessageCollectorAccess::class) // write access
             configuration.messageCollector = it
         }

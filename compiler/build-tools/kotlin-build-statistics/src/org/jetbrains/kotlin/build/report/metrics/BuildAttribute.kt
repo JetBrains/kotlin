@@ -46,6 +46,7 @@ enum class BuildAttribute(val kind: BuildAttributeKind, val readableString: Stri
         BuildAttributeKind.REBUILD_REASON, "Sources outside the paths of the module given with -Xpatch-module"
     ),
     JAVA_MODULE_PATCH_CHANGED(BuildAttributeKind.REBUILD_REASON, "Module of the sources given with -Xpatch-module changed"),
+    KLIB_HEADER_MODE_IS_NOT_SUPPORTED(BuildAttributeKind.REBUILD_REASON, "Incremental compilation for klib header mode is not supported (KT-92354)"),
     ;
 
     companion object {
