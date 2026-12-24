@@ -19,7 +19,6 @@ import org.jetbrains.kotlin.gradle.internal.build.metrics.GradleBuildMetricsData
 import org.jetbrains.kotlin.gradle.internals.asFinishLogMessage
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics
 import org.jetbrains.kotlin.gradle.report.BuildReportType
-import org.jetbrains.kotlin.gradle.report.data.BuildExecutionData
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompilerExecutionStrategy
 import org.jetbrains.kotlin.gradle.testbase.*
 import org.jetbrains.kotlin.gradle.testbase.BuildOptions.ConfigurationCacheValue
@@ -27,8 +26,10 @@ import org.jetbrains.kotlin.gradle.testbase.BuildOptions.IsolatedProjectsMode
 import org.jetbrains.kotlin.gradle.testbase.TestVersions.ThirdPartyDependencies.GRADLE_DEVELOCITY_PLUGIN_VERSION
 import org.jetbrains.kotlin.gradle.testbase.TestVersions.ThirdPartyDependencies.GRADLE_ENTERPRISE_PLUGIN_VERSION
 import org.jetbrains.kotlin.gradle.testbase.applyMultiplatform
-import org.jetbrains.kotlin.gradle.util.BuildOperationRecordImpl
+import org.jetbrains.kotlin.gradle.util.JsonBuildOperationRecord
+import org.jetbrains.kotlin.gradle.util.JsonBuildReport
 import org.jetbrains.kotlin.gradle.util.readJsonReport
+import org.jetbrains.kotlin.gradle.util.toJsonMetric
 import org.jetbrains.kotlin.gradle.utils.normalizedAbsolutePath
 import org.jetbrains.kotlin.test.TestMetadata
 import org.jetbrains.kotlin.testFederation.MustRunOnChangesInGradle
@@ -151,12 +152,11 @@ class BuildReportsIT : KGPBaseTest() {
     private fun TestProject.validateJsonReport(
         taskName: String? = null,
         vararg metrics: BuildPerformanceMetric,
-        additionalChecks: (BuildExecutionData) -> Unit = {},
+        additionalChecks: (JsonBuildReport) -> Unit = {},
     ) {
         val jsonReportFile = projectPath.getSingleFileInDir("report")
         assertTrue { jsonReportFile.exists() }
         val jsonReport = readJsonReport(jsonReportFile)
-        assertNotNull(jsonReport)
 
         val buildMetrics = if (taskName != null) {
             jsonReport.buildOperationRecord.find { it.path.endsWith(taskName) }?.buildMetrics
@@ -165,8 +165,8 @@ class BuildReportsIT : KGPBaseTest() {
             jsonReport.aggregatedMetrics
         }
 
-        val buildTimeMetrics = buildMetrics.buildTimes.buildTimesMapMs().keys + buildMetrics.buildPerformanceMetrics.asMap().keys
-        val missedMetrics = metrics.filter { it !in buildTimeMetrics }.map { it.name }
+        val reportedMetrics = buildMetrics.timeMetrics + buildMetrics.performanceMetrics
+        val missedMetrics = metrics.filter { it.toJsonMetric() !in reportedMetrics }.map { it.name }
         assertTrue("<${missedMetrics.joinToString(separator = ",")}> metrics are missing in JSON report") { missedMetrics.isEmpty() }
 
         additionalChecks(jsonReport)
@@ -619,8 +619,7 @@ class BuildReportsIT : KGPBaseTest() {
             ) {
                 val jsonReportFile = projectPath.getSingleFileInDir("report")
                 assertTrue { jsonReportFile.exists() }
-                val jsonReport = readJsonReport(jsonReportFile)
-                assertNotNull(jsonReport)
+                readJsonReport(jsonReportFile)
             }
         }
     }
@@ -910,28 +909,27 @@ class BuildReportsIT : KGPBaseTest() {
                     .forEach { buildOperationRecord ->
                         assertEquals(LanguageVersion.LATEST_STABLE.name, buildOperationRecord.kotlinLanguageVersion)
                         baseExpectedBuildTimeMetrics.forEach {
-                            assertContains(buildOperationRecord.buildMetrics.buildTimes.buildTimesMapMs().keys, it)
+                            assertContains(buildOperationRecord.buildMetrics.timeMetrics, it.toJsonMetric())
                         }
                         baseExpectedPerformanceBuildMetrics.forEach {
-                            assertContains(buildOperationRecord.buildMetrics.buildPerformanceMetrics.asMap().keys, it)
+                            assertContains(buildOperationRecord.buildMetrics.performanceMetrics, it.toJsonMetric())
                         }
                     }
                 buildExecutionData.findTaskRecordsForSubprojects(listOfSubprojects, "configuration")
                     .forEach {
-                        assertContains(it.buildMetrics.buildTimes.buildTimesMapMs().keys, GRADLE_CONFIGURATION_TIME)
+                        assertContains(it.buildMetrics.timeMetrics, GRADLE_CONFIGURATION_TIME.toJsonMetric())
                     }
                 assertOutputDoesNotContain("Skipping duplicate message with")
             }
         }
     }
 
-    private fun BuildExecutionData.findTaskRecordsForSubprojects(
+    private fun JsonBuildReport.findTaskRecordsForSubprojects(
         listOfSubprojects: List<String>,
         taskName: String,
-    ): List<BuildOperationRecordImpl> {
+    ): List<JsonBuildOperationRecord> {
         val configurationRecords =
             buildOperationRecord.filter { listOfSubprojects.map { ":$it:$taskName" }.contains(it.path) }
-                .map { it as BuildOperationRecordImpl }
         assertEquals(
             listOfSubprojects.size,
             configurationRecords.size,
@@ -1087,7 +1085,7 @@ class BuildReportsIT : KGPBaseTest() {
                 ) { jsonReport ->
                     val compilerMetrics = COMPILER_PERFORMANCE.getAllChildren()
                     val reportedCompilerMetrics =
-                        jsonReport.aggregatedMetrics.buildTimes.buildTimesMapMs().keys.filter { it in compilerMetrics }
+                        compilerMetrics.filter { it.toJsonMetric() in jsonReport.aggregatedMetrics.timeMetrics }
 
                     // Recursively (only two levels) gather leaves of subtree under COMPILER_PERFORMANCE, excluding nodes like CODE_GENERATION
                     val expected = nativeCompilerPerformanceMetrics()
@@ -1130,7 +1128,7 @@ class BuildReportsIT : KGPBaseTest() {
                 ) { buildExecutionData ->
                     val compilerMetrics = COMPILER_PERFORMANCE.getAllChildren()
                     val reportedCompilerMetrics =
-                        buildExecutionData.aggregatedMetrics.buildTimes.buildTimesMapMs().keys.filter { it in compilerMetrics }
+                        compilerMetrics.filter { it.toJsonMetric() in buildExecutionData.aggregatedMetrics.timeMetrics }
 
                     // Recursively (only two levels) gather leaves of subtree under COMPILER_PERFORMANCE, excluding nodes like CODE_GENERATION
                     val expected = nativeCompilerPerformanceMetrics()

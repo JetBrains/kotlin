@@ -75,4 +75,12 @@ class JpsCompileStatisticsData(
     override fun getSkipMessage(): String? = skipMessage
 
     override fun getIcLogLines(): List<String> = icLogLines
+
+    override fun getBuildUuid(): String = buildUuid
+
+    override fun getHostName(): String? = hostName
+
+    override fun getType(): String = type
+
+    override fun getCompiledSources(): List<String> = compiledSources
 }

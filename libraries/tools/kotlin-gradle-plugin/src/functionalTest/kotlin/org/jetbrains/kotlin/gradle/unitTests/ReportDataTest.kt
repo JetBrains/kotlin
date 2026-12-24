@@ -12,7 +12,6 @@ import org.gradle.tooling.events.task.TaskOperationDescriptor
 import org.gradle.tooling.events.task.TaskOperationResult
 import org.jetbrains.kotlin.build.report.metrics.*
 import org.jetbrains.kotlin.build.report.statistics.StatTag
-import org.jetbrains.kotlin.build.report.statistics.json.buildExecutionDataGson
 import org.jetbrains.kotlin.buildtools.api.arguments.enums.KotlinVersion
 import org.jetbrains.kotlin.gradle.report.TaskRecord
 import org.jetbrains.kotlin.gradle.report.prepareData
@@ -47,13 +46,6 @@ class ReportDataTest {
         assertTrue(statisticData.getTags().contains(StatTag.KOTLIN_DEBUG))
         assertTrue(statisticData.getTags().contains(StatTag.NON_INCREMENTAL))
         assertTrue(statisticData.getTags().contains(StatTag.KOTLIN_2))
-    }
-
-    @Test
-    fun `test - JSON report keeps the language version format`() {
-        val json = buildExecutionDataGson.toJsonTree(taskRecord(BuildMetrics())).asJsonObject
-
-        assertEquals("KOTLIN_2_5", json["kotlinLanguageVersion"].asString)
     }
 
     private fun taskRecord(buildMetrics: BuildMetrics<BuildTimeMetric, BuildPerformanceMetric>) = TaskRecord(
