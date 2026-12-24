@@ -43,21 +43,42 @@ private class ReversedList<T>(private val delegate: MutableList<T>) : AbstractMu
 
     override fun listIterator(index: Int): MutableListIterator<T> = object : MutableListIterator<T> {
         val delegateIterator = delegate.listIterator(reversePositionIndex(index))
+        var canRemoveOrSet = false
+
         override fun hasNext(): Boolean = delegateIterator.hasPrevious()
         override fun hasPrevious(): Boolean = delegateIterator.hasNext()
-        override fun next(): T = delegateIterator.previous()
+        override fun next(): T {
+            val result = delegateIterator.previous()
+            canRemoveOrSet = true
+            return result
+        }
+
         override fun nextIndex(): Int = reverseIteratorIndex(delegateIterator.previousIndex())
-        override fun previous(): T = delegateIterator.next()
+        override fun previous(): T {
+            val result = delegateIterator.next()
+            canRemoveOrSet = true
+            return result
+        }
+
         override fun previousIndex(): Int = reverseIteratorIndex(delegateIterator.nextIndex())
         override fun add(element: T) {
             delegateIterator.add(element)
             // After an insertion previous() will return an inserted element.
             // Moving a cursor back by one element to return a correct value from next().
             val _ = delegateIterator.previous()
+            canRemoveOrSet = false
         }
 
-        override fun remove() = delegateIterator.remove()
-        override fun set(element: T) = delegateIterator.set(element)
+        override fun remove() {
+            if (!canRemoveOrSet) throw IllegalStateException()
+            delegateIterator.remove()
+            canRemoveOrSet = false
+        }
+
+        override fun set(element: T) {
+            if (!canRemoveOrSet) throw IllegalStateException()
+            delegateIterator.set(element)
+        }
     }
 }
 
