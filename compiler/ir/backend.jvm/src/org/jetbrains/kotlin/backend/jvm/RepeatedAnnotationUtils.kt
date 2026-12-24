@@ -11,6 +11,7 @@ import org.jetbrains.kotlin.ir.declarations.IrClass
 import org.jetbrains.kotlin.ir.declarations.IrConstructor
 import org.jetbrains.kotlin.ir.expressions.IrAnnotation
 import org.jetbrains.kotlin.ir.expressions.IrClassReference
+import org.jetbrains.kotlin.ir.expressions.IrVararg
 import org.jetbrains.kotlin.ir.expressions.impl.IrAnnotationImpl
 import org.jetbrains.kotlin.ir.expressions.impl.IrVarargImpl
 import org.jetbrains.kotlin.ir.expressions.impl.fromSymbolOwner
@@ -25,6 +26,8 @@ import org.jetbrains.kotlin.ir.util.parentAsClass
 import org.jetbrains.kotlin.ir.util.primaryConstructor
 import org.jetbrains.kotlin.load.java.JvmAnnotationNames
 import org.jetbrains.kotlin.name.Name
+import org.jetbrains.kotlin.name.StandardClassIds
+import org.jetbrains.kotlin.utils.addToStdlib.assignFrom
 
 /**
  * Packs multiple occurrences of an annotation class into its repeatable container.
@@ -34,22 +37,31 @@ fun JvmBackendContext.packRepeatedAnnotations(annotations: List<IrAnnotation>): 
     if (!state.classBuilderMode.generateBodies) return annotations
     if (annotations.size < 2) return annotations
 
-    val annotationsByClass = annotations.groupByTo(mutableMapOf()) { it.classSymbol.owner }
+    val annotationsByClass = annotations.groupBy { it.classSymbol.owner }
     if (annotationsByClass.values.none { it.size > 1 }) return annotations
 
-    val result = mutableListOf<IrAnnotation>()
-    for (annotation in annotations) {
-        val annotationClass = annotation.classSymbol.owner
-        val grouped = annotationsByClass.remove(annotationClass) ?: continue
+    val result = mutableMapOf<IrClass, IrAnnotation>()
+    for ([annotationClass, grouped] in annotationsByClass) {
         if (grouped.size < 2) {
-            result.add(grouped.single())
+            // original explicit container shall not overwrite the merged one that could be added earlier
+            result.putIfAbsent(annotationClass, grouped.single())
             continue
         }
 
         val containerConstructor = getRepeatedAnnotationContainerConstructor(annotationClass)
-        result.add(wrapAnnotationEntriesInContainer(annotationClass, containerConstructor, grouped))
+        val containerClass = containerConstructor.parentAsClass
+        val explicitContainer = annotationsByClass[containerClass]?.singleOrNull()
+        // the index of original values from the explicit container in the merged list
+        val explicitContainerInsertionIndex = if (explicitContainer == null) 0 else {
+            annotations.asSequence()
+                .takeWhile { it !== explicitContainer }
+                .count { it.classSymbol.owner == annotationClass }
+        }
+        result[containerClass] = wrapAnnotationEntriesInContainer(
+            annotationClass, containerConstructor, grouped, explicitContainer, explicitContainerInsertionIndex
+        )
     }
-    return result
+    return result.values.toList()
 }
 
 /**
@@ -95,15 +107,28 @@ private fun JvmBackendContext.wrapAnnotationEntriesInContainer(
     annotationClass: IrClass,
     containerConstructor: IrConstructor,
     entries: List<IrAnnotation>,
+    explicitContainer: IrAnnotation?,
+    explicitContainerInsertionIndex: Int,
 ): IrAnnotation {
     val annotationType = annotationClass.typeWith()
+    val valueParameter = containerConstructor.parameters.first { it.name == StandardClassIds.Annotations.ParameterNames.value }
+    val value = IrVarargImpl(
+        UNDEFINED_OFFSET, UNDEFINED_OFFSET,
+        irBuiltIns.arrayClass.typeWith(annotationType),
+        annotationType,
+        entries
+    )
     return IrAnnotationImpl.fromSymbolOwner(containerConstructor.parentAsClass.defaultType, containerConstructor.symbol).apply {
-        arguments[0] = IrVarargImpl(
-            UNDEFINED_OFFSET, UNDEFINED_OFFSET,
-            irBuiltIns.arrayClass.typeWith(annotationType),
-            annotationType,
-            entries
-        )
+        // Type annotations can include both repeated entries and their explicit container.
+        // Copy its arguments and splice its entries into the new array in source order.
+        if (explicitContainer != null) {
+            arguments.assignFrom(explicitContainer.arguments)
+            val originalValue = arguments[valueParameter] ?: valueParameter.defaultValue?.expression
+            if (originalValue is IrVararg) {
+                value.elements.addAll(explicitContainerInsertionIndex, originalValue.elements)
+            }
+        }
+        arguments[valueParameter] = value
     }
 }
 
