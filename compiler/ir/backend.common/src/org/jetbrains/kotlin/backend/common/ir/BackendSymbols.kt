@@ -23,17 +23,16 @@ import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.util.OperatorNameConventions
 
-@OptIn(InternalSymbolFinderAPI::class)
 abstract class BackendSymbols(irBuiltIns: IrBuiltIns) : PreSerializationSymbols.Impl(irBuiltIns) {
     val primitiveIteratorsByType = mapOf(
-        PrimitiveType.BOOLEAN to irBuiltIns.booleanIterator,
-        PrimitiveType.CHAR to irBuiltIns.charIterator,
-        PrimitiveType.BYTE to irBuiltIns.byteIterator,
-        PrimitiveType.SHORT to irBuiltIns.shortIterator,
-        PrimitiveType.INT to irBuiltIns.intIterator,
-        PrimitiveType.FLOAT to irBuiltIns.floatIterator,
-        PrimitiveType.LONG to irBuiltIns.longIterator,
-        PrimitiveType.DOUBLE to irBuiltIns.doubleIterator,
+        irBuiltIns.booleanIterator to PrimitiveType.BOOLEAN,
+        irBuiltIns.charIterator to PrimitiveType.CHAR,
+        irBuiltIns.byteIterator to PrimitiveType.BYTE,
+        irBuiltIns.shortIterator to PrimitiveType.SHORT,
+        irBuiltIns.intIterator to PrimitiveType.INT,
+        irBuiltIns.floatIterator to PrimitiveType.FLOAT,
+        irBuiltIns.longIterator to PrimitiveType.LONG,
+        irBuiltIns.doubleIterator to PrimitiveType.DOUBLE,
     )
 
     // The "...OrNull" variants are used for the classes below because the minimal stdlib used in tests do not include those classes.

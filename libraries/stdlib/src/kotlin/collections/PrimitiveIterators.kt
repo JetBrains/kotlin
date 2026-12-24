@@ -43,6 +43,13 @@ package kotlin.collections
 public abstract class ByteIterator : Iterator<Byte> {
     final override fun next(): Byte = nextByte()
 
+    // NOTE: In Kotlin/JS, we use compiler magic to merge `next` and `nextByte`, since boxing is a non-issue for
+    // primitive types in JavaScript. Essentially, in the generated JavaScript this class has the following shape:
+    //     public abstract class ByteIterator : Iterator<Byte> {
+    //         abstract override fun next(): Byte
+    //     }
+    //
+    // All the call sites and overrides are adjusted accordingly.
 
     /**
      * Returns the next element in the iteration without boxing conversion.
@@ -85,6 +92,13 @@ public abstract class ByteIterator : Iterator<Byte> {
 public abstract class CharIterator : Iterator<Char> {
     final override fun next(): Char = nextChar()
 
+    // NOTE: In Kotlin/JS, we use compiler magic to merge `next` and `nextChar`, since boxing is a non-issue for
+    // primitive types in JavaScript. Essentially, in the generated JavaScript this class has the following shape:
+    //     public abstract class CharIterator : Iterator<Char> {
+    //         abstract override fun next(): Char
+    //     }
+    //
+    // All the call sites and overrides are adjusted accordingly.
 
     /**
      * Returns the next element in the iteration without boxing conversion.
@@ -127,6 +141,13 @@ public abstract class CharIterator : Iterator<Char> {
 public abstract class ShortIterator : Iterator<Short> {
     final override fun next(): Short = nextShort()
 
+    // NOTE: In Kotlin/JS, we use compiler magic to merge `next` and `nextShort`, since boxing is a non-issue for
+    // primitive types in JavaScript. Essentially, in the generated JavaScript this class has the following shape:
+    //     public abstract class ShortIterator : Iterator<Short> {
+    //         abstract override fun next(): Short
+    //     }
+    //
+    // All the call sites and overrides are adjusted accordingly.
 
     /**
      * Returns the next element in the iteration without boxing conversion.
@@ -169,6 +190,13 @@ public abstract class ShortIterator : Iterator<Short> {
 public abstract class IntIterator : Iterator<Int> {
     final override fun next(): Int = nextInt()
 
+    // NOTE: In Kotlin/JS, we use compiler magic to merge `next` and `nextInt`, since boxing is a non-issue for
+    // primitive types in JavaScript. Essentially, in the generated JavaScript this class has the following shape:
+    //     public abstract class IntIterator : Iterator<Int> {
+    //         abstract override fun next(): Int
+    //     }
+    //
+    // All the call sites and overrides are adjusted accordingly.
 
     /**
      * Returns the next element in the iteration without boxing conversion.
@@ -211,6 +239,13 @@ public abstract class IntIterator : Iterator<Int> {
 public abstract class LongIterator : Iterator<Long> {
     final override fun next(): Long = nextLong()
 
+    // NOTE: In Kotlin/JS, we use compiler magic to merge `next` and `nextLong`, since boxing is a non-issue for
+    // primitive types in JavaScript. Essentially, in the generated JavaScript this class has the following shape:
+    //     public abstract class LongIterator : Iterator<Long> {
+    //         abstract override fun next(): Long
+    //     }
+    //
+    // All the call sites and overrides are adjusted accordingly.
 
     /**
      * Returns the next element in the iteration without boxing conversion.
@@ -253,6 +288,13 @@ public abstract class LongIterator : Iterator<Long> {
 public abstract class FloatIterator : Iterator<Float> {
     final override fun next(): Float = nextFloat()
 
+    // NOTE: In Kotlin/JS, we use compiler magic to merge `next` and `nextFloat`, since boxing is a non-issue for
+    // primitive types in JavaScript. Essentially, in the generated JavaScript this class has the following shape:
+    //     public abstract class FloatIterator : Iterator<Float> {
+    //         abstract override fun next(): Float
+    //     }
+    //
+    // All the call sites and overrides are adjusted accordingly.
 
     /**
      * Returns the next element in the iteration without boxing conversion.
@@ -295,6 +337,13 @@ public abstract class FloatIterator : Iterator<Float> {
 public abstract class DoubleIterator : Iterator<Double> {
     final override fun next(): Double = nextDouble()
 
+    // NOTE: In Kotlin/JS, we use compiler magic to merge `next` and `nextDouble`, since boxing is a non-issue for
+    // primitive types in JavaScript. Essentially, in the generated JavaScript this class has the following shape:
+    //     public abstract class DoubleIterator : Iterator<Double> {
+    //         abstract override fun next(): Double
+    //     }
+    //
+    // All the call sites and overrides are adjusted accordingly.
 
     /**
      * Returns the next element in the iteration without boxing conversion.
@@ -337,6 +386,13 @@ public abstract class DoubleIterator : Iterator<Double> {
 public abstract class BooleanIterator : Iterator<Boolean> {
     final override fun next(): Boolean = nextBoolean()
 
+    // NOTE: In Kotlin/JS, we use compiler magic to merge `next` and `nextBoolean`, since boxing is a non-issue for
+    // primitive types in JavaScript. Essentially, in the generated JavaScript this class has the following shape:
+    //     public abstract class BooleanIterator : Iterator<Boolean> {
+    //         abstract override fun next(): Boolean
+    //     }
+    //
+    // All the call sites and overrides are adjusted accordingly.
 
     /**
      * Returns the next element in the iteration without boxing conversion.

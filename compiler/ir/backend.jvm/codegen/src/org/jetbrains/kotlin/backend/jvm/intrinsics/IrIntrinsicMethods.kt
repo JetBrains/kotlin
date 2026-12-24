@@ -117,7 +117,7 @@ class IrIntrinsicMethods(val irBuiltIns: IrBuiltIns, val symbols: JvmSymbols) {
                     binaryFunForPrimitivesAcrossPrimitives("compareTo", CompareTo) +
                     createKeyMapping(Not, irBuiltIns.booleanClass, "not") +
                     createKeyMapping(StringGetChar, irBuiltIns.stringClass, "get", irBuiltIns.intClass) +
-                    symbols.primitiveIteratorsByType.values.map { iteratorClass ->
+                    symbols.primitiveIteratorsByType.keys.map { iteratorClass ->
                         createKeyMapping(IteratorNext, iteratorClass, "next")
                     } +
                     arrayMethods() +

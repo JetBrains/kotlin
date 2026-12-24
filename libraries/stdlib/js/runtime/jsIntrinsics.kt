@@ -261,10 +261,17 @@ internal fun float32Array(a: Any?): Any?
 @Effects(EffectsKind.PURE)
 internal fun float64Array(a: Any?): Any?
 
+// TODO: Drop this intrinsic when the LV is bumped to 2.6.0
+@Deprecated("", ReplaceWith("bigInt64Array"), DeprecationLevel.HIDDEN)
 @JsIntrinsic
 @UsedFromCompilerGeneratedCode
 @Effects(EffectsKind.PURE)
 internal fun bigint64Array(a: Any?): Any?
+
+@JsIntrinsic
+@UsedFromCompilerGeneratedCode
+@Effects(EffectsKind.PURE)
+internal fun bigInt64Array(a: Any?): Any?
 
 @JsIntrinsic
 @UsedFromCompilerGeneratedCode
@@ -291,10 +298,17 @@ internal fun float32ArrayOf(a: Any?): Any?
 @Effects(EffectsKind.PURE)
 internal fun float64ArrayOf(a: Any?): Any?
 
+// TODO: Drop this intrinsic when the LV is bumped to 2.6.0
+@Deprecated("", ReplaceWith("bigInt64ArrayOf"), DeprecationLevel.HIDDEN)
 @JsIntrinsic
 @UsedFromCompilerGeneratedCode
 @Effects(EffectsKind.PURE)
 internal fun bigint64ArrayOf(a: Any?): Any?
+
+@JsIntrinsic
+@UsedFromCompilerGeneratedCode
+@Effects(EffectsKind.PURE)
+internal fun bigInt64ArrayOf(a: Any?): Any?
 
 @JsIntrinsic
 internal fun <T> DefaultType(): T
