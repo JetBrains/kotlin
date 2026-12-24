@@ -491,6 +491,7 @@ object DIAGNOSTICS_LIST : DiagnosticList("FirErrors") {
         val INAPPLICABLE_TARGET_PROPERTY_HAS_NO_DELEGATE by error<KtAnnotationEntry>()
         val INAPPLICABLE_TARGET_PROPERTY_HAS_NO_BACKING_FIELD by error<KtAnnotationEntry>()
         val INAPPLICABLE_PARAM_TARGET by error<KtAnnotationEntry>()
+        val PROPERTY_ANNOTATION_ON_NON_PROPERTY_PARAMETER_WARNING by warning<KtAnnotationEntry>()
         val INAPPLICABLE_FILE_TARGET by error<KtAnnotationEntry>(PositioningStrategyKind.ANNOTATION_USE_SITE)
         val INAPPLICABLE_ALL_TARGET by error<KtAnnotationEntry>(PositioningStrategyKind.ANNOTATION_USE_SITE) {
             parameter<String>("inapplicableTargetDescription")

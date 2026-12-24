@@ -1241,6 +1241,11 @@ internal class InapplicableParamTargetImpl(
     token: KaLifetimeToken,
 ) : KaAbstractFirDiagnostic<KtAnnotationEntry>(firDiagnostic, token), KaFirDiagnostic.InapplicableParamTarget
 
+internal class PropertyAnnotationOnNonPropertyParameterWarningImpl(
+    firDiagnostic: KtDiagnosticWithSource,
+    token: KaLifetimeToken,
+) : KaAbstractFirDiagnostic<KtAnnotationEntry>(firDiagnostic, token), KaFirDiagnostic.PropertyAnnotationOnNonPropertyParameterWarning
+
 internal class InapplicableFileTargetImpl(
     firDiagnostic: KtDiagnosticWithSource,
     token: KaLifetimeToken,

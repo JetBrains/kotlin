@@ -770,12 +770,6 @@ fun FirExpression.guardedBy(
     )
 }
 
-fun AnnotationUseSiteTarget?.appliesToPrimaryConstructorParameter(): Boolean = this == null ||
-        this == AnnotationUseSiteTarget.CONSTRUCTOR_PARAMETER ||
-        this == AnnotationUseSiteTarget.RECEIVER ||
-        this == AnnotationUseSiteTarget.FILE ||
-        this == AnnotationUseSiteTarget.ALL
-
 /**
  * Builds the `Array` type of a vararg parameter whose element type is already an error type.
  * The array type is treated as resolved, so the type resolution doesn't visit [this] type on its own:

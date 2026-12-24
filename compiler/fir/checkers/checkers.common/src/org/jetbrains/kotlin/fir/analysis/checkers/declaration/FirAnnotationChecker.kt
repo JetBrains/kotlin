@@ -65,6 +65,12 @@ object FirAnnotationChecker : FirBasicDeclarationChecker(MppCheckerKind.Common) 
 
         val annotationsWithIncorrectTarget = mutableSetOf<FirAnnotation>()
         for (annotation in declaration.annotations) {
+            if (declaration.isIgnoredPropertyAnnotation(annotation)) {
+                reporter.reportOn(annotation.source, FirErrors.PROPERTY_ANNOTATION_ON_NON_PROPERTY_PARAMETER_WARNING)
+                annotationsWithIncorrectTarget += annotation
+                continue
+            }
+
             val fqName = annotation.fqName(context.session) ?: continue
             if (fqName == deprecatedClassId) {
                 deprecated = annotation

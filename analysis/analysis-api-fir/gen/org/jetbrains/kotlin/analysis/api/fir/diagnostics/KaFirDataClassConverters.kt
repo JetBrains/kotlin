@@ -2718,6 +2718,12 @@ private fun KaDiagnosticConverterBuilder.addConversions54() {
             token,
         )
     }
+    add(FirErrors.PROPERTY_ANNOTATION_ON_NON_PROPERTY_PARAMETER_WARNING) { firDiagnostic ->
+        PropertyAnnotationOnNonPropertyParameterWarningImpl(
+            firDiagnostic as KtDiagnosticWithSource,
+            token,
+        )
+    }
     add(FirErrors.CANNOT_CHANGE_ACCESS_PRIVILEGE_WARNING) { firDiagnostic ->
         CannotChangeAccessPrivilegeWarningImpl(
             firDiagnostic.a.asKaSymbolVisibility,
