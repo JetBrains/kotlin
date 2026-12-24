@@ -1,7 +1,5 @@
 // TARGET_BACKEND: JVM
 // WITH_REFLECT
-// IGNORE_BACKEND: JVM
-// NPE in Z.toString: reflection boxes a null result of type Z? into Z(null)
 
 import kotlin.reflect.full.memberProperties
 import kotlin.test.assertEquals
