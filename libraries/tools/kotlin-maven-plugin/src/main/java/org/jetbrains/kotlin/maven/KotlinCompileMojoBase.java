@@ -43,6 +43,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import static org.jetbrains.kotlin.maven.MavenToolingDiagnostic.ReportingFrequency.ONCE_PER_PROJECT;
 import static org.jetbrains.kotlin.maven.Util.joinArrays;
 
 public abstract class KotlinCompileMojoBase<A extends CommonCompilerArguments> extends AbstractMojo {
@@ -246,6 +247,8 @@ public abstract class KotlinCompileMojoBase<A extends CommonCompilerArguments> e
             return;
         }
 
+        reportConfigurationDiagnostics();
+
         A arguments = createCompilerArguments();
         CLICompiler<A> compiler = createCompiler();
 
@@ -260,6 +263,26 @@ public abstract class KotlinCompileMojoBase<A extends CommonCompilerArguments> e
 
         if (exitCode != ExitCode.OK) {
             messageCollector.throwKotlinCompilerException();
+        }
+    }
+
+    private void reportConfigurationDiagnostics() throws MojoExecutionException {
+        List<String> legacyWrapperDependencies = mojoExecution.getPlugin().getDependencies().stream()
+                .filter(KotlinCompilerPlugin::isLegacyWrapperDependency)
+                .map(dependency -> dependency.getGroupId() + ":" + dependency.getArtifactId() + ":" + dependency.getVersion())
+                .collect(Collectors.toList());
+        if (!legacyWrapperDependencies.isEmpty()) {
+            MavenToolingDiagnostics.redundantKotlinMavenPluginDependencies(legacyWrapperDependencies)
+                    .report(ONCE_PER_PROJECT, session, project, getLog());
+        }
+
+        LegacyCompilerPluginsMigration migration = LegacyCompilerPluginsMigration.create(
+                compilerPlugins, pluginOptions, project != null ? project.getBasedir() : null
+        );
+        if (migration.hasMigratablePlugins()) {
+            MavenToolingDiagnostics.legacyCompilerPluginsConfiguration(migration.migratedPluginNames())
+                    .report(ONCE_PER_PROJECT, session, project, getLog());
+            MavenToolingDiagnostics.compilerPluginsSettingsDslMigration(migration).report(ONCE_PER_PROJECT, session, project, getLog());
         }
     }
 
@@ -359,8 +382,8 @@ public abstract class KotlinCompileMojoBase<A extends CommonCompilerArguments> e
         String className = extension.getClass().getName();
         getLog().debug("Got plugin instance " + pluginName + " of type " + className);
         if (KotlinCompilerPlugin.isLegacyExtensionWithUnalignedVersion(className)) {
-            getLog().warn("An unaligned version of Kotlin compiler plugin '" + pluginName + "' has been loaded from " + className
-                          + ". Remove the legacy kotlin-maven-* wrapper dependency or align its version with kotlin-maven-plugin.");
+            // The legacy kotlin-maven-* wrapper dependency that provides it is reported by RedundantKotlinMavenPluginDependencies
+            getLog().debug("Ignoring an unaligned version of Kotlin compiler plugin '" + pluginName + "' loaded from " + className);
             return null;
         } else {
             return extension;
