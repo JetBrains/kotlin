@@ -148,6 +148,10 @@ dokka {
             perPackageOption("kotlin.test") {
                 suppress.set(true)
             }
+            // Native-only kotlinx.cinterop samples. They are not part of the JVM
+            // stdlib sample tests, which cannot compile Kotlin/Native interop calls.
+            samples.from("$kotlin_native_root/Interop/Runtime/samples")
+            includes.from("$kotlin_native_root/Interop/Runtime/src/native/kotlin/kotlinx/cinterop/Package.md")
         }
         register("wasm-js") {
             analysisPlatform.set(KotlinPlatform.Wasm)
