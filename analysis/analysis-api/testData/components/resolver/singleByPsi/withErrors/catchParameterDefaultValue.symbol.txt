@@ -1,0 +1,5 @@
+KtCallExpression(104,118): 'newException()'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /newException(): kotlin.Throwable
+    ]
