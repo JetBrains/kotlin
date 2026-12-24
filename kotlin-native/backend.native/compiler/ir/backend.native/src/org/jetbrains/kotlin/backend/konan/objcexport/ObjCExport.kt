@@ -11,6 +11,7 @@ import org.jetbrains.kotlin.backend.konan.driver.NativeBackendPhaseContext
 import org.jetbrains.kotlin.backend.konan.llvm.CodeGenerator
 import org.jetbrains.kotlin.backend.konan.llvm.objcexport.ObjCExportBlockCodeGenerator
 import org.jetbrains.kotlin.backend.konan.llvm.objcexport.ObjCExportCodeGenerator
+import org.jetbrains.kotlin.backend.konan.util.reportCompilationErrorAndThrow
 import org.jetbrains.kotlin.cli.common.messages.MessageUtil
 import org.jetbrains.kotlin.config.nativeBinaryOptions.BinaryOptions
 import org.jetbrains.kotlin.descriptors.*
@@ -19,6 +20,7 @@ import org.jetbrains.kotlin.konan.config.NativeConfigurationKeys
 import org.jetbrains.kotlin.konan.config.objcGenerics
 import org.jetbrains.kotlin.konan.exec.Command
 import org.jetbrains.kotlin.konan.target.CompilerOutputKind
+import org.jetbrains.kotlin.konan.target.HostManager
 import org.jetbrains.kotlin.library.KotlinLibrary
 import org.jetbrains.kotlin.renderer.DescriptorRenderer
 import org.jetbrains.kotlin.resolve.source.getPsi
@@ -90,7 +92,15 @@ internal fun produceObjCExportInterface(
             moduleDescriptors, mapper, namer, problemCollector, objcGenerics, objcExportBlockExplicitParameterNames, shouldExportKDoc = shouldExportKDoc,
             additionalImports = additionalImports)
     headerGenerator.translateModule()
-    return headerGenerator.buildInterface()
+    val exportedInterface = headerGenerator.buildInterface()
+    // Fail before writing the framework. The Swift SR-10177 workaround compiles the
+    // generated header against the Apple SDK to emit metadata for these protocols.
+    if (HostManager.hostIsLinux && !config.omitFrameworkBinary && exportedInterface.generatedClasses.any { it.isInterface }) {
+        config.configuration.reportCompilationErrorAndThrow(
+                "Exporting Kotlin interfaces as Objective-C protocols requires the Apple SDK. Build this framework on macOS."
+        )
+    }
+    return exportedInterface
 }
 
 private class ObjCExportCompilerProblemCollector(val context: NativeBackendPhaseContext) : ObjCExportProblemCollector {
@@ -201,7 +211,10 @@ internal class ObjCExport(
 
         val objCCodeGenerator = ObjCExportCodeGenerator(codegen, namer, mapper)
 
-        exportedInterface?.generateWorkaroundForSwiftSR10177(generationState)
+        // On Linux, produceObjCExportInterface has already ruled out exported protocols.
+        if (!HostManager.hostIsLinux) {
+            exportedInterface?.generateWorkaroundForSwiftSR10177(generationState)
+        }
 
         objCCodeGenerator.generate(codeSpec)
         objCCodeGenerator.dispose()
