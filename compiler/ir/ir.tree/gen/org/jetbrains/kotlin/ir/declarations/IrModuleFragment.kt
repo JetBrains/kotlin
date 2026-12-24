@@ -11,6 +11,7 @@ package org.jetbrains.kotlin.ir.declarations
 import org.jetbrains.kotlin.descriptors.ModuleDescriptor
 import org.jetbrains.kotlin.ir.IrElement
 import org.jetbrains.kotlin.ir.IrElementBase
+import org.jetbrains.kotlin.ir.util.acceptAll
 import org.jetbrains.kotlin.ir.util.transformInPlace
 import org.jetbrains.kotlin.ir.visitors.IrTransformer
 import org.jetbrains.kotlin.ir.visitors.IrVisitor
@@ -39,7 +40,7 @@ abstract class IrModuleFragment : IrElementBase(), IrElement {
         accept(transformer, data) as IrModuleFragment
 
     override fun <D> acceptChildren(visitor: IrVisitor<Unit, D>, data: D) {
-        files.forEach { it.accept(visitor, data) }
+        files.acceptAll(visitor, data)
     }
 
     override fun <D> transformChildren(transformer: IrTransformer<D>, data: D) {
