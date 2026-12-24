@@ -1,3 +1,6 @@
+# skip-classfile-apt
+-Kapt-correct-error-types is not supported yet.
+
 # mkdir
 output/ap
 output/stubs

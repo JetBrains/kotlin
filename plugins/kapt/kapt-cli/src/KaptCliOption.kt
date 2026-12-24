@@ -234,6 +234,13 @@ enum class KaptCliOption(
         cliToolOption = CliToolOption("-Kapt-header-mode", FLAG)
     ),
 
+    CLASSFILE_APT_OPTION(
+        "classfileApt",
+        "true | false",
+        "Run annotation processors over the compiled class files instead of Java stubs, in the 'stubsAndApt' mode",
+        cliToolOption = CliToolOption("-Kapt-classfile-apt", FLAG)
+    ),
+
     STUB_GENERATION_SCHEME_OPTION(
         "stubGenerationScheme",
         "<direct|jtree>",

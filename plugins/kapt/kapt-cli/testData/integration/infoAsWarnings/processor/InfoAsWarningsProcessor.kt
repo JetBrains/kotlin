@@ -20,5 +20,5 @@ class InfoAsWarningsProcessor : AbstractProcessor() {
 
     override fun getSupportedAnnotationTypes() = setOf("*")
 
-    override fun getSupportedSourceVersion() = SourceVersion.RELEASE_8
+    override fun getSupportedSourceVersion() = SourceVersion.latestSupported()
 }
