@@ -75,7 +75,10 @@ class JsInProcessSecondStageFacade {
         override fun linkGroupedBatch(batch: GroupedBatch): BinaryArtifacts.Js {
             val services = batch.services
             val launcherModule = if (linkPerModule) batch.launcherModule.copy(name = LAUNCHER_MODULE_NAME) else batch.launcherModule
+            // The runtime libraries are those of the first test, but for the auxiliary libraries: every test needs its own ones.
             val runtimeKlibs = JsEnvironmentConfigurator.getRuntimePathsForModule(launcherModule, services)
+                .plus(batch.auxiliaryKlibs)
+                .distinct()
 
             val launcherKlibFile = batch.workingDir.resolve("launcher.klib")
             JsFirstStageInvoker.compileSourcesToKlib(

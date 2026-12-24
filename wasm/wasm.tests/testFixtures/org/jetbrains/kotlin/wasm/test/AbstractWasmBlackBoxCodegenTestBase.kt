@@ -23,6 +23,7 @@ import org.jetbrains.kotlin.test.directives.LanguageSettingsDirectives.LANGUAGE
 import org.jetbrains.kotlin.test.directives.WasmEnvironmentConfigurationDirectives
 import org.jetbrains.kotlin.test.directives.model.ValueDirective
 import org.jetbrains.kotlin.test.frontend.fir.handlers.*
+import org.jetbrains.kotlin.test.klib.AuxiliaryKlibCompiler
 import org.jetbrains.kotlin.test.model.*
 import org.jetbrains.kotlin.test.runners.AbstractKotlinCompilerWasmTest
 import org.jetbrains.kotlin.test.services.AdditionalSourceProvider
@@ -30,9 +31,10 @@ import org.jetbrains.kotlin.test.services.configuration.CommonEnvironmentConfigu
 import org.jetbrains.kotlin.test.services.configuration.WasmFirstStageEnvironmentConfigurator
 import org.jetbrains.kotlin.test.services.configuration.WasmSecondStageEnvironmentConfigurator
 import org.jetbrains.kotlin.test.services.sourceProviders.AdditionalDiagnosticsSourceFilesProvider
-import org.jetbrains.kotlin.test.services.sourceProviders.CoroutineHelpersSourceFilesProvider
+import org.jetbrains.kotlin.test.services.sourceProviders.CoroutineHelpersLibraryProvider
 import org.jetbrains.kotlin.test.testInfraError
 import org.jetbrains.kotlin.utils.bind
+import org.jetbrains.kotlin.wasm.test.converters.WasmAuxiliaryKlibCompiler
 import org.jetbrains.kotlin.wasm.test.converters.WasmPreSerializationLoweringFacade
 import org.jetbrains.kotlin.wasm.test.handlers.WasmDtsHandler
 import org.jetbrains.kotlin.wasm.test.handlers.WasmIrHandler
@@ -117,9 +119,10 @@ fun <R : ResultingArtifact.FrontendOutput<R>, I : ResultingArtifact.BackendInput
         ::WasmFirstStageEnvironmentConfigurator.bind(wasmTarget),
     )
 
+    useAdditionalService<AuxiliaryKlibCompiler>(::WasmAuxiliaryKlibCompiler.bind(wasmTarget))
+
     useAdditionalSourceProviders(
         ::WasmAdditionalSourceProvider,
-        ::CoroutineHelpersSourceFilesProvider,
         ::AdditionalDiagnosticsSourceFilesProvider,
     )
 
@@ -127,8 +130,8 @@ fun <R : ResultingArtifact.FrontendOutput<R>, I : ResultingArtifact.BackendInput
         useAdditionalSourceProviders(it)
     }
 
-    @OptIn(org.jetbrains.kotlin.test.TestInfrastructureInternals::class)
-    useModuleStructureTransformers(WasmCoroutineHelpersModuleTransformer)
+    // The coroutine helpers are the same for all modules and tests, so they are compiled once, apart from the tests.
+    useAuxiliaryLibraryProviders(::CoroutineHelpersLibraryProvider)
 }
 
 fun TestConfigurationBuilder.setupStepsForWasmFirstStageUpToSerialization(

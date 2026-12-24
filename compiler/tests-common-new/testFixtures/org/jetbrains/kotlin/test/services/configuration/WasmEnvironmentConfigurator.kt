@@ -32,6 +32,7 @@ import org.jetbrains.kotlin.test.directives.WasmEnvironmentConfigurationDirectiv
 import org.jetbrains.kotlin.test.directives.WasmEnvironmentConfigurationDirectives.WASM_NO_JS_TAG
 import org.jetbrains.kotlin.test.directives.model.DirectivesContainer
 import org.jetbrains.kotlin.test.directives.model.RegisteredDirectives
+import org.jetbrains.kotlin.test.klib.auxiliaryKlibsFor
 import org.jetbrains.kotlin.test.model.ArtifactKinds
 import org.jetbrains.kotlin.test.model.DependencyRelation
 import org.jetbrains.kotlin.test.model.TestModule
@@ -49,8 +50,13 @@ abstract class WasmEnvironmentConfigurator(
         get() = listOf(WasmEnvironmentConfigurationDirectives, KlibBasedCompilerTestDirectives)
 
     companion object {
-        fun getRuntimePathsForModule(target: WasmTarget, testServices: TestServices): List<String> {
-            return listOf(stdlibPath(target, testServices), kotlinTestPath(target, testServices))
+        /**
+         * The libraries the given [module] gets in addition to its dependencies on other modules of the test:
+         * the standard ones, and the auxiliary libraries that the module and its dependencies need.
+         */
+        fun getRuntimePathsForModule(module: TestModule, target: WasmTarget, testServices: TestServices): List<String> {
+            return listOf(stdlibPath(target, testServices), kotlinTestPath(target, testServices)) +
+                    testServices.auxiliaryKlibsFor(module).map { it.absolutePath }
         }
 
         fun kotlinTestPath(target: WasmTarget): String = System.getProperty("kotlin.${target.alias}.kotlin.test.path")!!
@@ -117,7 +123,7 @@ class WasmFirstStageEnvironmentConfigurator(
 
         val dependencies = module.regularDependencies.map { getKlibArtifactFile(testServices, it.dependencyModule.name).absolutePath }
         val friends = module.friendDependencies.map { getKlibArtifactFile(testServices, it.dependencyModule.name).absolutePath }
-        val libraries = getRuntimePathsForModule(wasmTarget, testServices) + dependencies + friends
+        val libraries = getRuntimePathsForModule(module, wasmTarget, testServices) + dependencies + friends
 
         configuration.libraries = libraries
         configuration.friendLibraries = friends
@@ -155,7 +161,7 @@ open class WasmSecondStageEnvironmentConfigurator(
 
         val wasmTarget = configuration.wasmTarget
 
-        val runtimeKlibs: List<String> = getRuntimePathsForModule(wasmTarget, testServices)
+        val runtimeKlibs: List<String> = getRuntimePathsForModule(module, wasmTarget, testServices)
         val klibDependencies: List<String> = getKlibDependencies(module, testServices, DependencyRelation.RegularDependency)
             .map { it.absolutePath }
         val klibFriendDependencies: List<String> = getKlibDependencies(module, testServices, DependencyRelation.FriendDependency)

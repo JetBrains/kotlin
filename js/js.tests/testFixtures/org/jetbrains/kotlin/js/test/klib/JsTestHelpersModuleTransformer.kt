@@ -19,7 +19,8 @@ import org.jetbrains.kotlin.test.services.sourceProviders.SourceContentView
 /**
  * Moves the additional sources that `BatchingPackageInserter` does not rename into a dedicated module named
  * [HELPERS_MODULE_NAME], which every other module of the test then depends on:
- * - the coroutine helpers of `CoroutineHelpersSourceFilesProvider` (package `helpers`),
+ * - the coroutine helpers of `CoroutineHelpersSourceFilesProvider` (package `helpers`), where a test configuration still adds
+ *   them as sources and not as an auxiliary library of `CoroutineHelpersLibraryProvider`,
  * - the common files of `JsAdditionalSourceProvider` (package `kotlin`).
  *
  * Every test gets the same copy of these sources. Left inside the test modules, they would be declared once per test
