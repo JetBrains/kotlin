@@ -31,9 +31,6 @@ import org.jetbrains.kotlin.ir.symbols.*
 import org.jetbrains.kotlin.ir.symbols.impl.IrSimpleFunctionSymbolImpl
 import org.jetbrains.kotlin.ir.symbols.impl.IrValueParameterSymbolImpl
 import org.jetbrains.kotlin.ir.types.*
-import org.jetbrains.kotlin.ir.types.impl.IrSimpleTypeImpl
-import org.jetbrains.kotlin.ir.types.impl.irRichErrorType
-import org.jetbrains.kotlin.ir.types.impl.makeTypeProjection
 import org.jetbrains.kotlin.ir.visitors.IrVisitor
 import org.jetbrains.kotlin.ir.visitors.acceptVoid
 import org.jetbrains.kotlin.name.*
@@ -962,28 +959,13 @@ private fun IrType.remapTypeParameters(remap: (IrTypeParameter) -> IrTypeParamet
     }
 
 private fun IrSimpleType.remapTypeParameters(remap: (IrTypeParameter) -> IrTypeParameter): IrSimpleType {
-    if (errorUnionElements.isNotEmpty()) {
-        return irRichErrorType(
-            anyClassifier = classifier,
-            errorUnionElements = errorUnionElements.map { it.remapTypeParameters(remap) },
-            annotations = annotations,
-        )
-    }
-    return when (val classifier = classifier.owner) {
-        is IrTypeParameter -> IrSimpleTypeImpl(remap(classifier).symbol, nullability, arguments, annotations)
-        is IrClass -> IrSimpleTypeImpl(
-            classifier.symbol,
-            nullability,
-            arguments.memoryOptimizedMap {
-                when (it) {
-                    is IrTypeProjection -> makeTypeProjection(it.type.remapTypeParameters(remap), it.variance)
-                    is IrStarProjection -> it
-                }
-            },
-            annotations
-        )
-        else -> this
-    }
+    return SimpleTypeRemapper(
+        object : SymbolRemapper.Empty() {
+            override fun getReferencedTypeParameter(symbol: IrTypeParameterSymbol): IrClassifierSymbol {
+                return remap(symbol.owner).symbol
+            }
+        }
+    ).remapType(this) as IrSimpleType
 }
 
 fun IrDeclarationContainer.addChild(declaration: IrDeclaration) {

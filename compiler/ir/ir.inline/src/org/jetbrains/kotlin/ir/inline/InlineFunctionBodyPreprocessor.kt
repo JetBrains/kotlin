@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.ir.inline
 import org.jetbrains.kotlin.ir.declarations.IrFunction
 import org.jetbrains.kotlin.ir.declarations.IrParameterKind
 import org.jetbrains.kotlin.ir.declarations.IrTypeParameter
+import org.jetbrains.kotlin.ir.expressions.IrAnnotation
 import org.jetbrains.kotlin.ir.expressions.IrCall
 import org.jetbrains.kotlin.ir.expressions.IrClassReference
 import org.jetbrains.kotlin.ir.symbols.IrClassSymbol
@@ -15,11 +16,8 @@ import org.jetbrains.kotlin.ir.symbols.IrClassifierSymbol
 import org.jetbrains.kotlin.ir.symbols.IrTypeParameterSymbol
 import org.jetbrains.kotlin.ir.types.*
 import org.jetbrains.kotlin.ir.types.impl.IrStarProjectionImpl
-import org.jetbrains.kotlin.ir.types.impl.buildSimpleType
-import org.jetbrains.kotlin.ir.types.impl.makeTypeProjection
 import org.jetbrains.kotlin.ir.util.*
 import org.jetbrains.kotlin.ir.visitors.acceptVoid
-import org.jetbrains.kotlin.utils.memoryOptimizedMap
 
 /**
  * @property typeArguments
@@ -95,44 +93,23 @@ internal class InlineFunctionBodyPreprocessor(
      * When a class is inlined its scope changes, so the `IrType` of that class must also be changed.
      * We remove these out of scope type parameters of a type with this substitutor.
      */
-    private val typeParameterRemoverInLocalClasses: AbstractIrTypeSubstitutor = object : AbstractIrTypeSubstitutor() {
+    private val typeParameterRemoverInLocalClasses: IrTypeRemapper = object : BaseIrTypeRemapper() {
         private val cache: MutableMap<IrClassSymbol, List<IrTypeParameter>> = mutableMapOf()
-
-        private fun remapTypeArguments(arguments: List<IrTypeArgument>): List<IrTypeArgument>? {
-            var anyChanged = false
-            val result = arguments.memoryOptimizedMap {
-                val remappedArgument = remapTypeArgument(it)
-                if (remappedArgument != it) anyChanged = true
-                remappedArgument
-            }
-            return if (anyChanged) result else null
-        }
-
-        private fun remapTypeArgument(typeArgument: IrTypeArgument): IrTypeArgument {
-            return when (typeArgument) {
-                is IrTypeProjection -> makeTypeProjection(substitute(typeArgument.type), typeArgument.variance)
-                is IrStarProjection -> typeArgument
-            }
-        }
-
-        override fun substitute(type: IrType): IrType {
-            if (type !is IrSimpleType) return type
-            if (symbolRemapper.getReferencedClassifier(type.classifier) == type.classifier) {
-                val newArgs = remapTypeArguments(type.arguments) ?: return type
-                return type.buildSimpleType { arguments = newArgs }
-            }
-
-            val localClass = type.classifier as? IrClassSymbol ?: return type
+        override fun remapClassifier(classifier: IrClassifierSymbol): IrClassifierSymbol? = null
+        override fun remapAnnotations(annotations: List<IrAnnotation>): List<IrAnnotation>? = null
+        override fun fixTypeArguments(classifier: IrClassifierSymbol, arguments: List<IrTypeArgument>): List<IrTypeArgument>? {
+            if (symbolRemapper.getReferencedClassifier(classifier) == classifier) return null
+            val localClass = classifier as? IrClassSymbol ?: return null
 
             val typeParameters = cache.getOrPut(localClass) { extractTypeParameters(localClass.owner) }
-            val newArgs = typeParameters.zip(type.arguments)
+            return typeParameters.zip(arguments)
                 .filter { [typeParameter, _] -> typeParameter.symbol !in outerScopeParameters }
-                .map { [_, arg] -> remapTypeArgument(arg) }
-            return type.buildSimpleType { arguments = newArgs }
+                .takeIf { it.size != arguments.size }
+                ?.map { it.second }
         }
     }
 
-    private val nonReifiedTypeParameterSubstitutor: AbstractIrTypeSubstitutor = object : BaseIrTypeSubstitutor() {
+    private val nonReifiedTypeParameterSubstitutor: IrTypeRemapper = object : BaseIrTypeSubstitutor() {
         private val inProgress = mutableSetOf<IrTypeParameterSymbol>()
         // We need to avoid computing erasures for unused parameters, as they still exist in functions
         // loaded from klibs, but computing erasure would lead to exception because of unbound symbols
@@ -154,7 +131,7 @@ internal class InlineFunctionBodyPreprocessor(
                 // Note: an upper bound can be another type parameter, and it can be reified.
                 // So we need to call [allTypeParameterSubstitutor], not just substitute recursively by ourselves.
                 // As this remapper is chained, it can call this remapper back if needed.
-                val substitutedUpperBound = allTypeParameterSubstitutor.substitute(upperBound)
+                val substitutedUpperBound = allTypeParameterSubstitutor.remapType(upperBound)
                 inProgress.remove(typeParameter)
                 substitutedUpperBound
             }
@@ -194,14 +171,14 @@ internal class InlineFunctionBodyPreprocessor(
     private val copier = object : DeepCopyIrTreeWithSymbols(symbolRemapper, null) {
 
         override fun remapTypeImpl(type: IrType): IrType {
-            return super.remapTypeImpl(allTypeParameterSubstitutor.substitute(type))
+            return super.remapTypeImpl(allTypeParameterSubstitutor.remapType(type))
         }
 
         override fun visitCall(expression: IrCall): IrCall {
             return super.visitCall(expression).also {
                 if (expression.symbol.isTypeOfIntrinsic()) {
                     // We need to call super.remap here because we need to remap local classes.
-                    it.typeArguments[0] = super.remapTypeImpl(reifiedTypeParameterSubstitutor.substitute(expression.typeArguments[0]!!))
+                    it.typeArguments[0] = super.remapTypeImpl(reifiedTypeParameterSubstitutor.remapType(expression.typeArguments[0]!!))
                 }
             }
         }

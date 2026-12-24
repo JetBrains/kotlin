@@ -6,10 +6,8 @@
 package org.jetbrains.kotlin.ir.util
 
 import org.jetbrains.kotlin.ir.declarations.IrTypeParameter
+import org.jetbrains.kotlin.ir.expressions.IrAnnotation
 import org.jetbrains.kotlin.ir.symbols.IrClassifierSymbol
-import org.jetbrains.kotlin.ir.types.*
-import org.jetbrains.kotlin.ir.types.impl.IrSimpleTypeImpl
-import org.jetbrains.kotlin.ir.types.impl.makeTypeProjection
 
 /**
  * After moving an [org.jetbrains.kotlin.ir.IrElement], some type parameter references within it may become out of scope.
@@ -17,32 +15,15 @@ import org.jetbrains.kotlin.ir.types.impl.makeTypeProjection
  */
 open class IrTypeParameterRemapper(
     private val typeParameterMap: Map<IrTypeParameter, IrTypeParameter>
-) : AbstractTypeRemapper() {
-
-    override fun remapTypeOrNull(type: IrType): IrType? {
-        if (type !is IrSimpleType) return null
-        val classifier = type.classifier.remap()
-        val arguments = remapTypeArguments(type.arguments)
-        if (classifier === type.classifier && arguments == null && type.annotations.isEmpty()) {
-            return null
-        }
-        return IrSimpleTypeImpl(
-            classifier,
-            type.nullability,
-            arguments ?: type.arguments,
-            type.annotations
-        ).apply {
-            annotations.forEach { it.remapTypes(this@IrTypeParameterRemapper) }
-        }
+) : BaseIrTypeRemapper() {
+    override fun remapClassifier(classifier: IrClassifierSymbol): IrClassifierSymbol? {
+        return (classifier.owner as? IrTypeParameter)?.let { typeParameterMap[it]?.symbol }
     }
 
-    private fun IrClassifierSymbol.remap() =
-        (owner as? IrTypeParameter)?.let { typeParameterMap[it]?.symbol }
-            ?: this
-
-    private fun IrTypeArgument.remap() =
-        when (this) {
-            is IrTypeProjection -> makeTypeProjection(remapType(type), variance)
-            is IrStarProjection -> this
-        }
+    override fun remapAnnotations(annotations: List<IrAnnotation>): List<IrAnnotation>? {
+        if (annotations.isEmpty()) return null
+        // TODO: that's modifying original type?
+        annotations.forEach { it.remapTypes(this@IrTypeParameterRemapper) }
+        return annotations
+    }
 }

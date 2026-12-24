@@ -5,123 +5,133 @@
 
 package org.jetbrains.kotlin.ir.types
 
+import org.jetbrains.kotlin.ir.expressions.IrAnnotation
 import org.jetbrains.kotlin.ir.symbols.IrClassSymbol
 import org.jetbrains.kotlin.ir.symbols.IrClassifierSymbol
 import org.jetbrains.kotlin.ir.symbols.IrTypeParameterSymbol
 import org.jetbrains.kotlin.ir.types.impl.*
+import org.jetbrains.kotlin.ir.util.AbstractIrTypeRemapper
+import org.jetbrains.kotlin.ir.util.IrTypeRemapper
+import org.jetbrains.kotlin.ir.util.chainedWith
 import org.jetbrains.kotlin.ir.util.eraseTypeParameters
 import org.jetbrains.kotlin.ir.util.render
 import org.jetbrains.kotlin.ir.util.superTypes
 import org.jetbrains.kotlin.types.TypeSubstitutor
 import org.jetbrains.kotlin.types.Variance
-import org.jetbrains.kotlin.types.model.TypeSubstitutorMarker
 import org.jetbrains.kotlin.utils.addToStdlib.runIf
-import org.jetbrains.kotlin.utils.memoryOptimizedMap
 
-abstract class AbstractIrTypeSubstitutor : TypeSubstitutorMarker {
-    abstract fun substitute(type: IrType): IrType
-
-    object Empty : AbstractIrTypeSubstitutor() {
-        override fun substitute(type: IrType): IrType {
-            return type
-        }
+object IrTypeSubstitutors {
+    /**
+     * Returns a remapper, which would be able to substitute type parameters of [parentClass]
+     * and all classes in between with arguments of [type].
+     *
+     * Returns null, if [type] is not subclass of [parentClass]
+     */
+    fun forSuperClass(parentClass: IrClassSymbol, type: IrSimpleType): IrTypeRemapper? {
+        return forSuperClass(parentClass, type.classifier)?.chainedWith(forType(type))
     }
 
-    companion object {
-        /**
-         * Returns a substitutor, which would be able to substitute type parameters of [parentClass]
-         * and all classes in between with arguments of [type].
-         *
-         * Returns null, if [type] is not subclass of [parentClass]
-         */
-        fun forSuperClass(parentClass: IrClassSymbol, type: IrSimpleType): AbstractIrTypeSubstitutor? {
-            return forSuperClass(parentClass, type.classifier)?.chainedWith(forType(type))
-        }
+    /**
+     * Returns a substitutor, which would be able to substitute type parameters of [parentClass]
+     * and all classes in between with type parameters of [childClass].
+     *
+     * Returns null, if [childClass] is not subclass of [parentClass]
+     */
+    fun forSuperClass(parentClass: IrClassSymbol, childClass: IrClassifierSymbol): IrTypeRemapper? {
+        if (parentClass == childClass) return IrTypeRemapper.Empty
+        return createSupertypeSubstitutor(parentClass, childClass)
+    }
 
-        /**
-         * Returns a substitutor, which would be able to substitute type parameters of [parentClass]
-         * and all classes in between with type parameters of [childClass].
-         *
-         * Returns null, if [childClass] is not subclass of [parentClass]
-         */
-        fun forSuperClass(parentClass: IrClassSymbol, childClass: IrClassifierSymbol): AbstractIrTypeSubstitutor? {
-            if (parentClass == childClass) return Empty
-            return createSupertypeSubstitutor(parentClass, childClass)
-        }
-
-        /**
-         * Returns a substitutor, which would be able to substitute type parameters
-         * of [IrType::classifier] of the given type with its arguments.
-         *
-         * The type parameters are those of the class itself followed by the ones captured from the enclosing declarations,
-         * see [extractTypeParameters]. They are matched with the arguments of the type by position.
-         *
-         * The number of arguments is supposed to be equal to the number of type parameters. The cases below are bugs,
-         * which are tolerated here only as a safeguard:
-         * - The type may have no arguments for some of the captured type parameters. For example, [starProjectedType] of
-         *   an anonymous object declared in a generic function has no arguments at all.
-         * - The type may have more arguments than the class has type parameters, if a lowering has moved the class to a declaration
-         *   where some of the captured type parameters are not available. For example, on JVM, an anonymous object in the default
-         *   value of a parameter of a generic member function is moved to a static function, which has no type parameters
-         *   of the containing class.
-         *
-         * A type parameter that has no argument is not substituted, and an argument that has no type parameter is ignored.
-         */
-        fun forType(type: IrSimpleType): AbstractIrTypeSubstitutor {
-            val clazz = type.classOrNull ?: return Empty
-            val substitution = extractTypeParameters(clazz.owner)
-                .zip(type.arguments) { typeParameter, argument -> typeParameter.symbol to argument }
-                .toMap()
-            if (substitution.isEmpty()) return Empty
-            return IrTypeSubstitutor(substitution, allowEmptySubstitution = true)
-        }
+    /**
+     * Returns a substitutor, which would be able to substitute type parameters
+     * of [IrType::classifier] of the given type with its arguments.
+     *
+     * The type parameters are those of the class itself followed by the ones captured from the enclosing declarations,
+     * see [extractTypeParameters]. They are matched with the arguments of the type by position.
+     *
+     * The number of arguments is supposed to be equal to the number of type parameters. The cases below are bugs,
+     * which are tolerated here only as a safeguard:
+     * - The type may have no arguments for some of the captured type parameters. For example, [starProjectedType] of
+     *   an anonymous object declared in a generic function has no arguments at all.
+     * - The type may have more arguments than the class has type parameters, if a lowering has moved the class to a declaration
+     *   where some of the captured type parameters are not available. For example, on JVM, an anonymous object in the default
+     *   value of a parameter of a generic member function is moved to a static function, which has no type parameters
+     *   of the containing class.
+     *
+     * A type parameter that has no argument is not substituted, and an argument that has no type parameter is ignored.
+     */
+    fun forType(type: IrSimpleType): IrTypeRemapper {
+        val clazz = type.classOrNull ?: return IrTypeRemapper.Empty
+        val substitution = extractTypeParameters(clazz.owner)
+            .zip(type.arguments) { typeParameter, argument -> typeParameter.symbol to argument }
+            .toMap()
+        if (substitution.isEmpty()) return Empty
+        return IrTypeSubstitutor(substitution, allowEmptySubstitution = true)
     }
 }
 
-abstract class BaseIrTypeSubstitutor : AbstractIrTypeSubstitutor() {
+/**
+ * A base class for IrTypeParameter -> IrTypeArgument mappings.
+ *
+ * Used to substitute type parameters with type arguments, e.g. to:
+ * * Get a return type of function based on its arguments
+ * * Replace class type parameters with its declarations side arguments
+ *
+ * Replacements can be type projections, in case top-level result is projection, it got approximated:
+ * * in/out got approximated to the type without projection
+ * * star got approximated to replaced original type parameter upper bound
+ *
+ * Type annotations are merged by default between annotations on parameter usage and replacements,
+ * this behavior can be overridden by inheritors, other annotations are copied as-is.
+ *
+ * When possible, types are not recreated, but the existing object is reused
+ */
+abstract class BaseIrTypeSubstitutor : AbstractIrTypeRemapper() {
     abstract fun getSubstitutionArgument(typeParameter: IrTypeParameterSymbol): IrTypeArgument?
 
     abstract fun isEmptySubstitution(): Boolean
 
-    final override fun substitute(type: IrType): IrType {
-        if (isEmptySubstitution()) return type
-        return when (val result = substituteType(type)) {
+    final override fun remapTypeOrNull(type: IrType): IrType? {
+        if (isEmptySubstitution()) return null
+        return when (val result = remapTypeArgumentOrNull(type)) {
+            null -> null
             is IrStarProjection -> type.eraseTypeParameters()
             is IrTypeProjection -> result.type
         }
     }
 
-    private fun substituteType(irType: IrType): IrTypeArgument {
-        val classifier = (irType as? IrSimpleType)?.classifier
+    protected open fun IrType.mergeAnnotations(annotations: List<IrAnnotation>): IrType =
+        addAnnotations(annotations)
+
+    private fun substituteTypeOrNull(irType: IrType): IrTypeArgument? {
+        if (irType !is IrSimpleType) return null
+
+        val classifier = irType.classifier
         if (classifier is IrTypeParameterSymbol) {
-            return when (val typeArgument = getSubstitutionArgument(classifier) ?: irType) {
+            return when (val typeArgument = getSubstitutionArgument(classifier)) {
+                null -> null
                 is IrStarProjection -> typeArgument
                 is IrTypeProjection -> makeTypeProjection(
-                    typeArgument.type.mergeNullability(irType).addAnnotations(irType.annotations),
+                    typeArgument.type.mergeNullability(irType).mergeAnnotations(irType.annotations),
                     typeArgument.variance,
                 )
             }
         }
-
-        return when (irType) {
-            is IrSimpleType -> with(irType.toBuilder()) {
-                arguments = irType.arguments.memoryOptimizedMap { substituteTypeArgument(it) }
-                buildSimpleType()
-            }
-            is IrDynamicType, is IrErrorType -> makeTypeProjection(irType, Variance.INVARIANT)
-        }
+        return remapRecursively(irType, newClassifier = null, newAnnotations = null, fixedTypeArguments = null)
     }
 
-    private fun substituteTypeArgument(typeArgument: IrTypeArgument): IrTypeArgument =
-        when (typeArgument) {
-            is IrStarProjection -> typeArgument
-            is IrTypeProjection -> when (val replacement = substituteType(typeArgument.type)) {
+    override fun remapTypeArgumentOrNull(typeArgument: IrTypeArgument): IrTypeArgument? {
+        return when (typeArgument) {
+            is IrStarProjection -> null
+            is IrTypeProjection -> when (val replacement = substituteTypeOrNull(typeArgument.type)) {
+                null -> null
                 is IrStarProjection -> replacement
                 is IrTypeProjection -> makeTypeProjection(
                     replacement.type, TypeSubstitutor.combine(typeArgument.variance, replacement.variance)
                 )
             }
         }
+    }
 }
 
 class IrTypeSubstitutor(
@@ -171,29 +181,16 @@ internal class IrCapturedTypeSubstitutor(
     override fun isEmptySubstitution(): Boolean = oldSubstitution.isEmpty()
 }
 
-class IrChainedSubstitutor(val first: AbstractIrTypeSubstitutor, val second: AbstractIrTypeSubstitutor) : AbstractIrTypeSubstitutor() {
-    override fun substitute(type: IrType): IrType {
-        val firstResult = first.substitute(type)
-        return second.substitute(firstResult)
-    }
-}
-
-fun AbstractIrTypeSubstitutor.chainedWith(other: AbstractIrTypeSubstitutor?): AbstractIrTypeSubstitutor {
-    if (other == null) return this
-    if (this === AbstractIrTypeSubstitutor.Empty) return other
-    return IrChainedSubstitutor(this, other)
-}
-
-private fun createSupertypeSubstitutor(parentClass: IrClassSymbol, childClass: IrClassifierSymbol): AbstractIrTypeSubstitutor? {
+private fun createSupertypeSubstitutor(parentClass: IrClassSymbol, childClass: IrClassifierSymbol): IrTypeRemapper? {
     val visited = mutableSetOf<IrClassifierSymbol>()
 
-    fun find(childClass: IrClassifierSymbol): AbstractIrTypeSubstitutor? {
-        if (childClass == parentClass) return AbstractIrTypeSubstitutor.Empty
+    fun find(childClass: IrClassifierSymbol): IrTypeRemapper? {
+        if (childClass == parentClass) return IrTypeRemapper.Empty
         if (!visited.add(childClass)) return null
 
         for (superType in childClass.superTypes().filterIsInstance<IrSimpleType>()) {
             val otherSubstitutor = find(superType.classifier) ?: continue
-            return otherSubstitutor.chainedWith(AbstractIrTypeSubstitutor.forType(superType))
+            return otherSubstitutor.chainedWith(IrTypeSubstitutors.forType(superType))
         }
         return null
     }

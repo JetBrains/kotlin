@@ -13,7 +13,7 @@ import org.jetbrains.kotlin.ir.visitors.acceptVoid
 /**
  * Modifies the node in place, applying [typeRemapper] to all its [IrType]-containing fields.
  */
-fun IrElement.remapTypes(typeRemapper: TypeRemapper) {
+fun IrElement.remapTypes(typeRemapper: IrTypeRemapper) {
     acceptVoid(
         object : IrTypeTransformerVoid() {
             override fun <Type : IrType?> transformTypeRecursively(container: IrElement, type: Type): Type {

@@ -264,23 +264,20 @@ internal abstract class IrExpectActualMatchingContext(
         val substitutor = IrTypeSubstitutor(typeParametersToArguments, allowEmptySubstitution = true)
         return when (parentSubstitutor) {
             null -> substitutor
-            is AbstractIrTypeSubstitutor -> IrChainedSubstitutor(parentSubstitutor, substitutor)
+            is IrTypeRemapper -> parentSubstitutor.chainedWith(substitutor)
             else -> shouldNotBeCalled()
         }
     }
 
     override fun createClassesSubstitutor(expectToActualClassMap: Map<ClassId, RegularClassSymbolMarker>): TypeSubstitutorMarker {
-        return object : AbstractIrTypeSubstitutor() {
-            override fun substitute(type: IrType): IrType {
-                if (type !is IrSimpleType) return type
-                val classFromType = type.classifier as? IrClassSymbol ?: return type
-                val actualClass = expectToActualClassMap[classFromType.classId]?.asIr() ?: return type
-                return IrSimpleTypeImpl(
-                    actualClass.symbol,
-                    type.nullability,
-                    type.arguments,
-                    type.annotations,
-                )
+        return object : BaseIrTypeRemapper() {
+            override fun remapAnnotations(annotations: List<IrAnnotation>): List<IrAnnotation>? {
+                return null
+            }
+
+            override fun remapClassifier(classifier: IrClassifierSymbol): IrClassifierSymbol? {
+                val classFromType = classifier as? IrClassSymbol ?: return null
+                return expectToActualClassMap[classFromType.classId]?.asIr()?.symbol
             }
         }
 
@@ -293,7 +290,7 @@ internal abstract class IrExpectActualMatchingContext(
         return when {
             a == null -> b
             b == null -> a
-            else -> IrChainedSubstitutor(a as AbstractIrTypeSubstitutor, b as AbstractIrTypeSubstitutor)
+            else -> IrChainedRemapper(a as IrTypeRemapper, b as IrTypeRemapper)
         }
     }
 
@@ -480,50 +477,15 @@ internal abstract class IrExpectActualMatchingContext(
     }
 
     private fun KotlinTypeMarker.actualize(): IrType {
-        return actualizingSubstitutor.substitute(this as IrType)
+        return actualizingSubstitutor.remapType(this as IrType)
     }
 
     private val actualizingSubstitutor = ActualizingSubstitutor()
 
-    private inner class ActualizingSubstitutor : AbstractIrTypeSubstitutor() {
-        override fun substitute(type: IrType): IrType {
-            return substituteOrNull(type) ?: type
-        }
-
-        private fun substituteOrNull(type: IrType): IrType? {
-            if (type !is IrSimpleType) return null
-            val newClassifier = (type.classifier.owner as? IrClass)?.let { expectToActualClassMap[it.classIdOrFail] }
-            val newArguments = ArrayList<IrTypeArgument>(type.arguments.size)
-            var argumentsChanged = false
-            for (argument in type.arguments) {
-                val newArgument = substituteArgumentOrNull(argument)
-                if (newArgument != null) {
-                    newArguments += newArgument
-                    argumentsChanged = true
-                } else {
-                    newArguments += argument
-                }
-            }
-            if (newClassifier == null && !argumentsChanged) {
-                return null
-            }
-            return IrSimpleTypeImpl(
-                classifier = newClassifier ?: type.classifier,
-                type.nullability,
-                newArguments,
-                type.annotations
-            )
-        }
-
-        private fun substituteArgumentOrNull(argument: IrTypeArgument): IrTypeArgument? {
-            return when (argument) {
-                is IrStarProjection -> null
-                is IrType -> substituteOrNull(argument)
-                is IrTypeProjection -> {
-                    val newType = substituteOrNull(argument.type) ?: return null
-                    makeTypeProjection(newType, argument.variance)
-                }
-            }
+    private inner class ActualizingSubstitutor : BaseIrTypeRemapper() {
+        override fun remapAnnotations(annotations: List<IrAnnotation>): List<IrAnnotation>? = null
+        override fun remapClassifier(classifier: IrClassifierSymbol): IrClassifierSymbol? {
+            return (classifier.owner as? IrClass)?.let { expectToActualClassMap[it.classIdOrFail] }
         }
     }
 

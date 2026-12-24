@@ -26,10 +26,10 @@ import org.jetbrains.kotlin.utils.addToStdlib.assignFrom
 @OptIn(IrImplementationDetail::class, DeprecatedCompilerApi::class)
 open class DeepCopyIrTreeWithSymbols(
     private val symbolRemapper: SymbolRemapper,
-    typeRemapper: TypeRemapper? = null,
+    typeRemapper: IrTypeRemapper? = null,
 ) : IrDeepCopyBase() {
     private var transformedModule: IrModuleFragment? = null
-    private val typeRemapper: TypeRemapper = typeRemapper ?: DeepCopyTypeRemapper(symbolRemapper)
+    private val typeRemapper: IrTypeRemapper = typeRemapper ?: DeepCopyTypeRemapper(symbolRemapper)
     private val transformedLoops: HashMap<IrLoop, IrLoop> = HashMap()
 
     init {

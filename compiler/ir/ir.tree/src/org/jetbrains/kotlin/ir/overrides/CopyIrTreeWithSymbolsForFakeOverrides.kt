@@ -6,21 +6,18 @@
 package org.jetbrains.kotlin.ir.overrides
 
 import org.jetbrains.kotlin.ir.declarations.*
+import org.jetbrains.kotlin.ir.expressions.IrAnnotation
 import org.jetbrains.kotlin.ir.symbols.IrClassifierSymbol
 import org.jetbrains.kotlin.ir.symbols.IrTypeParameterSymbol
-import org.jetbrains.kotlin.ir.symbols.IrValueParameterSymbol
+import org.jetbrains.kotlin.ir.symbols.impl.IrTypeParameterSymbolImpl
 import org.jetbrains.kotlin.ir.types.*
-import org.jetbrains.kotlin.ir.types.impl.IrSimpleTypeImpl
-import org.jetbrains.kotlin.ir.types.impl.irRichErrorTypeFlattening
-import org.jetbrains.kotlin.ir.types.impl.makeTypeProjection
-import org.jetbrains.kotlin.ir.util.AbstractTypeRemapper
-import org.jetbrains.kotlin.ir.util.TypeRemapper
-import org.jetbrains.kotlin.ir.util.copyAnnotations
+import org.jetbrains.kotlin.ir.util.SimpleTypeRemapper
+import org.jetbrains.kotlin.ir.util.SymbolRemapper
+import org.jetbrains.kotlin.ir.util.chainedWith
 import org.jetbrains.kotlin.ir.util.findAnnotation
 import org.jetbrains.kotlin.name.StandardClassIds.Annotations.EnhancedNullability
 import org.jetbrains.kotlin.name.StandardClassIds.Annotations.FlexibleNullability
 import org.jetbrains.kotlin.utils.addIfNotNull
-import org.jetbrains.kotlin.utils.memoryOptimizedMap
 
 class CopyIrTreeWithSymbolsForFakeOverrides(
     private val overridableMember: IrOverridableMember,
@@ -28,13 +25,24 @@ class CopyIrTreeWithSymbolsForFakeOverrides(
     private val parentClass: IrClass,
 ) {
     fun copy(): IrOverridableMember {
-        val typeParameters = HashMap<IrTypeParameterSymbol, IrTypeParameterSymbol>()
-        val valueParameters = HashMap<IrValueParameterSymbol, IrValueParameterSymbol>()
+        val typeParameters: Map<IrTypeParameterSymbol, IrTypeParameterSymbol> = when (overridableMember) {
+            is IrFunction -> overridableMember.typeParameters
+            is IrProperty -> (overridableMember.getter?.typeParameters.orEmpty() + overridableMember.setter?.typeParameters.orEmpty())
+        }.associate {
+            it.symbol to IrTypeParameterSymbolImpl()
+        }
 
+        // The new type parameter symbols are not bound yet, so `IrTypeParameterRemapper` is not applicable here.
+        val memberTypeParametersRemapper = SimpleTypeRemapper(
+            object : SymbolRemapper.Empty() {
+                override fun getReferencedTypeParameter(symbol: IrTypeParameterSymbol): IrClassifierSymbol =
+                    typeParameters[symbol] ?: symbol
+            }
+        )
+        val superClassParametersSubstitutor = FakeOverrideTypeSubstitutor(substitution)
         val copier = FakeOverrideCopier(
-            valueParameters,
             typeParameters,
-            FakeOverrideTypeRemapper(typeParameters, substitution),
+            memberTypeParametersRemapper.chainedWith(superClassParametersSubstitutor),
             parentClass,
         )
 
@@ -44,11 +52,19 @@ class CopyIrTreeWithSymbolsForFakeOverrides(
         }
     }
 
-    private class FakeOverrideTypeRemapper(
-        val typeParameters: Map<IrTypeParameterSymbol, IrTypeParameterSymbol>,
+    private class FakeOverrideTypeSubstitutor(
         val substitution: Map<IrTypeParameterSymbol, IrType>
-    ) : AbstractTypeRemapper() {
-        private fun IrType.mergeTypeAnnotations(other: IrType): IrType {
+    ) : BaseIrTypeSubstitutor() {
+        override fun getSubstitutionArgument(typeParameter: IrTypeParameterSymbol): IrTypeArgument? {
+            // An error type comes from a missing dependency. Lowerings do not expect it in signatures, so keep the type parameter.
+            return substitution[typeParameter]?.takeIf { it !is IrErrorType }
+        }
+
+        override fun isEmptySubstitution(): Boolean {
+            return substitution.isEmpty()
+        }
+
+        override fun IrType.mergeAnnotations(annotations: List<IrAnnotation>): IrType {
             // Flexible types are represented as a type annotation in IR, so we need to keep it when substituting type during override.
             // Note that it's incorrect to merge _all_ type annotations though, because for a Collection subclass:
             //
@@ -58,50 +74,10 @@ class CopyIrTreeWithSymbolsForFakeOverrides(
             // copied all type annotations.
             return addAnnotations(buildList {
                 for (fqName in TYPE_ANNOTATIONS_TO_MERGE) {
-                    addIfNotNull(other.annotations.findAnnotation(fqName))
+                    addIfNotNull(annotations.findAnnotation(fqName))
                 }
             })
         }
-
-        override fun remapTypeOrNull(type: IrType): IrType? {
-            if (type !is IrSimpleType) return null
-
-            if (type.errorUnionElements.isNotEmpty()) {
-                var atLeastOneElementRemapped = false
-                val remappedUnionElements = type.errorUnionElements.map { element ->
-                    remapTypeOrNull(element)?.let { atLeastOneElementRemapped = true; it as IrSimpleType }
-                        ?: element
-                }
-                if (!atLeastOneElementRemapped) return null
-                return irRichErrorTypeFlattening(
-                    anyClassifier = type.classifier,
-                    errorUnionElementsToFlatten = remappedUnionElements,
-                    annotations = type.annotations,
-                )
-            }
-
-            return when (val substitutedType = substitution[type.classifier]) {
-                is IrDynamicType -> substitutedType
-                is IrSimpleType -> substitutedType.mergeNullability(type).mergeTypeAnnotations(type)
-                else -> {
-                    val newClassifier = remapClassifier(type.classifier)
-                    val newTypeArguments = remapTypeArguments(type.arguments)
-                    if (newClassifier == type.classifier && newTypeArguments == null) return null
-                    IrSimpleTypeImpl(
-                        newClassifier,
-                        type.nullability,
-                        newTypeArguments ?: type.arguments,
-                        type.annotations,
-                    )
-                }
-            }
-        }
-
-        private fun remapClassifier(classifier: IrClassifierSymbol): IrClassifierSymbol =
-            if (classifier is IrTypeParameterSymbol)
-                typeParameters.getOrElse(classifier) { classifier }
-            else
-                classifier
     }
 
     private companion object {

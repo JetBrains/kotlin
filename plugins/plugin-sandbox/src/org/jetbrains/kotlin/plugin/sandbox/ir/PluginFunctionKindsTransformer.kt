@@ -9,17 +9,19 @@ import org.jetbrains.kotlin.backend.common.extensions.IrPluginContext
 import org.jetbrains.kotlin.builtins.functions.FunctionTypeKind
 import org.jetbrains.kotlin.ir.IrElement
 import org.jetbrains.kotlin.ir.declarations.*
+import org.jetbrains.kotlin.ir.expressions.IrAnnotation
 import org.jetbrains.kotlin.ir.expressions.IrCall
 import org.jetbrains.kotlin.ir.expressions.IrConstructorCall
 import org.jetbrains.kotlin.ir.expressions.IrExpression
 import org.jetbrains.kotlin.ir.expressions.IrFunctionExpression
 import org.jetbrains.kotlin.ir.expressions.IrFunctionReference
+import org.jetbrains.kotlin.ir.expressions.IrMemberAccessExpression
+import org.jetbrains.kotlin.ir.expressions.IrVararg
 import org.jetbrains.kotlin.ir.expressions.impl.IrAnnotationImpl
 import org.jetbrains.kotlin.ir.expressions.impl.fromSymbolOwner
 import org.jetbrains.kotlin.ir.symbols.IrClassSymbol
 import org.jetbrains.kotlin.ir.symbols.IrClassifierSymbol
 import org.jetbrains.kotlin.ir.types.*
-import org.jetbrains.kotlin.ir.types.impl.IrSimpleTypeImpl
 import org.jetbrains.kotlin.ir.util.*
 import org.jetbrains.kotlin.ir.visitors.IrVisitorVoid
 import org.jetbrains.kotlin.ir.visitors.acceptChildrenVoid
@@ -57,12 +59,19 @@ class PluginFunctionKindsTransformer(val pluginContext: IrPluginContext) : IrVis
     override fun visitCall(expression: IrCall) {
         updateCalleeSignature(expression.symbol.owner)
         updateReferenceInCallIfNeeded(expression)
-        visitElement(expression)
+        super.visitCall(expression)
     }
 
     override fun visitConstructorCall(expression: IrConstructorCall) {
         updateCalleeSignature(expression.symbol.owner)
         super.visitConstructorCall(expression)
+    }
+
+    override fun visitMemberAccess(expression: IrMemberAccessExpression<*>) {
+        for (index in expression.typeArguments.indices) {
+            expression.typeArguments[index] = expression.typeArguments[index]?.update()
+        }
+        super.visitMemberAccess(expression)
     }
 
     override fun visitVariable(declaration: IrVariable) {
@@ -77,6 +86,11 @@ class PluginFunctionKindsTransformer(val pluginContext: IrPluginContext) : IrVis
             type = type.update()
         }
         visitElement(expression)
+    }
+
+    override fun visitVararg(expression: IrVararg) {
+        expression.varargElementType = expression.varargElementType.update()
+        super.visitVararg(expression)
     }
 
     /**
@@ -159,31 +173,17 @@ class PluginFunctionKindsTransformer(val pluginContext: IrPluginContext) : IrVis
     }
 
     private fun IrType.update(): IrType {
-        return substitutor.substitute(this)
+        return substitutor.remapType(this)
     }
 
     private val substitutor = TypeSubstitutor()
 
-    private inner class TypeSubstitutor : AbstractIrTypeSubstitutor() {
-        override fun substitute(type: IrType): IrType {
-            if (type !is IrSimpleType) return type
-            val newArguments = type.arguments.map { substituteArgument(it) }
-            val newClassifier = calculateUpdatedClassifier(type.classifier) ?: type.classifier
-            return IrSimpleTypeImpl(
-                newClassifier,
-                type.nullability,
-                newArguments,
-                type.annotations
-            )
+    private inner class TypeSubstitutor : BaseIrTypeRemapper() {
+        override fun remapClassifier(classifier: IrClassifierSymbol): IrClassifierSymbol? {
+            return calculateUpdatedClassifier(classifier)
         }
 
-        private fun substituteArgument(typeArgument: IrTypeArgument): IrTypeArgument {
-            return when (typeArgument) {
-                is IrStarProjection -> typeArgument
-                is IrType -> substitute(typeArgument)
-                is IrTypeProjection -> typeArgument
-            }
-        }
+        override fun remapAnnotations(annotations: List<IrAnnotation>): List<IrAnnotation>? = null
     }
 
     private fun calculateUpdatedClass(irClass: IrClass): IrClass? {

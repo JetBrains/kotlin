@@ -282,7 +282,7 @@ interface IrTypeSystemContext : TypeSystemContext, TypeSystemCommonSuperTypesCon
             } else {
                 val capturedSuperTypes = mutableListOf<IrType>()
                 typeParameters[index].superTypes.mapTo(capturedSuperTypes) {
-                    typeSubstitutor.substitute(it)
+                    typeSubstitutor.remapType(it)
                 }
 
                 if (oldArgument is IrTypeProjection && oldArgument.variance == Variance.OUT_VARIANCE) {
@@ -558,7 +558,7 @@ interface IrTypeSystemContext : TypeSystemContext, TypeSystemCommonSuperTypesCon
         return object : TypeCheckerState.SupertypesPolicy.DoCustomTransform() {
             override fun transformType(state: TypeCheckerState, type: KotlinTypeMarker): IrSimpleType {
                 require(type is IrType)
-                return typeSubstitutor.substitute(type) as IrSimpleType
+                return typeSubstitutor.remapType(type) as IrSimpleType
             }
         }
     }
@@ -577,9 +577,9 @@ interface IrTypeSystemContext : TypeSystemContext, TypeSystemCommonSuperTypesCon
     }
 
     override fun TypeSubstitutorMarker.safeSubstitute(type: KotlinTypeMarker): KotlinTypeMarker {
-        require(this is AbstractIrTypeSubstitutor)
+        require(this is IrTypeRemapper)
         require(type is IrType)
-        return substitute(type)
+        return remapType(type)
     }
 
     override fun supportsImprovedVarianceInCst(): Boolean {

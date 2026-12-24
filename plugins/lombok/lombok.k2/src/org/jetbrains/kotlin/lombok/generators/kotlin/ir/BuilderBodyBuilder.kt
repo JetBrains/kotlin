@@ -39,7 +39,7 @@ import org.jetbrains.kotlin.ir.util.file
 import org.jetbrains.kotlin.ir.util.findDeclaration
 import org.jetbrains.kotlin.ir.util.getPropertyGetter
 import org.jetbrains.kotlin.ir.util.IrTypeParameterRemapper
-import org.jetbrains.kotlin.ir.util.TypeRemapper
+import org.jetbrains.kotlin.ir.util.IrTypeRemapper
 import org.jetbrains.kotlin.ir.util.getSimpleFunction
 import org.jetbrains.kotlin.ir.util.isNullable
 import org.jetbrains.kotlin.ir.util.primaryConstructor
@@ -268,7 +268,7 @@ object BuilderBodyBuilder : IrBodyBuilder<BuilderGeneratorKey>() {
         singularFieldNames: Set<Name>,
         useGuavaForSingular: Boolean,
         valueRemapper: DefaultValueRemapper,
-        typeRemapper: TypeRemapper,
+        typeRemapper: IrTypeRemapper,
     ): IrExpression? {
         val field = builderClass.findBuilderField(itemName) ?: return null
         val fieldRead = irGetField(irGet(thisParameter), field)
@@ -297,7 +297,7 @@ object BuilderBodyBuilder : IrBodyBuilder<BuilderGeneratorKey>() {
         thisParameter: IrValueParameter,
         fieldRead: IrExpression,
         valueRemapper: DefaultValueRemapper,
-        typeRemapper: TypeRemapper,
+        typeRemapper: IrTypeRemapper,
     ): IrExpression {
         val defaultExpression = defaultValue?.expression ?: return fieldRead
         val copiedDefault = valueRemapper.remap(defaultExpression, declaration).also { it.remapTypes(typeRemapper) }

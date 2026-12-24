@@ -456,7 +456,7 @@ open class UpgradeCallableReferences(
                     .chainedWith(run {
                         val dispatchReceiverParameterClass = referencedFunction.dispatchReceiverParameter?.type?.classOrNull ?: return@run null
                         val dispatchReceiverType = forwardOrder[0].type as? IrSimpleType
-                        AbstractIrTypeSubstitutor.forSuperClass(
+                        IrTypeSubstitutors.forSuperClass(
                             dispatchReceiverParameterClass,
                             if (dispatchReceiverType?.classifier?.isSubtypeOfClass(dispatchReceiverParameterClass) != true) {
                                 dispatchReceiverParameterClass.starProjectedType
@@ -469,7 +469,7 @@ open class UpgradeCallableReferences(
                 val exprToReturn =
                     builder.irCall(
                         referencedFunction.symbol,
-                        type = typeSubstitutor.substitute(referencedFunction.returnType),
+                        type = typeSubstitutor.remapType(referencedFunction.returnType),
                         typeArguments = cleanedTypeArguments,
                     ).apply {
                         for ([parameter, forwardParameter] in referencedFunction.parameters.zip(forwardOrder)) {
@@ -481,7 +481,7 @@ open class UpgradeCallableReferences(
                             } else {
                                 parameter.type
                             }
-                            this.arguments[parameter] = rawArgument.implicitCastIfNeededTo(typeSubstitutor.substitute(castType))
+                            this.arguments[parameter] = rawArgument.implicitCastIfNeededTo(typeSubstitutor.remapType(castType))
                         }
                     }.implicitCastIfNeededTo(expectedReturnType)
                 +irReturn(exprToReturn)

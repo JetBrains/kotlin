@@ -21,14 +21,14 @@ import org.jetbrains.kotlin.ir.builders.declarations.buildValueParameter
 import org.jetbrains.kotlin.ir.declarations.*
 import org.jetbrains.kotlin.ir.expressions.*
 import org.jetbrains.kotlin.ir.expressions.impl.*
+import org.jetbrains.kotlin.ir.symbols.IrClassifierSymbol
 import org.jetbrains.kotlin.ir.symbols.IrFieldSymbol
 import org.jetbrains.kotlin.ir.symbols.IrValueParameterSymbol
 import org.jetbrains.kotlin.ir.symbols.IrValueSymbol
 import org.jetbrains.kotlin.ir.symbols.impl.IrFieldSymbolImpl
-import org.jetbrains.kotlin.ir.types.IrSimpleType
 import org.jetbrains.kotlin.ir.types.IrType
+import org.jetbrains.kotlin.ir.types.IrTypeArgument
 import org.jetbrains.kotlin.ir.types.defaultType
-import org.jetbrains.kotlin.ir.types.impl.IrSimpleTypeImpl
 import org.jetbrains.kotlin.ir.util.*
 import org.jetbrains.kotlin.ir.visitors.IrElementTransformerVoid
 import org.jetbrains.kotlin.ir.visitors.IrTypeTransformer
@@ -591,12 +591,9 @@ open class LocalDeclarationsLowering(
         private inner class LocalClassTypeParameterRemapper(currentLocalClass: LocalClassContext?) : IrTypeParameterRemapper(
             currentLocalClass?.capturedTypeParameterToTypeParameter ?: emptyMap()
         ) {
-            override fun remapTypeOrNull(type: IrType): IrType? {
-                if (type !is IrSimpleType) return super.remapTypeOrNull(type)
-                val referencedLocalClass = localClasses[type.classifier.owner]
-                    ?: return super.remapTypeOrNull(type)
+            override fun fixTypeArguments(classifier: IrClassifierSymbol, arguments: List<IrTypeArgument>): List<IrTypeArgument>? {
+                val referencedLocalClass = localClasses[classifier.owner] ?: return null
                 val capturedTypeParameters = referencedLocalClass.closure.capturedTypeParameters
-
                 // Normally, types with local class classifiers produced by the frontend already include the enclosing
                 // type parameters as type arguments, so we don't have to override `remapType` here.
                 //
@@ -608,15 +605,9 @@ open class LocalDeclarationsLowering(
                 // parameters.
                 // We should be able to consume KLIBs produced by K1, so we have to handle this here,
                 // correcting the K1's mistake.
-                val newTypeArguments = type.arguments.take(referencedLocalClass.numberOfOwnTypeParameters) +
+                if (capturedTypeParameters.isEmpty() && arguments.size == referencedLocalClass.numberOfOwnTypeParameters) return null
+                return arguments.take(referencedLocalClass.numberOfOwnTypeParameters) +
                         capturedTypeParameters.map { it.defaultType }
-                val correctedType = IrSimpleTypeImpl(
-                    type.classifier,
-                    type.nullability,
-                    newTypeArguments,
-                    type.annotations,
-                )
-                return super.remapTypeOrNull(correctedType)
             }
         }
 
