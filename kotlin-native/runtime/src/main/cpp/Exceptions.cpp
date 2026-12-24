@@ -169,6 +169,8 @@ private:
     void pushHandler(std::terminate_handler newHandler) {
         std::lock_guard lock(handlersMutex_);
         auto previousHandler = std::set_terminate(newHandler);
+        // Threads attaching to the runtime can reinstall our handler even when no native handler has changed.
+        if (previousHandler == newHandler) return;
         previousHandlers_.push_back(previousHandler);
     }
 

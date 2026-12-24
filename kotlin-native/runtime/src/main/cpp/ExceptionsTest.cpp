@@ -5,6 +5,8 @@
 #include "Exceptions.h"
 
 #include <csignal>
+#include <cstdlib>
+#include <exception>
 #include <memory>
 #include <future>
 
@@ -509,6 +511,18 @@ std::terminate_handler prevHandlerA = nullptr;
 std::terminate_handler prevHandlerB = nullptr;
 
 } // namespace
+
+TEST(SetKonanTerminateHandlerDeathTest, RepeatedInstallationReachesNativeHandler) {
+    auto testBlock = [] {
+        std::set_terminate([] { std::_Exit(37); });
+        // Chaining the Kotlin handler to itself on each installation would exhaust the stack during termination.
+        for (int i = 0; i < 200000; ++i) {
+            SetKonanTerminateHandler();
+        }
+        std::terminate();
+    };
+    EXPECT_EXIT(testBlock(), ExitedWithCode(37), "");
+}
 
 TEST(SetKonanTerminateHandlerDeathTest, ChainedMockHandlers_CalledInLIFOOrder) {
     auto testBlock = []() {
