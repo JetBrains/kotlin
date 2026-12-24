@@ -38,6 +38,7 @@ import org.jetbrains.kotlin.statistics.metrics.StatisticsValuesConsumer
 import org.jetbrains.kotlin.statistics.metrics.StringMetrics
 import org.jetbrains.kotlin.statistics.metrics.StringListMetrics
 import java.io.Serializable
+import java.util.concurrent.atomic.AtomicBoolean
 
 
 internal interface UsesBuildFusService : Task {
@@ -79,6 +80,7 @@ abstract class BuildFusService<T : BuildFusService.Parameters> :
     }
 
     private val projectEvaluatedTime: Long = System.currentTimeMillis()
+    private val buildFinishRecorded = AtomicBoolean()
 
     companion object {
         internal val serviceName = "${BuildFusService::class.simpleName}_${BuildFusService::class.java.classLoader.hashCode()}"
@@ -208,6 +210,8 @@ abstract class BuildFusService<T : BuildFusService.Parameters> :
     }
 
     internal fun recordBuildFinished(buildFailed: Boolean, buildId: String, configurationMetrics: List<MetricContainer>) {
+        // Projects configured in parallel can each subscribe the build-finish flow action, and Gradle runs every one of them.
+        if (!buildFinishRecorded.compareAndSet(false, true)) return
         BuildFinishMetrics.collectMetrics(log, buildFailed, buildStartTime, projectEvaluatedTime, fusMetricsConsumer)
         configurationMetrics.forEach { it.addToConsumer(fusMetricsConsumer) }
         parameters.generalConfigurationMetrics.orNull?.addToConsumer(fusMetricsConsumer)
