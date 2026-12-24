@@ -1019,7 +1019,7 @@ with bodies.""",
         description = """Parse Kotlin sources with the experimental platform-independent parser
 and build the frontend representation directly from its syntax tree.""",
     )
-    var useKmpParser: Boolean = false
+    var useKmpParser: Boolean = true
         set(value) {
             checkFrozen()
             field = value
