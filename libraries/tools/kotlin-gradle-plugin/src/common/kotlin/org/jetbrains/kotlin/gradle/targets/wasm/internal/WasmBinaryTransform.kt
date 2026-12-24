@@ -104,6 +104,9 @@ internal abstract class WasmBinaryTransform : TransformAction<WasmBinaryTransfor
         internal abstract val useDaemonFallbackStrategy: Property<Boolean>
 
         @get:Internal
+        internal abstract val nativeImageDistPath: DirectoryProperty
+
+        @get:Internal
         internal abstract val binaryenExec: Property<String>
 
         @get:Input
@@ -271,6 +274,7 @@ internal abstract class WasmBinaryTransform : TransformAction<WasmBinaryTransfor
                 parameters.compilerExecutionStrategy.get(),
                 parameters.useDaemonFallbackStrategy.get(),
                 generateCompilerRefIndex = false,
+                nativeImageDistPath = parameters.nativeImageDistPath.asFile.orNull,
             ),
             errorsFiles = null,
             kotlinPluginVersion = parameters.kotlinPluginVersion.get(),

@@ -9,6 +9,7 @@ import org.gradle.api.Task
 import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.tasks.Internal
+import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 
 /**
  * The available Kotlin compilation execution strategies in Gradle.
@@ -31,6 +32,14 @@ enum class KotlinCompilerExecutionStrategy(
      * Note: currently this strategy doesn't support incremental compilation
      */
     IN_PROCESS("in-process"),
+
+    /**
+     * Execute Kotlin compiler in its own native image daemon. Experimental feature.
+     *
+     * Daemon may be shared across multiple compile tasks if it's considered compatible
+     */
+    @ExperimentalKotlinGradlePluginApi
+    NATIVE_DAEMON("native-daemon"),
 
     ;
 
@@ -77,8 +86,9 @@ interface CompileUsingKotlinDaemon : Task {
     val compilerExecutionStrategy: Property<KotlinCompilerExecutionStrategy>
 
     /**
-     * Defines whether task execution should fail when [compilerExecutionStrategy] is set to [KotlinCompilerExecutionStrategy.DAEMON]
-     * and compilation via the Kotlin daemon is not possible. If set to true, then compilation is retried without the daemon.
+     * Defines whether task execution should fail when [compilerExecutionStrategy] is set to
+     * [KotlinCompilerExecutionStrategy.DAEMON] or [KotlinCompilerExecutionStrategy.NATIVE_DAEMON] and compilation via the
+     * corresponding daemon is not possible. If set to true, compilation is retried without the daemon.
      *
      * Default: `true`
      */

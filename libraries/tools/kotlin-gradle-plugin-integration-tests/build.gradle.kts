@@ -610,6 +610,13 @@ if (!project.kotlinBuildProperties.hideExtraTestTasksInGradleIntegrationTests.ge
         }
     }.associateWith(::registerTestTask)
 
+    if (kotlinBuildProperties.booleanProperty("kotlin.build.native-image.daemon-tests", false).get()) {
+        tasks.named<Test>("kgpDaemonTests") {
+            @OptIn(KotlinCompilerDistUsage::class)
+            withNativeImageDist()
+        }
+    }
+
     tasks.named<Task>("check") {
         // Tests of child tags are already run by the parent tag task
         dependsOn(perTagJunitTasks.filterKeys { it.junitTag.parent == null }.values)

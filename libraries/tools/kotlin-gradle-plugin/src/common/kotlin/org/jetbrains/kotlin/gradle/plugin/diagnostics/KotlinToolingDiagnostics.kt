@@ -2024,7 +2024,53 @@ internal object KotlinToolingDiagnostics {
         }
     }
 
-    internal object KotlinCompilerVersionWithoutBuildToolsApi : ConfigurationTimeDiagnosticFactory(FATAL, DiagnosticGroup.Kgp.Misconfiguration, PredefinedProblemGroup.COMPILATION_KOTLIN) {
+    internal object KotlinCompilerPlatformUnsupported : ToolingDiagnosticFactory(FATAL, DiagnosticGroup.Kgp.Misconfiguration, PredefinedProblemGroup.COMPILATION_KOTLIN) {
+        operator fun invoke(
+            taskPath: String,
+            platform: String,
+            compilerVersion: String,
+            pluginVersion: String,
+            cause: Throwable? = null,
+        ) = build(throwable = cause) {
+            title { "Kotlin compiler version does not support the platform" }
+                .description {
+                    "Task '$taskPath' cannot run because Kotlin compiler version '$compilerVersion' " +
+                            "does not support $platform compilation through the Build Tools API.\n" +
+                            "The compiler version comes from 'kotlin.compilerVersion' or a dependency resolution rule " +
+                            "for 'kotlin-build-tools-impl'. By default, it is Kotlin Gradle Plugin version '$pluginVersion'."
+                }
+                .solution { "Use a Kotlin compiler version that supports $platform compilation." }
+                .documentationLink(URI("https://kotl.in/build-tools-api-compiler-versions")) { url ->
+                    "Learn more about using a different Kotlin compiler version: $url"
+                }
+        }
+    }
+
+    internal object NativeImageDaemonUnsupportedCompilerVersion : ToolingDiagnosticFactory(FATAL, DiagnosticGroup.Kgp.Misconfiguration) {
+        operator fun invoke(taskPath: String, compilerVersion: String, pluginVersion: String) = build {
+            title { "Kotlin compiler version does not support the native image daemon" }
+                .description {
+                    "Task '$taskPath' cannot run with 'kotlin.compiler.execution.strategy=native-daemon' because " +
+                            "Kotlin compiler version '$compilerVersion' does not support the native image daemon. " +
+                            "The native image daemon is available since Kotlin compiler version '$NATIVE_IMAGE_DAEMON_MIN_COMPILER_VERSION'.\n" +
+                            "The compiler version comes from 'kotlin.compilerVersion' or a dependency resolution rule " +
+                            "for 'kotlin-build-tools-impl'. By default, it is Kotlin Gradle Plugin version '$pluginVersion'."
+                }
+                .solutions {
+                    listOf(
+                        "Use Kotlin compiler version '$NATIVE_IMAGE_DAEMON_MIN_COMPILER_VERSION' or later.",
+                        "Set 'kotlin.compiler.execution.strategy' to 'daemon' or 'in-process'.",
+                    )
+                }
+                .documentationLink(URI("https://kotl.in/build-tools-api-compiler-versions")) { url ->
+                    "Learn more about using a different Kotlin compiler version: $url"
+                }
+        }
+
+        const val NATIVE_IMAGE_DAEMON_MIN_COMPILER_VERSION = "2.5.20"
+    }
+
+    internal object KotlinCompilerVersionWithoutBuildToolsApi : ToolingDiagnosticFactory(FATAL, DiagnosticGroup.Kgp.Misconfiguration, PredefinedProblemGroup.COMPILATION_KOTLIN) {
         operator fun invoke(taskPath: String, compilerVersion: String, pluginVersion: String, propertyName: String) = build {
             title { "Kotlin compiler version cannot be applied without the Build Tools API" }
                 .description {
