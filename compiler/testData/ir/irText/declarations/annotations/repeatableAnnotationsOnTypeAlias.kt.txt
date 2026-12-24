@@ -1,0 +1,33 @@
+@Target(allowedTargets = [AnnotationTarget.TYPE])
+@Repeatable
+open annotation class R : Annotation {
+  val v: Int
+    field = v
+    get
+
+  constructor(v: Int) /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+}
+
+fun annotatedUse(): @R(v = 2) @R(v = 1) String {
+  return ""
+}
+
+fun repeatedAtUse(): @R(v = 2) @R(v = 3) @R(v = 1) String {
+  return ""
+}
+
+fun repeatedOnAlias(): @R(v = 2) @R(v = 1) @R(v = 1) String {
+  return ""
+}
+
+fun sameArguments(): @R(v = 1) @R(v = 1) String {
+  return ""
+}
+
+typealias AnnotatedString = @R(v = 1) String
+typealias RepeatedOnAlias = @R(v = 1) @R(v = 1) String

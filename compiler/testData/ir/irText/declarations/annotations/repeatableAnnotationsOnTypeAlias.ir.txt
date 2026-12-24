@@ -1,0 +1,53 @@
+FILE fqName:<root> fileName:/repeatableAnnotationsOnTypeAlias.kt
+  CLASS ANNOTATION_CLASS name:R modality:OPEN visibility:public superTypes:[kotlin.Annotation]
+    annotations:
+      Target(allowedTargets = [AnnotationTarget.TYPE] type=kotlin.Array<out kotlin.annotation.AnnotationTarget> varargElementType=kotlin.annotation.AnnotationTarget)
+      Repeatable
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.R
+    PROPERTY name:v visibility:public modality:FINAL [val]
+      FIELD PROPERTY_BACKING_FIELD name:v type:kotlin.Int visibility:private [final]
+        EXPRESSION_BODY
+          GET_VAR 'v: kotlin.Int declared in <root>.R.<init>' type=kotlin.Int origin=INITIALIZE_PROPERTY_FROM_PARAMETER
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<get-v> visibility:public modality:FINAL returnType:kotlin.Int
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.R
+        correspondingProperty: PROPERTY name:v visibility:public modality:FINAL [val]
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun <get-v> (): kotlin.Int declared in <root>.R'
+            GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:v type:kotlin.Int visibility:private [final]' type=kotlin.Int origin=null
+              receiver: GET_VAR '<this>: <root>.R declared in <root>.R.<get-v>' type=<root>.R origin=null
+    CONSTRUCTOR visibility:public returnType:<root>.R [primary]
+      VALUE_PARAMETER kind:Regular name:v index:0 type:kotlin.Int
+      BLOCK_BODY
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS ANNOTATION_CLASS name:R modality:OPEN visibility:public superTypes:[kotlin.Annotation]' type=kotlin.Unit
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Annotation
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Annotation
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Annotation
+  FUN name:annotatedUse visibility:public modality:FINAL returnType:@[R(v = 2)] @[R(v = 1)] kotlin.String
+    BLOCK_BODY
+      RETURN type=kotlin.Nothing from='public final fun annotatedUse (): @[R(v = 2)] @[R(v = 1)] kotlin.String declared in <root>'
+        CONST String type=kotlin.String value=""
+  FUN name:repeatedAtUse visibility:public modality:FINAL returnType:@[R(v = 2)] @[R(v = 3)] @[R(v = 1)] kotlin.String
+    BLOCK_BODY
+      RETURN type=kotlin.Nothing from='public final fun repeatedAtUse (): @[R(v = 2)] @[R(v = 3)] @[R(v = 1)] kotlin.String declared in <root>'
+        CONST String type=kotlin.String value=""
+  FUN name:repeatedOnAlias visibility:public modality:FINAL returnType:@[R(v = 2)] @[R(v = 1)] @[R(v = 1)] kotlin.String
+    BLOCK_BODY
+      RETURN type=kotlin.Nothing from='public final fun repeatedOnAlias (): @[R(v = 2)] @[R(v = 1)] @[R(v = 1)] kotlin.String declared in <root>'
+        CONST String type=kotlin.String value=""
+  FUN name:sameArguments visibility:public modality:FINAL returnType:@[R(v = 1)] @[R(v = 1)] kotlin.String
+    BLOCK_BODY
+      RETURN type=kotlin.Nothing from='public final fun sameArguments (): @[R(v = 1)] @[R(v = 1)] kotlin.String declared in <root>'
+        CONST String type=kotlin.String value=""
+  TYPEALIAS name:AnnotatedString visibility:public expandedType:@[R(v = 1)] kotlin.String
+  TYPEALIAS name:RepeatedOnAlias visibility:public expandedType:@[R(v = 1)] @[R(v = 1)] kotlin.String
