@@ -150,6 +150,24 @@ class TestDataManagerFunctionalTest {
             runWrapperCheck(psiImplTestData),
         )
     }
+
+    @Test
+    fun `checkTestData runs the hand-written managed test of the task a module mirrors`() {
+        // The manager of the module mirrors `testChangelogs` and discovers any class;
+        // the test data of its only managed test, `AnalysisApiChangelogTest`, is the directory `api` itself
+        assertEquals(
+            """
+                mode: CHECK
+                status: PASSED
+                tests: discovered 1, passed 1, failed 0, skipped 0
+            """.trimIndent(),
+            runTestDataManagerTask(
+                taskPath = ":analysis:analysis-api:checkTestData",
+                projectDirectory = "analysis/analysis-api",
+                testDataPath = "analysis/analysis-api/api",
+            ),
+        )
+    }
 }
 
 private val psiImplTestData = listOf(

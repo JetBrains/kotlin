@@ -13,6 +13,11 @@ import org.jetbrains.kotlin.analysis.api.symbols.KaKotlinPropertySymbol
 import org.jetbrains.kotlin.analysis.utils.printer.PrettyPrinter
 import org.jetbrains.kotlin.lexer.KtTokens
 
+/**
+ * Renders a [KaKotlinPropertySymbol].
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
+ */
 @KaSpi
 @KaExperimentalApi
 public interface KaKotlinPropertySymbolRenderer {

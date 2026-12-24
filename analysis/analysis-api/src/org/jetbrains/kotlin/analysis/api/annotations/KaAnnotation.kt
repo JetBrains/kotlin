@@ -32,6 +32,8 @@ import org.jetbrains.kotlin.psi.KtCallElement
  * @A(B())
  * fun foo3() {}
  * ```
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaAnnotation : KaLifetimeOwner {

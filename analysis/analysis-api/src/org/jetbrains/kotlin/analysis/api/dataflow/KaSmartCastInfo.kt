@@ -12,6 +12,8 @@ import org.jetbrains.kotlin.analysis.api.types.KaType
 
 /**
  * Represents smart cast information for an expression.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaSmartCastInfo : KaLifetimeOwner {

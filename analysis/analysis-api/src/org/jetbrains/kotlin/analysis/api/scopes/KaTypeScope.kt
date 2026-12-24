@@ -19,6 +19,8 @@ import org.jetbrains.kotlin.name.Name
  * [KaCallableSignature].
  *
  * @see org.jetbrains.kotlin.analysis.api.components.KaScopeProvider.scope
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @KaExperimentalApi
 @SubclassOptInRequired(KaImplementationDetail::class)

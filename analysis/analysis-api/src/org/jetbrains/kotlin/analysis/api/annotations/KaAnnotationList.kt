@@ -13,6 +13,8 @@ import org.jetbrains.kotlin.name.ClassId
  * A list of annotations applied to an entity.
  *
  * Annotation owners usually implement [KaAnnotated].
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaAnnotationList : List<KaAnnotation>, KaLifetimeOwner {

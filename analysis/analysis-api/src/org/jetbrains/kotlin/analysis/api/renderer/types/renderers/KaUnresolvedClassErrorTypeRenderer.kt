@@ -13,6 +13,11 @@ import org.jetbrains.kotlin.analysis.api.renderer.types.KaTypeRenderer
 import org.jetbrains.kotlin.analysis.api.types.KaClassErrorType
 import org.jetbrains.kotlin.analysis.utils.printer.PrettyPrinter
 
+/**
+ * Renders a [KaClassErrorType], i.e., the error type of an unresolved class.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
+ */
 @KaSpi
 @KaExperimentalApi
 public interface KaUnresolvedClassErrorTypeRenderer {

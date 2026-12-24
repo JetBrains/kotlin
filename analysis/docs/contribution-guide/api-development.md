@@ -1259,6 +1259,54 @@ Two markers do not map one-to-one:
 - `@KtPsiInconsistencyHandling` has no Analysis API counterpart. It marks declarations that are meant to work with possibly inconsistent PSI,
   which the Kotlin parser cannot produce but PSI modification can.
 
+### Availability Information
+
+The Analysis API is published with every Kotlin release and bundled into every IntelliJ IDEA release, so its users have to know which
+releases first shipped the declarations they use. Every public declaration in `analysis/analysis-api` records these releases in a
+`@since` KDoc tag:
+
+```kotlin
+/**
+ * Returns the symbol for the given declaration.
+ *
+ * @since Kotlin 2.4 and IntelliJ IDEA 2026.2
+ */
+```
+
+The versions are the first stable Kotlin release and the first IntelliJ IDEA release in which the declaration became available in its
+current binary form.
+
+- The tag is transitive: members and nested classes inherit the releases of the closest containing class or object that has one.
+  Tag them separately only when they appeared in a later release than their container.
+- Put the tag to the end of the KDoc, after any other tags.
+- Internal and private declarations, and those marked with `@KaImplementationDetail`, carry no tag because they aren't a public API.
+
+`AnalysisApiChangelogTest` verifies the tags, and `updateApiSurface` inserts the missing ones with the releases recorded in the shape
+changelogs: the current release for a new declaration, and a tag of its own for a member only when its releases differ from its
+container's.
+
+### Shape Changelogs
+
+The `@since` tags tell when a declaration appeared, but not what else changed in a release: what was deprecated, stabilized, or
+removed. The shape changelogs record this release by release, for Kotlin and for IntelliJ IDEA. They give a readable history of the
+API surface, and the `@since` tags are checked against them.
+
+There is one file per release in `api/changelog-kotlin/` and `api/changelog-intellij/`. An excerpt of `changelog-kotlin/2.5.md`:
+
+```markdown
+# Analysis API Shape Changelog for Kotlin 2.5
+
+- Deprecated with error `KaSession.getModule(PsiElement): KaModule` in `org.jetbrains.kotlin.analysis.api`
+- Removed `KaTypePointer<T>.restore(): T?` in `org.jetbrains.kotlin.analysis.api`
+- Added experimental `KaSmartCastPossibility` in `org.jetbrains.kotlin.analysis.api.components`
+    - Added `isStable: Boolean` in `org.jetbrains.kotlin.analysis.api.components.KaSmartCastPossibility`
+```
+
+The files are generated: `AnalysisApiChangelogTest` checks them, and `updateApiSurface` (or the test data manager) updates them
+together with the missing `@since` tags. Edit them by hand only to resolve merge conflicts and to start a new release. Right after a
+release branch is cut, add an empty `<release>.md` to both directories on `master`, because the newest file names the release that
+the branch is bundled into.
+
 ### Adding New Annotations
 
 When existing annotations don't cover your use case, consider adding new opt-in annotations.

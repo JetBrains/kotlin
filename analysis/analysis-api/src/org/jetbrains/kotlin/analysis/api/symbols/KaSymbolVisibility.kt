@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.analysis.api.symbols
 
-
 /**
  * The [visibility](https://kotlinlang.org/docs/visibility-modifiers.html) of a [KaSymbol].
  * As symbols can represent both Kotlin and Java declarations, [KaSymbolVisibility] covers both visibility definitions.
@@ -17,6 +16,8 @@ package org.jetbrains.kotlin.analysis.api.symbols
  *
  * - [Calling Java from Kotlin](https://kotlinlang.org/docs/java-interop.html)
  * - [Calling Kotlin from Java](https://kotlinlang.org/docs/java-to-kotlin-interop.html#visibility)
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 public enum class KaSymbolVisibility {
     /**

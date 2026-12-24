@@ -14,6 +14,8 @@ import org.jetbrains.kotlin.analysis.api.symbols.pointers.KaSymbolPointer
  * A [KaSymbol] representing a declaration which may have annotations applied to it.
  *
  * @see KaAnnotated
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaAnnotatedSymbol : KaSymbol, KaAnnotated {

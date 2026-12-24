@@ -20,6 +20,11 @@ import org.jetbrains.kotlin.psi.KtExpression
 import org.jetbrains.kotlin.psi.KtFile
 import org.jetbrains.kotlin.psi.KtSimpleNameExpression
 
+/**
+ * The session component which creates [KaCompletionExtensionCandidateChecker]s for code completion.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
+ */
 @Deprecated(
     message = "Session components are an implementation detail of the legacy 'KaSession' API. Use the context-parameter API instead.",
     level = DeprecationLevel.WARNING,
@@ -58,6 +63,11 @@ public interface KaCompletionCandidateChecker : KaLifetimeOwner {
     ): KaCompletionExtensionCandidateChecker
 }
 
+/**
+ * Checks whether extension callables are applicable as completion candidates at the position the checker was created for.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
+ */
 @KaIdeApi
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaCompletionExtensionCandidateChecker : KaLifetimeOwner {
@@ -71,6 +81,8 @@ public interface KaCompletionExtensionCandidateChecker : KaLifetimeOwner {
 
 /**
  * Represents the result of checking the applicability of an extension callable in a specific context.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @KaIdeApi
 @KaExperimentalApi
@@ -129,6 +141,8 @@ public sealed class KaExtensionApplicabilityResult : KaLifetimeOwner {
  * @param nameExpression The expression under the caret in an in-memory copy of [originalFile]
  *     with a placeholder identifier inserted. Also see `CompletionUtilCore.DUMMY_IDENTIFIER` in IntelliJ IDEA.
  * @param explicitReceiver A receiver expression, if available (also from the in-memory copy of [originalFile]).
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @KaIdeApi
 context(session: KaSession)

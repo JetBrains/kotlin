@@ -12,6 +12,7 @@ import com.intellij.psi.*
 import com.intellij.psi.util.childrenOfType
 import org.jetbrains.kotlin.AbstractAnalysisApiCodebaseTest.SourceDirectory
 import org.jetbrains.kotlin.cli.create
+import org.jetbrains.kotlin.cli.jvm.compiler.VfsBasedProjectEnvironment
 import org.jetbrains.kotlin.cli.pipeline.jvm.JvmFrontendPipelinePhase
 import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.lexer.KtTokens
@@ -33,10 +34,7 @@ import java.io.File
 @MustRunOnChangesInAnalysisApi
 abstract class AbstractAnalysisApiCodebaseTest<T : SourceDirectory> : TestWithDisposable() {
     protected fun doTest() {
-        val environment = JvmFrontendPipelinePhase.createProjectEnvironment(
-            CompilerConfiguration.create(parseTreeKind = PsiParseTreeKind),
-            disposable,
-        )
+        val environment = createProjectEnvironment()
         val psiManager = PsiManager.getInstance(environment.project)
         val fileSystem = VirtualFileManager.getInstance().getFileSystem(StandardFileSystems.FILE_PROTOCOL)
 
@@ -44,6 +42,12 @@ abstract class AbstractAnalysisApiCodebaseTest<T : SourceDirectory> : TestWithDi
             sourceDirectory.traverse(psiManager, fileSystem)
         }
     }
+
+    /** The project environment the test parses the sources with, disposed with the test. */
+    protected fun createProjectEnvironment(): VfsBasedProjectEnvironment = JvmFrontendPipelinePhase.createProjectEnvironment(
+        CompilerConfiguration.create(parseTreeKind = PsiParseTreeKind),
+        disposable,
+    )
 
     abstract fun T.traverse(psiManager: PsiManager, fileSystem: VirtualFileSystem)
 
@@ -113,8 +117,89 @@ abstract class AbstractAnalysisApiCodebaseTest<T : SourceDirectory> : TestWithDi
         return sb.toString()
     }
 
-    protected fun KtAnnotated.hasAnnotation(annotationName: String): Boolean = annotationEntries.any { annotation ->
-        annotation.shortName.toString() == annotationName
+    /**
+     * Pairs a [declaration] with a KDoc [tag] line (such as `@since Kotlin 2.4 and IntelliJ IDEA 2026.2`, without the leading ` * `)
+     * that should be appended to its KDoc.
+     *
+     * @see AbstractAnalysisApiCodebaseTest.fileTextWithKDocTags
+     */
+    data class CodebaseDeclarationKDocTag(val declaration: KtDeclaration, val tag: String)
+
+    /**
+     * Appends each tag to the KDoc of its declaration in a single pass and returns the rewritten content of the containing file.
+     *
+     * All [insertions] must refer to declarations of the same [KtFile].
+     * A tag becomes the last line of the KDoc, after any other tags and separated from the preceding content by an empty line.
+     * A single-line KDoc is expanded into a multi-line one, and a declaration without a KDoc gets one holding only the tag.
+     * A declaration without a KDoc that directly follows another member is separated from it by an empty line,
+     * as the code style requires for documented declarations.
+     */
+    protected fun fileTextWithKDocTags(insertions: List<CodebaseDeclarationKDocTag>): String {
+        require(insertions.isNotEmpty())
+
+        val text = insertions.first().declaration.containingKtFile.text
+        val edits = insertions.map { (declaration, tag) -> kdocTagEdit(declaration, tag, text) }
+            .sortedWith(compareByDescending<TextEdit> { it.start }.thenByDescending { it.end })
+
+        val sb = StringBuilder(text)
+        for (edit in edits) {
+            sb.replace(edit.start, edit.end, edit.text)
+        }
+        return sb.toString()
+    }
+
+    private class TextEdit(val start: Int, val end: Int, val text: String)
+
+    /** The text of a KDoc line, without the comment delimiters and the leading asterisk. */
+    private fun String.kdocContent(): String = trim().removePrefix("/**").removeSuffix("*/").trim().removePrefix("*").trim()
+
+    private fun kdocTagEdit(declaration: KtDeclaration, tag: String, text: String): TextEdit {
+        val kdoc = declaration.docComment
+        if (kdoc != null) {
+            val kdocText = kdoc.text
+            if ('\n' in kdocText) {
+                val lines = kdocText.split('\n')
+                val lastLine = lines.last()
+                val lastLineStart = kdoc.startOffset + kdocText.lastIndexOf('\n') + 1
+                val indent = lastLine.takeWhile { it == ' ' || it == '\t' }
+                if (lastLine.kdocContent().isNotEmpty()) {
+                    // The closing delimiter moves to a line of its own, after the content of its line, the separator, and the tag
+                    val content = lastLine.trimEnd().removeSuffix("*/").trimEnd()
+                    return TextEdit(lastLineStart, kdoc.endOffset, "$content\n$indent*\n$indent* $tag\n$indent*/")
+                }
+                val separator = if (lines[lines.lastIndex - 1].kdocContent().isEmpty()) "" else "$indent*\n"
+                return TextEdit(lastLineStart, lastLineStart, "$separator$indent* $tag\n")
+            }
+
+            val indent = leadingIndentOf(text, kdoc.startOffset)
+            val content = kdocText.removePrefix("/**").removeSuffix("*/").trim()
+            val body = if (content.isEmpty()) "" else "$indent * $content\n$indent *\n"
+            return TextEdit(kdoc.startOffset, kdoc.endOffset, "/**\n$body$indent * $tag\n$indent */")
+        }
+
+        // Comments preceding a declaration belong to it, so a new KDoc goes after them, right before the modifiers or the keyword.
+        var firstCode = declaration.firstChild
+        while (firstCode is PsiComment || firstCode is PsiWhiteSpace) firstCode = firstCode.nextSibling
+        val codeStart = firstCode?.startOffset ?: declaration.startOffset
+        val lineStart = text.lastIndexOf('\n', codeStart - 1) + 1
+        val prefix = text.substring(lineStart, codeStart)
+        if (prefix.isNotBlank()) {
+            return TextEdit(codeStart, codeStart, "/** $tag */ ")
+        }
+        val blankLine = if (needsBlankLineBefore(declaration)) "\n" else ""
+        return TextEdit(lineStart, lineStart, "$blankLine$prefix/**\n$prefix * $tag\n$prefix */\n")
+    }
+
+    /**
+     * The code style wants a blank line before a declaration that starts with a comment,
+     * so a declaration which directly follows another member (rather than a block start or a comment) needs one once it gets a KDoc.
+     */
+    private fun needsBlankLineBefore(declaration: KtDeclaration): Boolean {
+        if (declaration is KtEnumEntry) return false
+        val whitespace = declaration.prevSibling as? PsiWhiteSpace
+        if (whitespace != null && whitespace.text.count { it == '\n' } >= 2) return false
+        val before = (whitespace ?: declaration).prevSibling ?: return false
+        return before is KtDeclaration
     }
 
     protected fun KtAnnotated.hasDeprecatedAnnotation(): Boolean = hasAnnotation(Deprecated::class.simpleName!!)
@@ -223,6 +308,11 @@ fun KtDeclarationContainer.forEachNonLocalPublicDeclaration(action: (KtDeclarati
 
 val KtModifierListOwner.isPubliclyVisible: Boolean
     get() = !hasModifier(KtTokens.PRIVATE_KEYWORD) && !hasModifier(KtTokens.INTERNAL_KEYWORD)
+
+/** Whether the declaration carries an annotation with the short name [annotationName]. */
+fun KtAnnotated.hasAnnotation(annotationName: String): Boolean = annotationEntries.any { annotation ->
+    annotation.shortName.toString() == annotationName
+}
 
 /**
  * Test for checking the code base against the master file.

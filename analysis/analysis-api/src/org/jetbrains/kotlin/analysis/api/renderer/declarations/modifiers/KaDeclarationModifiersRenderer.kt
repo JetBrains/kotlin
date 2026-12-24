@@ -12,6 +12,12 @@ import org.jetbrains.kotlin.analysis.api.renderer.declarations.modifiers.rendere
 import org.jetbrains.kotlin.analysis.api.symbols.KaDeclarationSymbol
 import org.jetbrains.kotlin.analysis.utils.printer.PrettyPrinter
 
+/**
+ * Renders the modifier list of a declaration
+ * from the modality, visibility, and other modifiers provided and sorted by the configured components.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
+ */
 @KaExperimentalApi
 public class KaDeclarationModifiersRenderer private constructor(
     public val modifierListRenderer: KaModifierListRenderer,

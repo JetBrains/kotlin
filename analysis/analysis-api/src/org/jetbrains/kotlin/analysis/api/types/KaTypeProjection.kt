@@ -13,6 +13,8 @@ import org.jetbrains.kotlin.types.Variance
 /**
  * [KaTypeProjection] represents a type argument used in the context of a class or function type. It provides information about the type and
  * its variance.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 
 public sealed interface KaTypeProjection : KaLifetimeOwner {
@@ -27,6 +29,8 @@ public sealed interface KaTypeProjection : KaLifetimeOwner {
  * that the specific type argument is not important or unknown.
  *
  * Can be constructed using [KaTypeCreator.starTypeProjection][org.jetbrains.kotlin.analysis.api.types.typeCreation.KaTypeCreator.starTypeProjection].
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaStarTypeProjection : KaTypeProjection {
@@ -37,6 +41,8 @@ public interface KaStarTypeProjection : KaTypeProjection {
  * Represents a type argument with an explicit type and [variance](https://kotlinlang.org/docs/generics.html#use-site-variance-type-projections).
  *
  * Can be constructed using [KaTypeCreator.typeProjection][org.jetbrains.kotlin.analysis.api.types.typeCreation.KaTypeCreator.typeProjection].
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaTypeArgumentWithVariance : KaTypeProjection {

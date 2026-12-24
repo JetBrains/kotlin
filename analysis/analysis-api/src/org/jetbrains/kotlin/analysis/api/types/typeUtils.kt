@@ -9,6 +9,8 @@ import org.jetbrains.kotlin.analysis.api.symbols.KaClassLikeSymbol
 
 /**
  * A [KaClassLikeSymbol] for this [KaType] if the type represents a uniquely resolvable class/object/type alias.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 public val KaType.symbol: KaClassLikeSymbol?
     get() = (this as? KaClassType)?.symbol
@@ -18,6 +20,8 @@ public val KaType.symbol: KaClassLikeSymbol?
  *
  * A common pattern is to prefer the abbreviated type if it exists, and otherwise take the original type, for example to find the best
  * target for navigation.
+ *
+ * @since Kotlin 2.1 and IntelliJ IDEA 2024.3
  */
 public val KaType.abbreviationOrSelf: KaType
     get() = abbreviation ?: this

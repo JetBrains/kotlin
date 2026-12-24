@@ -25,6 +25,8 @@ import org.jetbrains.kotlin.types.Variance
  *
  * @see KaClassLikeSymbol
  * @see KaTypeParameterSymbol
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 public sealed class KaClassifierSymbol : KaDeclarationSymbol {
     public abstract val name: Name?
@@ -34,12 +36,16 @@ public sealed class KaClassifierSymbol : KaDeclarationSymbol {
 
 /**
  * The name of the [KaClassifierSymbol], or [SpecialNames.ANONYMOUS] if it's an anonymous object.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 public val KaClassifierSymbol.nameOrAnonymous: Name
     get() = name ?: SpecialNames.ANONYMOUS
 
 /**
  * [KaTypeParameterSymbol] represents a type parameter of a class, function, property, or type alias.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public abstract class KaTypeParameterSymbol : KaClassifierSymbol(), KaNamedSymbol {
@@ -76,6 +82,10 @@ public abstract class KaTypeParameterSymbol : KaClassifierSymbol(), KaNamedSymbo
     final override val visibility: KaSymbolVisibility get() = withValidityAssertion { KaSymbolVisibility.LOCAL }
     final override val isActual: Boolean get() = withValidityAssertion { false }
     final override val isExpect: Boolean get() = withValidityAssertion { false }
+
+    /**
+     * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
+     */
     final override val isExternal: Boolean get() = withValidityAssertion { false }
 
     //endregion
@@ -86,6 +96,8 @@ public abstract class KaTypeParameterSymbol : KaClassifierSymbol(), KaNamedSymbo
  *
  * @see KaClassifierSymbol
  * @see KaTypeAliasSymbol
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 public sealed class KaClassLikeSymbol : KaClassifierSymbol() {
     /**
@@ -97,6 +109,8 @@ public sealed class KaClassLikeSymbol : KaClassifierSymbol() {
      * The declaration's type parameters.
      *
      * See [Generics](https://kotlinlang.org/docs/generics.html)
+     *
+     * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
      */
     public abstract val typeParameters: List<KaTypeParameterSymbol>
 
@@ -105,6 +119,8 @@ public sealed class KaClassLikeSymbol : KaClassifierSymbol() {
 
 /**
  * [KaTypeAliasSymbol] represents a type alias declaration.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @OptIn(KaImplementationDetail::class)
 @SubclassOptInRequired(KaImplementationDetail::class)
@@ -121,6 +137,9 @@ public abstract class KaTypeAliasSymbol : KaClassLikeSymbol(), KaNamedSymbol {
     final override val modality: KaSymbolModality
         get() = withValidityAssertion { KaSymbolModality.FINAL }
 
+    /**
+     * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
+     */
     final override val isExternal: Boolean get() = withValidityAssertion { false }
     //endregion
 }
@@ -140,6 +159,8 @@ public abstract class KaTypeAliasSymbol : KaClassLikeSymbol(), KaNamedSymbol {
  *
  * @see org.jetbrains.kotlin.analysis.api.components.KaSymbolRelationProvider.isSubClassOf
  * @see org.jetbrains.kotlin.analysis.api.components.KaScopeProvider
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @OptIn(KaImplementationDetail::class)
 public sealed class KaClassSymbol : KaClassLikeSymbol(), KaDeclarationContainerSymbol {
@@ -176,6 +197,8 @@ public sealed class KaClassSymbol : KaClassLikeSymbol(), KaDeclarationContainerS
  *     override fun run() {}
  * }
  * ```
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public abstract class KaAnonymousObjectSymbol : KaClassSymbol() {
@@ -184,6 +207,10 @@ public abstract class KaAnonymousObjectSymbol : KaClassSymbol() {
     //region Implementation details
     final override val classKind: KaClassKind get() = withValidityAssertion { KaClassKind.ANONYMOUS_OBJECT }
     final override val classId: ClassId? get() = withValidityAssertion { null }
+
+    /**
+     * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
+     */
     final override val typeParameters: List<KaTypeParameterSymbol> get() = withValidityAssertion { emptyList() }
     final override val location: KaSymbolLocation get() = withValidityAssertion { KaSymbolLocation.LOCAL }
     final override val modality: KaSymbolModality get() = withValidityAssertion { KaSymbolModality.FINAL }
@@ -191,6 +218,10 @@ public abstract class KaAnonymousObjectSymbol : KaClassSymbol() {
 
     final override val isExpect: Boolean get() = withValidityAssertion { false }
     final override val isActual: Boolean get() = withValidityAssertion { false }
+
+    /**
+     * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
+     */
     final override val isExternal: Boolean get() = withValidityAssertion { false }
 
     final override val name: Name? get() = withValidityAssertion { null }
@@ -200,6 +231,8 @@ public abstract class KaAnonymousObjectSymbol : KaClassSymbol() {
 /**
  * [KaNamedClassSymbol] represents a named class, object, or interface declaration. The symbol covers most class declarations except for
  * anonymous objects, which are represented by [KaAnonymousObjectSymbol].
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @OptIn(KaImplementationDetail::class)
 @SubclassOptInRequired(KaImplementationDetail::class)
@@ -261,6 +294,8 @@ public abstract class KaNamedClassSymbol : KaClassSymbol(), KaNamedSymbol {
      * [isInline].
      *
      * @see isInline
+     *
+     * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
      */
     @KaExperimentalApi
     public abstract val isValue: Boolean
@@ -284,6 +319,8 @@ public abstract class KaNamedClassSymbol : KaClassSymbol(), KaNamedSymbol {
      * Rich error types implicitly extend `kotlin.RichError` and are declared with the
      * [`error` modifier](https://github.com/Kotlin/KEEP/blob/main/proposals/KEEP-0462-rich-errors.md#error-types), as in
      * `error object NotFound`.
+     *
+     * @since Kotlin 2.5.20 and IntelliJ IDEA 2027.1
      */
     @KaExperimentalApi
     public abstract val isRichError: Boolean
@@ -298,6 +335,8 @@ public abstract class KaNamedClassSymbol : KaClassSymbol(), KaNamedSymbol {
 
 /**
  * The kind of class represented by a [KaClassSymbol].
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 public enum class KaClassKind {
     /**

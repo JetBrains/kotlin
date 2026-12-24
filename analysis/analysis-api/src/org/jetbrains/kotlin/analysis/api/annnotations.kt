@@ -11,6 +11,8 @@ package org.jetbrains.kotlin.analysis.api
  *
  * While the Analysis API generally strives to hide implementation details from users, due to architectural reasons, some implementation
  * details cannot be moved out of the API surface for now.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @Target(
     AnnotationTarget.CLASS,
@@ -25,6 +27,8 @@ public annotation class KaImplementationDetail
 /**
  * Marks an API as internal to projects developed by JetBrains. Such APIs are not intended for public user consumption and have less strict
  * compatibility guarantees. For example, a change to the API might be implemented without a deprecation cycle.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @Target(
     AnnotationTarget.CLASS,
@@ -43,6 +47,8 @@ public annotation class KaNonPublicApi
  * The motivation behind [KaIdeApi] is the following: in a few cases, implementing functionality in the Analysis API is more efficient or
  * more straightforward than implementing it in the Kotlin IntelliJ plugin. The resulting API is normally too specific to be considered a
  * general, public part of the Analysis API.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @Target(
     AnnotationTarget.CLASS,
@@ -57,6 +63,8 @@ public annotation class KaIdeApi
 /**
  * Marks an API as experimental. The API is intended for user consumption, but it's not stable and might change at any moment, or even be
  * removed, without a deprecation cycle.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @Target(
     AnnotationTarget.CLASS,
@@ -70,6 +78,8 @@ public annotation class KaExperimentalApi
 
 /**
  * Marks an API intended for Analysis API implementations and platforms. The API is neither stable nor intended for user consumption.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @Target(
     AnnotationTarget.CLASS,
@@ -84,6 +94,8 @@ public annotation class KaPlatformInterface
 /**
  * Marks an API that uses context parameters, an experimental language feature.
  * The API is intended for user consumption, but it's based on a non-stable language feature that may change or be removed in the future.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Target(
     AnnotationTarget.PROPERTY,
@@ -95,6 +107,8 @@ public annotation class KaContextParameterApi
 /**
  * Marks an API as only available in the K2 implementation of the Analysis API.
  * In the K1 implementation, the behavior is undefined.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated("The annotation is obsolete since K1 doesn't provide any implementations anymore", level = DeprecationLevel.HIDDEN)
 @Target(
@@ -125,6 +139,8 @@ internal annotation class KaNoContextParameterBridgeRequired
  * The class members that are intended to be implemented by clients and are not directly accessible should be marked with [KaSpiExtensionPoint].
  *
  * @see KaSpiExtensionPoint
+ *
+ * @since Kotlin 2.5.20 and IntelliJ IDEA 2027.1
  */
 @Target(AnnotationTarget.CLASS)
 public annotation class KaSpi
@@ -134,6 +150,8 @@ public annotation class KaSpi
  * compatibility guarantees for usage of these APIs, only for their implementation.
  *
  * @see KaSpi
+ *
+ * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
  */
 @Target(AnnotationTarget.FUNCTION, AnnotationTarget.PROPERTY)
 @RequiresOptIn("An API designed for implementation only. Direct usage has no compatibility guarantees.")

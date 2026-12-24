@@ -12,6 +12,8 @@ import org.jetbrains.kotlin.analysis.api.symbols.KaSymbol
 
 /**
  * Returns the restored [KaSymbol] (possibly a new symbol instance) if the pointer is still valid, or `null` otherwise.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public fun <S : KaSymbol> KaSymbolPointer<S>.restoreSymbol(): S? = session.withValidityAssertion {

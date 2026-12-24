@@ -12,6 +12,8 @@ import org.jetbrains.kotlin.name.CallableId
 
 /**
  * [KaCallableSymbol] represents callable declarations, such as functions and variables.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 public sealed class KaCallableSymbol : KaDeclarationSymbol {
     /**
@@ -56,6 +58,8 @@ public sealed class KaCallableSymbol : KaDeclarationSymbol {
 
     /**
      * A list of [KaContextParameterSymbol]s directly declared in the symbol.
+     *
+     * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.3
      */
     public abstract val contextParameters: List<KaContextParameterSymbol>
 
@@ -63,6 +67,8 @@ public sealed class KaCallableSymbol : KaDeclarationSymbol {
      * The declaration's type parameters.
      *
      * See [Generics](https://kotlinlang.org/docs/generics.html)
+     *
+     * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
      */
     public abstract val typeParameters: List<KaTypeParameterSymbol>
 
@@ -128,6 +134,8 @@ public sealed class KaCallableSymbol : KaDeclarationSymbol {
      * companion fun Foo.companionExtension() {} // true
      * companion val Foo.companionExtension: Int get() = 1 // true
      * ```
+     *
+     * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
      */
     @KaExperimentalApi
     public abstract val isCompanion: Boolean
@@ -139,6 +147,8 @@ public sealed class KaCallableSymbol : KaDeclarationSymbol {
  * The [receiver parameter][KaCallableSymbol.receiverParameter]'s type, or `null` if the callable has no receiver.
  *
  * @see KaCallableSymbol.receiverParameter
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 public val KaCallableSymbol.receiverType: KaType?
     get() = receiverParameter?.returnType

@@ -16,6 +16,8 @@ import org.jetbrains.kotlin.name.ClassId
  *
  * Semantic equality stands in contrast to the structural equality implemented by [KaType.equals]. See [KaType] for a detailed
  * discussion about structural vs. semantic type equality.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public fun KaType.semanticallyEquals(other: KaType): Boolean =
@@ -28,6 +30,8 @@ public fun KaType.semanticallyEquals(other: KaType): Boolean =
  * discussion about structural vs. semantic type equality.
  *
  * The [errorTypePolicy] determines the treatment of error types in the equality check.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public fun KaType.semanticallyEquals(other: KaType, errorTypePolicy: KaSubtypingErrorTypePolicy): Boolean {
@@ -37,6 +41,8 @@ public fun KaType.semanticallyEquals(other: KaType, errorTypePolicy: KaSubtyping
 
 /**
  * Returns whether this [KaType] is a subtype of [supertype]. The relation is non-strict, i.e. any type `t` is a subtype of itself.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public fun KaType.isSubtypeOf(supertype: KaType): Boolean =
@@ -46,6 +52,8 @@ public fun KaType.isSubtypeOf(supertype: KaType): Boolean =
  * Returns whether this [KaType] is a subtype of [supertype]. The relation is non-strict, i.e. any type `t` is a subtype of itself.
  *
  * The [errorTypePolicy] determines the treatment of error types in the subtyping check.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public fun KaType.isSubtypeOf(supertype: KaType, errorTypePolicy: KaSubtypingErrorTypePolicy): Boolean {
@@ -61,6 +69,8 @@ public fun KaType.isSubtypeOf(supertype: KaType, errorTypePolicy: KaSubtypingErr
  * [StandardClassIds.Iterable][org.jetbrains.kotlin.name.StandardClassIds.Iterable].
  *
  * See the overload taking a [KaSubtypingErrorTypePolicy] for the treatment of error types.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public fun KaType.isSubtypeOf(classId: ClassId): Boolean =
@@ -89,6 +99,8 @@ public fun KaType.isSubtypeOf(classId: ClassId): Boolean =
  * - If the [classId] cannot be resolved, it effectively means that we would have an "unresolved symbol" error [KaType] on the
  *   right-hand side of [isSubtypeOf]. Hence, with a [LENIENT][KaSubtypingErrorTypePolicy.LENIENT] error type policy, [isSubtypeOf]
  *   is `true` for all unresolved class IDs.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public fun KaType.isSubtypeOf(classId: ClassId, errorTypePolicy: KaSubtypingErrorTypePolicy): Boolean {
@@ -103,6 +115,8 @@ public fun KaType.isSubtypeOf(classId: ClassId, errorTypePolicy: KaSubtypingErro
  * arguments.
  *
  * See the overload taking a [KaSubtypingErrorTypePolicy] for the treatment of error types.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public fun KaType.isSubtypeOf(symbol: KaClassLikeSymbol): Boolean =
@@ -125,6 +139,8 @@ public fun KaType.isSubtypeOf(symbol: KaClassLikeSymbol): Boolean =
  * This has the following interesting implication: If the [symbol] points to or actualizes to a type alias, subclassing is checked for
  * the expanded type, as other [isSubtypeOf] implementations also take expansion into account. If the type alias doesn't expand to a
  * [KaClassType][org.jetbrains.kotlin.analysis.api.types.KaClassType], [isSubtypeOf] is trivially `false`.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public fun KaType.isSubtypeOf(symbol: KaClassLikeSymbol, errorTypePolicy: KaSubtypingErrorTypePolicy): Boolean {

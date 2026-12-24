@@ -24,6 +24,8 @@ import org.jetbrains.kotlin.analysis.api.lifetime.withValidityAssertion
  * substitutor = { T -> Int, S -> Long }
  * substitute(Map<T, S>, substitutor) = Map<Int, Long>
  * ```
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @KaExperimentalApi
 @SubclassOptInRequired(KaImplementationDetail::class)
@@ -48,6 +50,8 @@ public interface KaSubstitutor : KaLifetimeOwner {
      * A [KaSubstitutor] with an empty type mapping. It does not perform any substitution.
      *
      * Can be constructed using [emptySubstitutor].
+     *
+     * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
      */
     @KaExperimentalApi
     @SubclassOptInRequired(KaImplementationDetail::class)

@@ -32,6 +32,8 @@ import org.jetbrains.kotlin.analysis.api.types.KaType
  * @see KaTypeScope
  * @see org.jetbrains.kotlin.analysis.api.components.KaTypeProvider.type
  * @see org.jetbrains.kotlin.analysis.api.components.KaExpressionTypeProvider.expressionType
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaExperimentalApi
 context(session: KaSession)
@@ -43,6 +45,8 @@ public val KaType.scope: KaTypeScope?
 
 /**
  * A [KaScope] containing unsubstituted declarations from the [KaType]'s underlying declaration.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaExperimentalApi
 context(session: KaSession)
@@ -55,6 +59,8 @@ public val KaTypeScope.declarationScope: KaScope
 /**
  * A [KaTypeScope] containing the [synthetic Java properties](https://kotlinlang.org/docs/java-interop.html#getters-and-setters) created
  * for a given [KaType].
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaExperimentalApi
 context(session: KaSession)

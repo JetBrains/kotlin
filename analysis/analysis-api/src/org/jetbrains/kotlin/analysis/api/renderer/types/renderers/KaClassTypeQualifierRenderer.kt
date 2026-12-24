@@ -16,6 +16,11 @@ import org.jetbrains.kotlin.analysis.utils.printer.PrettyPrinter
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.render
 
+/**
+ * Renders the qualifier of a class type, i.e., the names of the class and its containing classes or package.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
+ */
 @KaSpi
 @KaExperimentalApi
 public interface KaClassTypeQualifierRenderer {

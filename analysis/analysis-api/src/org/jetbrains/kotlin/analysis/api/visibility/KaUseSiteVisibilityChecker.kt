@@ -17,6 +17,8 @@ import org.jetbrains.kotlin.analysis.api.symbols.KaDeclarationSymbol
  *
  * [KaUseSiteVisibilityChecker] is designed to be reused. Therefore, if you have multiple candidates to check from the same use-site position,
  * it will be more performant to reuse the same [KaUseSiteVisibilityChecker].
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaExperimentalApi
 @SubclassOptInRequired(KaImplementationDetail::class)

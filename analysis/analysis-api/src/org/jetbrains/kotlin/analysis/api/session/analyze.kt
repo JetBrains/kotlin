@@ -32,6 +32,8 @@ import kotlin.contracts.contract
  * outside the [analyze] block. Please consult the documentation of [KaSession] for important information about lifetime management.
  *
  * @see org.jetbrains.kotlin.analysis.api.projectStructure.KaModuleProvider.module
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 public inline fun <R> analyze(
     useSiteElement: PsiElement,
@@ -52,6 +54,8 @@ public inline fun <R> analyze(
  *
  * Neither the analysis session nor any other [lifetime owners][org.jetbrains.kotlin.analysis.api.lifetime.KaLifetimeOwner] may be leaked
  * outside the [analyze] block. Please consult the documentation of [KaSession] for important information about lifetime management.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 public inline fun <R> analyze(
     useSiteModule: KaModule,
@@ -75,6 +79,8 @@ public inline fun <R> analyze(
  *
  * Neither the analysis session nor any other [lifetime owners][org.jetbrains.kotlin.analysis.api.lifetime.KaLifetimeOwner] may be leaked
  * outside the [analyze] block. Please consult the documentation of [KaSession] for important information about lifetime management.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 public inline fun <R> analyzeCopy(
     useSiteElement: KtElement,

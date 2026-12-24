@@ -26,6 +26,12 @@ import org.jetbrains.kotlin.analysis.api.renderer.types.KaTypeRenderer
 import org.jetbrains.kotlin.analysis.api.symbols.*
 import org.jetbrains.kotlin.analysis.utils.printer.PrettyPrinter
 
+/**
+ * Renders declarations from the configured renderers of their parts,
+ * see [org.jetbrains.kotlin.analysis.api.renderer.declarations.impl.KaDeclarationRendererForSource] for ready-made configurations.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
+ */
 @KaExperimentalApi
 public class KaDeclarationRenderer private constructor(
     public val nameRenderer: KaDeclarationNameRenderer,
@@ -72,7 +78,14 @@ public class KaDeclarationRenderer private constructor(
     public val propertyRenderer: KaKotlinPropertySymbolRenderer,
     public val kotlinPropertyRenderer: KaKotlinPropertySymbolRenderer,
     public val syntheticJavaPropertyRenderer: KaSyntheticJavaPropertySymbolRenderer,
+
+    /**
+     * The renderer of context parameters.
+     *
+     * @since Kotlin 2.2 and IntelliJ IDEA 2025.1
+     */
     public val contextParameterRenderer: KaContextParameterSymbolRenderer,
+
     public val valueParameterRenderer: KaValueParameterSymbolRenderer,
     public val samConstructorRenderer: KaSamConstructorSymbolRenderer,
     public val propertyAccessorsRenderer: KaPropertyAccessorsRenderer,
@@ -234,7 +247,14 @@ public class KaDeclarationRenderer private constructor(
         public lateinit var propertyRenderer: KaKotlinPropertySymbolRenderer
         public lateinit var kotlinPropertyRenderer: KaKotlinPropertySymbolRenderer
         public lateinit var syntheticJavaPropertyRenderer: KaSyntheticJavaPropertySymbolRenderer
+
+        /**
+         * The renderer of context parameters.
+         *
+         * @since Kotlin 2.2 and IntelliJ IDEA 2025.1
+         */
         public lateinit var contextParameterRenderer: KaContextParameterSymbolRenderer
+
         public lateinit var valueParameterRenderer: KaValueParameterSymbolRenderer
         public lateinit var samConstructorRenderer: KaSamConstructorSymbolRenderer
         public lateinit var propertyAccessorsRenderer: KaPropertyAccessorsRenderer

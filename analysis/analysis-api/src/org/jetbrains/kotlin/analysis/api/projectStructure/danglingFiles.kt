@@ -18,6 +18,8 @@ import org.jetbrains.kotlin.psi.*
 
 /**
  * Specifies how references to non-local declarations in dangling files should be resolved.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 public enum class KaDanglingFileResolutionMode {
     /**
@@ -50,6 +52,8 @@ private val CONTEXT_MODULE_KEY = Key.create<KaModule>("CONTEXT_MODULE")
  * [contextModule] cannot be specified for a code fragment. The context module of the code fragment must be determined by the context
  * element. It is the essence of a code fragment to be analyzed in the context of another element, and this behavior should not be
  * overridden.
+ *
+ * @since Kotlin 2.1.20 and IntelliJ IDEA 2025.1
  */
 @KaExperimentalApi
 public var KtFile.contextModule: KaModule?
@@ -95,6 +99,8 @@ private val EXPLICIT_MODULE_KEY = Key.create<KaModule>("EXPLICIT_MODULE")
  * If you only need to provide the context module for an in-memory file, use [contextModule] instead.
  *
  * An explicit module can only be specified for an in-memory file.
+ *
+ * @since Kotlin 2.2 and IntelliJ IDEA 2025.1
  */
 @KaExperimentalApi
 public var KtFile.explicitModule: KaModule?
@@ -118,6 +124,8 @@ public var KtFile.explicitModule: KaModule?
  * [baseContextModule] can be used to find the non-dangling context at the base of the chain.
  *
  * @see KaDanglingFileModule.contextModule
+ *
+ * @since Kotlin 2.2.20 and IntelliJ IDEA 2025.2
  */
 @KaPlatformInterface
 public val KaDanglingFileModule.baseContextModule: KaModule
@@ -131,6 +139,8 @@ public val KaDanglingFileModule.baseContextModule: KaModule
 
 /**
  * The [KaModule]'s [baseContextModule], or the module itself if it's not a [KaDanglingFileModule].
+ *
+ * @since Kotlin 2.2.20 and IntelliJ IDEA 2025.2
  */
 @KaPlatformInterface
 public val KaModule.baseContextModuleOrSelf: KaModule
@@ -143,6 +153,8 @@ public val KaModule.baseContextModuleOrSelf: KaModule
  * Whether the [KtFile] is a *dangling* file.
  *
  * @see org.jetbrains.kotlin.analysis.api.session.analyzeCopy
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @OptIn(KaExperimentalApi::class)
 public val KtFile.isDangling: Boolean
@@ -158,6 +170,8 @@ public val KtFile.isDangling: Boolean
 
 /**
  * The original file if the given [PsiFile] is a file copy, or `null` otherwise.
+ *
+ * @since Kotlin 2.2 and IntelliJ IDEA 2025.1
  */
 @KaExperimentalApi
 public val PsiFile.copyOrigin: PsiFile?
@@ -174,6 +188,8 @@ public val PsiFile.copyOrigin: PsiFile?
  * analyzed in the [PREFER_SELF][KaDanglingFileResolutionMode.PREFER_SELF] mode.
  *
  * The key cannot be set for code fragments.
+ *
+ * @since Kotlin 2.5.20 and IntelliJ IDEA 2027.1
  */
 @KaNonPublicApi
 public val TRANSPARENT_COPY_ORIGIN_KEY: Key<Boolean> = Key.create("TRANSPARENT_COPY_ORIGIN")
@@ -201,6 +217,8 @@ public val KtFile.isTransparentCopyOrigin: Boolean
  *
  * The resolution mode affects equality of [KaDanglingFileModule]s. For each resolution mode, a separate resolution module and session will
  * be created.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 public val KtFile.danglingFileResolutionMode: KaDanglingFileResolutionMode?
     get() = danglingFileResolutionModeState?.get()

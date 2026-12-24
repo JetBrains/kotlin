@@ -13,6 +13,8 @@ import org.jetbrains.kotlin.psi.KtExpression
  * A value of a property or variable initializer.
  *
  * @see org.jetbrains.kotlin.analysis.api.symbols.KaPropertySymbol.initializer
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @KaExperimentalApi
 public sealed class KaInitializerValue {
@@ -25,6 +27,8 @@ public sealed class KaInitializerValue {
 /**
  * An initializer value which can be evaluated to a [compile-time constant](https://kotlinlang.org/docs/properties.html#compile-time-constants),
  * such as a string value, number, or `null` literal.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @KaExperimentalApi
 public class KaConstantInitializerValue(
@@ -38,6 +42,8 @@ public class KaConstantInitializerValue(
  * The Analysis API is unable to evaluate the expression statically and thus cannot provide a [KaConstantValue] for the initializer.
  *
  * @see KaConstantInitializerValue
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @KaExperimentalApi
 public class KaNonConstantInitializerValue(
@@ -48,6 +54,8 @@ public class KaNonConstantInitializerValue(
  * An initializer value of a property of an annotation, which cannot be represented as a
  * [compile-time constant](https://kotlinlang.org/docs/properties.html#compile-time-constants), but can be represented as
  * a [KaAnnotationValue].
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @KaExperimentalApi
 public class KaConstantValueForAnnotation(

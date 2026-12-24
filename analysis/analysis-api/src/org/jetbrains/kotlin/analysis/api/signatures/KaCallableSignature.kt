@@ -30,6 +30,8 @@ import org.jetbrains.kotlin.name.CallableId
  *
  * The [callable symbol][KaCallableSymbol] for `get` has the type `(Int) -> T` where `T` is the type parameter declared in `List`. On the
  * other hand, a [KaCallableSignature] for `l.get` carries the instantiated type information `(Int) -> String`.
+ *
+ * @since Kotlin 2.1 and IntelliJ IDEA 2024.2
  */
 public sealed interface KaCallableSignature<out S : KaCallableSymbol> : KaLifetimeOwner {
     /**
@@ -54,6 +56,8 @@ public sealed interface KaCallableSignature<out S : KaCallableSymbol> : KaLifeti
 
     /**
      * The use-site-substituted [context parameters][KaCallableSymbol.contextParameters].
+     *
+     * @since Kotlin 2.2 and IntelliJ IDEA 2025.1
      */
     public val contextParameters: List<KaVariableSignature<KaContextParameterSymbol>> get() = withValidityAssertion { emptyList() }
 

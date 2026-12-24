@@ -20,6 +20,8 @@ import org.jetbrains.kotlin.analysis.api.components.KaResolver
  * The information is available even when the `-Xcontext-sensitive-resolution` feature is not enabled.
  *
  * The status of a particular name is obtained via the `contextSensitiveResolutionStatus` property declared in [KaResolver].
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaExperimentalApi
 public sealed interface KaContextSensitiveResolutionStatus {

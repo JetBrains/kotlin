@@ -15,6 +15,8 @@ import org.jetbrains.kotlin.analysis.api.KaSpi
  * but there are many additional kinds of lifetime owners created by the Analysis API which aren't symbols or types.
  *
  * See the documentation for [KaSession][org.jetbrains.kotlin.analysis.api.KaSession] to find out more about lifetime management.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @KaSpi
 public interface KaLifetimeOwner {
@@ -28,11 +30,15 @@ public interface KaLifetimeOwner {
  * Whether the lifetime owner is still valid, i.e. we are still in the scope of the lifetime owner's regular lifetime.
  *
  * [isValid] does *not* check whether the lifetime owner is [accessible][KaLifetimeToken.isAccessible].
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 public fun KaLifetimeOwner.isValid(): Boolean = token.isValid()
 
 /**
  * @see withValidityAssertion
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @Suppress("NOTHING_TO_INLINE")
 public inline fun KaLifetimeOwner.assertIsValidAndAccessible() {
@@ -45,6 +51,8 @@ public inline fun KaLifetimeOwner.assertIsValidAndAccessible() {
  *
  * All public endpoints of the Analysis API are protected by validity assertions to ensure that lifetime owners aren't misused outside the
  * scope of their regular lifetime.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 public inline fun <R> KaLifetimeOwner.withValidityAssertion(action: () -> R): R {
     assertIsValidAndAccessible()

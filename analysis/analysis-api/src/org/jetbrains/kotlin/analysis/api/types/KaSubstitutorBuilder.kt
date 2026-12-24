@@ -15,6 +15,8 @@ import org.jetbrains.kotlin.analysis.api.symbols.KaTypeParameterSymbol
  *
  * @see KaSubstitutor
  * @see buildSubstitutor
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 @KaExperimentalApi
 @SubclassOptInRequired(KaImplementationDetail::class)

@@ -16,6 +16,8 @@ import org.jetbrains.kotlin.analysis.api.symbols.KaConstructorSymbol
  * Information about a call at the call site retrieved from [resolveToCall][org.jetbrains.kotlin.analysis.api.components.KaResolver.resolveToCall].
  * The call may either be resolved successfully ([KaSuccessCallInfo]), or with errors ([KaErrorCallInfo]), coming with a list of candidate
  * calls and a diagnostic.
+ *
+ * @since Kotlin 2.1 and IntelliJ IDEA 2024.2
  */
 @Deprecated(
     message = "Use 'org.jetbrains.kotlin.analysis.api.resolution.KaCallResolutionAttempt' from 'org.jetbrains.kotlin.analysis.api.resolution.tryResolveCall' instead." +
@@ -26,6 +28,8 @@ public sealed interface KaCallInfo : KaLifetimeOwner
 
 /**
  * A successfully resolved call.
+ *
+ * @since Kotlin 2.1 and IntelliJ IDEA 2024.2
  */
 @Deprecated(
     message = "Use 'org.jetbrains.kotlin.analysis.api.resolution.KaCallResolutionAttempt' from 'org.jetbrains.kotlin.analysis.api.resolution.tryResolveCall' instead." +
@@ -42,6 +46,8 @@ public interface KaSuccessCallInfo : KaCallInfo {
 
 /**
  * An erroneous call. The [candidateCalls] and [diagnostic] can be used to further analyze the error.
+ *
+ * @since Kotlin 2.1 and IntelliJ IDEA 2024.2
  */
 @Deprecated(
     message = "Use 'org.jetbrains.kotlin.analysis.api.resolution.KaCallResolutionAttempt' from 'org.jetbrains.kotlin.analysis.api.resolution.tryResolveCall' instead." +
@@ -67,6 +73,8 @@ public interface KaErrorCallInfo : KaCallInfo {
 /**
  * The list of [KaCall]s associated with the [KaCallInfo]. The list contains a single [KaCall] in case of a
  * [successful call][KaSuccessCallInfo], but may contain multiple candidates in case of an [error call][KaErrorCallInfo].
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @Deprecated(
     message = "Use the context-parameter API from 'org.jetbrains.kotlin.analysis.api.resolution' instead." +
@@ -83,6 +91,8 @@ public val KaCallInfo.calls: List<KaCall>
  * Returns the single [KaCall] of type [T] associated with the [KaCallInfo], or `null` if there is no such exact single call.
  *
  * In the case of an [error call][KaErrorCallInfo], returns a single [candidate call][KaErrorCallInfo.candidateCalls] of type [T].
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @Deprecated(
     message = "Use the context-parameter API from 'org.jetbrains.kotlin.analysis.api.resolution' instead." +
@@ -97,6 +107,8 @@ public inline fun <reified T : KaCall> KaCallInfo.singleCallOrNull(): T? {
  * Returns the single [KaFunctionCall] associated with the [KaCallInfo], or `null` if there is no such exact single call.
  *
  * @see singleCallOrNull
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @Deprecated(
     message = "Use the context-parameter API from 'org.jetbrains.kotlin.analysis.api.resolution' instead." +
@@ -109,6 +121,8 @@ public fun KaCallInfo.singleFunctionCallOrNull(): KaFunctionCall<*>? = singleCal
  * Returns the single [KaVariableAccessCall] associated with the [KaCallInfo], or `null` if there is no such exact single call.
  *
  * @see singleCallOrNull
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @Deprecated(
     message = "Use the context-parameter API from 'org.jetbrains.kotlin.analysis.api.resolution' instead." +
@@ -122,6 +136,8 @@ public fun KaCallInfo.singleVariableAccessCall(): KaVariableAccessCall? = single
  * single call.
  *
  * @see singleCallOrNull
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @Deprecated(
     message = "Use the context-parameter API from 'org.jetbrains.kotlin.analysis.api.resolution' instead." +
@@ -135,6 +151,8 @@ public fun KaCallInfo.singleConstructorCallOrNull(): KaFunctionCall<KaConstructo
 /**
  * Returns the successful [KaCall] of type [T] associated with the [KaCallInfo], or `null` if there is no such exact call (either the call
  * is not successful, or the successful call is of another type).
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @Deprecated(
     message = "Use the context-parameter API from 'org.jetbrains.kotlin.analysis.api.resolution' instead." +
@@ -149,6 +167,8 @@ public inline fun <reified T : KaCall> KaCallInfo.successfulCallOrNull(): T? {
  * Returns the successful [KaFunctionCall] associated with the [KaCallInfo], or `null` if there is no such exact call.
  *
  * @see successfulCallOrNull
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @Deprecated(
     message = "Use the context-parameter API from 'org.jetbrains.kotlin.analysis.api.resolution' instead." +
@@ -161,6 +181,8 @@ public fun KaCallInfo.successfulFunctionCallOrNull(): KaFunctionCall<*>? = succe
  * Returns the successful [KaVariableAccessCall] associated with the [KaCallInfo], or `null` if there is no such exact call.
  *
  * @see successfulCallOrNull
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @Deprecated(
     message = "Use the context-parameter API from 'org.jetbrains.kotlin.analysis.api.resolution' instead." +
@@ -174,6 +196,8 @@ public fun KaCallInfo.successfulVariableAccessCall(): KaVariableAccessCall? = su
  * exact call.
  *
  * @see successfulCallOrNull
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @Deprecated(
     message = "Use the context-parameter API from 'org.jetbrains.kotlin.analysis.api.resolution' instead." +

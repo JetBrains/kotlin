@@ -13,6 +13,11 @@ import org.jetbrains.kotlin.analysis.api.symbols.KaContextParameterSymbol
 import org.jetbrains.kotlin.analysis.utils.printer.PrettyPrinter
 import org.jetbrains.kotlin.name.SpecialNames
 
+/**
+ * Renders a [KaContextParameterSymbol].
+ *
+ * @since Kotlin 2.2 and IntelliJ IDEA 2025.1
+ */
 @KaSpi
 @KaExperimentalApi
 public interface KaContextParameterSymbolRenderer {

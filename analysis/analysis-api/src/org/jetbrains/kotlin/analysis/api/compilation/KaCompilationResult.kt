@@ -15,6 +15,8 @@ import org.jetbrains.kotlin.analysis.api.diagnostics.KaDiagnostic
  * Compilation fails if there are critical errors reported either on the frontend or on the backend side.
  * Keep in mind that [KaCompilationResult] is a part of the Analysis API, so it should only be used inside an
  * [analysis block][org.jetbrains.kotlin.analysis.api.session.analyze].
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaExperimentalApi
 public sealed class KaCompilationResult(

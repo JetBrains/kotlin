@@ -13,6 +13,11 @@ import org.jetbrains.kotlin.analysis.api.diagnostics.KaDiagnosticWithPsi
 import org.jetbrains.kotlin.analysis.api.lifetime.KaLifetimeOwner
 import org.jetbrains.kotlin.psi.KtFile
 
+/**
+ * The session component which collects the diagnostics reported for elements and files.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
+ */
 @Deprecated(
     message = "Session components are an implementation detail of the legacy 'KaSession' API. Use the context-parameter API instead.",
     level = DeprecationLevel.WARNING,
@@ -56,6 +61,8 @@ public interface KaDiagnosticProvider : KaLifetimeOwner {
  * - [ONLY_EXTENDED_CHECKERS] – `EXTENDED`
  * - [ONLY_EXPERIMENTAL_CHECKERS] – `EXPERIMENTAL`
  * - [EXTENDED_AND_COMMON_CHECKERS] – `COMMON` and `EXTENDED`
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @KaObsoleteComponentApi
 @Deprecated(
@@ -78,6 +85,8 @@ public enum class KaDiagnosticCheckerFilter {
      * Their role is to be run in the IDE similar to [ONLY_EXTENDED_CHECKERS] with the following differences:
      * * They might have false positives
      * * They might be slow
+     *
+     * @since Kotlin 2.2 and IntelliJ IDEA 2025.1
      */
     ONLY_EXPERIMENTAL_CHECKERS,
 
@@ -104,6 +113,8 @@ public enum class KaDiagnosticCheckerFilter {
  * just `diagnostics()`.
  *
  * @see org.jetbrains.kotlin.analysis.api.diagnostics.diagnostics
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @KaObsoleteComponentApi
 @Deprecated(

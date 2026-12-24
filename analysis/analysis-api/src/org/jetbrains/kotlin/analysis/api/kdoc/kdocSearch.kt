@@ -49,6 +49,8 @@ import org.jetbrains.kotlin.psi.KtNonPublicApi
  * Notes:
  * - KDoc for an element can be resolved whenever we have sources for it. Including external libraries.
  * - This method only resolves KDoc for Kotlin elements. Java elements and Javadoc are not supported.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaNonPublicApi
 @KtNonPublicApi
@@ -81,6 +83,8 @@ public fun KtDeclaration.findKDoc(): KDocCommentDescriptor? {
  * - KDoc for a [KaDeclarationSymbol] can only be resolved when it has a corresponding PSI element.
  *
  * @see [findKDoc] for the implementation details.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaNonPublicApi
 @KtNonPublicApi

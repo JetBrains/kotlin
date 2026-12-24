@@ -39,6 +39,8 @@ import java.nio.file.Path
  * Modules are also the Analysis API's unit of modification. When a code change has possible non-local consequences (i.e. it happens outside
  * an isolated function or property body), the resulting cache invalidation occurs on the level of a module and its dependents. While
  * modification handling overall is an Analysis API *platform* topic, it is important to establish this basic fact.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @SubclassOptInRequired(KaPlatformInterface::class)
 public interface KaModule {
@@ -80,6 +82,8 @@ public interface KaModule {
      *
      * Note that [baseContentScope] doesn't represent the actual content scope of the current module. To get a content scope of the module,
      * [contentScope] should be used instead.
+     *
+     * @since Kotlin 2.2 and IntelliJ IDEA 2025.2
      */
     @KaPlatformInterface
     public val baseContentScope: GlobalSearchScope
@@ -117,6 +121,8 @@ public interface KaModule {
      * mangling.
      *
      * NOTE: [stableModuleName] will be removed in the future and replaced with a platform interface service.
+     *
+     * @since Kotlin 2.1.20 and IntelliJ IDEA 2025.1
      */
     @KaExperimentalApi
     public val stableModuleName: String?
@@ -129,6 +135,8 @@ public interface KaModule {
  *
  * All modules returned by [KaModuleProvider.module] are guaranteed to be resolvable. By extension, all possible use-site [PsiElement][com.intellij.psi.PsiElement]s
  * are also part of resolvable modules. As such, module resolvability is normally not a concern of an Analysis API user.
+ *
+ * @since Kotlin 2.2 and IntelliJ IDEA 2025.2
  */
 @KaPlatformInterface
 public val KaModule.isResolvable: Boolean
@@ -141,6 +149,8 @@ public val KaModule.isResolvable: Boolean
  * IntelliJ implementation distinguishes between production and test source sets. As such, the `src` and `test` source sets of an IntelliJ
  * module are actually different [KaSourceModule]s. To allow a test source module to use the internal declarations from the production
  * source module, the test source module defines a [friend dependency][directFriendDependencies] on the production source module.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @SubclassOptInRequired(KaPlatformInterface::class)
 public interface KaSourceModule : KaModule {
@@ -159,6 +169,8 @@ public interface KaSourceModule : KaModule {
 
     /**
      * The PSI-specific view on the source roots of the module.
+     *
+     * @since Kotlin 2.1.20 and IntelliJ IDEA 2025.1
      */
     @KaExperimentalApi
     public val psiRoots: List<PsiFileSystemItem>
@@ -194,6 +206,8 @@ public interface KaSourceModule : KaModule {
  *
  * As another example, a JVM library module might accidentally include source JARs in its binary roots. These sources must be excluded.
  * Otherwise, the Analysis API might accidentally try to load library declarations from them.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @SubclassOptInRequired(KaPlatformInterface::class)
 public interface KaLibraryModule : KaModule {
@@ -227,6 +241,8 @@ public interface KaLibraryModule : KaModule {
      * will eventually change its return type to a collection of [VirtualFile]s (after a deprecation cycle), at which point this property
      * will be removed. The IntelliJ platform implementation already exposes all binary roots through this property, while the Standalone
      * platform currently exposes only in-memory roots, keeping disk-based roots in [binaryRoots].
+     *
+     * @since Kotlin 2.1 and IntelliJ IDEA 2024.3
      */
     @KaExperimentalApi
     public val binaryVirtualFiles: Collection<VirtualFile>
@@ -261,6 +277,8 @@ public interface KaLibraryModule : KaModule {
  *
  * The library source module's dependencies must be the same as its [binaryLibrary]'s dependencies. In particular, the library source module
  * must also depend on a single [KaLibraryFallbackDependenciesModule] if its exact dependencies are unknown.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @SubclassOptInRequired(KaPlatformInterface::class)
 public interface KaLibrarySourceModule : KaModule {
@@ -304,6 +322,8 @@ public interface KaLibrarySourceModule : KaModule {
  *
  * The content of the fallback dependencies module is filtered by the target platform in exactly the same way as [KaLibraryModule]s. Please
  * see the KDoc of [KaLibraryModule] for more information.
+ *
+ * @since Kotlin 2.2 and IntelliJ IDEA 2025.2
  */
 @KaPlatformInterface
 @SubclassOptInRequired(KaPlatformInterface::class)
@@ -325,6 +345,8 @@ public interface KaLibraryFallbackDependenciesModule : KaModule {
  *
  * Modules normally don't depend explicitly on [KaBuiltinsModule]. Rather, this dependency is materialized internally by the Analysis API's
  * resolution engine.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @KaPlatformInterface
 @SubclassOptInRequired(KaPlatformInterface::class)
@@ -340,6 +362,8 @@ public interface KaBuiltinsModule : KaModule {
 
 /**
  * A module for a Kotlin script file.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @KaExperimentalApi
 @SubclassOptInRequired(KaPlatformInterface::class)
@@ -362,6 +386,8 @@ public interface KaScriptModule : KaModule {
  * A module for Kotlin script dependencies. Must either be a [KaLibraryModule] or [KaLibrarySourceModule].
  *
  * Script dependencies are self-contained and should not depend on other libraries, not even [KaLibraryFallbackDependenciesModule].
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @KaPlatformInterface
 @SubclassOptInRequired(KaPlatformInterface::class)
@@ -377,6 +403,8 @@ public interface KaScriptDependencyModule : KaModule {
  *
  * Dangling files may be created for various purposes, such as: a code fragment for the evaluator, a sandbox for testing code modification
  * applicability, and so on.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @KaPlatformInterface
 @SubclassOptInRequired(KaPlatformInterface::class)
@@ -385,6 +413,8 @@ public interface KaDanglingFileModule : KaModule {
      * All dangling files analyzed together, as a single module.
      *
      * Throws an exception when the files are no longer valid (see [isValid]).
+     *
+     * @since Kotlin 2.2 and IntelliJ IDEA 2025.1
      */
     public val files: List<KtFile>
 
@@ -409,6 +439,8 @@ public interface KaDanglingFileModule : KaModule {
      * Whether the dangling file module's [files] are still valid.
      *
      * @see KtFile.isValid
+     *
+     * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
      */
     public val isValid: Boolean
 
@@ -426,6 +458,8 @@ public interface KaDanglingFileModule : KaModule {
  * In more detail, caches for unstable dangling file modules are invalidated after any PSI modification, while stable dangling file modules
  * react to modification events. A stable module with an unstable context risks cache inconsistencies, as the context module's invalidation
  * scope is much broader.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @OptIn(KaPlatformInterface::class)
 public val KaDanglingFileModule.isStable: Boolean
@@ -438,6 +472,8 @@ public val KaDanglingFileModule.isStable: Boolean
  * another project.
  *
  * Depending on the Analysis API platform implementation, the [KaNotUnderContentRootModule] may have dependencies, e.g., dependencies on the Kotlin standard library or the JDK.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @KaPlatformInterface
 @SubclassOptInRequired(KaPlatformInterface::class)

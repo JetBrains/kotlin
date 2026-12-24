@@ -90,6 +90,7 @@ internal fun Project.createGeneralTestTask(
     reservedCodeCacheSize: Size = testDefaultReservedCodeCacheSize,
     garbageCollector: GarbageCollector? = testDefaultGC,
     defineJDKEnvVariables: List<JdkMajorVersion> = emptyList(),
+    mirroredByTestDataManager: Boolean,
     body: Test.() -> Unit = {},
 ): TaskProvider<Test> {
 
@@ -104,9 +105,9 @@ internal fun Project.createGeneralTestTask(
     val testTaskInitializer = fun Test.() {
         this.javaLauncher.set(getToolchainLauncherFor(javaLauncher))
 
-        // Only `test` gets its classpath from the java plugin; other tasks, including `testDataManagerWarmup`
-        // (configured with `taskName == "test"`), need this fallback. Checking the name first also avoids
-        // resolving the classpath of `test` during configuration.
+        // Only `test` gets its classpath from the java plugin;
+        // other tasks, including `testDataManagerWarmup` (configured like the mirrored task), need this fallback.
+        // Checking the name first also avoids resolving the classpath of `test` during configuration.
         if (name != "test" && classpath.isEmpty) {
             classpath = sourceSets.getByName("test").runtimeClasspath
             testClassesDirs = sourceSets.getByName("test").output.classesDirs
@@ -240,10 +241,17 @@ internal fun Project.createGeneralTestTask(
 
     // A special mock test task is required for the test data manager
     // to be able to fully reuse its configuration without forcing real tests execution.
-    // Mirrors only `test`: other general test tasks (e.g., `codebaseTest`) must not add their configuration to it.
+    // Mirrors one task, `test` by default: other general test tasks (e.g., `testCodebase`) must not add their configuration to it.
     // `getOrCreateTask` like for `test` itself, so a repeated `testTask { ... }` configures both the same way.
-    if (taskName == "test") {
+    if (mirroredByTestDataManager) {
         project.pluginManager.withPlugin("test-data-manager") {
+            val extra = project.extensions.extraProperties
+            val mirroredTask = if (extra.has(TEST_DATA_MANAGER_MIRRORED_TASK)) extra.get(TEST_DATA_MANAGER_MIRRORED_TASK) else null
+            check(mirroredTask == null || mirroredTask == taskName) {
+                "The test data manager of ${project.path} already mirrors '$mirroredTask', so it can't mirror '$taskName' too"
+            }
+            extra.set(TEST_DATA_MANAGER_MIRRORED_TASK, taskName)
+
             getOrCreateTask<Test>("testDataManagerWarmup") {
                 description = "Carries Test configuration for test-data-manager"
 
@@ -264,6 +272,9 @@ internal fun Project.createGeneralTestTask(
 
     return getOrCreateTask<Test>(taskName, testTaskInitializer)
 }
+
+/** The extra property of a project that holds the name of the test task whose configuration its `testDataManagerWarmup` reuses. */
+private const val TEST_DATA_MANAGER_MIRRORED_TASK = "testDataManagerMirroredTask"
 
 private val Test.commandLineIncludePatterns: Set<String>
     get() = (filter as? DefaultTestFilter)?.commandLineIncludePatterns.orEmpty()

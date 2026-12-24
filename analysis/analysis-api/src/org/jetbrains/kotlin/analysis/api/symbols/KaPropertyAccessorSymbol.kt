@@ -13,6 +13,8 @@ import org.jetbrains.kotlin.analysis.api.symbols.pointers.KaSymbolPointer
 /**
  * [KaPropertyAccessorSymbol] represents a [getter or setter declaration](https://kotlinlang.org/docs/properties.html#getters-and-setters)
  * of a property.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 public sealed class KaPropertyAccessorSymbol : KaFunctionSymbol() {
     /**
@@ -70,6 +72,8 @@ public sealed class KaPropertyAccessorSymbol : KaFunctionSymbol() {
      * ```
      *
      * Property accessors from [KaSyntheticJavaPropertySymbol] are also not default.
+     *
+     * @since Kotlin 2.2.20 and IntelliJ IDEA 2025.2
      */
     public abstract val isNotDefault: Boolean
 
@@ -105,6 +109,9 @@ public sealed class KaPropertyAccessorSymbol : KaFunctionSymbol() {
     abstract override fun createPointer(): KaSymbolPointer<KaPropertyAccessorSymbol>
 
     //region Implementation details
+    /**
+     * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
+     */
     @KaExperimentalApi
     final override val isCompanion: Boolean get() = withValidityAssertion { false }
 
@@ -116,6 +123,9 @@ public sealed class KaPropertyAccessorSymbol : KaFunctionSymbol() {
 
     final override val contextParameters: List<KaContextParameterSymbol> get() = withValidityAssertion { emptyList() }
 
+    /**
+     * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
+     */
     final override val typeParameters: List<KaTypeParameterSymbol> get() = withValidityAssertion { emptyList() }
 
     final override val location: KaSymbolLocation get() = withValidityAssertion { KaSymbolLocation.PROPERTY }
@@ -126,6 +136,8 @@ public sealed class KaPropertyAccessorSymbol : KaFunctionSymbol() {
  * [KaPropertyGetterSymbol] represents a property getter.
  *
  * @see KaPropertyAccessorSymbol
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public abstract class KaPropertyGetterSymbol : KaPropertyAccessorSymbol() {
@@ -144,6 +156,8 @@ public abstract class KaPropertyGetterSymbol : KaPropertyAccessorSymbol() {
  * [KaPropertyGetterSymbol] represents a property setter.
  *
  * @see KaPropertyAccessorSymbol
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public abstract class KaPropertySetterSymbol : KaPropertyAccessorSymbol() {

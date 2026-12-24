@@ -14,6 +14,11 @@ import org.jetbrains.kotlin.analysis.api.lifetime.KaLifetimeOwner
 import org.jetbrains.kotlin.analysis.api.symbols.*
 import org.jetbrains.kotlin.name.FqName
 
+/**
+ * The session component which provides additional information about symbols, such as their [deprecation].
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
+ */
 @Deprecated(
     message = "Session components are an implementation detail of the legacy 'KaSession' API. Use the context-parameter API instead.",
     level = DeprecationLevel.WARNING,
@@ -27,6 +32,8 @@ public interface KaSymbolInformationProvider : KaLifetimeOwner {
      *
      * This considers deprecation annotations applied to the symbol itself and, for property-related
      * symbols, deprecation annotations with appropriate use-site targets.
+     *
+     * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.symbols.deprecation' from the context-parameter API instead.",
@@ -39,6 +46,8 @@ public interface KaSymbolInformationProvider : KaLifetimeOwner {
      * Whether the symbol is deprecated at any level.
      *
      * This is a convenience property equivalent to `deprecation != null`.
+     *
+     * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.symbols.isDeprecated' from the context-parameter API instead.",
@@ -75,6 +84,8 @@ public interface KaSymbolInformationProvider : KaLifetimeOwner {
      *
      * fun A.minus(): A = A() // canBeOperator = false, as `minus` is a binary operator and should have one parameter.
      * ```
+     *
+     * @since Kotlin 2.1.20 and IntelliJ IDEA 2025.1
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.symbols.canBeOperator' from the context-parameter API instead.",
@@ -91,6 +102,8 @@ public interface KaSymbolInformationProvider : KaLifetimeOwner {
 
     /**
      * A set of applicable targets for an annotation class symbol, or `null` if the symbol is not an annotation class.
+     *
+     * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.symbols.applicableAnnotationTargets' from the context-parameter API instead.",
@@ -109,6 +122,8 @@ public interface KaSymbolInformationProvider : KaLifetimeOwner {
      * Whether the property is an [inline property](https://kotlinlang.org/docs/inline-functions.html#inline-properties).
      * A property is considered `inline` when both of its accessors are `inline` or when it has the `inline` keyword.
      * The `inline` keyword on a property is syntactic sugar for marking both accessors as `inline`.
+     *
+     * @since Kotlin 2.2 and IntelliJ IDEA 2025.2
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.symbols.isInline' from the context-parameter API instead.",
@@ -125,6 +140,8 @@ public interface KaSymbolInformationProvider : KaLifetimeOwner {
 
     /**
      * A [FqName] which can be used to import the given symbol, or `null` if the symbol cannot be imported.
+     *
+     * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.symbols.importableFqName' from the context-parameter API instead.",
@@ -149,6 +166,8 @@ public interface KaSymbolInformationProvider : KaLifetimeOwner {
      *
      * Check the [Annotation use-site targets](https://kotlinlang.org/docs/annotations.html#annotation-use-site-targets) documentation
      * for additional information.
+     *
+     * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.symbols.defaultAnnotationTargets' from the context-parameter API instead.",
@@ -167,6 +186,8 @@ public interface KaSymbolInformationProvider : KaLifetimeOwner {
     /**
      * The return value status of the function (should it be used, or can it be ignored).
      * See the [KEEP](https://github.com/Kotlin/KEEP/blob/main/proposals/KEEP-0412-unused-return-value-checker.md) for details.
+     *
+     * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.symbols.returnValueStatus' from the context-parameter API instead.",
@@ -180,6 +201,8 @@ public interface KaSymbolInformationProvider : KaLifetimeOwner {
      * or `null` for a nested declaration.
      *
      * This API is only intended to be used by the TypeScript export utility.
+     *
+     * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.symbols.containingFileAnnotations' from the context-parameter API instead.",
@@ -201,6 +224,8 @@ public interface KaSymbolInformationProvider : KaLifetimeOwner {
  * Represents the deprecation status of a symbol.
  *
  * @see KaSymbolInformationProvider.deprecation
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @Deprecated(
     message = "Use 'org.jetbrains.kotlin.analysis.api.symbols.KaDeprecation' instead.",
@@ -230,6 +255,8 @@ public interface KaDeprecation {
  *
  * The levels form a progression from least to most restrictive: [WARNING] produces a compiler warning, [ERROR] produces a compiler
  * error, and [HIDDEN] makes the declaration invisible to new code.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @Deprecated(
     message = "Use 'org.jetbrains.kotlin.analysis.api.symbols.KaDeprecationLevel' instead.",
@@ -280,6 +307,8 @@ public class KaDeprecationLevel private constructor(public val name: String) {
  *
  * The return value status of the function (should it be used, or can it be ignored).
  * @see KaSymbolInformationProvider.returnValueStatus
+ *
+ * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
  */
 @Deprecated(
     message = "Use 'org.jetbrains.kotlin.analysis.api.symbols.KaReturnValueStatus' instead.",

@@ -34,6 +34,8 @@ package org.jetbrains.kotlin.analysis.api.symbols
  *   }
  * }
  * ```
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 public enum class KaSymbolLocation {
     /**
@@ -68,6 +70,8 @@ public enum class KaSymbolLocation {
  * A symbol is considered top-level if it is not a part of other symbols.
  *
  * @see KaSymbolLocation.TOP_LEVEL
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 public val KaSymbol.isTopLevel: Boolean get() = location == KaSymbolLocation.TOP_LEVEL
 
@@ -75,5 +79,7 @@ public val KaSymbol.isTopLevel: Boolean get() = location == KaSymbolLocation.TOP
  * Indicates whether a symbol is defined locally within a body.
  *
  * @see KaSymbolLocation.LOCAL
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 public val KaSymbol.isLocal: Boolean get() = location == KaSymbolLocation.LOCAL

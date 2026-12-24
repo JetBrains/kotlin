@@ -53,6 +53,8 @@ import org.jetbrains.kotlin.analysis.api.lifetime.KaLifetimeOwner
  * Like other [lifetime owners][KaLifetimeOwner], a query must not be used outside the analysis session it was obtained from.
  *
  * @see diagnostics
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaDiagnostics : KaLifetimeOwner, Sequence<KaDiagnosticWithPsi<*>> {
@@ -87,6 +89,8 @@ public interface KaDiagnostics : KaLifetimeOwner, Sequence<KaDiagnosticWithPsi<*
      * Collecting suppressed diagnostics does not require additional analysis.
      *
      * The default behavior is `false`.
+     *
+     * @since Kotlin 2.5.20 and IntelliJ IDEA 2027.1
      */
     public fun includingSuppressed(include: Boolean): KaDiagnostics
 

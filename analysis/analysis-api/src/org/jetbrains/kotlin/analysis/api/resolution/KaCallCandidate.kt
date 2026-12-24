@@ -17,10 +17,14 @@ import org.jetbrains.kotlin.analysis.api.lifetime.KaLifetimeOwner
  * call is erroneous or ambiguous. Rather, resolving all call candidates is helpful when analyzing all possible options at the call site.
  *
  * @see collectCallCandidates
+ *
+ * @since Kotlin 2.4 and IntelliJ IDEA 2026.1
  */
 public sealed interface KaCallCandidate : KaLifetimeOwner {
     /**
      * The [KaSimpleOrMultiCall] representing the call candidate.
+     *
+     * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
      */
     public val candidate: KaSimpleOrMultiCall
 
@@ -40,6 +44,8 @@ public sealed interface KaCallCandidate : KaLifetimeOwner {
  * - Its type arguments are complete and fit all the constraints of its type parameters.
  *
  * In other words, given the arguments and type arguments, the candidate *could* be called at that specific call site.
+ *
+ * @since Kotlin 2.4 and IntelliJ IDEA 2026.1
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaApplicableCallCandidate : KaCallCandidate
@@ -53,6 +59,8 @@ public interface KaApplicableCallCandidate : KaCallCandidate
  * - A type argument is missing or does not fit the constraints of the corresponding type parameter.
  *
  * In other words, given the arguments and type arguments, the candidate *could not* be called at that specific call site.
+ *
+ * @since Kotlin 2.4 and IntelliJ IDEA 2026.1
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaInapplicableCallCandidate : KaCallCandidate {

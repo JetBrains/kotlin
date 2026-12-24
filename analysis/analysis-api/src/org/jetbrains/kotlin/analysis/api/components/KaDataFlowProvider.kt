@@ -14,6 +14,11 @@ import org.jetbrains.kotlin.analysis.api.types.KaType
 import org.jetbrains.kotlin.psi.KtExpression
 import org.jetbrains.kotlin.psi.KtReturnExpression
 
+/**
+ * The session component which provides data-flow information, such as [smart casts][smartCastInfo].
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
+ */
 @Deprecated(
     message = "Session components are an implementation detail of the legacy 'KaSession' API. Use the context-parameter API instead.",
     level = DeprecationLevel.WARNING,
@@ -64,6 +69,8 @@ public interface KaDataFlowProvider : KaLifetimeOwner {
  * **The type has been moved to a new package. Use [org.jetbrains.kotlin.analysis.api.dataflow.KaSmartCastInfo] instead.**
  *
  * Represents smart cast information for an expression.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @Deprecated(
     message = "Use 'org.jetbrains.kotlin.analysis.api.dataflow.KaSmartCastInfo' instead.",
@@ -86,6 +93,8 @@ public interface KaSmartCastInfo : org.jetbrains.kotlin.analysis.api.dataflow.Ka
 
     /**
      * The original type of the expression before the smart cast was applied.
+     *
+     * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
      */
     @KaExperimentalApi
     public override val originalType: KaType
@@ -101,6 +110,8 @@ public interface KaSmartCastInfo : org.jetbrains.kotlin.analysis.api.dataflow.Ka
  *
  * Represents type information about an implicit receiver which has been smart-cast to a more specific type. An implicit smart cast is
  * applied to an implicit receiver, such as `substring()` called on an implicit `this` given an earlier smart cast `this is String`.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @Deprecated(
     message = "Use 'org.jetbrains.kotlin.analysis.api.dataflow.KaImplicitReceiverSmartCast' instead.",
@@ -131,6 +142,8 @@ public interface KaImplicitReceiverSmartCast : KaLifetimeOwner {
  * **The type has been moved to a new package. Use [org.jetbrains.kotlin.analysis.api.dataflow.KaImplicitReceiverSmartCastKind] instead.**
  *
  * Represents the kind of implicit receiver affected by the smart cast.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @Deprecated(
     message = "Use 'org.jetbrains.kotlin.analysis.api.dataflow.KaImplicitReceiverSmartCastKind' instead.",
@@ -158,6 +171,8 @@ public enum class KaImplicitReceiverSmartCastKind {
 
 /**
  * **The type has been moved to a new package. Use [org.jetbrains.kotlin.analysis.api.dataflow.KaDataFlowExitPointSnapshot] instead.**
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @Deprecated(
     message = "Use 'org.jetbrains.kotlin.analysis.api.dataflow.KaDataFlowExitPointSnapshot' instead.",
@@ -256,6 +271,8 @@ public class KaDataFlowExitPointSnapshot(
 
 /**
  * [Smart cast information][KaSmartCastInfo] for the given [KtExpression], or `null` if smart casts are not applied to it.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.dataflow' endpoint instead.",

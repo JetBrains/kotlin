@@ -21,6 +21,8 @@ import kotlin.contracts.contract
  * or a [compound error][KaCompoundSymbolResolutionError].
  *
  * @see tryResolveSymbols
+ *
+ * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
  */
 public sealed interface KaSymbolResolutionAttempt : KaLifetimeOwner
 
@@ -29,6 +31,8 @@ public sealed interface KaSymbolResolutionAttempt : KaLifetimeOwner
  * a [success][KaSimpleSymbolResolutionSuccess] or an [error][KaSimpleSymbolResolutionError].
  *
  * @see KaSymbolResolutionAttempt
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 public sealed interface KaSimpleSymbolResolutionAttempt : KaSymbolResolutionAttempt
 
@@ -41,6 +45,8 @@ public sealed interface KaSimpleSymbolResolutionAttempt : KaSymbolResolutionAtte
  * @see tryResolveSymbols
  * @see resolveSuccessfulSymbols
  * @see resolveSuccessfulSymbol
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaSimpleSymbolResolutionSuccess : KaSimpleSymbolResolutionAttempt {
@@ -70,6 +76,8 @@ public interface KaSimpleSymbolResolutionSuccess : KaSimpleSymbolResolutionAttem
  * ```
  *
  * `bar()` will be resolved to [KaSimpleSymbolResolutionError] with `INVISIBLE_REFERENCE` diagnostic and the `bar` symbol candidate
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaSimpleSymbolResolutionError : KaSimpleSymbolResolutionAttempt {
@@ -113,6 +121,8 @@ public interface KaSimpleSymbolResolutionError : KaSimpleSymbolResolutionAttempt
  * (for-loop, delegated property, etc.) — it simply holds a flat list of sub-call resolution attempts.
  *
  * @see KaMultiCallResolutionAttempt
+ *
+ * @since Kotlin 2.4 and IntelliJ IDEA 2026.2
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaCompoundSymbolResolutionError : KaSymbolResolutionAttempt {
@@ -121,6 +131,8 @@ public interface KaCompoundSymbolResolutionError : KaSymbolResolutionAttempt {
      *
      * Contains at most one [KaSimpleSymbolResolutionSuccess] and at least one [KaSimpleSymbolResolutionError].
      * At least two entries in total.
+     *
+     * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
      */
     public val simpleAttempts: List<KaSimpleSymbolResolutionAttempt>
 
@@ -134,6 +146,8 @@ public interface KaCompoundSymbolResolutionError : KaSymbolResolutionAttempt {
  * - If [this] is an instance of [KaCompoundSymbolResolutionError], the list will contain the combined symbols from all attempts.
  *
  * @see tryResolveSymbols
+ *
+ * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
  */
 public val KaSymbolResolutionAttempt.symbols: List<KaSymbol>
     get() = when (this) {
@@ -149,6 +163,8 @@ public val KaSymbolResolutionAttempt.symbols: List<KaSymbol>
  *
  * @see isSuccessful
  * @see KaCallResolutionAttempt.successful
+ *
+ * @since Kotlin 2.4 and IntelliJ IDEA 2026.2
  */
 public val KaSymbolResolutionAttempt.successfulSymbols: List<KaSymbol>
     get() = fold(onSuccess = { it }, onFailure = { emptyList() })
@@ -160,6 +176,8 @@ public val KaSymbolResolutionAttempt.successfulSymbols: List<KaSymbol>
  * - [KaCompoundSymbolResolutionError]: the individual [sub-attempts][KaCompoundSymbolResolutionError.simpleAttempts].
  *
  * The list is never empty.
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 public val KaSymbolResolutionAttempt.simpleAttempts: List<KaSimpleSymbolResolutionAttempt>
     get() = when (this) {
@@ -179,6 +197,8 @@ public val KaSymbolResolutionAttempt.simpleAttempts: List<KaSimpleSymbolResoluti
  * check, which only covers simple attempts, this property detects failures of every attempt kind.
  *
  * @see isSuccessful
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 public val KaSymbolResolutionAttempt.errors: List<KaSimpleSymbolResolutionError>
     get() = when (this) {
@@ -195,6 +215,8 @@ public val KaSymbolResolutionAttempt.errors: List<KaSimpleSymbolResolutionError>
  *
  * @see errors
  * @see successfulSymbols
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 public val KaSymbolResolutionAttempt.isSuccessful: Boolean
     get() {
@@ -211,6 +233,8 @@ public val KaSymbolResolutionAttempt.isSuccessful: Boolean
  * - [KaSimpleSymbolResolutionError]: invokes [onFailure] with the error wrapped in a single-element list.
  * - [KaCompoundSymbolResolutionError]: invokes [onFailure] with the [errors] of the failed sub-calls. The successful
  *   sub-call, if any, is not passed to [onFailure]; use [simpleAttempts] to reach it.
+ *
+ * @since Kotlin 2.4 and IntelliJ IDEA 2026.2
  */
 @OptIn(ExperimentalContracts::class)
 public inline fun <T> KaSymbolResolutionAttempt.fold(

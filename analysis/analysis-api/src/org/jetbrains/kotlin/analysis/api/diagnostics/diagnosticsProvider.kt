@@ -32,6 +32,8 @@ import org.jetbrains.kotlin.psi.KtFile
  *     handle(diagnostic)
  * }
  * ```
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 context(session: KaSession)
 public fun PsiElement.diagnostics(): KaDiagnostics {

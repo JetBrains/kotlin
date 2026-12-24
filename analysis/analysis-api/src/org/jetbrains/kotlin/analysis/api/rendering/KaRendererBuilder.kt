@@ -9,7 +9,11 @@ import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.KaImplementationDetail
 import org.jetbrains.kotlin.analysis.api.KaSession
 
-/** A mutable builder for customizing a [KaRenderer], available within [KaRenderer.copy]. */
+/**
+ * A mutable builder for customizing a [KaRenderer], available within [KaRenderer.copy].
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
+ */
 @KaExperimentalApi
 @KaRendererBuilderDslMarker
 @SubclassOptInRequired(KaImplementationDetail::class)
@@ -29,6 +33,8 @@ public interface KaRendererBuilder {
 
 /**
  * A DSL marker used to annotate entities related to the renderer customization in [KaRendererBuilder].
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 @DslMarker
 @KaExperimentalApi
@@ -36,6 +42,8 @@ public annotation class KaRendererBuilderDslMarker
 
 /**
  * Resets the [option] to a value returned from the [provider] using the previous effective value.
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 @KaExperimentalApi
 public inline fun <T> KaRendererBuilder.reset(option: KaRenderingOption<T>, provider: (T) -> T) {
@@ -45,6 +53,8 @@ public inline fun <T> KaRendererBuilder.reset(option: KaRenderingOption<T>, prov
 
 /**
  * Pushes a simple, always-consuming [KaPieceRenderer] for the given [piece], which is created using the provided rendering [block].
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 @KaExperimentalApi
 public fun <T> KaRendererBuilder.push(
@@ -63,6 +73,8 @@ public fun <T> KaRendererBuilder.push(
 
 /**
  * Pushes a no-op, always-consuming [KaPieceRenderer] for the given [piece].
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 @KaExperimentalApi
 public fun <T> KaRendererBuilder.pushEmpty(piece: KaPiece<T>) {

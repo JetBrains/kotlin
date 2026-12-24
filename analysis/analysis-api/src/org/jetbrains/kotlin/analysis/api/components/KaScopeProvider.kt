@@ -20,6 +20,11 @@ import org.jetbrains.kotlin.psi.KtElement
 import org.jetbrains.kotlin.psi.KtFile
 import java.util.*
 
+/**
+ * The session component which provides the [scopes][KaScope] of declaration containers, types, files, and positions.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
+ */
 @Deprecated(
     message = "Session components are an implementation detail of the legacy 'KaSession' API. Use the context-parameter API instead.",
     level = DeprecationLevel.WARNING,
@@ -431,6 +436,8 @@ public interface KaScopeProvider : KaLifetimeOwner {
  * implicit receivers.
  *
  * @see KaScopeProvider.scopeContext
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaScopeContext : KaLifetimeOwner {
@@ -454,6 +461,8 @@ public interface KaScopeContext : KaLifetimeOwner {
      * The list is sorted according to the order of scopes in the scope tower (from innermost to outermost).
      *
      * @see KaScopeKind.indexInTower
+     *
+     * @since Kotlin 2.2 and IntelliJ IDEA 2025.1
      */
     @KaExperimentalApi
     public val implicitValues: List<KaScopeImplicitValue>
@@ -473,6 +482,8 @@ public interface KaScopeContext : KaLifetimeOwner {
      * For actual smart cast application, check [KaDataFlowProvider.smartCastInfo].
      *
      * The list has an arbitrary (but stable) order.
+     *
+     * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
      */
     @KaExperimentalApi
     public val possibleSmartCasts: List<KaSmartCastPossibility>
@@ -484,6 +495,8 @@ public interface KaScopeContext : KaLifetimeOwner {
  * The word "possible" means that the compiler is allowed to produce smart casts for the [source] expression if there is a need to do so.
  * Note that unless [isStable] is set, the smart cast will not be applied. In addition, the `SMARTCAST_IMPOSSIBLE` error is issued
  * in certain cases.
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 @KaExperimentalApi
 @SubclassOptInRequired(KaImplementationDetail::class)
@@ -530,6 +543,8 @@ public interface KaSmartCastPossibility : KaLifetimeOwner {
 
 /**
  * Either a symbol for which a smart cast is generated, or one of its receivers.
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 @KaExperimentalApi
 @SubclassOptInRequired(KaImplementationDetail::class)
@@ -592,6 +607,8 @@ public interface KaSmartCastSource : KaLifetimeOwner {
 
 /**
  * Represents a value which can be used implicitly inside a particular [KaScopeContext].
+ *
+ * @since Kotlin 2.2 and IntelliJ IDEA 2025.1
  */
 @KaExperimentalApi
 public sealed interface KaScopeImplicitValue : KaLifetimeOwner {
@@ -608,6 +625,8 @@ public sealed interface KaScopeImplicitValue : KaLifetimeOwner {
 
 /**
  * Represents an implicit receiver available in a particular [KaScopeContext].
+ *
+ * @since Kotlin 2.2 and IntelliJ IDEA 2025.1
  */
 @KaExperimentalApi
 @SubclassOptInRequired(KaImplementationDetail::class)
@@ -620,6 +639,8 @@ public interface KaScopeImplicitReceiverValue : KaScopeImplicitValue {
 
 /**
  * Represents an implicit argument available in a particular [KaScopeContext].
+ *
+ * @since Kotlin 2.2 and IntelliJ IDEA 2025.1
  */
 @KaExperimentalApi
 @SubclassOptInRequired(KaImplementationDetail::class)
@@ -633,6 +654,8 @@ public interface KaScopeImplicitArgumentValue : KaScopeImplicitValue {
 
 /**
  * Represents an implicit receiver available in a particular context.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @OptIn(KaExperimentalApi::class)
 @SubclassOptInRequired(KaImplementationDetail::class)
@@ -648,11 +671,18 @@ public interface KaImplicitReceiver : KaScopeImplicitReceiverValue {
      *
      * Will be null if shadowed by another receiver with the same label at a lower index
      * in the scope tower.
+     *
+     * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
      */
     @KaExperimentalApi
     public val label: String?
 }
 
+/**
+ * The kind of a scope in the scope tower of a position, together with its [index in the tower][indexInTower].
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
+ */
 public sealed interface KaScopeKind {
     /**
      * An index in the scope tower. The lower the index, the closer the scope is to the context position.
@@ -737,6 +767,11 @@ public sealed interface KaScopeKind {
     public interface ScriptMemberScope : NonLocalScope
 }
 
+/**
+ * The default implementations of the [KaScopeKind]s.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
+ */
 @KaIdeApi
 @OptIn(KaImplementationDetail::class)
 public object KaScopeKinds {
@@ -773,6 +808,8 @@ public object KaScopeKinds {
 
 /**
  * A wrapper around a [KaScope] which is additionally positioned in the scope tower of a [KaScopeContext], represented by [KaScopeKind].
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaScopeWithKind : KaLifetimeOwner {
@@ -787,6 +824,11 @@ public interface KaScopeWithKind : KaLifetimeOwner {
     public val kind: KaScopeKind
 }
 
+/**
+ * The default implementation of [KaScopeWithKind].
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
+ */
 @KaIdeApi
 @OptIn(KaImplementationDetail::class)
 public class KaScopeWithKindImpl(
@@ -818,6 +860,8 @@ public class KaScopeWithKindImpl(
  * [syntheticJavaPropertiesScope][org.jetbrains.kotlin.analysis.api.scopes.syntheticJavaPropertiesScope].
  *
  * @see staticMemberScope
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.scopes' endpoint instead.",
@@ -905,6 +949,8 @@ public val KaDeclarationContainerSymbol.memberScope: KaScope
  * ```
  *
  * @see memberScope
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.scopes' endpoint instead.",
@@ -918,6 +964,8 @@ public val KaDeclarationContainerSymbol.staticMemberScope: KaScope
 
 /**
  * A [KaScope] containing *all* members from [memberScope] and [staticMemberScope].
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.scopes' endpoint instead.",
@@ -938,6 +986,8 @@ public val KaDeclarationContainerSymbol.combinedMemberScope: KaScope
  * [staticDeclaredMemberScope].
  *
  * @see staticDeclaredMemberScope
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.scopes' endpoint instead.",
@@ -958,6 +1008,8 @@ public val KaDeclarationContainerSymbol.declaredMemberScope: KaScope
  * callables.
  *
  * @see declaredMemberScope
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.scopes' endpoint instead.",
@@ -973,6 +1025,8 @@ public val KaDeclarationContainerSymbol.staticDeclaredMemberScope: KaScope
  * A [KaScope] containing *all* members explicitly declared in the given [KaDeclarationContainerSymbol].
  *
  * In contrast to [declaredMemberScope] and [staticDeclaredMemberScope], this scope contains both static and non-static members.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.scopes' endpoint instead.",
@@ -1012,6 +1066,8 @@ public val KaDeclarationContainerSymbol.combinedDeclaredMemberScope: KaScope
  * ```
  *
  * `regularProperty` is not contained in the delegated member scope because it is not a delegated property.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.scopes' endpoint instead.",
@@ -1025,6 +1081,8 @@ public val KaDeclarationContainerSymbol.delegatedMemberScope: KaScope
 
 /**
  * A [KaScope] containing the top-level declarations (such as classes, functions and properties) in the given [KaFileSymbol].
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.scopes' endpoint instead.",
@@ -1038,6 +1096,8 @@ public val KaFileSymbol.fileScope: KaScope
 
 /**
  * A [KaScope] containing all members of the package represented by the given [KaPackageSymbol], not including members of subpackages.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.scopes' endpoint instead.",
@@ -1051,6 +1111,8 @@ public val KaPackageSymbol.packageScope: KaScope
 
 /**
  * Combines a list of [KaScope]s into a single composite [KaScope]. The resulting scope contains all members of its constituent scopes.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.scopes' endpoint instead.",
@@ -1068,6 +1130,8 @@ public fun List<KaScope>.asCompositeScope(): KaScope {
 /**
  * Computes the lexical scope context for a given [position] in the [KtFile]. The scope context includes all scopes that are relevant
  * for the given position, together with all available implicit receivers.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 context(session: KaSession)
 public fun KtFile.scopeContext(position: KtElement): KaScopeContext {
@@ -1082,6 +1146,8 @@ public fun KtFile.scopeContext(position: KtElement): KaScopeContext {
  * A [KaScopeContext] formed from all imports in the [KtFile].
  *
  * By default, the scope context also includes default importing scopes, which can be filtered by [KaScopeKind].
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 context(session: KaSession)
 public val KtFile.importingScopeContext: KaScopeContext
@@ -1092,6 +1158,8 @@ public val KtFile.importingScopeContext: KaScopeContext
  *
  * The order of declarations corresponds to the order of their containing scopes, which are sorted according to their [indices][KaScopeKind.indexInTower]
  * in the scope tower.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 context(session: KaSession)
 public fun KaScopeContext.compositeScope(filter: (KaScopeKind) -> Boolean = { true }): KaScope {

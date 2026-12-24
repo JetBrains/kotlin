@@ -4,6 +4,7 @@
  */
 
 import org.gradle.api.provider.ListProperty
+import org.gradle.api.provider.Property
 
 /**
  * The `testDataManager { ... }` extension of the `test-data-manager` plugin.
@@ -17,4 +18,14 @@ abstract class TestDataManagerExtension {
      * projects, so the manager tasks couldn't inherit it.
      */
     abstract val mustRunAfterProjects: ListProperty<String>
+
+    /**
+     * The regex for the names of the classes discovered as managed tests.
+     * If it is not set, the runner discovers only the generated classes (`.*Generated`),
+     * which keeps the discovery fast in modules with many other tests.
+     *
+     * Set it in a module whose managed tests are written by hand, e.g., one whose `test-data-manager` mirrors a dedicated test task
+     * (see `mirroredByTestDataManager` of `projectTests { testTask(...) }`).
+     */
+    abstract val candidateClassPattern: Property<String>
 }

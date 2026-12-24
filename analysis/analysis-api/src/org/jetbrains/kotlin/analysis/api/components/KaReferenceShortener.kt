@@ -24,6 +24,12 @@ import org.jetbrains.kotlin.kdoc.psi.impl.KDocName
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.psi.*
 
+/**
+ * The session component which [collects][collectPossibleReferenceShortenings] the references of a file
+ * that can be shortened, if necessary by adding imports.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
+ */
 @Deprecated(
     message = "Session components are an implementation detail of the legacy 'KaSession' API. Use the context-parameter API instead.",
     level = DeprecationLevel.WARNING,
@@ -91,6 +97,11 @@ public interface KaReferenceShortener : KaLifetimeOwner {
 }
 
 /**
+ * Options which enable additional kinds of shortening
+ * in [collectPossibleReferenceShortenings][KaReferenceShortener.collectPossibleReferenceShortenings],
+ * such as the removal of redundant `this` qualifiers.
+ * All of them are disabled in [DEFAULT] and enabled in [ALL_ENABLED].
+ *
  * @property removeThis If set to `true`, reference shortener will detect redundant `this` qualifiers
  * and will collect them to [ShortenCommand.listOfQualifierToShortenInfo].
  *
@@ -104,6 +115,8 @@ public interface KaReferenceShortener : KaLifetimeOwner {
  * This applies only when the corresponding [ShortenStrategy] is [ShortenStrategy.SHORTEN_IF_ALREADY_IMPORTED] or higher.
  *
  * See [org.jetbrains.kotlin.config.LanguageFeature.ContextSensitiveResolutionUsingExpectedType].
+ *
+ * @since Kotlin 2.4 and IntelliJ IDEA 2026.2
  */
 @KaIdeApi
 public data class ShortenOptions(
@@ -123,6 +136,11 @@ public data class ShortenOptions(
     }
 }
 
+/**
+ * How a reference should be shortened: not at all, only if its target is already imported, or by adding an import or a star import.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
+ */
 @KaIdeApi
 public enum class ShortenStrategy {
     /** Skip shortening references to this symbol. */
@@ -211,6 +229,8 @@ public enum class ShortenStrategy {
  * import my.package.NewType as AliasType
  * ... my.package.Ne<caret>wType ... // -> we can replace this with `AliasType`.
  * ```
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @KaIdeApi
 public data class TypeToShortenInfo(val typeToShorten: SmartPsiElementPointer<KtUserType>, val shortenedReference: String?)
@@ -224,6 +244,8 @@ public data class TypeToShortenInfo(val typeToShorten: SmartPsiElementPointer<Kt
  * import my.package.foo as bar
  * ... my.package.fo<caret>o ... // -> we can replace this with `bar`.
  * ```
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @KaIdeApi
 public data class QualifierToShortenInfo(
@@ -234,12 +256,20 @@ public data class QualifierToShortenInfo(
 /**
  * A class with a reference to [KtThisExpression] with a label qualifier ([KtThisExpression.labelQualifier]) that can be safely removed
  * without changing the semantics of the code.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @KaIdeApi
 public data class ThisLabelToShortenInfo(
     val labelToShorten: SmartPsiElementPointer<KtThisExpression>,
 )
 
+/**
+ * The result of [collectPossibleReferenceShortenings][KaReferenceShortener.collectPossibleReferenceShortenings]:
+ * the imports to add to the [target file][targetFile] and the references to shorten in it.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
+ */
 @KaIdeApi
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface ShortenCommand {
@@ -265,6 +295,8 @@ public interface ShortenCommand {
  * for the default shortening logic.
  *
  * Also see `org.jetbrains.kotlin.idea.base.analysis.api.utils.shortenReferences` and functions around it.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @KaIdeApi
 context(session: KaSession)
@@ -288,6 +320,8 @@ public fun collectPossibleReferenceShortenings(
  * for the default shortening logic.
  *
  * Also see `org.jetbrains.kotlin.idea.base.analysis.api.utils.shortenReferences` and functions around it.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @KaIdeApi
 context(session: KaSession)

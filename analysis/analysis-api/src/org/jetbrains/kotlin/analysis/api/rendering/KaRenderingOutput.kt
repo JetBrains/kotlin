@@ -22,6 +22,8 @@ import kotlin.contracts.contract
  * its semantic role, so an output may add syntax highlighting, produce plain text, or ignore the attributes entirely.
  *
  * All methods return `this` to allow chaining.
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 @KaSpi
 @KaExperimentalApi
@@ -92,7 +94,11 @@ public interface KaRenderingOutput {
     }
 }
 
-/** Appends [text] tagged with the given [attributes]. */
+/**
+ * Appends [text] tagged with the given [attributes].
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
+ */
 @KaExperimentalApi
 public fun KaRenderingOutput.append(text: String, vararg attributes: KaTextAttribute): KaRenderingOutput {
     return append(text, attributes.toSet())
@@ -100,6 +106,8 @@ public fun KaRenderingOutput.append(text: String, vararg attributes: KaTextAttri
 
 /**
  * Runs [block] with the indentation level increased, balancing [pushIndent] with [popIndent].
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 @KaExperimentalApi
 public inline fun KaRenderingOutput.withIndent(block: () -> Unit) {
@@ -118,13 +126,19 @@ public inline fun KaRenderingOutput.withIndent(block: () -> Unit) {
 
 /**
  * A convenience property allowing to get the [KaRenderingOutput] inside the rendering block without `contextOf<KaRenderingOutput>()`.
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 @KaExperimentalApi
 context(output: KaRenderingOutput)
 public val output: KaRenderingOutput
     get() = output
 
-/** Appends [text] as a [KaTextAttribute.Punctuation] fragment, such as `(` or `.`. */
+/**
+ * Appends [text] as a [KaTextAttribute.Punctuation] fragment, such as `(` or `.`.
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
+ */
 @KaExperimentalApi
 context(session: KaSession, context: KaRenderingContext)
 public fun KaRenderingOutput.punctuation(text: String): KaRenderingOutput =
@@ -135,6 +149,8 @@ public fun KaRenderingOutput.punctuation(text: String): KaRenderingOutput =
  *
  * @param trailingSpace whether a space is appended after the keyword. Pass `false` when the keyword is directly followed by punctuation,
  * as in `constructor(`.
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 @KaExperimentalApi
 context(session: KaSession, context: KaRenderingContext)
@@ -146,7 +162,11 @@ public fun KaRenderingOutput.keyword(token: KtKeywordToken, trailingSpace: Boole
     return this
 }
 
-/** Renders [name] as an identifier, linked to [symbol] when [KaRenderingOption.LinkSymbols] is enabled. */
+/**
+ * Renders [name] as an identifier, linked to [symbol] when [KaRenderingOption.LinkSymbols] is enabled.
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
+ */
 @KaExperimentalApi
 context(session: KaSession, context: KaRenderingContext)
 public fun KaRenderingOutput.identifier(name: String, symbol: KaSymbol): KaRenderingOutput {
@@ -157,7 +177,11 @@ public fun KaRenderingOutput.identifier(name: String, symbol: KaSymbol): KaRende
     }
 }
 
-/** Renders [name] as an identifier, linked to [symbol] when [KaRenderingOption.LinkSymbols] is enabled. */
+/**
+ * Renders [name] as an identifier, linked to [symbol] when [KaRenderingOption.LinkSymbols] is enabled.
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
+ */
 @KaExperimentalApi
 context(session: KaSession, context: KaRenderingContext)
 public fun KaRenderingOutput.identifier(name: Name, symbol: KaSymbol): KaRenderingOutput {

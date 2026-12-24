@@ -102,6 +102,8 @@ import org.jetbrains.kotlin.analysis.api.types.KaTypePointer
  *     }
  * }
  * ```
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @Suppress("DEPRECATION")
 @OptIn(KaNonPublicApi::class, KaExperimentalApi::class, KaIdeApi::class, KaSessionComponentImplementationDetail::class)
@@ -179,6 +181,8 @@ public interface KaSession : KaLifetimeOwner,
 
     /**
      * Returns the restored [KaType] (possibly a new type instance) if the pointer is still valid, or `null` otherwise.
+     *
+     * @since Kotlin 2.1 and IntelliJ IDEA 2024.3
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.types.restore' from the context-parameter API instead.",
@@ -201,6 +205,8 @@ public interface KaSession : KaLifetimeOwner,
  * Returns a [KaModule] for a given [element] in the context of the session's use-site module.
  *
  * @see KaModuleProvider.getModule
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @Deprecated(
     "Use `kaModule` instead",
@@ -216,6 +222,8 @@ public fun KaSession.getModule(element: PsiElement): KaModule = element.kaModule
  * The [KaModule] from whose perspective the analysis is performed. The use-site module defines the resolution scope of the [KaSession],
  * which signifies *where* symbols are located (such as sources, dependencies, and so on) and *which* symbols can be found in the first
  * place.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.session' endpoint instead.",
@@ -229,6 +237,8 @@ public val useSiteModule: KaModule
 
 /**
  * The [KaSession] of the current analysis context.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.session' endpoint instead.",
@@ -243,6 +253,8 @@ public val useSiteSession: KaSession
 
 /**
  * Returns the restored [KaSymbol] (possibly a new symbol instance) if the pointer is still valid, or `null` otherwise.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.symbols.pointers' endpoint instead.",

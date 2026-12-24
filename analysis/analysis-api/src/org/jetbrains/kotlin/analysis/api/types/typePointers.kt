@@ -12,6 +12,8 @@ import org.jetbrains.kotlin.analysis.api.lifetime.withValidityAssertion
 
 /**
  * Returns the restored [KaType] (possibly a new type instance) if the pointer is still valid, or `null` otherwise.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaExperimentalApi
 context(session: KaSession)

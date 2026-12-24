@@ -18,6 +18,8 @@ import org.jetbrains.kotlin.name.SpecialNames
 
 /**
  * [KaVariableSymbol] represents a variable-like declaration, including properties, local variables, and value parameters.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @OptIn(KaImplementationDetail::class)
 public sealed class KaVariableSymbol : KaCallableSymbol(), KaNamedSymbol {
@@ -28,6 +30,8 @@ public sealed class KaVariableSymbol : KaCallableSymbol(), KaNamedSymbol {
 
     /**
      * Whether the variable is a [delegated variable](https://kotlinlang.org/docs/delegated-properties.html).
+     *
+     * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
      */
     public abstract val isDelegated: Boolean
 
@@ -47,6 +51,8 @@ public sealed class KaVariableSymbol : KaCallableSymbol(), KaNamedSymbol {
  * The symbol for `field` is a [KaBackingFieldSymbol].
  *
  * @see KaPropertySymbol.backingFieldSymbol
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public abstract class KaBackingFieldSymbol : KaVariableSymbol() {
@@ -72,6 +78,8 @@ public abstract class KaBackingFieldSymbol : KaVariableSymbol() {
      * val names: List<String>
      *     field: MutableList<String> = mutableListOf()
      * ```
+     *
+     * @since Kotlin 2.4 and IntelliJ IDEA 2026.1
      */
     public abstract val isNotDefault: Boolean
 
@@ -82,17 +90,32 @@ public abstract class KaBackingFieldSymbol : KaVariableSymbol() {
     final override val callableId: CallableId? get() = withValidityAssertion { null }
     final override val isExtension: Boolean get() = withValidityAssertion { false }
     final override val receiverParameter: KaReceiverParameterSymbol? get() = withValidityAssertion { null }
+
+    /**
+     * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
+     */
     final override val isDelegated: Boolean get() = withValidityAssertion { false }
     final override val modality: KaSymbolModality get() = withValidityAssertion { KaSymbolModality.FINAL }
     final override val visibility: KaSymbolVisibility get() = withValidityAssertion { KaSymbolVisibility.PRIVATE }
+
+    /**
+     * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
+     */
     final override val typeParameters: List<KaTypeParameterSymbol> get() = withValidityAssertion { emptyList() }
 
     // KT-70767: for the backing field expect/action is meaningless as it doesn't have such a semantic
 
     final override val isActual: Boolean get() = withValidityAssertion { false }
     final override val isExpect: Boolean get() = withValidityAssertion { false }
+
+    /**
+     * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
+     */
     final override val isExternal: Boolean get() = withValidityAssertion { false }
 
+    /**
+     * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
+     */
     @KaExperimentalApi
     final override val isCompanion: Boolean get() = withValidityAssertion { false }
 
@@ -127,6 +150,8 @@ public abstract class KaBackingFieldSymbol : KaVariableSymbol() {
  * ```
  *
  * `A` is an enum entry of enum class `E`. `x` is a property of `A`'s initializer and thus not accessible outside the initializer.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public abstract class KaEnumEntrySymbol : KaVariableSymbol() {
@@ -144,6 +169,8 @@ public abstract class KaEnumEntrySymbol : KaVariableSymbol() {
      *     B // Enum entry without initializer
      * }
      * ```
+     *
+     * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
      */
     public abstract val initializer: KaAnonymousObjectSymbol?
 
@@ -161,16 +188,30 @@ public abstract class KaEnumEntrySymbol : KaVariableSymbol() {
     final override val isExtension: Boolean get() = withValidityAssertion { false }
     final override val receiverParameter: KaReceiverParameterSymbol? get() = withValidityAssertion { null }
 
+    /**
+     * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.3
+     */
     final override val contextParameters: List<KaContextParameterSymbol> get() = withValidityAssertion { emptyList() }
+
+    /**
+     * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
+     */
     final override val typeParameters: List<KaTypeParameterSymbol> get() = withValidityAssertion { emptyList() }
 
     final override val isVal: Boolean get() = withValidityAssertion { true }
+
+    /**
+     * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
+     */
     final override val isDelegated: Boolean get() = withValidityAssertion { false }
     final override val modality: KaSymbolModality get() = withValidityAssertion { KaSymbolModality.FINAL }
     final override val visibility: KaSymbolVisibility get() = withValidityAssertion { KaSymbolVisibility.PUBLIC }
 
     final override val isActual: Boolean get() = withValidityAssertion { false }
 
+    /**
+     * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
+     */
     @KaExperimentalApi
     final override val isCompanion: Boolean get() = withValidityAssertion { true }
     //endregion
@@ -196,6 +237,8 @@ public abstract class KaEnumEntrySymbol : KaVariableSymbol() {
  *
  * The initializer of `A` declares a member `x: Int`, which is inaccessible outside the initializer. Still, the corresponding
  * [KaEnumEntryInitializerSymbol] can be used to get a declared member scope that contains `x`.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @Deprecated("Use 'KaAnonymousObjectSymbol' instead. See KT-87199", ReplaceWith("KaAnonymousObjectSymbol"), level = DeprecationLevel.HIDDEN)
 @SubclassOptInRequired(KaImplementationDetail::class)
@@ -206,6 +249,8 @@ public interface KaEnumEntryInitializerSymbol : KaDeclarationContainerSymbol {
 
 /**
  * [KaJavaFieldSymbol] represents a [Java field declaration](https://docs.oracle.com/javase/specs/jls/se23/html/jls-8.html#jls-8.3).
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public abstract class KaJavaFieldSymbol : KaVariableSymbol() {
@@ -222,20 +267,33 @@ public abstract class KaJavaFieldSymbol : KaVariableSymbol() {
     final override val location: KaSymbolLocation get() = withValidityAssertion { KaSymbolLocation.CLASS }
     final override val isExtension: Boolean get() = withValidityAssertion { false }
     final override val receiverParameter: KaReceiverParameterSymbol? get() = withValidityAssertion { null }
+
+    /**
+     * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
+     */
     final override val isDelegated: Boolean get() = withValidityAssertion { false }
     final override val modality: KaSymbolModality get() = withValidityAssertion { KaSymbolModality.FINAL }
     final override val isExpect: Boolean get() = withValidityAssertion { false }
     final override val isActual: Boolean get() = withValidityAssertion { false }
+
+    /**
+     * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
+     */
     final override val isExternal: Boolean get() = withValidityAssertion { false }
 
     final override val contextParameters: List<KaContextParameterSymbol> get() = withValidityAssertion { emptyList() }
 
+    /**
+     * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
+     */
     final override val typeParameters: List<KaTypeParameterSymbol> get() = withValidityAssertion { emptyList() }
     //endregion
 }
 
 /**
  * [KaPropertySymbol] represents a [property declaration](https://kotlinlang.org/docs/properties.html).
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 public sealed class KaPropertySymbol : KaVariableSymbol() {
     /**
@@ -396,6 +454,8 @@ public sealed class KaPropertySymbol : KaVariableSymbol() {
 
 /**
  * [KaKotlinPropertySymbol] represents a *Kotlin* property symbol, in contrast to [KaSyntheticJavaPropertySymbol].
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public abstract class KaKotlinPropertySymbol : KaPropertySymbol() {
@@ -431,6 +491,8 @@ public abstract class KaKotlinPropertySymbol : KaPropertySymbol() {
      *
      * @see isFromPrimaryConstructor
      * @see KaValueParameterSymbol.generatedPrimaryConstructorProperty
+     *
+     * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
      */
     public abstract val primaryConstructorParameter: KaValueParameterSymbol?
 
@@ -460,6 +522,8 @@ public abstract class KaKotlinPropertySymbol : KaPropertySymbol() {
  * The compiler generates a synthetic property `field` with a getter and setter based on the Java methods `getField()` and `setField()`.
  *
  * @see KaSymbolOrigin.JAVA_SYNTHETIC_PROPERTY
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public abstract class KaSyntheticJavaPropertySymbol : KaPropertySymbol() {
@@ -511,6 +575,10 @@ public abstract class KaSyntheticJavaPropertySymbol : KaPropertySymbol() {
 
     //region Implementation details
     final override val hasBackingField: Boolean get() = withValidityAssertion { true }
+
+    /**
+     * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
+     */
     final override val isDelegated: Boolean get() = withValidityAssertion { false }
     final override val hasGetter: Boolean get() = withValidityAssertion { true }
     final override val location: KaSymbolLocation get() = withValidityAssertion { KaSymbolLocation.CLASS }
@@ -524,17 +592,24 @@ public abstract class KaSyntheticJavaPropertySymbol : KaPropertySymbol() {
     )
     final override val isFromPrimaryConstructor: Boolean get() = withValidityAssertion { false }
 
+    /**
+     * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.3
+     */
     final override val contextParameters: List<KaContextParameterSymbol> get() = withValidityAssertion { emptyList() }
     //endregion
 }
 
 /**
  * [KaLocalVariableSymbol] represents a local variable.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public abstract class KaLocalVariableSymbol : KaVariableSymbol() {
     /**
      * Whether the variable is a [late-initialized variable](https://kotlinlang.org/docs/properties.html#late-initialized-properties-and-variables).
+     *
+     * @since Kotlin 2.2.20 and IntelliJ IDEA 2025.2
      */
     public abstract val isLateInit: Boolean
 
@@ -552,8 +627,15 @@ public abstract class KaLocalVariableSymbol : KaVariableSymbol() {
     final override val visibility: KaSymbolVisibility get() = withValidityAssertion { KaSymbolVisibility.LOCAL }
     final override val isActual: Boolean get() = withValidityAssertion { false }
     final override val isExpect: Boolean get() = withValidityAssertion { false }
+
+    /**
+     * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
+     */
     final override val isExternal: Boolean get() = withValidityAssertion { false }
 
+    /**
+     * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
+     */
     @KaExperimentalApi
     final override val isCompanion: Boolean get() = withValidityAssertion { false }
 
@@ -566,6 +648,8 @@ public abstract class KaLocalVariableSymbol : KaVariableSymbol() {
  * @see KaValueParameterSymbol
  * @see KaReceiverParameterSymbol
  * @see KaContextParameterSymbol
+ *
+ * @since Kotlin 2.1 and IntelliJ IDEA 2024.3
  */
 public sealed class KaParameterSymbol : KaVariableSymbol() {
     abstract override fun createPointer(): KaSymbolPointer<KaParameterSymbol>
@@ -580,15 +664,30 @@ public sealed class KaParameterSymbol : KaVariableSymbol() {
     final override val receiverParameter: KaReceiverParameterSymbol? get() = withValidityAssertion { null }
 
     final override val contextParameters: List<KaContextParameterSymbol> get() = withValidityAssertion { emptyList() }
+
+    /**
+     * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
+     */
     final override val typeParameters: List<KaTypeParameterSymbol> get() = withValidityAssertion { emptyList() }
 
     final override val isVal: Boolean get() = withValidityAssertion { true }
+
+    /**
+     * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
+     */
     final override val isDelegated: Boolean get() = withValidityAssertion { false }
     final override val isExpect: Boolean get() = withValidityAssertion { false }
     final override val isActual: Boolean get() = withValidityAssertion { false }
+
+    /**
+     * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
+     */
     final override val isExternal: Boolean get() = withValidityAssertion { false }
     final override val modality: KaSymbolModality get() = withValidityAssertion { KaSymbolModality.FINAL }
 
+    /**
+     * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
+     */
     @KaExperimentalApi
     final override val isCompanion: Boolean get() = withValidityAssertion { false }
     //endregion
@@ -609,6 +708,8 @@ public sealed class KaParameterSymbol : KaVariableSymbol() {
  * The `stringContext` context parameter of `foo` would be represented by [KaContextParameterSymbol].
  *
  * @see KaCallableSymbol.contextParameters
+ *
+ * @since Kotlin 2.2 and IntelliJ IDEA 2025.1
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public abstract class KaContextParameterSymbol : KaParameterSymbol() {
@@ -622,6 +723,8 @@ public abstract class KaContextParameterSymbol : KaParameterSymbol() {
  * context, and type parameters.
  *
  * @see KaFunctionSymbol.valueParameters
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public abstract class KaValueParameterSymbol : KaParameterSymbol() {
@@ -668,6 +771,8 @@ public abstract class KaValueParameterSymbol : KaParameterSymbol() {
      * Unlike [hasDefaultValue], this property does not consider overridden functions or `expect`/`actual` declarations.
      *
      * @see hasDefaultValue
+     *
+     * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
      */
     @KaExperimentalApi
     public abstract val hasDeclaredDefaultValue: Boolean
@@ -696,6 +801,8 @@ public abstract class KaValueParameterSymbol : KaParameterSymbol() {
      * constructor.
      *
      * @see KaKotlinPropertySymbol.primaryConstructorParameter
+     *
+     * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
      */
     public open val primaryConstructorProperty: KaKotlinPropertySymbol? get() = null
 
@@ -712,6 +819,8 @@ public abstract class KaValueParameterSymbol : KaParameterSymbol() {
  * ```
  *
  * The `String` receiver parameter of `foo` would be represented by [KaReceiverParameterSymbol].
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public abstract class KaReceiverParameterSymbol : KaParameterSymbol() {
@@ -731,6 +840,9 @@ public abstract class KaReceiverParameterSymbol : KaParameterSymbol() {
     abstract override fun createPointer(): KaSymbolPointer<KaReceiverParameterSymbol>
 
     //region Implementation details
+    /**
+     * @since Kotlin 2.1 and IntelliJ IDEA 2024.3
+     */
     final override val name: Name
         get() = withValidityAssertion { SpecialNames.RECEIVER }
     //endregion

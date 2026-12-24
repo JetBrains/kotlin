@@ -11,7 +11,11 @@ import org.jetbrains.kotlin.analysis.api.lifetime.KaLifetimeOwner
 import org.jetbrains.kotlin.analysis.api.lifetime.KaLifetimeToken
 import org.jetbrains.kotlin.analysis.api.symbols.KaSymbol
 
-/** Describes the semantic role of a fragment of rendered text, e.g. for syntax highlighting. */
+/**
+ * Describes the semantic role of a fragment of rendered text, e.g. for syntax highlighting.
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
+ */
 @KaSpi
 @KaExperimentalApi
 public interface KaTextAttribute {
