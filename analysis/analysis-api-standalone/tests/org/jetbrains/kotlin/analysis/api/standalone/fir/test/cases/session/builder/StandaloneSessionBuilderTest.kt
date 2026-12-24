@@ -309,9 +309,11 @@ class StandaloneSessionBuilderTest : AbstractStandaloneTest() {
 
         val javaClass = session.findLibraryClass("lib.JavaClass")!!
 
-        // Unlike the unregistered libraries above, the registered ones are found in the flat list of all modules, in
-        // registration order, and the use-site module doesn't matter: the class belongs to 'library-a' even for the
-        // 'b' use site, though 'b' doesn't depend on it.
+        /**
+         * Unlike the unregistered libraries in [testClassOfUnregisteredLibrarySharedByTwoSourceModules], the registered ones are found in
+         * the flat list of all modules, in registration order, and the use-site module doesn't matter: the class belongs to 'library-a'
+         * even for the 'b' use site, though 'b' doesn't depend on it.
+         */
         assertEquals(libraryModuleA, javaClass.kaModule(sourceModuleA))
         assertEquals(libraryModuleA, javaClass.kaModule(sourceModuleB))
         assertEquals(libraryModuleA, javaClass.kaModule(useSiteModule = null))
