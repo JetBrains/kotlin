@@ -60,6 +60,32 @@ object FirAnnotationChecker : FirBasicDeclarationChecker(MppCheckerKind.Common) 
 
     context(context: CheckerContext, reporter: DiagnosticReporter)
     private fun checkAnnotationContainer(declaration: FirAnnotationContainer) {
+        if (declaration.annotations.isNotEmpty()) {
+            checkOwnAnnotations(declaration)
+        }
+
+        if (declaration is FirCallableDeclaration) {
+            if (declaration is FirProperty) {
+                checkRepeatedAnnotationsInProperty(declaration)
+            }
+            if (declaration is FirValueParameter) {
+                checkPossibleMigrationToPropertyOrField(declaration)
+            }
+
+            if (declaration.source?.kind is KtRealSourceElementKind && declaration.returnTypeRef.source?.kind is KtRealSourceElementKind) {
+                checkAllRepeatedAnnotations(declaration.returnTypeRef)
+            }
+        } else if (declaration is FirTypeAlias) {
+            checkAllRepeatedAnnotations(declaration.expandedTypeRef)
+        }
+    }
+
+    /**
+     * Most of the declarations don't have annotations at all, so this part is skipped for them
+     * to avoid allocating the intermediate collections
+     */
+    context(context: CheckerContext, reporter: DiagnosticReporter)
+    private fun checkOwnAnnotations(declaration: FirAnnotationContainer) {
         var deprecated: FirAnnotation? = null
         var deprecatedSinceKotlin: FirAnnotation? = null
 
@@ -81,22 +107,9 @@ object FirAnnotationChecker : FirBasicDeclarationChecker(MppCheckerKind.Common) 
             checkDeprecatedCalls(deprecatedSinceKotlin, deprecated)
         }
 
-        val annotations = declaration.annotations - annotationsWithIncorrectTarget
-        checkRepeatedAnnotation(annotations, annotations.keysToMap { it.source }, defaultSource = null)
-
-        if (declaration is FirCallableDeclaration) {
-            if (declaration is FirProperty) {
-                checkRepeatedAnnotationsInProperty(declaration)
-            }
-            if (declaration is FirValueParameter) {
-                checkPossibleMigrationToPropertyOrField(declaration)
-            }
-
-            if (declaration.source?.kind is KtRealSourceElementKind && declaration.returnTypeRef.source?.kind is KtRealSourceElementKind) {
-                checkAllRepeatedAnnotations(declaration.returnTypeRef)
-            }
-        } else if (declaration is FirTypeAlias) {
-            checkAllRepeatedAnnotations(declaration.expandedTypeRef)
+        if (declaration.annotations.size > 1) {
+            val annotations = declaration.annotations - annotationsWithIncorrectTarget
+            checkRepeatedAnnotation(annotations, annotations.keysToMap { it.source }, defaultSource = null)
         }
     }
 
@@ -360,6 +373,8 @@ object FirAnnotationChecker : FirBasicDeclarationChecker(MppCheckerKind.Common) 
 
     context(context: CheckerContext, reporter: DiagnosticReporter)
     private fun checkRepeatedAnnotationsInProperty(property: FirProperty) {
+        if (property.annotations.isEmpty()) return
+
         fun FirAnnotationContainer?.getAnnotationTypes(): List<ConeKotlinType> {
             return this?.annotations?.map { it.annotationTypeRef.coneType } ?: listOf()
         }
