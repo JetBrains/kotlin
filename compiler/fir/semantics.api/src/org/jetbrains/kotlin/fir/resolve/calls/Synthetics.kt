@@ -19,6 +19,7 @@ import org.jetbrains.kotlin.fir.resolve.toSymbol
 import org.jetbrains.kotlin.fir.resolve.transformers.ReturnTypeCalculator
 import org.jetbrains.kotlin.fir.scopes.*
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
+import org.jetbrains.kotlin.fir.symbols.SyntheticCallableId
 import org.jetbrains.kotlin.fir.symbols.SyntheticSymbol
 import org.jetbrains.kotlin.fir.symbols.id.FirSymbolId
 import org.jetbrains.kotlin.fir.symbols.id.FirUniqueSymbolId
@@ -48,13 +49,36 @@ class FirSimpleSyntheticPropertySymbol(
 
 class FirSyntheticFunctionSymbol(
     symbolId: FirSymbolId<FirSyntheticFunctionSymbol>,
-    callableId: CallableId
+    callableId: CallableId,
+    val kind: FirSyntheticFunctionKind,
 ) : FirNamedFunctionSymbol(symbolId, callableId), SyntheticSymbol {
     /**
      * Creates a [FirSyntheticFunctionSymbol] with a [unique symbol ID][FirUniqueSymbolId].
      * See [FirBasedSymbol] for when to use this default constructor.
      */
-    constructor(callableId: CallableId) : this(FirUniqueSymbolId(), callableId)
+    constructor(callableId: CallableId, kind: FirSyntheticFunctionKind) : this(FirUniqueSymbolId(), callableId, kind)
+
+    constructor(callableId: CallableId) : this(FirUniqueSymbolId(), callableId, callableId.toKind())
+
+    companion object {
+        fun CallableId.toKind(): FirSyntheticFunctionKind = when (this) {
+            SyntheticCallableId.WHEN, SyntheticCallableId.TRY, SyntheticCallableId.ID -> FirSyntheticFunctionKind.SELECT
+            SyntheticCallableId.CHECK_NOT_NULL -> FirSyntheticFunctionKind.CHECK_NOT_NULL
+            SyntheticCallableId.ELVIS -> FirSyntheticFunctionKind.ELVIS
+            SyntheticCallableId.EQUALITY -> FirSyntheticFunctionKind.EQUALITY
+            SyntheticCallableId.ACCEPT_SPECIFIC_TYPE -> FirSyntheticFunctionKind.ACCEPT_SPECIFIC_TYPE
+            else -> error("Unexpected callable ID: $this")
+        }
+    }
+}
+
+enum class FirSyntheticFunctionKind {
+    SELECT, // Unites WHEN, TRY, ID
+    CHECK_NOT_NULL,
+    ELVIS,
+    EQUALITY,
+    ACCEPT_SPECIFIC_TYPE,
+    SAM_CONSTRUCTOR,
 }
 
 class FirSyntheticPropertiesScope private constructor(
