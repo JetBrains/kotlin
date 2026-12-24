@@ -50,6 +50,7 @@ object Synthetics {
         val unitGetInstanceBuiltIn = FuncSymbol("unitGetInstanceBuiltInFunction".toSyntheticSignature())
         val runRootSuitesBuiltIn = FuncSymbol("runRootSuitesBuiltInFunction".toSyntheticSignature())
         val registerModuleDescriptorBuiltIn = FuncSymbol("registerModuleDescriptorBuiltInFunction".toSyntheticSignature())
+        val initializeConstantBoxCachesBuiltIn = FuncSymbol("initializeConstantBoxCachesBuiltInFunction".toSyntheticSignature())
     }
 
     // GLOBALS

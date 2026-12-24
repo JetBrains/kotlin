@@ -87,95 +87,63 @@ internal fun getOrBoxBoolean(x: Boolean): Any {
 
 private var BoxedBytesCache: WasmAnyArray? = null
 @UsedFromCompilerGeneratedCode
-internal fun getOrBoxByte(x: Byte): Any {
-    var cache = BoxedBytesCache
-    if (cache === null) {
-        cache = WasmAnyArray(256)
-        BoxedBytesCache = cache
-    }
-
-    val index = x.toInt() + 128
-    val cached: Any? = cache.get(index)
-    if (cached !== null) return cached
-    val boxed: Any = createBoxIntrinsic<Byte>(x)
-    cache.set(index, boxed)
-    return boxed
-}
+internal fun getOrBoxByte(x: Byte): Any? =
+    definitelyNotNull(BoxedBytesCache).get(x + 128)
 
 private var BoxedShortsCache: WasmAnyArray? = null
 @UsedFromCompilerGeneratedCode
-internal fun getOrBoxShort(x: Short): Any {
-    if (x < (-128).toShort() || x > 127.toShort()) return createBoxIntrinsic<Short>(x)
-
-    var cache = BoxedShortsCache
-    if (cache === null) {
-        cache = WasmAnyArray(256)
-        BoxedShortsCache = cache
-    }
-
-    val index = x.toInt() + 128
-    val cached: Any? = cache.get(index)
-    if (cached !== null) return cached
-    val boxed: Any = createBoxIntrinsic<Short>(x)
-    cache.set(index, boxed)
-    return boxed
-}
+internal fun getOrBoxShort(x: Short): Any? =
+    if (x < -128 || x > 127) createBoxIntrinsic<Short>(x) else definitelyNotNull(BoxedShortsCache).get(x + 128)
 
 private var BoxedIntsCache: WasmAnyArray? = null
 @UsedFromCompilerGeneratedCode
-internal fun getOrBoxInt(x: Int): Any {
-    if (x < -128 || x > 127) return createBoxIntrinsic<Int>(x)
-
-    var cache = BoxedIntsCache
-    if (cache === null) {
-        cache = WasmAnyArray(256)
-        BoxedIntsCache = cache
-    }
-
-    val index = x + 128
-    val cached: Any? = cache.get(index)
-    if (cached !== null) return cached
-    val boxed: Any = createBoxIntrinsic<Int>(x)
-    cache.set(index, boxed)
-    return boxed
-}
+internal fun getOrBoxInt(x: Int): Any? =
+    if (x < -128 || x > 127) createBoxIntrinsic<Int>(x) else definitelyNotNull(BoxedIntsCache).get(x + 128)
 
 private var BoxedLongsCache: WasmAnyArray? = null
 @UsedFromCompilerGeneratedCode
-internal fun getOrBoxLong(x: Long): Any {
-    if (x < -128L || x > 127L) return createBoxIntrinsic<Long>(x)
-
-    var cache = BoxedLongsCache
-    if (cache === null) {
-        cache = WasmAnyArray(256)
-        BoxedLongsCache = cache
-    }
-
-    val index = x.toInt() + 128
-    val cached: Any? = cache.get(index)
-    if (cached !== null) return cached
-    val boxed: Any = createBoxIntrinsic<Long>(x)
-    cache.set(index, boxed)
-    return boxed
-}
+internal fun getOrBoxLong(x: Long): Any? =
+    if (x < -128L || x > 127L) createBoxIntrinsic<Long>(x) else definitelyNotNull(BoxedLongsCache).get((x + 128L).toInt())
 
 private var BoxedCharsCache: WasmAnyArray? = null
 @UsedFromCompilerGeneratedCode
-internal fun getOrBoxChar(x: Char): Any {
-    val index = x.code
-    if (index > 127) return createBoxIntrinsic<Char>(x)
+internal fun getOrBoxChar(x: Char): Any? =
+    if (x.code > 127) createBoxIntrinsic<Char>(x) else definitelyNotNull(BoxedCharsCache).get((x.code))
 
-    var cache = BoxedCharsCache
-    if (cache === null) {
-        cache = WasmAnyArray(128)
-        BoxedCharsCache = cache
+@ExcludedFromCodegen
+@WasmOp(WasmOp.NOP)
+internal fun definitelyNotNull(arg: WasmAnyArray?): WasmAnyArray =
+    implementedAsIntrinsic
+
+@UsedFromCompilerGeneratedCode
+internal fun initializeConstantBoxCaches() {
+    val x1: Byte? = null
+    val x2: Short? = null
+    val x3: Int? = null
+    val x4: Long? = null
+    val x5: Char? = null
+
+    val boxedBytesCache = WasmAnyArray(256)
+    val boxedShortsCache = WasmAnyArray(256)
+    val boxedIntsCache = WasmAnyArray(256)
+    val boxedLongsCache = WasmAnyArray(256)
+    for (i in -128 until 128) {
+        val index = i + 128
+        boxedBytesCache.set(index, createBoxIntrinsic<Byte>(i.toByte()))
+        boxedShortsCache.set(index, createBoxIntrinsic<Short>(i.toShort()))
+        boxedIntsCache.set(index, createBoxIntrinsic<Int>(i))
+        boxedLongsCache.set(index, createBoxIntrinsic<Long>(i.toLong()))
     }
+    BoxedBytesCache = boxedBytesCache
+    BoxedShortsCache = boxedShortsCache
+    BoxedIntsCache = boxedIntsCache
+    BoxedLongsCache = boxedLongsCache
 
-    val cached: Any? = cache.get(index)
-    if (cached !== null) return cached
-    val boxed: Any = createBoxIntrinsic<Char>(x)
-    cache.set(index, boxed)
-    return boxed
+    val boxedCharsCache = WasmAnyArray(128)
+    for (i in 0 until 128) {
+        boxedCharsCache.set(i, createBoxIntrinsic<Char>(i.toChar()))
+    }
+    BoxedCharsCache = boxedCharsCache
 }
 
 @ExcludedFromCodegen

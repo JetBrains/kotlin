@@ -12,6 +12,7 @@ import org.jetbrains.kotlin.backend.wasm.WasmCompilerWithICMultimodule
 import org.jetbrains.kotlin.backend.wasm.WasmCompilerWithICSingleModule
 import org.jetbrains.kotlin.backend.wasm.WasmCompilerWithICWholeWorld
 import org.jetbrains.kotlin.backend.wasm.ir2wasm.Synthetics.Functions.createStringBuiltIn
+import org.jetbrains.kotlin.backend.wasm.ir2wasm.Synthetics.Functions.initializeConstantBoxCachesBuiltIn
 import org.jetbrains.kotlin.backend.wasm.ir2wasm.Synthetics.Functions.jsToKotlinAnyAdapterBuiltIn
 import org.jetbrains.kotlin.backend.wasm.ir2wasm.Synthetics.Functions.jsToKotlinStringAdapterBuiltIn
 import org.jetbrains.kotlin.backend.wasm.ir2wasm.Synthetics.Functions.registerModuleDescriptorBuiltIn
@@ -237,6 +238,7 @@ fun overrideBuiltInsSignatures(backendContext: WasmBackendContext) {
         runRootSuites?.owner?.signatureForWasmIC = runRootSuitesBuiltIn.value
         createString.owner.signatureForWasmIC = createStringBuiltIn.value
         registerModuleDescriptor.owner.signatureForWasmIC = registerModuleDescriptorBuiltIn.value
+        initializeConstantBoxCaches.owner.signatureForWasmIC = initializeConstantBoxCachesBuiltIn.value
     }
 
     backendContext.findUnitGetInstanceFunction().signatureForWasmIC = unitGetInstanceBuiltIn.value
