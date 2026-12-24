@@ -168,21 +168,39 @@ static inline id alloc(id (^block)()) {
     return nil;
 }
 
+@protocol ObjCReferenceDepth
+@property(atomic) int estimatedDepth;
+@end
+
+// Limit recursive ARC destruction. This estimate can become stale when descendants change.
+static bool tryStoreStrong(id<ObjCReferenceDepth> owner, id value) {
+    if (![value respondsToSelector:@selector(estimatedDepth)]) return true;
+    int childDepth = ((id<ObjCReferenceDepth>)value).estimatedDepth;
+    if (childDepth >= 256) return false;
+    // Concurrent updates may lose a larger estimate, which is acceptable for this heuristic.
+    if (owner.estimatedDepth <= childDepth) owner.estimatedDepth = childDepth + 1;
+    return true;
+}
+
+@interface Class1 () <ObjCReferenceDepth>
+@end
+
 @implementation Class1
+@synthesize estimatedDepth;
 
 - (instancetype)initWithF0:(id)f0 f1:(id)f1 f2:(id)f2 f3:(id)f3 f4:(id)f4 f5:(id)f5 f6:(id)f6 f7:(id)f7 f8:(id)f8 f9:(id)f9 {
     self = [super init];
     if (self) {
-        self.f0 = f0;
-        self.f1 = f1;
-        self.f2 = f2;
-        self.f3 = f3;
-        self.f4 = f4;
-        self.f5 = f5;
-        self.f6 = f6;
-        self.f7 = f7;
-        self.f8 = f8;
-        self.f9 = f9;
+        if (tryStoreStrong(self, f0)) self.f0 = f0;
+        if (tryStoreStrong(self, f1)) self.f1 = f1;
+        if (tryStoreStrong(self, f2)) self.f2 = f2;
+        if (tryStoreStrong(self, f3)) self.f3 = f3;
+        if (tryStoreStrong(self, f4)) self.f4 = f4;
+        if (tryStoreStrong(self, f5)) self.f5 = f5;
+        if (tryStoreStrong(self, f6)) self.f6 = f6;
+        if (tryStoreStrong(self, f7)) self.f7 = f7;
+        if (tryStoreStrong(self, f8)) self.f8 = f8;
+        if (tryStoreStrong(self, f9)) self.f9 = f9;
     }
     return self;
 }
@@ -205,16 +223,16 @@ static inline id alloc(id (^block)()) {
 
 - (void)storeObjCField:(int32_t)index value:(id)value {
     switch(index % 10) {
-        case 0: self.f0 = value;
-        case 1: self.f1 = value;
-        case 2: self.f2 = value;
-        case 3: self.f3 = value;
-        case 4: self.f4 = value;
-        case 5: self.f5 = value;
-        case 6: self.f6 = value;
-        case 7: self.f7 = value;
-        case 8: self.f8 = value;
-        case 9: self.f9 = value;
+        case 0: if (tryStoreStrong(self, value)) self.f0 = value; return;
+        case 1: if (tryStoreStrong(self, value)) self.f1 = value; return;
+        case 2: if (tryStoreStrong(self, value)) self.f2 = value; return;
+        case 3: if (tryStoreStrong(self, value)) self.f3 = value; return;
+        case 4: if (tryStoreStrong(self, value)) self.f4 = value; return;
+        case 5: if (tryStoreStrong(self, value)) self.f5 = value; return;
+        case 6: if (tryStoreStrong(self, value)) self.f6 = value; return;
+        case 7: if (tryStoreStrong(self, value)) self.f7 = value; return;
+        case 8: if (tryStoreStrong(self, value)) self.f8 = value; return;
+        case 9: if (tryStoreStrong(self, value)) self.f9 = value; return;
     }
 }
 

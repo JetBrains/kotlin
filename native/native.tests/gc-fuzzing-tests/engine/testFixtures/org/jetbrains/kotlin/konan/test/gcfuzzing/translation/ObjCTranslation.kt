@@ -21,6 +21,7 @@ class ObjCConfig(
     val kotlinIdentifierPrefix: String,
     val kotlinGlobalClass: String,
     val maximumStackDepth: Int,
+    val maximumObjCReferenceDepth: Int,
     val maximumThreadCount: Int,
     val mainLoopRepeatCount: Int,
     val memoryPressureHazardZoneBytes: LongRange,
@@ -231,6 +232,25 @@ private class ObjCTranslationContext(
         }
 
         // First classes
+        if (classDefinitions.any { Field.StrongRef in it.fields }) {
+            contents.raw("""
+                |@protocol ObjCReferenceDepth
+                |@property(atomic) int estimatedDepth;
+                |@end
+                |
+                |// Limit recursive ARC destruction. This estimate can become stale when descendants change.
+                |static bool tryStoreStrong(id<ObjCReferenceDepth> owner, id value) {
+                |    if (![value respondsToSelector:@selector(estimatedDepth)]) return true;
+                |    int childDepth = ((id<ObjCReferenceDepth>)value).estimatedDepth;
+                |    if (childDepth >= ${config.maximumObjCReferenceDepth}) return false;
+                |    // Concurrent updates may lose a larger estimate, which is acceptable for this heuristic.
+                |    if (owner.estimatedDepth <= childDepth) owner.estimatedDepth = childDepth + 1;
+                |    return true;
+                |}
+                |
+                |
+            """.trimMargin())
+        }
         classDefinitions.forEach { translateClassDefinition(it) }
 
         // Then globals inside its own scope.
@@ -270,7 +290,24 @@ private class ObjCTranslationContext(
     }
 
     private fun translateClassDefinition(definition: Definition.Class) {
-        contents.lineEnd("@implementation ${scopeResolver.computeName(definition)}")
+        val name = scopeResolver.computeName(definition)
+        val hasStrongFields = Field.StrongRef in definition.fields
+        if (hasStrongFields) {
+            contents.lineEnd("@interface $name () <ObjCReferenceDepth>")
+            contents.lineEnd("@end")
+            contents.lineEnd()
+        }
+        contents.lineEnd("@implementation $name")
+        if (hasStrongFields) {
+            contents.lineEnd("@synthesize estimatedDepth;")
+        }
+        fun store(index: Int, field: Field, value: String): String {
+            val assignment = "self.f$index = $value;"
+            return when (field) {
+                Field.StrongRef -> "if (tryStoreStrong(self, $value)) $assignment"
+                Field.WeakRef -> assignment
+            }
+        }
         if (definition.fields.isNotEmpty()) {
             contents.lineEnd()
             contents.line {
@@ -280,8 +317,8 @@ private class ObjCTranslationContext(
                 contents.lineEnd("self = [super init];")
                 contents.line("if (self)")
                 contents.braces {
-                    definition.fields.forEachIndexed { index, _ ->
-                        contents.lineEnd("self.f$index = f$index;")
+                    definition.fields.forEachIndexed { index, field ->
+                        contents.lineEnd(store(index, field, "f$index"))
                     }
                 }
                 contents.lineEnd("return self;")
@@ -308,8 +345,8 @@ private class ObjCTranslationContext(
             if (definition.fields.isNotEmpty()) {
                 contents.line("switch(index % ${definition.fields.size})")
                 contents.braces {
-                    definition.fields.forEachIndexed { index, _ ->
-                        contents.lineEnd("case $index: self.f$index = value;")
+                    definition.fields.forEachIndexed { index, field ->
+                        contents.lineEnd("case $index: ${store(index, field, "value")} return;")
                     }
                 }
             }
