@@ -19,8 +19,8 @@ import org.junit.jupiter.api.parallel.Isolated
 import java.io.File
 
 /**
- * Apple targets on a Linux host, with the real `konan.properties`: they are only available to build caches, only when
- * the distribution has their runtime, and without Xcode. Other hosts without Xcode cannot build their caches.
+ * Apple targets on a Linux host, with the real `konan.properties`: building caches and static iOS frameworks
+ * requires their runtime but no Xcode. Other hosts without Xcode cannot build either.
  */
 @Isolated // to prevent system properties conflicts
 class AppleCachesOnNonMacHostTest {
@@ -44,19 +44,26 @@ class AppleCachesOnNonMacHostTest {
         val platformManager = platformManager()
 
         assertDoesNotThrow { platformManager.checkCanProduce(CompilerOutputKind.LIBRARY, KonanTarget.IOS_ARM64) }
+        assertThrows<IllegalStateException> {
+            platformManager.checkCanProduce(CompilerOutputKind.FRAMEWORK, KonanTarget.IOS_ARM64, staticFramework = true)
+        }
         val error = assertUnavailable(platformManager, CompilerOutputKind.STATIC_CACHE, KonanTarget.IOS_ARM64)
         assertTrue("its runtime, 'konan/targets/ios_arm64'" in error.message!!, error.message)
         assertThrows<NoSuchElementException> { platformManager.platform(KonanTarget.IOS_ARM64) }
     }
 
     @Test
-    fun appleTargetWithItsRuntimeCanOnlyProduceCaches() = withFakeLinuxHost {
+    fun appleTargetWithItsRuntimeCanProduceCachesAndStaticIosFrameworks() = withFakeLinuxHost {
         withIosArm64Runtime()
         val platformManager = platformManager()
 
         assertDoesNotThrow { platformManager.checkCanProduce(CompilerOutputKind.STATIC_CACHE, KonanTarget.IOS_ARM64) }
         assertDoesNotThrow { platformManager.checkCanProduce(CompilerOutputKind.HEADER_CACHE, KonanTarget.IOS_ARM64) }
+        assertDoesNotThrow {
+            platformManager.checkCanProduce(CompilerOutputKind.FRAMEWORK, KonanTarget.IOS_ARM64, staticFramework = true)
+        }
         assertUnavailable(platformManager, CompilerOutputKind.FRAMEWORK, KonanTarget.IOS_ARM64)
+        assertUnavailable(platformManager, CompilerOutputKind.STATIC, KonanTarget.IOS_ARM64)
         assertUnavailable(platformManager, CompilerOutputKind.PROGRAM, KonanTarget.IOS_ARM64)
         assertUnavailable(platformManager, CompilerOutputKind.STATIC_CACHE, KonanTarget.IOS_SIMULATOR_ARM64)
         assertFalse(platformManager.isEnabled(KonanTarget.IOS_ARM64))
@@ -64,10 +71,28 @@ class AppleCachesOnNonMacHostTest {
     }
 
     @Test
-    fun appleTargetsCannotProduceCachesOnWindows() = withFakeHost("Windows 10") {
+    fun staticFrameworkFlagDoesNotEnableOtherOutputsOrPlatforms() = withFakeLinuxHost {
+        withIosArm64Runtime()
+        konanHome.resolve("konan/targets/tvos_arm64/native").mkdirs()
+        val platformManager = platformManager()
+
+        assertThrows<IllegalStateException> {
+            platformManager.checkCanProduce(CompilerOutputKind.PROGRAM, KonanTarget.IOS_ARM64, staticFramework = true)
+        }
+        assertThrows<IllegalStateException> {
+            platformManager.checkCanProduce(CompilerOutputKind.FRAMEWORK, KonanTarget.TVOS_ARM64, staticFramework = true)
+        }
+    }
+
+    @Test
+    fun appleTargetsCannotProduceCachesOrStaticFrameworksOnWindows() = withFakeHost("Windows 10") {
         withIosArm64Runtime()
 
-        val error = assertUnavailable(platformManager(), CompilerOutputKind.STATIC_CACHE, KonanTarget.IOS_ARM64)
+        val platformManager = platformManager()
+        assertThrows<IllegalStateException> {
+            platformManager.checkCanProduce(CompilerOutputKind.FRAMEWORK, KonanTarget.IOS_ARM64, staticFramework = true)
+        }
+        val error = assertUnavailable(platformManager, CompilerOutputKind.STATIC_CACHE, KonanTarget.IOS_ARM64)
         assertFalse("konan/targets" in error.message!!, error.message)
     }
 
