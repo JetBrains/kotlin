@@ -193,6 +193,7 @@ internal class JvmOptimizationLowering(val context: JvmBackendContext) : FileLow
                 it is IrTypeOperatorCall
                         && it.operator == IrTypeOperator.IMPLICIT_COERCION_TO_UNIT
                         && it.argument is IrGetField
+                        && (it.argument as IrGetField).receiver == null
             }
             if (typeOperatorCalls.isEmpty())
                 return
