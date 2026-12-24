@@ -18,6 +18,7 @@ import org.jetbrains.kotlin.backend.konan.serialization.SerializedEagerInitializ
 import org.jetbrains.kotlin.backend.konan.serialization.SerializedFileReference
 import org.jetbrains.kotlin.backend.konan.serialization.SerializedRawValGetter
 import org.jetbrains.kotlin.backend.konan.serialization.buildSerializedClassInfo
+import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.descriptors.Visibilities
 import org.jetbrains.kotlin.ir.IrBasedFunctionFactory
 import org.jetbrains.kotlin.ir.IrBasedFunctionFactory.Companion.isFunctionInterfaceFile
@@ -28,6 +29,7 @@ import org.jetbrains.kotlin.ir.objcinterop.isExternalObjCClass
 import org.jetbrains.kotlin.ir.util.*
 import org.jetbrains.kotlin.ir.visitors.IrVisitorVoid
 import org.jetbrains.kotlin.ir.visitors.acceptChildrenVoid
+import org.jetbrains.kotlin.library.isNativeStdlib
 
 private fun IrDeclarationWithVisibility.isExportedFromCompilerCache(moduleDeserializer: KonanPartialModuleDeserializer): Boolean {
     if (Visibilities.isPrivate(visibility.delegate)) {
@@ -189,6 +191,8 @@ internal class PostLoweringsCacheInfoBuilder(
         private val moduleDeserializer: KonanPartialModuleDeserializer,
         private val irModule: IrModuleFragment
 ) {
+    private val isStdlib = moduleDeserializer.klib.isNativeStdlib
+
     fun build() {
         irModule.files.forEach { irFile ->
             var hasEagerlyInitializedProperties = false
@@ -205,7 +209,10 @@ internal class PostLoweringsCacheInfoBuilder(
                     if (!declaration.isExportedFromCompilerCache(moduleDeserializer)) return
                     if (declaration.origin == IrBasedFunctionFactory.classOrigin) return
 
-                    val declaredFields = if (declaration.isInterface) {
+                    // Other modules read the fields of a cached class when they lay out its subclasses, and when they
+                    // build constant objects of it, which happens only for stdlib classes. So the fields of a final class
+                    // outside of stdlib are never read, and omitting them keeps its private fields out of the cache info.
+                    val declaredFields = if (declaration.isInterface || (declaration.modality == Modality.FINAL && !isStdlib)) {
                         null
                     } else {
                         generationState.context.getLayoutBuilder(declaration).getDeclaredFields(generationState.llvm)

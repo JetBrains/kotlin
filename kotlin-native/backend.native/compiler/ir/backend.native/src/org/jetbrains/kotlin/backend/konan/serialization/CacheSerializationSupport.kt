@@ -373,7 +373,7 @@ class SerializedClassInfo(
         file: SerializedFileReference, val classSignature: IdSignature,
         val initFlags: ClassInitFlags,
         val outerThisIndex: Int,
-        val fields: Array<SerializedClassFieldInfo>?, // `null` for interfaces
+        val fields: Array<SerializedClassFieldInfo>?, // `null` for interfaces and for final classes outside of stdlib
 ) : FileAwareSerializedData(file) {
     class ClassInitFlags(val hasGlobalInit: Boolean, val hasThreadLocalInit: Boolean) {
         val hasAnyInit: Boolean get() = hasGlobalInit || hasThreadLocalInit
