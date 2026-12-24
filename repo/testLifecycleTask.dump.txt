@@ -1397,6 +1397,7 @@ Not connected to any 'lifecycleTestTask':
   - :kotlin-power-assert-runtime:wasmWasiWasmtimeTest [CompilerPlugins]
   - :kotlin-scripting-jsr223-test:embeddableTest [CompilerPlugins]
   - :kotlin-stdlib:jvmLongRunningTest [CoreLibs]
+  - :kotlin-stdlib:lincheckTest [CoreLibs]
   - :kotlinx-atomicfu-runtime:jsBrowserTest [CompilerPlugins]
   - :kotlinx-atomicfu-runtime:jsNodeTest [CompilerPlugins]
   - :kotlinx-serialization-compiler-plugin:nativeTest [CompilerPlugins]
