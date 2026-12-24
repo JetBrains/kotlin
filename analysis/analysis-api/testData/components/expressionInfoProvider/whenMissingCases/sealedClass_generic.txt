@@ -1,0 +1,2 @@
+TypeCase(/Failure)
+TypeCase(/Success<*>)
