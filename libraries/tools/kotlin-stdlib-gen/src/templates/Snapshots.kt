@@ -50,6 +50,56 @@ object Snapshots : TemplateGroupBase() {
         return dst
         """
 
+    private fun iterableToListJvmBody() =
+        """
+        if (this is Collection) {
+            val sizeHint = this.size
+            return when (sizeHint) {
+                0 -> emptyList()
+                1 -> if (this.javaClass === ArrayList::class.java) {
+                    listOf((this as ArrayList<T>)[0])
+                } else {
+                    @Suppress("PLATFORM_CLASS_MAPPED_TO_KOTLIN", "UNCHECKED_CAST")
+                    val array = (this as java.util.Collection<T>).toArray()
+                    // The size of the receiver may change between the size read and toArray call, making the "when branch is never reachable"
+                    // warning for the 0 branch incorrect.
+                    @Suppress("KotlinConstantConditions", "UNCHECKED_CAST")
+                    when (array.size) {
+                        0 -> emptyList() // The receiver has shrunk between the size read & toArray call…
+                        1 -> listOf(array[0])
+                        else -> (array.copyOf()).asList() // …or grown beyond one element.
+                    } as List<T>
+                }
+                else -> this.toMutableList()
+            }
+        }
+        return this.toMutableList().optimizeReadOnlyList()
+        """
+
+    private fun iterableToListNativeBody() =
+        """
+        if (this is Collection) {
+            return when (size) {
+                0 -> emptyList()
+                1 -> listOf(if (this is List) get(0) else iterator().next())
+                else -> this.toMutableList()
+            }
+        }
+        return this.toMutableList().optimizeReadOnlyList()
+        """
+
+    private fun iterableToListJsWasmBody() =
+        """
+        if (this is Collection) {
+            return when (size) {
+                0 -> emptyList()
+                1 -> listOf(if (this is List) get(0) else iterator().next())
+                else -> this.toMutableList()
+            }
+        }
+        return this.toMutableList().optimizeReadOnlyList()
+        """
+
     val f_toSet = fn("toSet()") {
         includeDefault()
         include(CharSequences)
@@ -161,19 +211,6 @@ object Snapshots : TemplateGroupBase() {
     } builder {
         doc { "Returns a [List] containing all ${f.element.pluralize()}." }
         returns("List<T>")
-        body { "return this.toMutableList().optimizeReadOnlyList()" }
-        body(Iterables) {
-            """
-            if (this is Collection) {
-                return when (size) {
-                    0 -> emptyList()
-                    1 -> listOf(if (this is List) get(0) else iterator().next())
-                    else -> this.toMutableList()
-                }
-            }
-            return this.toMutableList().optimizeReadOnlyList()
-            """
-        }
         body(CharSequences, ArraysOfPrimitives) {
             """
             return when (${f.code.size}) {
@@ -214,6 +251,37 @@ object Snapshots : TemplateGroupBase() {
                 } while (iterator.hasNext())
                 return result
                 """
+            }
+        }
+
+        specialFor(Iterables) {
+            on(Platform.JVM) {
+                doc {
+                    """
+                    Returns a [List] containing all ${f.element.pluralize()}.
+                    
+                    If the receiver is a collection and concurrently modified during this call, this function matches the collection's iterator guarantees
+                    most of the time, although for performance reasons in some edge cases it may return a different result than other collection copying APIs
+                    like [toTypedArray], [java.util.Collection.toArray],
+                    [List.copyOf](https://docs.oracle.com/en/java/javase/11/docs/api/java.base/java/util/List.html#copyOf(java.util.Collection)).
+                    If copy consistency is required, use either this function or the listed APIs for all copies, but not both.
+
+                    For collections whose [size][Collection.size] is O(n) like [java.util.concurrent.ConcurrentLinkedQueue] it may be faster to use
+                    the copying APIs listed above.
+                    """.trimIndent()
+                }
+                body { iterableToListJvmBody() }
+            }
+            on(Platform.Native) {
+                on(Backend.IR) {
+                    body { iterableToListNativeBody() }
+                }
+                on(Backend.Wasm) {
+                    body { iterableToListJsWasmBody() }
+                }
+            }
+            on(Platform.JS) {
+                body { iterableToListJsWasmBody() }
             }
         }
     }
