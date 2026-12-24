@@ -1,0 +1,29 @@
+package test
+
+public final annotation class A : kotlin.Annotation {
+    /*primary*/ public constructor A(/*0*/ kotlin.String)
+    public final val value: kotlin.String
+        public final fun `<get-value>`(): kotlin.String
+}
+
+public final annotation class B : kotlin.Annotation {
+    /*primary*/ public constructor B(/*0*/ kotlin.Array<kotlin.String>)
+    public final val value: kotlin.Array<kotlin.String>
+        public final fun `<get-value>`(): kotlin.Array<kotlin.String>
+}
+
+public final class C {
+    /*primary*/ public constructor C()
+    public final lateinit val noAnnotations: kotlin.String
+        public final fun `<get-noAnnotations>`(): kotlin.String
+        public final fun `<set-noAnnotations>`(/*0*/ kotlin.String): kotlin.Unit
+    @test.A(value = "property") public final lateinit val propertyAndParameterOfDeclaredSetter: kotlin.String
+        public final fun `<get-propertyAndParameterOfDeclaredSetter>`(): kotlin.String
+        internal final fun `<set-propertyAndParameterOfDeclaredSetter>`(/*0*/ kotlin.String): kotlin.Unit
+    @test.A(value = "property") public final lateinit val propertyAndSetter: kotlin.String
+        public final fun `<get-propertyAndSetter>`(): kotlin.String
+        @test.B(value = {"setter"}) public final fun `<set-propertyAndSetter>`(/*0*/ kotlin.String): kotlin.Unit
+    @test.A(value = "property") public final lateinit val propertyAndSetterParameter: kotlin.String
+        public final fun `<get-propertyAndSetterParameter>`(): kotlin.String
+        public final fun `<set-propertyAndSetterParameter>`(/*0*/ @test.B(value = {"parameter"}) kotlin.String): kotlin.Unit
+}

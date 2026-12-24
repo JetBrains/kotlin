@@ -31,6 +31,8 @@ class IrDeclarationOriginDeserializationTest {
         "FOR_LOOP_IMPLICIT_VARIABLE",
         "PROPERTY_BACKING_FIELD",
         "DEFAULT_PROPERTY_ACCESSOR",
+        "LATEINIT_VAL_ACCESSOR",
+        "LOWERED_LATEINIT_VAL_ACCESSOR",
         "DELEGATE",
         "PROPERTY_DELEGATE",
         "DELEGATED_PROPERTY_ACCESSOR",

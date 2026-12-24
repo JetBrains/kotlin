@@ -246,6 +246,7 @@ private val compatibleOrigins = listOf(
     IrDeclarationOrigin.DELEGATED_PROPERTY_ACCESSOR,
     IrDeclarationOrigin.PROPERTY_DELEGATE,
     IrDeclarationOrigin.DEFAULT_PROPERTY_ACCESSOR,
+    IrDeclarationOrigin.LOWERED_LATEINIT_VAL_ACCESSOR,
     IrDeclarationOrigin.PROPERTY_BACKING_FIELD,
     IrDeclarationOrigin.FUNCTION_FOR_DEFAULT_PARAMETER,
     IrDeclarationOrigin.SYNTHETIC_ACCESSOR,
