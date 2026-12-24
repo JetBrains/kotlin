@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.fir.backend.generators
 
+import org.jetbrains.kotlin.KtRealSourceElementKind
 import org.jetbrains.kotlin.descriptors.*
 import org.jetbrains.kotlin.descriptors.Visibilities
 import org.jetbrains.kotlin.fir.*
@@ -431,7 +432,13 @@ class Fir2IrCallableDeclarationsGenerator(private val c: Fir2IrComponents) : Fir
     ): IrSimpleFunction = convertCatching(propertyAccessor ?: property) {
         val prefix = if (isSetter) "set" else "get"
         val containerSource = (correspondingProperty as? IrProperty)?.containerSource
-        val accessorReturnType = if (isSetter) builtins.unitType else propertyType
+        val accessorReturnType = if (isSetter) {
+            builtins.unitType
+        } else {
+            propertyAccessor?.returnTypeRef
+                ?.takeIf { it.source?.kind == KtRealSourceElementKind }
+                ?.toIrType() ?: propertyType
+        }
         val visibility = propertyAccessor?.visibility?.let {
             c.visibilityConverter.convertToDescriptorVisibility(it)
         }
