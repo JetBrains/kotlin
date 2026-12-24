@@ -266,6 +266,58 @@ class StandaloneSessionBuilderTest : AbstractStandaloneTest() {
     }
 
     @Test
+    fun testClassOfRegisteredLibrarySharedByTwoSourceModules() {
+        val libraryRoot = testDataPath("kotlinSupertypesOfJavaLibraryClasses").resolve("library")
+        val libraryJar = MockLibraryUtil.compileJvmLibraryToJar(libraryRoot.toString(), "library").toPath()
+        lateinit var libraryModuleA: KaLibraryModule
+        lateinit var sourceModuleA: KaSourceModule
+        lateinit var sourceModuleB: KaSourceModule
+        val session = buildStandaloneAnalysisAPISession(disposable) {
+            buildKtModuleProvider {
+                platform = JvmPlatforms.defaultJvmPlatform
+
+                libraryModuleA = addModule(
+                    buildKtLibraryModule {
+                        addBinaryRoot(libraryJar)
+                        platform = JvmPlatforms.defaultJvmPlatform
+                        libraryName = "library-a"
+                    }
+                )
+                val libraryModuleB = addModule(
+                    buildKtLibraryModule {
+                        addBinaryRoot(libraryJar)
+                        platform = JvmPlatforms.defaultJvmPlatform
+                        libraryName = "library-b"
+                    }
+                )
+                sourceModuleA = addModule(
+                    buildKtSourceModule {
+                        addRegularDependency(libraryModuleA)
+                        platform = JvmPlatforms.defaultJvmPlatform
+                        moduleName = "a"
+                    }
+                )
+                sourceModuleB = addModule(
+                    buildKtSourceModule {
+                        addRegularDependency(libraryModuleB)
+                        platform = JvmPlatforms.defaultJvmPlatform
+                        moduleName = "b"
+                    }
+                )
+            }
+        }
+
+        val javaClass = session.findLibraryClass("lib.JavaClass")!!
+
+        // Unlike the unregistered libraries above, the registered ones are found in the flat list of all modules, in
+        // registration order, and the use-site module doesn't matter: the class belongs to 'library-a' even for the
+        // 'b' use site, though 'b' doesn't depend on it.
+        assertEquals(libraryModuleA, javaClass.kaModule(sourceModuleA))
+        assertEquals(libraryModuleA, javaClass.kaModule(sourceModuleB))
+        assertEquals(libraryModuleA, javaClass.kaModule(useSiteModule = null))
+    }
+
+    @Test
     fun testClassOfUnregisteredJdkCoveredByFallbackDependencies() {
         lateinit var sdkModule: KaLibraryModule
         lateinit var libraryUserModule: KaSourceModule
