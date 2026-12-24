@@ -314,6 +314,9 @@ internal class DependenciesTrackerImpl(
                 }
                 filesUsed?.filter { library != libraryToCache?.klib || strategy?.filePath != it.filePath /* Skip loops */ }
                         ?.map { DependenciesTracker.FileDependency(CacheSupport.cacheFileId(it.fqName, it.filePath)) }
+                        // `filesUsed` is in the order the files were first used, which changes when unrelated code is
+                        // reordered. Readers keep a library's files in a set, so sort them to make `bitcode_deps` stable.
+                        ?.sortedBy { it.fileId }
                         ?.takeIf { it.isNotEmpty() }
                         ?.let { bitcodeFileDependencies.add(DependenciesTracker.ResolvedDependency.certainFiles(library, it)) }
             }
