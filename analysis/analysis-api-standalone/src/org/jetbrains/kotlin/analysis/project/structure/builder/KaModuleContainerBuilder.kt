@@ -29,6 +29,10 @@ public abstract class KaModuleContainerBuilder {
      * constructed [source module][org.jetbrains.kotlin.analysis.api.projectStructure.KaSourceModule].
      *
      * The registered set is then used by [StandaloneAnalysisAPISession.allModules] and [StandaloneAnalysisAPISession.modulesWithFiles].
+     *
+     * A dependency that isn't registered itself is still returned by
+     * [KaModuleProvider.module][org.jetbrains.kotlin.analysis.api.projectStructure.KaModuleProvider.module] for the files in its
+     * content scope, so the minimal requirement above leaves no file of a dependency without its module.
      */
     public abstract fun <M : KaModule> addModule(module: M): M
 

@@ -70,6 +70,10 @@ internal class KotlinStandaloneProjectStructureProvider(
     /**
      * Finds the module of [virtualFile] among the dependencies of the registered modules that aren't registered themselves.
      *
+     * A workaround for the module builders, which allow registering a module without registering its dependencies, even though
+     * registering only the source modules is documented as enough. The new Standalone DSL will likely require the dependencies
+     * of a registered module to be registered as well, making this method unnecessary.
+     *
      * Several such modules can contain the same library file, so the dependencies of [useSiteModule] come first.
      * The registered modules among the dependencies of [useSiteModule] don't contain [virtualFile], because [getModule] checks them before.
      * Modules that aren't [resolvable][isResolvable], such as fallback dependencies, are never the module of a file.
@@ -85,7 +89,8 @@ internal class KotlinStandaloneProjectStructureProvider(
      * The transitive dependencies of the registered modules that aren't registered themselves, the nearest first.
      */
     private val unregisteredDependencies: List<KaModule> by lazy(LazyThreadSafetyMode.PUBLICATION) {
-        transitiveDependencies(allModules).toList()
+        val registeredModules = allModules.toHashSet()
+        transitiveDependencies(allModules).filter { it !in registeredModules }.toList()
     }
 
     /**
