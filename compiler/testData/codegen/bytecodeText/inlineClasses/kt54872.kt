@@ -69,11 +69,11 @@ fun argumentElvisS() {
 }
 
 // @IcKt.class:
-// 3 INVOKEVIRTUAL IC.unbox-impl
+// 0 INVOKEVIRTUAL IC.unbox-impl
 // 8 INVOKESTATIC IC.box-impl
 
 // @IntKt.class:
-// 3 intValue
+// 0 intValue
 // 8 valueOf
 
 // @StringKt.class:
