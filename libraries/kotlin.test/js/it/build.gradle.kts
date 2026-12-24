@@ -14,7 +14,7 @@ plugins {
 description = "Kotlin-test integration tests for JS"
 
 node {
-    version.set(nodejsLtsVersion)
+    version.set(nodejsVersion)
     download.set(true)
     distBaseUrl.set(null as String?)
 }
