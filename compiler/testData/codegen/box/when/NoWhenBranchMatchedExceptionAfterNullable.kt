@@ -1,6 +1,8 @@
 // WITH_STDLIB
 // DUMP_IR
 // LANGUAGE: +NoWhenBranchMatchedExceptionWithMessage
+// IGNORE_KLIB_RUNTIME_ERRORS_WITH_CUSTOM_SECOND_STAGE: Wasm-JS:2.5
+// ^ KT-92461: stdlib 2.5.0 has no `throwNoWhenBranchMatchedException(Any?)`
 // IGNORE_BACKEND: JS_IR, JS_IR_ES6
 // ^ JS fails with Error loading module 'kotlin_m1'. Its dependency 'kotlin_m12' was not found
 // DONT_TARGET_EXACT_BACKEND: NATIVE
