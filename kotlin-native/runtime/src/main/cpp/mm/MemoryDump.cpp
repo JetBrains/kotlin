@@ -8,8 +8,10 @@
 #include <cerrno>
 #include <cstdio>
 #include <cstring>
+#include <memory>
 #include <queue>
 #include <unordered_set>
+#include <unistd.h>
 
 #include "Porting.h"
 #include "TypeInfo.h"
@@ -362,15 +364,23 @@ void PrepareForMemoryDump() {
 }
 
 void DumpMemoryOrThrow(int fd, bool omitPrimitiveArrayPayloads) {
-    FILE* file = fdopen(fd, "w");
-    if (file == nullptr) {
+    // The caller may already own fd through a FILE. Give our stream its own descriptor
+    // so that it can be closed on every path without closing the caller's descriptor.
+    int copy = dup(fd);
+    if (copy == -1) {
         throw std::system_error(errno, std::generic_category());
     }
+    std::unique_ptr<FILE, decltype(&fclose)> file(fdopen(copy, "w"), &fclose);
+    if (!file) {
+        int error = errno;
+        close(copy);
+        throw std::system_error(error, std::generic_category());
+    }
 
-    MemoryDumper(file, omitPrimitiveArrayPayloads).Dump();
+    MemoryDumper(file.get(), omitPrimitiveArrayPayloads).Dump();
 
-    // fflush only: fclose would close the caller's fd.
-    if (fflush(file) == EOF) {
+    // Report errors from flushing the last buffer.
+    if (fclose(file.release()) == EOF) {
         throw std::system_error(errno, std::generic_category());
     }
 }

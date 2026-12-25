@@ -68,13 +68,19 @@ val weakReference = WeakReference(Data())
 @OptIn(ExperimentalNativeApi::class, NativeRuntimeApi::class, ExperimentalForeignApi::class)
 fun dumpToFile() {
     val file = requireNotNull(tmpfile()) { "Could not open temporary file" }
-    val fd = fileno(file)
-    assertTrue(fd > -1, "Failed to obtain a temporary file descriptor")
+    try {
+        val fd = fileno(file)
+        assertTrue(fd > -1, "Failed to obtain a temporary file descriptor")
 
-    val local = Data()
-    assertTrue(Debugging.dumpMemory(fd.toLong()))
-
-    fclose(file)
+        val local = Data()
+        assertTrue(Debugging.dumpMemory(fd.toLong()))
+        val firstEnd = lseek(fd, 0, SEEK_CUR)
+        assertTrue(firstEnd > 0)
+        assertTrue(Debugging.dumpMemory(fd.toLong()))
+        assertTrue(lseek(fd, 0, SEEK_CUR) > firstEnd)
+    } finally {
+        assertEquals(0, fclose(file))
+    }
 }
 
 @OptIn(ExperimentalNativeApi::class, NativeRuntimeApi::class, ExperimentalForeignApi::class)
