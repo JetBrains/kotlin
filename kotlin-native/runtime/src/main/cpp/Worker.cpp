@@ -20,6 +20,7 @@
 #include <cstdint>
 #include <cstdlib>
 #include <deque>
+#include <future>
 #include <mutex>
 #include <set>
 #include <system_error>
@@ -138,7 +139,7 @@ class Worker {
 
   ~Worker();
 
-  void startEventLoop();
+  void startEventLoop(std::future<Worker*> registered);
 
   void putJob(Job job, bool toFront);
   void putDelayedJob(Job job);
@@ -299,15 +300,11 @@ class Future {
 
 class State {
  public:
-  Worker* addWorkerUnlocked(WorkerExceptionHandling exceptionHandling, mm::OwningExternalRCRef name, WorkerKind kind) {
-    ThreadStateGuard guard(ThreadState::kNative);
+  KInt nextWorkerId() { return currentWorkerId_.fetch_add(1, std::memory_order_relaxed); }
+
+  void registerWorker(Worker* worker) {
     Locker locker(&lock_);
-    auto* worker = new Worker(nextWorkerId(), exceptionHandling, std::move(name), kind);
-    // Initialize the handle before publishing the worker. The new thread
-    // can run WorkerInit before the std::thread constructor returns.
-    if (kind == WorkerKind::kNative) worker->startEventLoop();
     workers_[worker->id()] = worker;
-    return worker;
   }
 
   void removeWorkerUnlocked(KInt id) {
@@ -420,13 +417,11 @@ class State {
     {
       Locker locker(&lock_);
       auto it = futures_.find(id);
-      if (it == futures_.end()) {
-        // Caller checks [stateOfFutureUnlocked] first, so this code is reachable
-        // only when trying to consume future twice concurrently.
-        ThrowFutureInvalidState();
-      }
-      future = it->second;
+      if (it != futures_.end()) future = it->second;
     }
+    // Caller checks [stateOfFutureUnlocked] first, so this code is reachable
+    // only when trying to consume future twice concurrently.
+    if (future == nullptr) ThrowFutureInvalidState();
 
     result = future->consumeResultUnlocked();
 
@@ -444,12 +439,13 @@ class State {
   }
 
   mm::RawExternalRCRef* getWorkerNameUnlocked(KInt id) {
-      Locker locker(&lock_);
-      auto it = workers_.find(id);
-      if (it == workers_.end()) {
-          ThrowWorkerAlreadyTerminated();
+      {
+          Locker locker(&lock_);
+          auto it = workers_.find(id);
+          if (it != workers_.end()) return it->second->name();
       }
-      return it->second->name();
+      // Throwing may take a system lock, so release ours first.
+      ThrowWorkerAlreadyTerminated();
   }
 
   KBoolean waitForAnyFuture(KInt version, KInt millis) {
@@ -485,8 +481,7 @@ class State {
     return currentVersion_;
   }
 
-  // All those called with lock taken.
-  KInt nextWorkerId() { return currentWorkerId_++; }
+  // Called with lock taken.
   KInt nextFutureId() { return currentFutureId_++; }
 
   void destroyWorkerThreadDataUnlocked(KInt id) {
@@ -515,12 +510,12 @@ class State {
   }
 
   KULong getWorkerPlatformThreadIdUnlocked(KInt id) {
-      Locker locker(&lock_);
-      auto it = workers_.find(id);
-      if (it == workers_.end()) {
-          ThrowWorkerAlreadyTerminated();
+      {
+          Locker locker(&lock_);
+          auto it = workers_.find(id);
+          if (it != workers_.end()) return it->second->platformThreadId();
       }
-      return it->second->platformThreadId();
+      ThrowWorkerAlreadyTerminated();
   }
 
   OBJ_GETTER0(getActiveWorkers) {
@@ -545,7 +540,7 @@ class State {
   std::unordered_map<KInt, Future*> futures_;
   std::unordered_map<KInt, Worker*> workers_;
   std::unordered_map<KInt, std::thread> terminating_native_workers_;
-  KInt currentWorkerId_ = 1;
+  std::atomic<KInt> currentWorkerId_{1};
   KInt currentFutureId_ = 1;
   KInt currentVersion_ = 0;
 };
@@ -590,9 +585,17 @@ void Future::cancelUnlocked(MemoryState* memoryState) {
 extern "C" void ReportUnhandledException(KRef e);
 
 KInt startWorker(WorkerExceptionHandling exceptionHandling, mm::OwningExternalRCRef name) {
-  Worker* worker = theState()->addWorkerUnlocked(exceptionHandling, std::move(name), WorkerKind::kNative);
-  if (worker == nullptr) return -1;
-  return worker->id();
+  auto* state = theState();
+  ThreadStateGuard guard(ThreadState::kNative);
+  auto id = state->nextWorkerId();
+  auto* worker = new Worker(id, exceptionHandling, std::move(name), WorkerKind::kNative);
+  // Creating an OS thread may wait for thread-exit callbacks that need the registry.
+  // Allow the new thread to enter Kotlin only after its handle is visible to other workers.
+  std::promise<Worker*> registered;
+  worker->startEventLoop(registered.get_future());
+  state->registerWorker(worker);
+  registered.set_value(worker);
+  return id;
 }
 
 KInt currentWorker() {
@@ -665,7 +668,10 @@ Worker* WorkerInit(MemoryState* memoryState) {
   if (::g_worker != nullptr) {
       worker = ::g_worker;
   } else {
-      worker = theState()->addWorkerUnlocked(WorkerExceptionHandling::kDefault, nullptr, WorkerKind::kOther);
+      auto* state = theState();
+      ThreadStateGuard guard(ThreadState::kNative);
+      worker = new Worker(state->nextWorkerId(), WorkerExceptionHandling::kDefault, nullptr, WorkerKind::kOther);
+      state->registerWorker(worker);
       ::g_worker = worker;
   }
   worker->setMemoryState(memoryState);
@@ -745,10 +751,10 @@ void workerRoutine(Worker* worker) {
 
 }  // namespace
 
-void Worker::startEventLoop() {
+void Worker::startEventLoop(std::future<Worker*> registered) {
   kotlin::AssertThreadState(ThreadState::kNative);
   try {
-    thread_ = std::thread(workerRoutine, this);
+    thread_ = std::thread([ready = std::move(registered)]() mutable { workerRoutine(ready.get()); });
   } catch (const std::system_error& error) {
     RuntimeFail("Failed to create a worker thread: %s", error.what());
   }

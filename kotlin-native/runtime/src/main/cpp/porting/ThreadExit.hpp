@@ -11,8 +11,9 @@ namespace kotlin::porting {
 
 using ThreadExitCallback = void (*)(void*);
 
-// Run callbacks on their registering thread in reverse order when it exits.
-KONAN_PORTING_SAFE_CALL void OnThreadExit(ThreadExitCallback callback, void* argument) noexcept;
+// The runtime registers callbacks in native state. Run them on their
+// registering thread in reverse order when it exits.
+void OnThreadExit(ThreadExitCallback callback, void* argument) noexcept;
 
 // False until the process-wide key has been initialized. Then true on a
 // thread without a handler, including when its callbacks are running.

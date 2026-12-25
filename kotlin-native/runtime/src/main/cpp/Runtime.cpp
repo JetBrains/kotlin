@@ -95,22 +95,25 @@ NO_INLINE RuntimeState* initRuntime() {
 
   bool firstRuntime = initializeGlobalRuntimeIfNeeded();
   result->memoryState = InitMemory();
-  // Switch thread state because worker and globals inits require the runnable state.
-  // This call may block if GC requested suspending threads.
-  ThreadStateGuard stateGuard(result->memoryState, kotlin::ThreadState::kRunnable);
-  result->worker = WorkerInit(result->memoryState);
+  {
+    // Switch thread state because worker and globals inits require the runnable state.
+    // This call may block if GC requested suspending threads.
+    ThreadStateGuard stateGuard(result->memoryState, kotlin::ThreadState::kRunnable);
+    result->worker = WorkerInit(result->memoryState);
 
-  InitOrDeinitGlobalVariables(ALLOC_THREAD_LOCAL_GLOBALS, result->memoryState);
-  CommitTLSStorage(result->memoryState);
-  // Keep global variables in state as well.
-  if (firstRuntime) {
-    InitOrDeinitGlobalVariables(INIT_GLOBALS, result->memoryState);
+    InitOrDeinitGlobalVariables(ALLOC_THREAD_LOCAL_GLOBALS, result->memoryState);
+    CommitTLSStorage(result->memoryState);
+    // Keep global variables in state as well.
+    if (firstRuntime) {
+      InitOrDeinitGlobalVariables(INIT_GLOBALS, result->memoryState);
+    }
+    InitOrDeinitGlobalVariables(INIT_THREAD_LOCAL_GLOBALS, result->memoryState);
+    RuntimeAssert(result->status == RuntimeStatus::kUninitialized, "Runtime must still be in the uninitialized state");
+    result->status = RuntimeStatus::kRunning;
   }
-  InitOrDeinitGlobalVariables(INIT_THREAD_LOCAL_GLOBALS, result->memoryState);
-  RuntimeAssert(result->status == RuntimeStatus::kUninitialized, "Runtime must still be in the uninitialized state");
-  result->status = RuntimeStatus::kRunning;
 
-  // Register runtime deinit function at thread cleanup.
+  // Register in native state. An OS lock needed here may be held by a thread-exit
+  // callback waiting for a GC suspension to end.
   konan::onThreadExit(Kotlin_deinitRuntimeCallback, runtimeState);
 
   return result;
