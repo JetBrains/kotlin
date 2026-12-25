@@ -3,15 +3,14 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
-package org.jetbrains.kotlin.generators.arguments
+package org.jetbrains.kotlin.gradle.generators.compileroptionsdsl
 
-import org.jetbrains.kotlin.cli.common.arguments.K2JsArgumentConstants
-import org.jetbrains.kotlin.cli.common.arguments.K2JsArgumentConstants.CALL
-import org.jetbrains.kotlin.cli.common.arguments.K2JsArgumentConstants.NO_CALL
-import org.jetbrains.kotlin.config.ApiVersion
-import org.jetbrains.kotlin.config.JvmDefaultMode
-import org.jetbrains.kotlin.config.JvmTarget
-import org.jetbrains.kotlin.config.LanguageVersion
+import org.jetbrains.kotlin.arguments.dsl.types.JsMainCallMode
+import org.jetbrains.kotlin.arguments.dsl.types.JvmDefaultMode
+import org.jetbrains.kotlin.arguments.dsl.types.JvmTarget
+import org.jetbrains.kotlin.arguments.dsl.types.KotlinVersion as ArgsKotlinVersion
+import org.jetbrains.kotlin.arguments.dsl.types.SourceMapEmbedSources
+import org.jetbrains.kotlin.arguments.dsl.types.SourceMapNamesPolicy
 import org.jetbrains.kotlin.gradle.dsl.JsMainFunctionExecutionMode
 import org.jetbrains.kotlin.gradle.dsl.JsModuleKind
 import org.jetbrains.kotlin.gradle.dsl.JsSourceMapEmbedMode
@@ -49,31 +48,13 @@ open class DefaultValues(
         toArgumentConverter = ".toTypedArray()"
     )
 
+    /** The type of both 'apiVersion' and 'languageVersion' */
     @Suppress("DEPRECATION") // Still the type of 'apiVersion' and 'languageVersion'
-    object LanguageVersions : DefaultValues(
+    object KotlinVersions : DefaultValues(
         "null",
         typeOf<org.jetbrains.kotlin.gradle.dsl.KotlinVersion?>(),
         typeOf<String?>(),
-        possibleValues = LanguageVersion.entries
-            .filterNot { it.isUnsupported }
-            .map { "\"${it.description}\"" },
-        fromKotlinOptionConverterProp = """
-        if (this != null) ${typeOf<org.jetbrains.kotlin.gradle.dsl.KotlinVersion>()}.fromVersion(this) else null
-        """.trimIndent(),
-        toKotlinOptionConverterProp = """
-        this?.version
-        """.trimIndent()
-    )
-
-    @Suppress("DEPRECATION") // Still the type of 'apiVersion' and 'languageVersion'
-    object ApiVersions : DefaultValues(
-        "null",
-        typeOf<org.jetbrains.kotlin.gradle.dsl.KotlinVersion?>(),
-        typeOf<String?>(),
-        possibleValues = LanguageVersion.entries
-            .map(ApiVersion.Companion::createByLanguageVersion)
-            .filterNot { it.isUnsupported }
-            .map { "\"${it.description}\"" },
+        possibleValues = supportedKotlinVersions().map { "\"${it.description()}\"" },
         fromKotlinOptionConverterProp = """
         if (this != null) ${typeOf<org.jetbrains.kotlin.gradle.dsl.KotlinVersion>()}.fromVersion(this) else null
         """.trimIndent(),
@@ -86,7 +67,7 @@ open class DefaultValues(
         "org.jetbrains.kotlin.gradle.dsl.JvmTarget.DEFAULT",
         typeOf<JvmTargetDsl>(),
         typeOf<String?>(),
-        possibleValues = JvmTarget.supportedValues().map { "\"${it.description}\"" },
+        possibleValues = supportedJvmTargets().map { "\"${it.targetName}\"" },
         fromKotlinOptionConverterProp = """
         if (this != null) ${typeOf<JvmTargetDsl>()}.fromTarget(this) else null
         """.trimIndent(),
@@ -99,7 +80,7 @@ open class DefaultValues(
         "null",
         typeOf<JvmDefaultModeDsl>(),
         typeOf<String?>(),
-        possibleValues = JvmDefaultMode.entries.map { "\"${it.description}\"" },
+        possibleValues = listOf(JvmDefaultMode.DISABLE, JvmDefaultMode.ENABLE, JvmDefaultMode.NO_COMPATIBILITY).map { "\"${it.modeName}\"" },
         toKotlinOptionConverterProp = """
             this?.compilerArgument
         """.trimIndent(),
@@ -130,10 +111,10 @@ open class DefaultValues(
         typeOf<JsSourceMapEmbedMode?>(),
         typeOf<String?>(),
         possibleValues = listOf(
-            K2JsArgumentConstants.SOURCE_MAP_SOURCE_CONTENT_NEVER,
-            K2JsArgumentConstants.SOURCE_MAP_SOURCE_CONTENT_ALWAYS,
-            K2JsArgumentConstants.SOURCE_MAP_SOURCE_CONTENT_INLINING
-        ).map { "\"$it\"" },
+            SourceMapEmbedSources.NEVER,
+            SourceMapEmbedSources.ALWAYS,
+            SourceMapEmbedSources.INLINING,
+        ).map { "\"${it.modeName}\"" },
         fromKotlinOptionConverterProp = """
         this?.let { ${typeOf<JsSourceMapEmbedMode>()}.fromMode(it) }
         """.trimIndent(),
@@ -147,10 +128,10 @@ open class DefaultValues(
         typeOf<JsSourceMapNamesPolicy?>(),
         typeOf<String?>(),
         possibleValues = listOf(
-            K2JsArgumentConstants.SOURCE_MAP_NAMES_POLICY_NO,
-            K2JsArgumentConstants.SOURCE_MAP_NAMES_POLICY_SIMPLE_NAMES,
-            K2JsArgumentConstants.SOURCE_MAP_NAMES_POLICY_FQ_NAMES,
-        ).map { "\"$it\"" },
+            SourceMapNamesPolicy.NO,
+            SourceMapNamesPolicy.SIMPLE_NAMES,
+            SourceMapNamesPolicy.FULLY_QUALIFIED_NAMES,
+        ).map { "\"${it.policyName}\"" },
         fromKotlinOptionConverterProp = """
         this?.let { ${typeOf<JsSourceMapNamesPolicy>()}.fromPolicy(it) }
         """.trimIndent(),
@@ -163,7 +144,7 @@ open class DefaultValues(
         "${typeOf<JsMainFunctionExecutionMode>()}.${JsMainFunctionExecutionMode.CALL.name}",
         typeOf<JsMainFunctionExecutionMode>(),
         typeOf<String>(),
-        possibleValues = listOf("\"" + CALL + "\"", "\"" + NO_CALL + "\""),
+        possibleValues = listOf(JsMainCallMode.CALL, JsMainCallMode.NO_CALL).map { "\"${it.modeName}\"" },
         fromKotlinOptionConverterProp = """
         ${typeOf<JsMainFunctionExecutionMode>()}.fromMode(this)
         """.trimIndent(),
@@ -171,4 +152,27 @@ open class DefaultValues(
         this.mode
         """.trimIndent()
     )
+}
+
+private fun supportedKotlinVersions(): List<ArgsKotlinVersion> {
+    val latestStable = latestStableKotlinVersion().releaseVersionsMetadata.stabilizedVersion!!
+    return ArgsKotlinVersion.entries.filterNot { it.releaseVersionsMetadata.removedVersion.isReachedBy(latestStable) }
+}
+
+private fun supportedJvmTargets(): List<JvmTarget> {
+    val latestStable = latestStableKotlinVersion().releaseVersionsMetadata.stabilizedVersion!!
+    return JvmTarget.entries.filterNot { it.releaseVersionsMetadata.removedVersion.isReachedBy(latestStable) }
+}
+
+/**
+ * Version name with the lifecycle marker, as shown in the documentation of language and API version options.
+ */
+private fun ArgsKotlinVersion.description(): String {
+    val latestStable = latestStableKotlinVersion().releaseVersionsMetadata.stabilizedVersion!!
+    val metadata = releaseVersionsMetadata
+    return when {
+        metadata.stabilizedVersion?.let { it <= latestStable } != true -> "$versionName (experimental)"
+        metadata.deprecatedVersion.isReachedBy(latestStable) -> "$versionName (deprecated)"
+        else -> versionName
+    }
 }

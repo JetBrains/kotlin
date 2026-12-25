@@ -3,20 +3,15 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
-package org.jetbrains.kotlin.generators.arguments
+package org.jetbrains.kotlin.gradle.generators.compileroptionsdsl
 
 import org.jetbrains.kotlin.arguments.description.*
 import org.jetbrains.kotlin.arguments.dsl.base.*
 import org.jetbrains.kotlin.arguments.dsl.defaultNull
-import org.jetbrains.kotlin.arguments.dsl.types.KotlinArgumentValueType
-import org.jetbrains.kotlin.arguments.dsl.types.StringArrayType
-import org.jetbrains.kotlin.cli.arguments.generator.calculateName
-import org.jetbrains.kotlin.cli.common.arguments.*
-import org.jetbrains.kotlin.config.LanguageVersion
+import org.jetbrains.kotlin.arguments.dsl.types.*
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.util.capitalizeDecapitalize.capitalizeAsciiOnly
 import org.jetbrains.kotlin.utils.Printer
-import org.jetbrains.kotlin.utils.addToStdlib.firstIsInstanceOrNull
 import java.io.File
 import kotlin.reflect.KClass
 import kotlin.reflect.full.allSupertypes
@@ -46,11 +41,11 @@ private data class GeneratedImplOptions(
     val helperName: FqName,
 )
 
-private const val GRADLE_API_SRC_DIR = "libraries/tools/kotlin-gradle-plugin-api/src/common/kotlin"
-private const val GRADLE_PLUGIN_SRC_DIR = "libraries/tools/kotlin-gradle-plugin/src/common/kotlin"
 private const val OPTIONS_PACKAGE_PREFIX = "org.jetbrains.kotlin.gradle.dsl"
 internal const val BTA_KOTLIN_VERSION = "org.jetbrains.kotlin.buildtools.api.arguments.enums.KotlinVersion"
 private const val GRADLE_KOTLIN_VERSION = "org.jetbrains.kotlin.gradle.dsl.KotlinVersion"
+// Compiler arguments classes are referenced by name: the generator must not depend on the compiler modules
+private const val COMPILER_ARGUMENTS_PACKAGE = "org.jetbrains.kotlin.cli.common.arguments"
 private const val IMPLEMENTATION_SUFFIX = "Default"
 private const val IMPLEMENTATION_HELPERS_SUFFIX = "Helper"
 
@@ -61,10 +56,15 @@ private const val JS_COMPILER_OPTIONS_KDOC = "Compiler options for Kotlin/JS."
 private const val NATIVE_COMPILER_OPTIONS_KDOC = "Compiler options for Kotlin Native."
 private const val MULTIPLATFORM_COMPILER_OPTION_KDOC = "Compiler options for the Kotlin common platform."
 
-fun generateKotlinGradleOptions(withPrinterToFile: (targetFile: File, Printer.() -> Unit) -> Unit) {
-    val apiSrcDir = File(GRADLE_API_SRC_DIR)
-    val srcDir = File(GRADLE_PLUGIN_SRC_DIR)
-
+/**
+ * @param apiSrcDir 'src/common/kotlin' directory of the Kotlin Gradle plugin API project
+ * @param srcDir 'src/common/kotlin' directory of the Kotlin Gradle plugin project
+ */
+fun generateKotlinGradleOptions(
+    apiSrcDir: File,
+    srcDir: File,
+    withPrinterToFile: (targetFile: File, Printer.() -> Unit) -> Unit,
+) {
     val commonToolOptions = generateKotlinCommonToolOptions(apiSrcDir, withPrinterToFile)
     val commonToolImplOptions = generateKotlinCommonToolOptionsImpl(
         srcDir,
@@ -139,10 +139,6 @@ fun generateKotlinGradleOptions(withPrinterToFile: (targetFile: File, Printer.()
 
 }
 
-fun main() {
-    generateKotlinGradleOptions(::getPrinterToFile)
-}
-
 private fun generateKotlinCommonToolOptions(
     apiSrcDir: File,
     withPrinterToFile: (targetFile: File, Printer.() -> Unit) -> Unit,
@@ -191,7 +187,7 @@ private fun generateKotlinCommonToolOptionsImpl(
         )
     }
 
-    val k2CommonToolCompilerArgumentsFqName = FqName(CommonToolArguments::class.qualifiedName!!)
+    val k2CommonToolCompilerArgumentsFqName = FqName("$COMPILER_ARGUMENTS_PACKAGE.CommonToolArguments")
     val commonToolCompilerArgsImplFqName = FqName(
         "${commonToolOptionsInterfaceFqName.asString()}$IMPLEMENTATION_HELPERS_SUFFIX"
     )
@@ -261,7 +257,7 @@ private fun generateKotlinCommonOptionsImpl(
         )
     }
 
-    val k2CommonCompilerArgumentsFqName = FqName(CommonCompilerArguments::class.qualifiedName!!)
+    val k2CommonCompilerArgumentsFqName = FqName("$COMPILER_ARGUMENTS_PACKAGE.CommonCompilerArguments")
     val commonCompilerHelperFqName = FqName(
         "${commonOptionsInterfaceFqName.asString()}$IMPLEMENTATION_HELPERS_SUFFIX"
     )
@@ -330,7 +326,7 @@ private fun generateKotlinJvmOptionsImpl(
         )
     }
 
-    val k2JvmCompilerArgumentsFqName = FqName(K2JVMCompilerArguments::class.qualifiedName!!)
+    val k2JvmCompilerArgumentsFqName = FqName("$COMPILER_ARGUMENTS_PACKAGE.K2JVMCompilerArguments")
     val jvmCompilerOptionsHelperFqName = FqName(
         "${jvmInterfaceFqName.asString()}$IMPLEMENTATION_HELPERS_SUFFIX"
     )
@@ -397,7 +393,7 @@ private fun generateKotlinJsOptionsImpl(
         )
     }
 
-    val k2JsCompilerArgumentsFqName = FqName(K2JSCompilerArguments::class.qualifiedName!!)
+    val k2JsCompilerArgumentsFqName = FqName("$COMPILER_ARGUMENTS_PACKAGE.K2JSCompilerArguments")
     val jsCompilerOptionsHelperFqName = FqName(
         "${jsInterfaceFqName.asString()}$IMPLEMENTATION_HELPERS_SUFFIX"
     )
@@ -452,7 +448,7 @@ private fun generateKotlinNativeOptionsImpl(
         )
     }
 
-    val k2NativeCompilerArgumentsFqName = FqName(K2NativeCompilerArguments::class.qualifiedName!!)
+    val k2NativeCompilerArgumentsFqName = FqName("$COMPILER_ARGUMENTS_PACKAGE.K2NativeCompilerArguments")
     val nativeCompilerOptionsHelperFqName = FqName(
         "${nativeInterfaceFqName.asString()}$IMPLEMENTATION_HELPERS_SUFFIX"
     )
@@ -523,7 +519,7 @@ private fun generateMultiplatformCommonOptionsImpl(
         )
     }
 
-    val k2metadataCompilerArgumentsFqName = FqName(K2MetadataCompilerArguments::class.qualifiedName!!)
+    val k2metadataCompilerArgumentsFqName = FqName("$COMPILER_ARGUMENTS_PACKAGE.K2MetadataCompilerArguments")
     val metadataCompilerHelperFqName = FqName(
         "${multiplatformCommonInterfaceFqName.asString()}$IMPLEMENTATION_HELPERS_SUFFIX"
     )
@@ -541,14 +537,14 @@ private fun generateMultiplatformCommonOptionsImpl(
 context(_: KotlinCompilerArgumentsLevel)
 private fun List<KotlinCompilerArgument>.filterToBeDeleted() = filter { prop ->
     prop.gradleDeprecatedOptionOrNull()
-        ?.let { it.removeAfter >= LanguageVersion.LATEST_STABLE }
+        ?.let { it.removeAfter >= latestStableKotlinVersion() }
         ?: true
 }
 
 private fun KotlinCompilerArgumentsLevel.gradleOptions(): List<KotlinCompilerArgument> =
     arguments
         .filter {
-            it.findMetadata<GradleOption>() != null
+            it.gradleOptionSettings() != null
         }
         .filterToBeDeleted()
         .sortedBy { it.calculateName() }
@@ -914,7 +910,7 @@ internal fun Printer.generateDeclaration(
     println(
         """
         // DO NOT EDIT MANUALLY!
-        // Generated by org/jetbrains/kotlin/generators/arguments/GenerateGradleOptions.kt
+        // Generated by build-tools/gradle/generators/gradle-compiler-options-dsl/src/main/kotlin/org/jetbrains/kotlin/gradle/generators/compileroptionsdsl/GenerateGradleOptions.kt
         // To regenerate run 'generateGradleOptions' task
         @file:Suppress("RemoveRedundantQualifierName", "Deprecation", "Deprecation_Error", "DuplicatedCode")
         
@@ -1038,7 +1034,7 @@ private fun Printer.generatePropertyGetterAndSetter(
 
 context(_: KotlinCompilerArgumentsLevel)
 private fun KotlinCompilerArgument.gradleDeprecatedOptionOrNull(): GradleDeprecatedOption? =
-    findMetadata<GradleDeprecatedOption>()
+    gradleOptionSettings()?.deprecation
 
 private val String.appendWhitespaceIfNotBlank get() = if (isNotBlank()) "$this " else ""
 
@@ -1097,26 +1093,33 @@ private fun generateMarkdown(properties: List<KotlinCompilerArgument>) {
     }
 }
 
-context(_: KotlinCompilerArgumentsLevel)
+/**
+ * Gradle default value and types of the option, derived from the type of the compiler argument.
+ */
+@OptIn(ExperimentalArgumentApi::class)
 private val KotlinCompilerArgument.gradleValues: DefaultValues
-    get() = findMetadata<GradleOption>()!!.value.run {
-        when (this) {
-            DefaultValue.BOOLEAN_FALSE_DEFAULT -> DefaultValues.BooleanFalseDefault
-            DefaultValue.BOOLEAN_TRUE_DEFAULT -> DefaultValues.BooleanTrueDefault
-            DefaultValue.BOOLEAN_NULL_DEFAULT -> DefaultValues.BooleanNullDefault
-            DefaultValue.STRING_NULL_DEFAULT -> DefaultValues.StringNullDefault
-            DefaultValue.EMPTY_STRING_LIST_DEFAULT -> DefaultValues.EmptyStringListDefault
-            DefaultValue.EMPTY_STRING_ARRAY_DEFAULT -> DefaultValues.EmptyStringArrayDefault
-            DefaultValue.JVM_TARGET_VERSIONS -> DefaultValues.JvmTargetVersions
-            DefaultValue.JVM_DEFAULT_MODES -> DefaultValues.JvmDefaultModes
-            DefaultValue.LANGUAGE_VERSIONS -> DefaultValues.LanguageVersions
-            DefaultValue.API_VERSIONS -> DefaultValues.ApiVersions
-            DefaultValue.JS_MAIN -> DefaultValues.JsMain
-            DefaultValue.JS_ECMA_VERSIONS -> DefaultValues.JsEcmaVersions
-            DefaultValue.JS_MODULE_KINDS -> DefaultValues.JsModuleKinds
-            DefaultValue.JS_SOURCE_MAP_CONTENT_MODES -> DefaultValues.JsSourceMapContentModes
-            DefaultValue.JS_SOURCE_MAP_NAMES_POLICY -> DefaultValues.JsSourceMapNamesPolicies
+    get() = when (val type = argumentType) {
+        is KotlinVersionType -> DefaultValues.KotlinVersions
+        is KotlinJvmTargetType -> DefaultValues.JvmTargetVersions
+        is JvmDefaultModeType -> DefaultValues.JvmDefaultModes
+        is JsEcmaVersionType -> DefaultValues.JsEcmaVersions
+        is JsModuleKindType -> DefaultValues.JsModuleKinds
+        is JsMainCallModeType -> DefaultValues.JsMain
+        is SourceMapEmbedSourcesType -> DefaultValues.JsSourceMapContentModes
+        is SourceMapNamesPolicyType -> DefaultValues.JsSourceMapNamesPolicies
+        is BooleanType -> when (type.defaultValue.current) {
+            true -> DefaultValues.BooleanTrueDefault
+            false -> DefaultValues.BooleanFalseDefault
+            null -> DefaultValues.BooleanNullDefault
         }
+        is StringType -> {
+            check(type.defaultValue.current == null) { "Gradle option '$name' with non-null default value is not supported" }
+            DefaultValues.StringNullDefault
+        }
+        // 'freeCompilerArgs' is the only list in the compiler arguments, the other ones are arrays
+        is StringArrayType, is StringListType ->
+            if (name == FREE_COMPILER_ARGS_OPTION_NAME) DefaultValues.EmptyStringListDefault else DefaultValues.EmptyStringArrayDefault
+        else -> error("Gradle option '$name' has unsupported type ${type::class.simpleName}")
     }
 
 context(_: KotlinCompilerArgumentsLevel)
@@ -1176,29 +1179,31 @@ private val KotlinCompilerArgument.gradleLazyReturnTypeInstantiator: String
 
 context(_: KotlinCompilerArgumentsLevel)
 private val KotlinCompilerArgument.gradleName: String
-    get() = findMetadata<GradleOption>()!!.gradleName.ifEmpty { calculateName() }
+    get() = gradleOptionSettings()!!.gradleName ?: calculateName()
 
 context(_: KotlinCompilerArgumentsLevel)
 private val KotlinCompilerArgument.gradleInputTypeAsEnum: GradleInputTypes
-    get() = findMetadata<GradleOption>()!!.gradleInputType
+    get() = gradleOptionSettings()!!.gradleInputType
 
 context(_: KotlinCompilerArgumentsLevel)
 private val KotlinCompilerArgument.gradleInputType: String
-    get() = findMetadata<GradleOption>()!!.gradleInputType.gradleType
+    get() = gradleInputTypeAsEnum.gradleType
 
 context(_: KotlinCompilerArgumentsLevel)
 private val KotlinCompilerArgument.generateDeprecatedKotlinOption: Boolean
-    get() = findMetadata<GradleOption>()!!.shouldGenerateDeprecatedKotlinOptions
+    get() = gradleOptionSettings()!!.shouldGenerateDeprecatedKotlinOptions
 
 context(level: KotlinCompilerArgumentsLevel)
-private inline fun <reified T> KotlinCompilerArgument.findMetadata(): T? =
-    when (val metadata = additionalMetadata.getOrDefault(level.name, emptyMap()).getOrDefault(this.name, null)) {
-        is List<*> -> metadata.firstIsInstanceOrNull()
-        is T -> metadata
-        else -> null
+private fun KotlinCompilerArgument.gradleOptionSettings(): GradleOption? {
+    val isGradleOption = when {
+        name in experimentalGradleOptions[level.name].orEmpty() -> true
+        name.startsWith("X") -> false
+        else -> name !in notGradleOptions[level.name].orEmpty()
     }
+    return if (isGradleOption) gradleOptionOverrides[level.name]?.get(name) ?: GradleOption() else null
+}
 
-object DeprecatedOptionAnnotator {
+internal object DeprecatedOptionAnnotator {
     fun generateOptionAnnotation(annotation: GradleDeprecatedOption): String {
         val message = annotation.message.takeIf { it.isNotEmpty() }?.let { "message = \"$it\"" }
         val level = "level = DeprecationLevel.${annotation.level.name}"
@@ -1207,160 +1212,131 @@ object DeprecatedOptionAnnotator {
     }
 }
 
-private val additionalMetadata = mapOf(
+/**
+ * The compiler arguments listed here are not exposed.
+ *
+ * Stable compiler arguments (the ones not starting with 'X') are exposed as Gradle options by default:
+ * everything else (Gradle type, default value, name) is derived from the compiler argument description.
+ */
+private val notGradleOptions: Map<String, Set<String>> = mapOf(
+    CompilerArgumentsLevelNames.commonToolArguments to setOf(
+        "help",
+        "version",
+    ),
+    CompilerArgumentsLevelNames.commonCompilerArguments to setOf(
+        "kotlin-home",
+        "script",
+        "P",
+    ),
+    CompilerArgumentsLevelNames.jvmCompilerArguments to setOf(
+        "d",
+        "classpath",
+        "include-runtime",
+        "jdk-home",
+        "no-stdlib",
+        "no-reflect",
+        "expression",
+        "script-templates",
+    ),
+    CompilerArgumentsLevelNames.jsArguments to setOf(
+        "ir-output-dir",
+        "nopack",
+        "libraries",
+        "source-map-base-dirs",
+    ),
+    CompilerArgumentsLevelNames.nativeArguments to setOf(
+        "enable-assertions",
+        "g",
+        "generate-test-runner",
+        "generate-worker-test-runner",
+        "generate-no-exit-test-runner",
+        "include-binary",
+        "library",
+        "list-targets",
+        "manifest",
+        "memory-model",
+        "native-library",
+        "no-default-libs",
+        "nomain",
+        "nopack",
+        "linker-options",
+        "linker-option",
+        "nostdlib",
+        "opt",
+        "output",
+        "entry",
+        "produce",
+        "friend-modules",
+        "target",
+    ),
+    CompilerArgumentsLevelNames.metadataArguments to setOf(
+        "d",
+        "classpath",
+        "module-name",
+    ),
+)
+
+/**
+ * Experimental compiler arguments (the ones starting with 'X') are not exposed as Gradle options,
+ * except the ones listed here.
+ */
+private val experimentalGradleOptions: Map<String, Set<String>> = mapOf(
+    CompilerArgumentsLevelNames.commonCompilerArguments to setOf("Xuse-k2"),
+    CompilerArgumentsLevelNames.jsArguments to setOf("Xes-classes", "Xtyped-arrays", "Xfriend-modules-disabled"),
+)
+
+/**
+ * Non-default [GradleOption] settings of the Gradle options, by the level of the compiler arguments.
+ * The Gradle options which are not listed here use the default settings.
+ */
+private val gradleOptionOverrides: Map<String, Map<String, GradleOption>> = mapOf(
     CompilerArgumentsLevelNames.commonCompilerArguments to mapOf(
-        "language-version" to GradleOption(
-            value = DefaultValue.LANGUAGE_VERSIONS,
-            gradleInputType = GradleInputTypes.INPUT,
-            shouldGenerateDeprecatedKotlinOptions = true,
-        ),
-        "api-version" to GradleOption(
-            value = DefaultValue.API_VERSIONS,
-            gradleInputType = GradleInputTypes.INPUT,
-            shouldGenerateDeprecatedKotlinOptions = true,
-        ),
-        "progressive" to GradleOption(
-            value = DefaultValue.BOOLEAN_FALSE_DEFAULT,
-            gradleInputType = GradleInputTypes.INPUT
-        ),
-        "opt-in" to GradleOption(
-            value = DefaultValue.EMPTY_STRING_ARRAY_DEFAULT,
-            gradleInputType = GradleInputTypes.INPUT
-        ),
-        "Xuse-k2" to listOf(
-            GradleOption(
-                value = DefaultValue.BOOLEAN_FALSE_DEFAULT,
-                gradleInputType = GradleInputTypes.INPUT,
-                shouldGenerateDeprecatedKotlinOptions = false,
-            ),
-            GradleDeprecatedOption(
+        "language-version" to GradleOption(shouldGenerateDeprecatedKotlinOptions = true),
+        "api-version" to GradleOption(shouldGenerateDeprecatedKotlinOptions = true),
+        "Xuse-k2" to GradleOption(
+            deprecation = GradleDeprecatedOption(
                 message = "Compiler flag -Xuse-k2 is deprecated; please use language version 2.0 instead",
                 level = DeprecationLevel.HIDDEN,
-                removeAfter = LanguageVersion.KOTLIN_2_2,
-            )
+                removeAfter = KotlinVersion.v2_2,
+            ),
         ),
     ),
     CompilerArgumentsLevelNames.commonToolArguments to mapOf(
-        "verbose" to GradleOption(
-            value = DefaultValue.BOOLEAN_FALSE_DEFAULT,
-            gradleInputType = GradleInputTypes.INTERNAL,
-            shouldGenerateDeprecatedKotlinOptions = true,
-        ),
-        "nowarn" to GradleOption(
-            value = DefaultValue.BOOLEAN_FALSE_DEFAULT,
-            gradleInputType = GradleInputTypes.INTERNAL,
-            shouldGenerateDeprecatedKotlinOptions = true,
-        ),
-        "Werror" to GradleOption(
-            value = DefaultValue.BOOLEAN_FALSE_DEFAULT,
-            gradleInputType = GradleInputTypes.INPUT,
-            shouldGenerateDeprecatedKotlinOptions = true,
-        ),
-        "Wextra" to GradleOption(
-            value = DefaultValue.BOOLEAN_FALSE_DEFAULT,
-            gradleInputType = GradleInputTypes.INPUT,
-        ),
-        "freeCompilerArgs" to GradleOption(
-            value = DefaultValue.EMPTY_STRING_LIST_DEFAULT,
-            gradleInputType = GradleInputTypes.INPUT,
-            shouldGenerateDeprecatedKotlinOptions = true,
-        )
+        "verbose" to GradleOption(gradleInputType = GradleInputTypes.INTERNAL, shouldGenerateDeprecatedKotlinOptions = true),
+        "nowarn" to GradleOption(gradleInputType = GradleInputTypes.INTERNAL, shouldGenerateDeprecatedKotlinOptions = true),
+        "Werror" to GradleOption(shouldGenerateDeprecatedKotlinOptions = true),
+        FREE_COMPILER_ARGS_OPTION_NAME to GradleOption(shouldGenerateDeprecatedKotlinOptions = true),
     ),
     CompilerArgumentsLevelNames.jsArguments to mapOf(
-        "ir-output-name" to GradleOption(
-            value = DefaultValue.STRING_NULL_DEFAULT,
-            gradleInputType = GradleInputTypes.INPUT,
+        "ir-output-name" to GradleOption(shouldGenerateDeprecatedKotlinOptions = true),
+        "source-map" to GradleOption(shouldGenerateDeprecatedKotlinOptions = true),
+        "source-map-prefix" to GradleOption(shouldGenerateDeprecatedKotlinOptions = true),
+        "source-map-embed-sources" to GradleOption(shouldGenerateDeprecatedKotlinOptions = true),
+        "source-map-names-policy" to GradleOption(shouldGenerateDeprecatedKotlinOptions = true),
+        "target" to GradleOption(shouldGenerateDeprecatedKotlinOptions = true),
+        "module-kind" to GradleOption(shouldGenerateDeprecatedKotlinOptions = true),
+        "main" to GradleOption(shouldGenerateDeprecatedKotlinOptions = true),
+        "Xes-classes" to GradleOption(shouldGenerateDeprecatedKotlinOptions = true),
+        "Xtyped-arrays" to GradleOption(
             shouldGenerateDeprecatedKotlinOptions = true,
-        ),
-        "source-map" to GradleOption(
-            value = DefaultValue.BOOLEAN_FALSE_DEFAULT,
-            gradleInputType = GradleInputTypes.INPUT,
-            shouldGenerateDeprecatedKotlinOptions = true,
-        ),
-        "source-map-prefix" to GradleOption(
-            value = DefaultValue.STRING_NULL_DEFAULT,
-            gradleInputType = GradleInputTypes.INPUT,
-            shouldGenerateDeprecatedKotlinOptions = true,
-        ),
-        "source-map-embed-sources" to GradleOption(
-            value = DefaultValue.JS_SOURCE_MAP_CONTENT_MODES,
-            gradleInputType = GradleInputTypes.INPUT,
-            shouldGenerateDeprecatedKotlinOptions = true,
-        ),
-        "source-map-names-policy" to GradleOption(
-            value = DefaultValue.JS_SOURCE_MAP_NAMES_POLICY,
-            gradleInputType = GradleInputTypes.INPUT,
-            shouldGenerateDeprecatedKotlinOptions = true,
-        ),
-        "target" to GradleOption(
-            value = DefaultValue.JS_ECMA_VERSIONS,
-            gradleInputType = GradleInputTypes.INPUT,
-            shouldGenerateDeprecatedKotlinOptions = true,
-        ),
-        "module-kind" to GradleOption(
-            value = DefaultValue.JS_MODULE_KINDS,
-            gradleInputType = GradleInputTypes.INPUT,
-            shouldGenerateDeprecatedKotlinOptions = true,
-        ),
-        "main" to GradleOption(
-            value = DefaultValue.JS_MAIN,
-            gradleInputType = GradleInputTypes.INPUT,
-            shouldGenerateDeprecatedKotlinOptions = true,
-        ),
-        "Xes-classes" to GradleOption(
-            value = DefaultValue.BOOLEAN_NULL_DEFAULT,
-            gradleInputType = GradleInputTypes.INPUT,
-            shouldGenerateDeprecatedKotlinOptions = true,
-        ),
-        "Xtyped-arrays" to listOf(
-            GradleOption(
-                value = DefaultValue.BOOLEAN_FALSE_DEFAULT,
-                gradleInputType = GradleInputTypes.INPUT,
-                shouldGenerateDeprecatedKotlinOptions = true,
-            ),
-            GradleDeprecatedOption(
+            deprecation = GradleDeprecatedOption(
                 message = "Only for legacy backend.",
                 level = DeprecationLevel.ERROR,
-                removeAfter = LanguageVersion.KOTLIN_2_2,
+                removeAfter = KotlinVersion.v2_2,
             ),
         ),
-        "Xfriend-modules-disabled" to GradleOption(
-            value = DefaultValue.BOOLEAN_FALSE_DEFAULT,
-            gradleInputType = GradleInputTypes.INPUT,
-            shouldGenerateDeprecatedKotlinOptions = true,
-        ),
+        "Xfriend-modules-disabled" to GradleOption(shouldGenerateDeprecatedKotlinOptions = true),
     ),
     CompilerArgumentsLevelNames.jvmCompilerArguments to mapOf(
-        "no-jdk" to GradleOption(
-            value = DefaultValue.BOOLEAN_FALSE_DEFAULT,
-            gradleInputType = GradleInputTypes.INPUT,
-            shouldGenerateDeprecatedKotlinOptions = true,
-        ),
-        "module-name" to GradleOption(
-            value = DefaultValue.STRING_NULL_DEFAULT,
-            gradleInputType = GradleInputTypes.INPUT,
-            shouldGenerateDeprecatedKotlinOptions = true,
-        ),
-        "jvm-target" to GradleOption(
-            value = DefaultValue.JVM_TARGET_VERSIONS,
-            gradleInputType = GradleInputTypes.INPUT,
-            shouldGenerateDeprecatedKotlinOptions = true,
-        ),
-        "java-parameters" to GradleOption(
-            value = DefaultValue.BOOLEAN_FALSE_DEFAULT,
-            gradleInputType = GradleInputTypes.INPUT,
-            shouldGenerateDeprecatedKotlinOptions = true,
-        ),
-        "jvm-default" to GradleOption(
-            value = DefaultValue.JVM_DEFAULT_MODES,
-            gradleInputType = GradleInputTypes.INPUT,
-            gradleName = "jvmDefault",
-        ),
-    ),
-    CompilerArgumentsLevelNames.nativeArguments to mapOf(
-        "module-name" to GradleOption(
-            value = DefaultValue.STRING_NULL_DEFAULT,
-            gradleInputType = GradleInputTypes.INPUT
-        )
+        "no-jdk" to GradleOption(shouldGenerateDeprecatedKotlinOptions = true),
+        "module-name" to GradleOption(shouldGenerateDeprecatedKotlinOptions = true),
+        "jvm-target" to GradleOption(shouldGenerateDeprecatedKotlinOptions = true),
+        "java-parameters" to GradleOption(shouldGenerateDeprecatedKotlinOptions = true),
+        "jvm-default" to GradleOption(gradleName = "jvmDefault"),
     ),
 )
+
+private fun KotlinCompilerArgument.calculateName(): String = compilerName ?: name
+    .removePrefix("X").removePrefix("X")
+    .split("-").joinToString("") { it.replaceFirstChar(Char::uppercaseChar) }
+    .replaceFirstChar(Char::lowercaseChar)

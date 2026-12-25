@@ -731,6 +731,8 @@ tasks {
         dependsOn(":compiler:ir.serialization.common:test")
         dependsOn(":generators:test")
         dependsOn(":kotlin-gradle-plugin-dsl-codegen:test")
+        dependsOn(":gradle:generators:gradle-compiler-types:test")
+        dependsOn(":gradle:generators:gradle-compiler-options-dsl:test")
     }
 
     testLifecycleTask("buildToolsApiTest", QualityGate.Master) {

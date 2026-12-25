@@ -9,7 +9,6 @@ plugins {
 }
 
 dependencies {
-    implementation(project(":generators"))
     implementation(project(":core:util.runtime"))
     implementation(project(":kotlin-stdlib"))
     implementation(project(":compiler:arguments"))
