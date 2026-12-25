@@ -178,8 +178,8 @@ projectTests {
         }
     }
 
-    jsTestTask(taskName = "jsES6Test", tag = "es6 & !jsNightlyOnly & !$swcTag", skipInLocalBuild = true) {
-        setUpJsBoxTests()
+    jsTestTask(taskName = "jsES6Test", tag = "es6 & !jsNightlyOnly & !$swcTag", skipInLocalBuild = true, enableGroupingTestEngine = true) {
+        setUpGroupedJsBoxTests()
 
         testFederation {
             contractTestsFor(AnalysisApi)
@@ -195,19 +195,24 @@ projectTests {
         setUpGroupedJsBoxTests()
     }
 
-    jsTestTask(taskName = "jsES6InlineAnonymousFunctionsTest", tag = "es6 & jsInlineAnonymousFunctions", skipInLocalBuild = true) {
-        setUpJsBoxTests()
+    jsTestTask(
+        taskName = "jsES6InlineAnonymousFunctionsTest",
+        tag = "es6 & jsInlineAnonymousFunctions",
+        skipInLocalBuild = true,
+        enableGroupingTestEngine = true,
+    ) {
+        setUpGroupedJsBoxTests()
     }
 
-    jsTestTask(taskName = "jsES6ConstLetTest", tag = "jsConstLet", skipInLocalBuild = true) {
-        setUpJsBoxTests()
+    jsTestTask(taskName = "jsES6ConstLetTest", tag = "jsConstLet", skipInLocalBuild = true, enableGroupingTestEngine = true) {
+        setUpGroupedJsBoxTests()
     }
 
-    jsTestTask(taskName = "jsSwcTest", tag = swcTag) {
+    jsTestTask(taskName = "jsSwcTest", tag = swcTag, enableGroupingTestEngine = true) {
         with(swcKotlinBuild) {
             setupSwc()
         }
-        setUpJsBoxTests()
+        setUpGroupedJsBoxTests()
     }
 
     testTask("invalidationTest", skipInLocalBuild = true) {

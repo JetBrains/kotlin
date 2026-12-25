@@ -271,7 +271,6 @@ class JsGroupingTestIsolator(
             JsEnvironmentConfigurationDirectives.SPLIT_PER_MODULE,
             JsEnvironmentConfigurationDirectives.SPLIT_PER_FILE,
             JsEnvironmentConfigurationDirectives.SPLIT_PER_CLASS,
-            JsEnvironmentConfigurationDirectives.DELEGATE_JS_TRANSPILATION,
             // The declarations it names are in the packages the batch would rename.
             JsEnvironmentConfigurationDirectives.KEEP,
             JsEnvironmentConfigurationDirectives.GENERATE_SOURCE_MAP,
@@ -287,6 +286,7 @@ class JsGroupingTestIsolator(
 
         private val BATCH_SETTING_DIRECTIVES: List<Directive> = listOf(
             JsEnvironmentConfigurationDirectives.ES6_MODE,
+            JsEnvironmentConfigurationDirectives.DELEGATE_JS_TRANSPILATION,
             JsEnvironmentConfigurationDirectives.DISABLE_ES6_ARROWS,
             JsEnvironmentConfigurationDirectives.USE_CONST_AND_LET_FOR_VARIABLES,
             JsEnvironmentConfigurationDirectives.ONLY_IR_DCE,
@@ -317,9 +317,12 @@ class JsGroupingTestIsolator(
 
         /**
          * What the backend generates properly only for the module it links as the main one, which is the launcher in
-         * a grouped batch: a top-level `main` function, and the associated objects of a class.
+         * a grouped batch: a top-level `main` function, the associated objects of a class, and the registration of
+         * the `kotlin.test` tests with the test framework (see `generateJsTests`).
          */
-        private val MAIN_MODULE_ONLY_FEATURES_REGEX = Regex("""(?m)^\s*(?:suspend\s+)?fun\s+main\s*\(|\bAssociatedObjectKey\b|\bfindAssociatedObject\b""")
+        private val MAIN_MODULE_ONLY_FEATURES_REGEX = Regex(
+            """(?m)^\s*(?:suspend\s+)?fun\s+main\s*\(|\bAssociatedObjectKey\b|\bfindAssociatedObject\b|@(?:kotlin\.test\.)?(?:Test|BeforeTest|AfterTest)\b"""
+        )
 
         /**
          * Declarations and code that reach outside the package of the test: exported or explicitly named declarations

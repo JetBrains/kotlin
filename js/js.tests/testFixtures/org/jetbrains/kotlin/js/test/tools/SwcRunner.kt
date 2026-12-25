@@ -74,8 +74,9 @@ object SwcRunner {
     private inline fun withStagedInputFiles(artifactsDirectory: File, inputFiles: List<File>, block: (File) -> Unit) {
         // Move input files to a sibling directory, swc silently skips every input file located under `--out-dir`.
         // The directory is a sibling of the artifacts one on purpose: the artifacts directory is dumped recursively.
-        val swcInputDir = artifactsDirectory.resolveSibling("${artifactsDirectory.name}-swc-input")
-        swcInputDir.deleteRecursively()
+        val swcWorkingDir = artifactsDirectory.resolveSibling("${artifactsDirectory.name}-swc")
+        val swcInputDir = swcWorkingDir.resolve("input")
+        swcWorkingDir.deleteRecursively()
 
         var succeeded = false
         try {
@@ -95,7 +96,7 @@ object SwcRunner {
                     if (movedFile.isFile) moveFile(movedFile, artifactsDirectory.resolve(input.path))
                 }
             }
-            swcInputDir.deleteRecursively()
+            swcWorkingDir.deleteRecursively()
         }
     }
 
@@ -109,7 +110,9 @@ object SwcRunner {
             moduleKind = moduleKind
         )
 
-        return swcInputDir.resolve(".swcrc").apply {
+        // Not in the input directory: `--copy-files` would copy it into the artifacts directory, from where every test
+        // of a test data directory would dump it into the same file of the shared dump directory, at the same time.
+        return swcInputDir.resolveSibling(".swcrc").apply {
             writeText(Json.encodeToString(config.toJsonElement()))
         }
     }

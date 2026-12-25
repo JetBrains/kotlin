@@ -18,23 +18,16 @@ import org.jetbrains.kotlin.test.TestInfrastructureInternals
 import org.jetbrains.kotlin.test.backend.handlers.IrPreprocessedInlineFunctionDumpHandler
 import org.jetbrains.kotlin.test.backend.handlers.IrTextDumpHandler
 import org.jetbrains.kotlin.test.builders.*
-import org.jetbrains.kotlin.test.configuration.commonFirHandlersForCodegenTest
-import org.jetbrains.kotlin.test.configuration.commonIrHandlersForCodegenTest
 import org.jetbrains.kotlin.test.configuration.setupIrTextDumpHandlers
 import org.jetbrains.kotlin.test.directives.CodegenTestDirectives.DUMP_IR_AFTER_INLINE
 import org.jetbrains.kotlin.test.directives.CodegenTestDirectives.DUMP_IR_AFTER_INLINE_DIFFERENCE
-import org.jetbrains.kotlin.test.directives.CodegenTestDirectives.DUMP_IR_AFTER_SPLITTING
-import org.jetbrains.kotlin.test.directives.CodegenTestDirectives.DUMP_IR_AFTER_SPLITTING_DIFFERENCE
 import org.jetbrains.kotlin.test.directives.CodegenTestDirectives.IGNORE_BACKEND_MULTI_MODULE
 import org.jetbrains.kotlin.test.directives.DiagnosticsDirectives
 import org.jetbrains.kotlin.test.directives.FirDiagnosticsDirectives
 import org.jetbrains.kotlin.test.directives.JsEnvironmentConfigurationDirectives
-import org.jetbrains.kotlin.test.directives.JsEnvironmentConfigurationDirectives.GENERATE_INLINE_ANONYMOUS_FUNCTIONS
-import org.jetbrains.kotlin.test.directives.JsEnvironmentConfigurationDirectives.IGNORE_WITH_INLINE_ANONYMOUS_FUNCTIONS
 import org.jetbrains.kotlin.test.directives.KlibAbiConsistencyDirectives.CHECK_SAME_ABI_AFTER_INLINING
 import org.jetbrains.kotlin.test.directives.LanguageSettingsDirectives
 import org.jetbrains.kotlin.test.directives.model.ValueDirective
-import org.jetbrains.kotlin.test.frontend.fir.FirMetaInfoDiffSuppressor
 import org.jetbrains.kotlin.test.frontend.fir.handlers.FirCfgConsistencyHandler
 import org.jetbrains.kotlin.test.frontend.fir.handlers.FirCfgDumpHandler
 import org.jetbrains.kotlin.test.frontend.fir.handlers.FirDumpHandler
@@ -70,111 +63,6 @@ abstract class AbstractJsTest(
                     +JsEnvironmentConfigurationDirectives.GENERATE_INLINE_ANONYMOUS_FUNCTIONS
                 }
             }
-        }
-    }
-}
-
-abstract class AbstractLightTreeJsBoxTest(
-    testGroupOutputDirPrefix: String = "lightTreeBox/",
-) : AbstractJsTest(
-    pathToTestDir = "${JsEnvironmentConfigurator.TEST_DATA_DIR_PATH}/box/",
-    testGroupOutputDirPrefix = testGroupOutputDirPrefix,
-    parser = FirParser.LightTree,
-)
-
-abstract class AbstractJsBoxWithInlineAnonymousFunctionsTest(
-    testGroupOutputDirPrefix: String = "boxWithInlineAnonymousFunctions/",
-) : AbstractLightTreeJsBoxTest(testGroupOutputDirPrefix) {
-    override val additionalIgnoreDirectives: List<ValueDirective<TargetBackend>>
-        get() = listOf(IGNORE_WITH_INLINE_ANONYMOUS_FUNCTIONS)
-
-    override fun configure(builder: TestConfigurationBuilder) {
-        super.configure(builder)
-        builder.defaultDirectives {
-            +GENERATE_INLINE_ANONYMOUS_FUNCTIONS
-        }
-    }
-}
-
-abstract class AbstractJsCodegenBoxTestBase(
-    pathToTestDir: String = "compiler/testData/codegen/box/",
-    testGroupOutputDirPrefix: String,
-) : AbstractJsTest(pathToTestDir, testGroupOutputDirPrefix) {
-    override fun configure(builder: TestConfigurationBuilder) {
-        super.configure(builder)
-        builder.configureFirHandlersStep {
-            commonFirHandlersForCodegenTest()
-        }
-
-        builder.useFailureSuppressors(
-            ::FirMetaInfoDiffSuppressor
-        )
-
-        builder.configureIrHandlersStep {
-            commonIrHandlersForCodegenTest()
-        }
-    }
-}
-
-abstract class AbstractJsCodegenBoxInlineTest(
-    testGroupOutputDirPrefix: String = "codegen/boxInline/",
-) : AbstractJsCodegenBoxTestBase(
-    pathToTestDir = "compiler/testData/codegen/boxInline",
-    testGroupOutputDirPrefix = testGroupOutputDirPrefix,
-) {
-    override fun configure(builder: TestConfigurationBuilder) {
-        super.configure(builder)
-        builder.configureLoweredIrDumpHandlers()
-    }
-}
-
-abstract class AbstractJsCodegenBoxInlineWithInlineAnonymousFunctionsTest(
-    testGroupOutputDirPrefix: String = "codegen/boxInlineWithInlineAnonymousFunctions/",
-) : AbstractJsCodegenBoxInlineTest(testGroupOutputDirPrefix) {
-    override val additionalIgnoreDirectives: List<ValueDirective<TargetBackend>>
-        get() = listOf(IGNORE_WITH_INLINE_ANONYMOUS_FUNCTIONS)
-
-    override fun configure(builder: TestConfigurationBuilder) {
-        super.configure(builder)
-        builder.defaultDirectives {
-            +GENERATE_INLINE_ANONYMOUS_FUNCTIONS
-        }
-    }
-}
-
-abstract class AbstractJsKlibSyntheticAccessorsBoxTest : AbstractJsCodegenBoxTestBase(
-    pathToTestDir = "compiler/testData/klib/syntheticAccessors/",
-    testGroupOutputDirPrefix = "klib/syntheticAccessors/"
-)
-
-
-abstract class AbstractJsCodegenSplittingTest(
-    pathToTestDir: String = "compiler/testData/codegen/",
-    testGroupOutputDirPrefix: String = "codegen/boxInlineSplitted/",
-) : AbstractJsCodegenBoxTestBase(pathToTestDir, testGroupOutputDirPrefix) {
-    override val additionalIgnoreDirectives: List<ValueDirective<TargetBackend>>?
-        get() = listOf(IGNORE_BACKEND_MULTI_MODULE)
-
-    override fun configure(builder: TestConfigurationBuilder) {
-        super.configure(builder)
-        @OptIn(TestInfrastructureInternals::class)
-        builder.useModuleStructureTransformers(
-            ::SplittingModuleTransformerForBoxTests
-        )
-        builder.useMetaTestConfigurators(::SplittingTestConfigurator)
-        builder.configureIrHandlersStep {
-            useHandlers(
-                { testServices, artifactKind ->
-                    IrTextDumpHandler(
-                        testServices = testServices,
-                        artifactKind = artifactKind,
-                        customExtension = "splitted.ir",
-                        directive = DUMP_IR_AFTER_SPLITTING,
-                        directiveForIrDifference = DUMP_IR_AFTER_SPLITTING_DIFFERENCE,
-                        showOffsets = true,
-                    )
-                },
-            )
         }
     }
 }
@@ -254,13 +142,6 @@ abstract class AbstractJsSteppingSplitTest : AbstractJsSteppingTest(
         }
     }
 }
-
-abstract class AbstractJsCodegenWasmJsInteropTest(
-    testGroupOutputDirPrefix: String = "codegen/boxWasmJsInteropJs/"
-) : AbstractJsTest(
-    pathToTestDir = "compiler/testData/codegen/boxWasmJsInterop/",
-    testGroupOutputDirPrefix = testGroupOutputDirPrefix
-)
 
 fun TestConfigurationBuilder.setUpFirstStageForJsBoxTest(parser: FirParser) {
     setUpDefaultDirectivesForJsBoxTest(parser)
