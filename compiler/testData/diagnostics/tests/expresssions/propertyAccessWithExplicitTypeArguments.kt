@@ -54,7 +54,7 @@ fun f4() {
 
     receiver.hello1
     receiver.hello1<!EXPLICIT_TYPE_ARGUMENTS_IN_PROPERTY_ACCESS("Property")!><Int><!>
-    receiver.<!TYPE_ARGUMENTS_NOT_ALLOWED("on implicit invoke call")!>hello1<!><Int, String>()
+    receiver.hello1<Int, String>()
     receiver.hello1<!EXPLICIT_TYPE_ARGUMENTS_IN_PROPERTY_ACCESS("Property")!><String><!>
     receiver.hello1<!EXPLICIT_TYPE_ARGUMENTS_IN_PROPERTY_ACCESS("Property")!><Int, String><!>
     receiver.hello1<!EXPLICIT_TYPE_ARGUMENTS_IN_PROPERTY_ACCESS("Property")!><Int, String, String><!>
@@ -62,14 +62,14 @@ fun f4() {
     with (ContextImpl<String>()) {
         hello2
         hello2<!EXPLICIT_TYPE_ARGUMENTS_IN_PROPERTY_ACCESS("Property")!><String><!>
-        <!TYPE_ARGUMENTS_NOT_ALLOWED("on implicit invoke call")!>hello2<!><String, Int>()
+        hello2<String, Int>()
         hello2<!EXPLICIT_TYPE_ARGUMENTS_IN_PROPERTY_ACCESS("Property")!><Int><!>
         hello2<!EXPLICIT_TYPE_ARGUMENTS_IN_PROPERTY_ACCESS("Property")!><String, Int><!>
         hello2<!EXPLICIT_TYPE_ARGUMENTS_IN_PROPERTY_ACCESS("Property")!><String, Int, Int><!>
 
         receiver.hello3
         receiver.hello3<!EXPLICIT_TYPE_ARGUMENTS_IN_PROPERTY_ACCESS("Property")!><Int, String><!>
-        receiver.<!TYPE_ARGUMENTS_NOT_ALLOWED("on implicit invoke call")!>hello3<!><Int, String>()
+        receiver.hello3<Int, String>()
         receiver.hello3<!EXPLICIT_TYPE_ARGUMENTS_IN_PROPERTY_ACCESS("Property")!><String, Int><!>
         receiver.hello3<!EXPLICIT_TYPE_ARGUMENTS_IN_PROPERTY_ACCESS("Property")!><Int><!>
         receiver.hello3<!EXPLICIT_TYPE_ARGUMENTS_IN_PROPERTY_ACCESS("Property")!><Int, String, String><!>
