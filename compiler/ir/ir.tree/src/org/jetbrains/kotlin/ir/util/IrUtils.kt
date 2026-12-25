@@ -800,6 +800,45 @@ fun IrValueParameter.copyTo(
     }
 }
 
+/**
+ * The [copyTo] with the order of parameters it had before [typeParametersMapping] was moved to the end.
+ * It is kept only for compiler plugins that were compiled against that signature.
+ *
+ * Unlike back then, type parameters are remapped in the explicitly passed [type] and [varargElementType] as well.
+ */
+@Deprecated("Kept for binary compatibility", level = DeprecationLevel.HIDDEN)
+fun IrValueParameter.copyTo(
+    irFunction: IrFunction,
+    origin: IrDeclarationOrigin = this.origin,
+    startOffset: Int = this.startOffset,
+    endOffset: Int = this.endOffset,
+    name: Name = this.name,
+    typeParametersMapping: Map<IrTypeParameter, IrTypeParameter> = emptyMap(),
+    type: IrType = this.type,
+    varargElementType: IrType? = this.varargElementType,
+    defaultValue: IrExpressionBody? = this.defaultValue,
+    isCrossinline: Boolean = this.isCrossinline,
+    isNoinline: Boolean = this.isNoinline,
+    isAssignable: Boolean = this.isAssignable,
+    kind: IrParameterKind = this.kind,
+    valueParametersMapping: Map<IrValueParameterSymbol, IrValueParameterSymbol> = emptyMap(),
+): IrValueParameter = copyTo(
+    irFunction = irFunction,
+    origin = origin,
+    startOffset = startOffset,
+    endOffset = endOffset,
+    name = name,
+    type = type,
+    varargElementType = varargElementType,
+    defaultValue = defaultValue,
+    isCrossinline = isCrossinline,
+    isNoinline = isNoinline,
+    isAssignable = isAssignable,
+    kind = kind,
+    typeParametersMapping = typeParametersMapping,
+    valueParametersMapping = valueParametersMapping,
+)
+
 fun IrTypeParameter.copyToWithoutSuperTypes(
     target: IrTypeParametersContainer,
     index: Int = this.index,
