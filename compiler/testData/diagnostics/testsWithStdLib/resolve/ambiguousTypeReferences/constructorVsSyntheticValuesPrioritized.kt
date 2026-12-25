@@ -1,12 +1,12 @@
 // RUN_PIPELINE_TILL: FRONTEND
 // ISSUE: KT-65789, KT-58920
-// LANGUAGE: +PrioritizedEnumEntries
+// LANGUAGE: +PrioritizedEnumEntries -CompanionBlocks
 // FIR_DUMP
 
 enum class SomeClass {
     FIRST, LAST;
 
-    class entries {
+    class <!REDECLARATION_DEPRECATION_WARNING!>entries<!> {
         companion object
     }
 }

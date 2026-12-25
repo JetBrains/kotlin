@@ -689,6 +689,7 @@ object FirErrors : KtDiagnosticsContainer() {
     val MANY_COMPANION_OBJECTS: KtDiagnosticFactory0 = KtDiagnosticFactory0("MANY_COMPANION_OBJECTS", ERROR, PositioningStrategyKinds.COMPANION_OBJECT, getRendererFactory())
     val CONFLICTING_OVERLOADS: KtDiagnosticFactory1<Collection<FirBasedSymbol<*>>> = KtDiagnosticFactory1("CONFLICTING_OVERLOADS", ERROR, PositioningStrategyKinds.CALLABLE_DECLARATION_SIGNATURE_NO_MODIFIERS, getRendererFactory())
     val REDECLARATION: KtDiagnosticFactory1<Collection<FirBasedSymbol<*>>> = KtDiagnosticFactory1("REDECLARATION", ERROR, PositioningStrategyKinds.NAME_IDENTIFIER, getRendererFactory())
+    val REDECLARATION_DEPRECATION_WARNING: KtDiagnosticFactory1<Collection<FirBasedSymbol<*>>> = KtDiagnosticFactory1("REDECLARATION_DEPRECATION_WARNING", WARNING, PositioningStrategyKinds.NAME_IDENTIFIER, getRendererFactory())
     val CLASSIFIER_REDECLARATION: KtDiagnosticFactory1<Collection<FirBasedSymbol<*>>> = KtDiagnosticFactory1("CLASSIFIER_REDECLARATION", ERROR, PositioningStrategyKinds.ACTUAL_DECLARATION_NAME, getRendererFactory())
     val COMPILER_PLUGIN_REDECLARATION: KtDiagnosticFactory1<Collection<FirBasedSymbol<*>>> = KtDiagnosticFactory1("COMPILER_PLUGIN_REDECLARATION", ERROR, PositioningStrategyKinds.ACTUAL_DECLARATION_NAME, getRendererFactory())
     val PACKAGE_CONFLICTS_WITH_CLASSIFIER: KtDiagnosticFactory1<ClassId> = KtDiagnosticFactory1("PACKAGE_CONFLICTS_WITH_CLASSIFIER", ERROR, PositioningStrategyKinds.PACKAGE_DIRECTIVE_NAME_EXPRESSION, getRendererFactory())

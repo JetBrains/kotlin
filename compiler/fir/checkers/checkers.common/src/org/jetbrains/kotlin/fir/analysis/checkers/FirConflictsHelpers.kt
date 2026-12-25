@@ -73,13 +73,8 @@ private fun FirBasedSymbol<*>.isCollectable(): Boolean {
         // you can't redeclare something that has no name.
         is FirNamedFunctionSymbol -> isCollectableAccordingToSource && name != SpecialNames.NO_NAME_PROVIDED
         is FirRegularClassSymbol -> name != SpecialNames.NO_NAME_PROVIDED
-        // - see testEnumValuesValueOf.
-        // it generates a static function that has
-        // the same signature as the function defined
-        // explicitly.
         // The container of a non-local destructuring declaration has no name in the code either.
-        is FirPropertySymbol -> source?.kind !is KtFakeSourceElementKind.EnumGeneratedDeclaration &&
-                origin != FirDeclarationOrigin.Synthetic.DestructuringDeclarationContainer
+        is FirPropertySymbol -> origin != FirDeclarationOrigin.Synthetic.DestructuringDeclarationContainer
         // class delegation field will be renamed after by the IR backend in a case of a name clash
         is FirFieldSymbol -> source?.kind != KtFakeSourceElementKind.ClassDelegationField
         else -> true
@@ -87,7 +82,12 @@ private fun FirBasedSymbol<*>.isCollectable(): Boolean {
 }
 
 private val FirNamedFunctionSymbol.isCollectableAccordingToSource: Boolean
-    get() = source?.kind !is KtFakeSourceElementKind || source?.kind is KtFakeSourceElementKind.DataClassGeneratedMembers
+    get() = source?.kind !is KtFakeSourceElementKind
+            || source?.kind is KtFakeSourceElementKind.DataClassGeneratedMembers
+            || isGeneratedEnumMember
+
+internal val FirBasedSymbol<*>.isGeneratedEnumMember: Boolean
+    get() = source?.kind is KtFakeSourceElementKind.EnumGeneratedDeclaration
 
 internal val FirBasedSymbol<*>.resolvedStatus
     get() = when (this) {
@@ -546,6 +546,11 @@ private fun FirDeclarationCollector<*>.getConflictState(
 ): ConflictState {
     if (isAtLeastOneExpect(declaration, conflicting) && !session.canConflictAsSameModule(declaration, conflicting)) {
         return ConflictState.NoConflict
+    }
+
+    if (declaration.isGeneratedEnumMember || conflicting.isGeneratedEnumMember) {
+        // Enum entries named `entries` are already reported as `DECLARATION_OF_ENUM_ENTRY_ENTRIES`.
+        if (declaration is FirEnumEntrySymbol || conflicting is FirEnumEntrySymbol) return ConflictState.NoConflict
     }
 
     val declarationIsLowPriority = hasLowPriorityAnnotation(declaration.resolvedAnnotationsWithClassIds)

@@ -1,12 +1,12 @@
 // RUN_PIPELINE_TILL: CODEGEN
-// LANGUAGE: +PrioritizedEnumEntries
+// LANGUAGE: +PrioritizedEnumEntries -CompanionBlocks
 // WITH_STDLIB
 // FIR_DUMP
 // ISSUE: KT-56587
 
 enum class E05 {
     ;
-    object entries
+    object <!REDECLARATION_DEPRECATION_WARNING!>entries<!>
 }
 
 fun test05() {
