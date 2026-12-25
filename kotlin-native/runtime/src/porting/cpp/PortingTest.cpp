@@ -22,6 +22,9 @@
 #include "porting/MemoryDump.hpp"
 #include "porting/MemoryUsage.hpp"
 #include "porting/Random.hpp"
+#include "porting/StackFrame.hpp"
+#include "porting/Symbols.hpp"
+#include "porting/Unwind.hpp"
 #include "porting/VirtualMemory.hpp"
 #include "porting/ThreadExit.hpp"
 #include "porting/ThreadId.hpp"
@@ -117,6 +120,35 @@ TEST(PortingTest, RandomWritesInsideRequestedSpan) {
     EXPECT_EQ(bytes.front(), 0);
     EXPECT_EQ(bytes.back(), 0);
     EXPECT_TRUE(std::any_of(bytes.begin(), bytes.end(), [](auto byte) { return byte != 0; }));
+}
+
+TEST(PortingTest, UnwindRespectsBufferBounds) {
+    EXPECT_EQ(porting::CaptureStackTraceInto(0, nullptr, 0), 0u);
+    int sentinel;
+    void* frames[] = {nullptr, &sentinel};
+    ASSERT_EQ(porting::CaptureStackTraceInto(0, frames, 1), 1u);
+    EXPECT_NE(frames[0], nullptr);
+    EXPECT_EQ(frames[1], &sentinel);
+    EXPECT_EQ(porting::CaptureStackTraceInto(10000, frames, 1), 0u);
+}
+
+TEST(PortingTest, UnknownSymbolKeepsFallback) {
+    char name[] = "unknown";
+    ptrdiff_t offset = 123;
+    EXPECT_FALSE(porting::LookupSymbol(nullptr, name, sizeof(name), offset));
+    EXPECT_STREQ(name, "unknown");
+    EXPECT_EQ(offset, 123);
+}
+
+TEST(PortingTest, ReturnAddressPointsInsideCall) {
+    auto* address = reinterpret_cast<void*>(0x1001);
+#if KONAN_WINDOWS
+    EXPECT_EQ(porting::SourceInfoAddress(address), address);
+#elif KONAN_ARM32 || KONAN_ARM64
+    EXPECT_EQ(porting::SourceInfoAddress(address), reinterpret_cast<void*>(0x0fff));
+#else
+    EXPECT_EQ(porting::SourceInfoAddress(address), reinterpret_cast<void*>(0x1000));
+#endif
 }
 
 TEST(PortingTest, MemoryDumpKeepsTheOriginalFileOpen) {

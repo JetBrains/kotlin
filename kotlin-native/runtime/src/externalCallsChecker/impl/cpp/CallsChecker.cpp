@@ -20,7 +20,7 @@
 #include "Porting.h"
 #include "StackTrace.hpp"
 #include "mm/ThreadData.hpp"
-#include "ExecFormat.h"
+#include "porting/Symbols.hpp"
 #include "concurrent/Mutex.hpp"
 
 using namespace kotlin;
@@ -133,7 +133,7 @@ NO_EXTERNAL_CALLS_CHECK void checkStateAtCall(
     char buf[200];
     if (!calledName) {
         ptrdiff_t unused;
-        if (AddressToSymbol(calledPtr, buf, sizeof(buf), unused)) {
+        if (kotlin::porting::LookupSymbol(calledPtr, buf, sizeof(buf), unused)) {
             calledName = buf;
         } else {
             calledName = "unknown function";

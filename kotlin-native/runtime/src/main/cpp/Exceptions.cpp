@@ -25,7 +25,6 @@
 
 #include "KAssert.h"
 #include "Exceptions.h"
-#include "ExecFormat.h"
 #include "Memory.h"
 #include <std_support/Atomic.hpp>
 #include "concurrent/Mutex.hpp"

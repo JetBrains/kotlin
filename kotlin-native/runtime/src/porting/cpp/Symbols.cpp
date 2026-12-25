@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-#include "ExecFormat.h"
+#include "porting/Symbols.hpp"
 
 #include <cstdio>
 #include <cstdlib>
@@ -22,9 +22,24 @@
 
 #include "Porting.h"
 
+#if __has_include(<dlfcn.h>)
+#include <dlfcn.h>
+#include <cstring>
+#endif
+
+const char* kotlin::porting::ImageName(const void* address) noexcept {
+#if __has_include(<dlfcn.h>)
+    Dl_info info{};
+    if (dladdr(address, &info) && info.dli_fname) {
+        const char* slash = std::strrchr(info.dli_fname, '/');
+        return slash ? slash + 1 : info.dli_fname;
+    }
+#endif
+    return nullptr;
+}
+
 #if USE_ELF_SYMBOLS
 
-#include <dlfcn.h>
 #include <elf.h>
 #include <fcntl.h>
 #include <stdio.h>
@@ -137,7 +152,8 @@ const char* addressToSymbol(const void* address, ptrdiff_t& resultOffset) {
 
 }  // namespace
 
-extern "C" bool AddressToSymbol(const void* address, char* resultBuffer, size_t resultBufferSize, ptrdiff_t &resultOffset) {
+bool kotlin::porting::LookupSymbol(const void* address, char* resultBuffer, size_t resultBufferSize, ptrdiff_t& resultOffset) noexcept {
+    if (!address || !resultBufferSize) return false;
   const char* result = addressToSymbol(address, resultOffset);
   if (result == nullptr) {
     return false;
@@ -326,25 +342,24 @@ SymbolTable* theExeSymbolTable = nullptr;
 
 }  // namespace
 
-extern "C" bool AddressToSymbol(const void* address, char* resultBuffer, size_t resultBufferSize, ptrdiff_t &resultOffset) {
+bool kotlin::porting::LookupSymbol(const void* address, char* resultBuffer, size_t resultBufferSize, ptrdiff_t& resultOffset) noexcept {
+    if (!address || !resultBufferSize) return false;
   if (theExeSymbolTable == nullptr) {
     // Note: do not protecting the lazy initialization by critical sections for simplicity;
     // this doesn't have any serious consequences.
     HMODULE hModule = nullptr;
     int rv = GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
-               reinterpret_cast<LPCWSTR>(&AddressToSymbol), &hModule);
+               reinterpret_cast<LPCWSTR>(&LookupSymbol), &hModule);
     RuntimeAssert(rv != 0, "GetModuleHandleExW fails");
     theExeSymbolTable = new SymbolTable(hModule);
   }
   return theExeSymbolTable->functionAddressToSymbol(address, resultBuffer, resultBufferSize, resultOffset);
 }
 
-#elif __has_include("dlfcn.h")
+#elif __has_include(<dlfcn.h>)
 
-#include <dlfcn.h>
-
-extern "C" bool AddressToSymbol(const void* address, char* resultBuffer, size_t resultBufferSize, ptrdiff_t &resultOffset) {
-    if (address == nullptr) return false;
+bool kotlin::porting::LookupSymbol(const void* address, char* resultBuffer, size_t resultBufferSize, ptrdiff_t& resultOffset) noexcept {
+    if (!address || !resultBufferSize) return false;
     Dl_info info;
     if (dladdr(address, &info) == 0) return false;
     const char *result = nullptr;
@@ -374,7 +389,8 @@ extern "C" bool AddressToSymbol(const void* address, char* resultBuffer, size_t 
 
 #else
 
-extern "C" bool AddressToSymbol(const void* address, char* resultBuffer, size_t resultBufferSize, ptrdiff_t &resultOffset) {
+bool kotlin::porting::LookupSymbol(const void* address, char* resultBuffer, size_t resultBufferSize, ptrdiff_t& resultOffset) noexcept {
+    if (!address || !resultBufferSize) return false;
   return false;
 }
 

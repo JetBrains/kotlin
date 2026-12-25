@@ -12,14 +12,12 @@
 
 #include "Common.h"
 #include "Utils.hpp"
+#include "porting/Unwind.hpp"
 #include "std_support/Span.hpp"
 
 namespace kotlin {
 
 namespace internal {
-
-NO_INLINE std::vector<void*> GetCurrentStackTrace(size_t skipFrames) noexcept;
-NO_INLINE size_t GetCurrentStackTrace(size_t skipFrames, std_support::span<void*> buffer) noexcept;
 
 enum class StackTraceCapacityKind {
     kFixed, kDynamic
@@ -91,8 +89,7 @@ public:
 
     NO_INLINE static StackTrace current(size_t skipFrames, size_t depthLimit) {
         StackTrace result;
-        auto fullTraceSize = internal::GetCurrentStackTrace(
-                skipFrames + 1, std_support::span<void*>(result.buffer_.data(), result.buffer_.size()));
+        auto fullTraceSize = porting::CaptureStackTraceInto(skipFrames + 1, result.buffer_.data(), result.buffer_.size());
         result.size_ = std::min(fullTraceSize, depthLimit);
         return result;
     }
@@ -101,8 +98,7 @@ public:
         // Avoid delegating to current(skipFrames, depth)
         // to have the same number of "service" frames for both overloads.
         StackTrace result;
-        result.size_ = internal::GetCurrentStackTrace(
-                skipFrames + 1, std_support::span<void*>(result.buffer_.data(), result.buffer_.size()));
+        result.size_ = porting::CaptureStackTraceInto(skipFrames + 1, result.buffer_.data(), result.buffer_.size());
         return result;
     }
 
@@ -167,7 +163,7 @@ public:
     static constexpr size_t maxDepth = internal::GetMaxStackTraceDepth<internal::StackTraceCapacityKind::kDynamic>();
 
     NO_INLINE static StackTrace current(size_t skipFrames, size_t depthLimit) {
-        auto traceElements = internal::GetCurrentStackTrace(skipFrames + 1);
+        auto traceElements = porting::CaptureStackTrace(skipFrames + 1);
         if (traceElements.size() > depthLimit) {
             traceElements.resize(depthLimit);
         }
@@ -177,7 +173,7 @@ public:
     NO_INLINE static StackTrace current(size_t skipFrames = 0) {
         // Avoid delegating to current(skipFrames, depth)
         // to have the same number of "service" frames for both overloads.
-        auto traceElements = internal::GetCurrentStackTrace(skipFrames + 1);
+        auto traceElements = porting::CaptureStackTrace(skipFrames + 1);
         return StackTrace(std::move(traceElements));
     }
 
