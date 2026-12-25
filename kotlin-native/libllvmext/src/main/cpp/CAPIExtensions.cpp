@@ -83,6 +83,9 @@ void LLVMKotlinInitializeTargets() {
     INIT_LLVM_TARGET(AArch64)
     INIT_LLVM_TARGET(ARM)
     INIT_LLVM_TARGET(X86)
+#if defined(KONAN_LINUX)
+    INIT_LLVM_TARGET(RISCV)
+#endif
 #undef INIT_LLVM_TARGET
   });
 }
