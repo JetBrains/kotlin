@@ -11,7 +11,7 @@
 #include <memory>
 #include <queue>
 #include <unordered_set>
-#include <unistd.h>
+#include <system_error>
 
 #include "Porting.h"
 #include "TypeInfo.h"
@@ -20,6 +20,7 @@
 #include "mm/GlobalData.hpp"
 #include "mm/RootSet.hpp"
 #include "mm/ThreadData.hpp"
+#include "porting/MemoryDump.hpp"
 #include "std_support/Span.hpp"
 
 constexpr auto kTagMemDump = kotlin::logging::Tag::kMemoryDump;
@@ -363,17 +364,9 @@ void PrepareForMemoryDump() {
 }
 
 void DumpMemoryOrThrow(int fd, bool omitPrimitiveArrayPayloads) {
-    // The caller may already own fd through a FILE. Give our stream its own descriptor
-    // so that it can be closed on every path without closing the caller's descriptor.
-    int copy = dup(fd);
-    if (copy == -1) {
-        throw std::system_error(errno, std::generic_category());
-    }
-    std::unique_ptr<FILE, decltype(&fclose)> file(fdopen(copy, "w"), &fclose);
+    std::unique_ptr<FILE, decltype(&fclose)> file(porting::OpenMemoryDumpStream(fd), &fclose);
     if (!file) {
-        int error = errno;
-        close(copy);
-        throw std::system_error(error, std::generic_category());
+        throw std::system_error(errno, std::generic_category());
     }
 
     MemoryDumper(file.get(), omitPrimitiveArrayPayloads).Dump();

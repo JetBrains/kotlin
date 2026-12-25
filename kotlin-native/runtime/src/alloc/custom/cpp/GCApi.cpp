@@ -6,24 +6,17 @@
 #include "GCApi.hpp"
 
 #include <atomic>
+#include <cerrno>
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
 #include <limits>
 
-#ifndef KONAN_WINDOWS
-#include <sys/mman.h>
-#endif
-
-// Remove after bootstrap brings KONAN_APPLE
-#ifndef KONAN_APPLE
-#define KONAN_APPLE (KONAN_OSX | KONAN_IOS | KONAN_TVOS | KONAN_WATCHOS)
-#endif
-
 #if KONAN_APPLE
 #include <mach/vm_statistics.h>
 #endif
 
+#include "porting/VirtualMemory.hpp"
 #include "CompilerConstants.hpp"
 #include "CustomAllocator.hpp"
 #include "CustomLogging.hpp"
@@ -122,29 +115,16 @@ void* kotlin::alloc::SafeAlloc(uint64_t size) noexcept {
         konan::consoleErrorf("Out of memory trying to allocate %" PRIu64 " bytes. Aborting.\n", size);
         std::abort();
     }
+    auto bytes = static_cast<size_t>(size);
     void* memory;
-    bool error;
-    if (kotlin::compiler::compressedRefs()) {
-        memory = HeapReservation::instance().allocate(size);
-        error = false;
-    } else if (kotlin::compiler::disableMmap()) {
-        memory = calloc(size, 1);
-        error = memory == nullptr;
+    if (compiler::compressedRefs()) {
+        memory = HeapReservation::instance().allocate(bytes);
+    } else if (compiler::disableMmap()) {
+        memory = std::calloc(bytes, 1);
     } else {
-#if KONAN_WINDOWS
-        RuntimeFail("mmap is not available on mingw");
-#elif KONAN_LINUX
-        memory = mmap(nullptr, size, PROT_WRITE | PROT_READ, MAP_ANONYMOUS | MAP_PRIVATE | MAP_NORESERVE | MAP_POPULATE, -1, 0);
-        error = memory == MAP_FAILED;
-#elif KONAN_APPLE
-        memory = mmap(nullptr, size, PROT_WRITE | PROT_READ, MAP_ANONYMOUS | MAP_PRIVATE, mmapFileDescriptor(), 0);
-        error = memory == MAP_FAILED;
-#else
-        memory = mmap(nullptr, size, PROT_WRITE | PROT_READ, MAP_ANONYMOUS | MAP_PRIVATE | MAP_NORESERVE, -1, 0);
-        error = memory == MAP_FAILED;
-#endif
+        memory = porting::MapAnonymousMemory(bytes);
     }
-    if (error) {
+    if (!memory) {
         konan::consoleErrorf("Out of memory trying to allocate %" PRIu64 " bytes: %s. Aborting.\n", size, strerror(errno));
         std::abort();
     }
@@ -160,12 +140,8 @@ void kotlin::alloc::Free(void* ptr, size_t size) noexcept {
     } else if (kotlin::compiler::disableMmap()) {
         free(ptr);
     } else {
-#if KONAN_WINDOWS
-        RuntimeFail("mmap is not available on mingw");
-#else
-        auto result = munmap(ptr, size);
-        RuntimeAssert(result == 0, "Failed to munmap: %s", strerror(errno));
-#endif
+        auto error = porting::UnmapAnonymousMemory(ptr, size);
+        RuntimeAssert(error == 0, "Failed to unmap memory: %s", strerror(error));
     }
     allocatedBytesCounter.fetch_sub(static_cast<size_t>(size), std::memory_order_relaxed);
 }

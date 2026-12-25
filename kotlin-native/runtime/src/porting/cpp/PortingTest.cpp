@@ -3,6 +3,11 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
+#include <algorithm>
+#include <array>
+#include <cerrno>
+#include <cstdio>
+#include <memory>
 #include <thread>
 #include <vector>
 
@@ -10,7 +15,13 @@
 
 #include "Clock.hpp"
 #include "Porting.h"
+#include "CompilerConstants.hpp"
+#include "MemoryUsageInfo.hpp"
 #include "porting/Clock.hpp"
+#include "porting/MemoryDump.hpp"
+#include "porting/MemoryUsage.hpp"
+#include "porting/Random.hpp"
+#include "porting/VirtualMemory.hpp"
 #include "porting/ThreadExit.hpp"
 #include "porting/ThreadId.hpp"
 
@@ -64,4 +75,57 @@ TEST(PortingTest, ThreadExitIsLifoAndClearsRegistrationBeforeCallbacks) {
         EXPECT_FALSE(konan::isOnThreadExitNotSetOrAlreadyStarted());
     }).join();
     EXPECT_EQ(calls, (std::vector<int>{2, 1}));
+}
+
+TEST(PortingTest, AnonymousMemoryIsZeroFilledAndWritable) {
+    if (compiler::disableMmap()) GTEST_SKIP();
+    constexpr size_t size = 65537;
+    auto* bytes = static_cast<unsigned char*>(porting::MapAnonymousMemory(size));
+    ASSERT_NE(bytes, nullptr);
+    EXPECT_TRUE(std::all_of(bytes, bytes + size, [](auto byte) { return byte == 0; }));
+    std::fill_n(bytes, size, 1);
+    EXPECT_EQ(bytes[size - 1], 1);
+    EXPECT_EQ(porting::UnmapAnonymousMemory(bytes, size), 0);
+}
+
+TEST(PortingTest, PeakMemoryIsReportedInBytes) {
+    auto before = porting::PeakResidentSetSizeBytes();
+    auto peak = peakResidentSetSizeBytes();
+    if (before != 0 && peak != 0) EXPECT_GE(peak, before);
+}
+
+TEST(PortingTest, RandomWritesInsideRequestedSpan) {
+    std::array<uint8_t, 514> bytes{};
+    EXPECT_EQ(porting::FillRandomBytes(bytes.data() + 1, bytes.size() - 2), 0);
+    EXPECT_EQ(bytes.front(), 0);
+    EXPECT_EQ(bytes.back(), 0);
+    EXPECT_TRUE(std::any_of(bytes.begin(), bytes.end(), [](auto byte) { return byte != 0; }));
+}
+
+TEST(PortingTest, MemoryDumpKeepsTheOriginalFileOpen) {
+    std::unique_ptr<std::FILE, decltype(&std::fclose)> file(std::tmpfile(), &std::fclose);
+    if (!file) GTEST_SKIP() << "Cannot create a temporary file";
+#if KONAN_WINDOWS
+    int fd = _fileno(file.get());
+#else
+    int fd = fileno(file.get());
+#endif
+    auto* stream = porting::OpenMemoryDumpStream(fd);
+    ASSERT_NE(stream, nullptr);
+    constexpr std::array<unsigned char, 4> payload{0x00, '\n', 0x1a, 0xff};
+    EXPECT_EQ(std::fwrite(payload.data(), 1, payload.size(), stream), payload.size());
+    ASSERT_EQ(std::fclose(stream), 0);
+    ASSERT_EQ(std::fseek(file.get(), 0, SEEK_SET), 0);
+    std::array<unsigned char, payload.size()> data{};
+    EXPECT_EQ(std::fread(data.data(), 1, data.size(), file.get()), data.size());
+    EXPECT_EQ(data, payload);
+    EXPECT_EQ(std::fgetc(file.get()), EOF);
+}
+
+TEST(PortingTest, MemoryDumpReportsInvalidDescriptor) {
+    errno = 0;
+    auto* stream = porting::OpenMemoryDumpStream(-1);
+    int error = errno;
+    EXPECT_EQ(stream, nullptr);
+    EXPECT_EQ(error, EBADF);
 }
