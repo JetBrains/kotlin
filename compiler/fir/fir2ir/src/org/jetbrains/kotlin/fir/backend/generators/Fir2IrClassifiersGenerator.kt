@@ -320,6 +320,7 @@ class Fir2IrClassifiersGenerator(private val c: Fir2IrComponents) : Fir2IrCompon
                 isValue = false,
                 isExpect = false,
                 isFun = false,
+                isError = false,
                 hasEnumEntries = false,
             ).apply {
                 metadata = FirMetadataSource.CodeFragment(codeFragment)

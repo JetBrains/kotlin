@@ -44,6 +44,46 @@ open class IrFactory(
             factory = this
         ).declarationCreated()
 
+    @Deprecated("left for ABI compatibility", level = HIDDEN)
+    fun createClass(
+        startOffset: Int,
+        endOffset: Int,
+        origin: IrDeclarationOrigin,
+        name: Name,
+        visibility: DescriptorVisibility,
+        symbol: IrClassSymbol,
+        kind: ClassKind,
+        modality: Modality,
+        isExternal: Boolean = false,
+        isCompanion: Boolean = false,
+        isInner: Boolean = false,
+        isData: Boolean = false,
+        isValue: Boolean = false,
+        isExpect: Boolean = false,
+        isFun: Boolean = false,
+        hasEnumEntries: Boolean = false,
+        source: SourceElement = SourceElement.NO_SOURCE,
+    ): IrClass = createClass(
+        startOffset = startOffset,
+        endOffset = endOffset,
+        origin = origin,
+        name = name,
+        visibility = visibility,
+        symbol = symbol,
+        kind = kind,
+        modality = modality,
+        isExternal = isExternal,
+        isCompanion = isCompanion,
+        isInner = isInner,
+        isData = isData,
+        isValue = isValue,
+        isExpect = isExpect,
+        isFun = isFun,
+        isError = false,
+        hasEnumEntries = hasEnumEntries,
+        source = source,
+    )
+
     fun createClass(
         startOffset: Int,
         endOffset: Int,

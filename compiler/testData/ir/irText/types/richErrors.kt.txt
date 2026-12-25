@@ -28,7 +28,7 @@ open annotation class Ann3 : Annotation {
 
 }
 
-object Err1 : RichError {
+error object Err1 : RichError {
   private constructor() /* primary */ {
     super/*RichError*/()
     /* <init>() */
@@ -56,7 +56,7 @@ object Err1 : RichError {
 
 }
 
-object Err2 : RichError {
+error object Err2 : RichError {
   private constructor() /* primary */ {
     super/*RichError*/()
     /* <init>() */
