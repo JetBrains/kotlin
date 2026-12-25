@@ -126,6 +126,24 @@ fun dumpReportsWriteFailure() {
 }
 
 @Test
+@OptIn(NativeRuntimeApi::class, ExperimentalForeignApi::class)
+fun dumpRejectsOutOfRangeDescriptor() {
+    val file = requireNotNull(tmpfile()) { "Could not open temporary file" }
+    try {
+        val fd = fileno(file)
+        assertTrue(fd >= 0)
+        val start = lseek(fd, 0, SEEK_CUR)
+        assertTrue(start >= 0)
+        // Truncating either of these to Int would select the open file.
+        assertFalse(Debugging.dumpMemory(fd + (1L shl 32)))
+        assertFalse(Debugging.dumpMemory(fd - (1L shl 32)))
+        assertEquals(start, lseek(fd, 0, SEEK_END))
+    } finally {
+        fclose(file)
+    }
+}
+
+@Test
 @OptIn(ExperimentalNativeApi::class, NativeRuntimeApi::class, ExperimentalForeignApi::class)
 fun dumpOmitPrimitiveArrayPayloadsIsSmaller() {
     val full = dumpAndMeasureBytes(null)

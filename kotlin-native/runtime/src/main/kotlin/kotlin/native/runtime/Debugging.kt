@@ -56,12 +56,14 @@ public object Debugging {
     public fun dumpMemory(
             fd: Long,
             @IntroducedAt("2.5.20") options: MemoryDumpOptions = MemoryDumpOptions(),
-    ): Boolean =
-            dumpMemoryWithOptions(fd, options.omitPrimitiveArrayPayloads)
+    ): Boolean {
+        if (fd < 0 || fd > Int.MAX_VALUE) return false
+        return dumpMemoryWithOptions(fd.toInt(), options.omitPrimitiveArrayPayloads)
+    }
 
     @GCUnsafeCall("Kotlin_native_runtime_Debugging_dumpMemoryWithOptions")
     @Escapes.Nothing
-    private external fun dumpMemoryWithOptions(fd: Long, omitPrimitiveArrayPayloads: Boolean): Boolean
+    private external fun dumpMemoryWithOptions(fd: Int, omitPrimitiveArrayPayloads: Boolean): Boolean
 }
 
 @GCUnsafeCall("Kotlin_Debugging_isThreadStateRunnable")
