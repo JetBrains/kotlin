@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.scripting.compiler.plugin.impl
 
-import org.jetbrains.kotlin.cli.jvm.compiler.VfsBasedProjectEnvironment
 import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.fir.FirBinaryDependenciesModuleData
 import org.jetbrains.kotlin.fir.FirModuleData
@@ -26,14 +25,14 @@ import kotlin.script.experimental.util.LinkedSnippetImpl
 class ReplCompilerState internal constructor(
     baseScriptCompilationConfiguration: ScriptCompilationConfiguration,
     compilerConfiguration: CompilerConfiguration,
-    projectEnvironment: VfsBasedProjectEnvironment,
+    environment: ScriptingCompilerEnvironment,
     ignoredOptionsReportingState: IgnoredOptionsReportingState,
     messageCollector: ScriptDiagnosticsMessageCollector,
     hostConfiguration: ScriptingHostConfiguration,
 ) : AbstractScriptingCompilerState<ReplModuleDataProvider>(
     baseScriptCompilationConfiguration,
     compilerConfiguration,
-    projectEnvironment,
+    environment,
     ignoredOptionsReportingState,
     messageCollector,
     hostConfiguration,

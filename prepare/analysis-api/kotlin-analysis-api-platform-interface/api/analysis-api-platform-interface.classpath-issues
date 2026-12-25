@@ -1,0 +1,2 @@
+org/jetbrains/kotlin/config/CompilerConfiguration
+    org/jetbrains/kotlin/analysis/api/platform/scripting/KaScriptAnalysisConfigurationFactory

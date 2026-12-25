@@ -5,8 +5,11 @@
 
 package org.jetbrains.kotlin.scripting.compiler.plugin.impl
 
+import org.jetbrains.kotlin.cli.jvm.compiler.JvmClasspathEnvironment
 import org.jetbrains.kotlin.cli.jvm.compiler.VfsBasedProjectEnvironment
 import org.jetbrains.kotlin.cli.jvm.compiler.javaInterop
+import org.jetbrains.kotlin.cli.jvm.config.JvmClasspathRoot
+import org.jetbrains.kotlin.cli.pipeline.jvm.JvmCompilerEnvironmentFactory
 import org.jetbrains.kotlin.compiler.plugin.getCompilerExtensions
 import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.config.JvmTarget
@@ -16,6 +19,7 @@ import org.jetbrains.kotlin.config.inlineConstTracker
 import org.jetbrains.kotlin.config.jvmTarget
 import org.jetbrains.kotlin.config.languageVersionSettings
 import org.jetbrains.kotlin.config.scriptingHostConfiguration
+import org.jetbrains.kotlin.config.useJavaDirect
 import org.jetbrains.kotlin.fir.FirModuleData
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.deserialization.ModuleDataProvider
@@ -36,17 +40,18 @@ import kotlin.script.experimental.host.with
 
 /**
  * The state shared by the K2 script and REPL compilers. The compiler plugins should be already registered in [compilerConfiguration].
+ * Closing the state releases the compiler environments it owns; the state is unusable afterward.
  */
 abstract class AbstractScriptingCompilerState<P : ModuleDataProvider> internal constructor(
     val baseScriptCompilationConfiguration: ScriptCompilationConfiguration,
     internal val compilerConfiguration: CompilerConfiguration,
-    internal val projectEnvironment: VfsBasedProjectEnvironment,
+    internal val environment: ScriptingCompilerEnvironment,
     internal val ignoredOptionsReportingState: IgnoredOptionsReportingState,
     internal val messageCollector: ScriptDiagnosticsMessageCollector,
     hostConfiguration: ScriptingHostConfiguration,
     moduleName: Name,
     createModuleDataProvider: (List<File>) -> P,
-) {
+) : AutoCloseable {
     val hostConfiguration: ScriptingHostConfiguration =
         compilerConfiguration.addScriptDefinitionAndConfigureHost(hostConfiguration, baseScriptCompilationConfiguration)
             .also { compilerConfiguration.scriptingHostConfiguration = it }
@@ -56,14 +61,14 @@ abstract class AbstractScriptingCompilerState<P : ModuleDataProvider> internal c
     internal val extensionRegistrars: List<FirExtensionRegistrar> = compilerConfiguration.getCompilerExtensions(FirExtensionRegistrar)
 
     internal var sessionFactoryContext: FirJvmSessionFactory.Context =
-        createScriptingSessionFactoryContext(compilerConfiguration, projectEnvironment)
+        createScriptingSessionFactoryContext(compilerConfiguration, environment.compilationEnvironment)
         private set
 
     internal val sharedLibrarySession: FirSession
 
     init {
         val classpath = baseScriptCompilationConfiguration.baseCompilationClasspath()
-        projectEnvironment.updateClasspath(classpath)
+        environment.updateClasspath(classpath)
         moduleDataProvider = createModuleDataProvider(classpath)
         sharedLibrarySession = createScriptingLibrarySessions(
             moduleName, moduleDataProvider, extensionRegistrars, compilerConfiguration.languageVersionSettings, sessionFactoryContext
@@ -100,8 +105,37 @@ abstract class AbstractScriptingCompilerState<P : ModuleDataProvider> internal c
 
     protected abstract fun createModuleDataForAnnotationResolution(): FirModuleData
 
-    val project get() = projectEnvironment.project
+    override fun close() {
+        environment.close()
+    }
 }
+
+internal class ScriptingCompilerEnvironment(
+    val classpathEnvironment: JvmClasspathEnvironment,
+    val compilationEnvironment: JvmCompilationEnvironment,
+    private val getProjectEnvironmentIfCreated: () -> VfsBasedProjectEnvironment?,
+    private val release: () -> Unit = {},
+) : AutoCloseable {
+    /** The project environment, if the compilation environment or a compiler plugin needed one. */
+    val projectEnvironmentIfCreated: VfsBasedProjectEnvironment?
+        get() = getProjectEnvironmentIfCreated()
+
+    fun updateClasspath(classpath: List<File>) {
+        classpathEnvironment.updateClasspath(classpath.map(::JvmClasspathRoot))
+    }
+
+    override fun close() {
+        release()
+    }
+}
+
+internal fun JvmCompilerEnvironmentFactory.toScriptingCompilerEnvironment(release: () -> Unit = {}): ScriptingCompilerEnvironment =
+    ScriptingCompilerEnvironment(
+        classpathEnvironment,
+        if (configuration.useJavaDirect) classpathEnvironment else projectEnvironment,
+        { projectEnvironmentIfCreated },
+        release,
+    )
 
 /**
  * Recreates the context only if the JVM target or the inline constant tracker changed.

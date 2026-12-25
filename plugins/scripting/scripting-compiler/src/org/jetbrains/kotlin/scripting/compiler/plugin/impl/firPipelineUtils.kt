@@ -9,7 +9,7 @@ import org.jetbrains.kotlin.backend.common.actualizer.IrActualizedResult
 import org.jetbrains.kotlin.backend.common.extensions.IrGenerationExtension
 import org.jetbrains.kotlin.backend.jvm.JvmIrCodegenFactory
 import org.jetbrains.kotlin.cli.common.fir.reportToMessageCollector
-import org.jetbrains.kotlin.cli.jvm.compiler.VfsBasedProjectEnvironment
+import org.jetbrains.kotlin.cli.jvm.compiler.JvmClasspathEnvironment
 import org.jetbrains.kotlin.cli.pipeline.jvm.JvmFir2IrPipelinePhase.convertToIrAndActualizeForJvm
 import org.jetbrains.kotlin.cli.pipeline.jvm.JvmWriteOutputsPhase.writeOutputsIfNeeded
 import org.jetbrains.kotlin.codegen.ClassBuilderFactories
@@ -111,7 +111,7 @@ internal fun generateCodeFromIr(
     environment: ModuleCompilerEnvironment
 ): JvmIrCodegenFactory.BackendOutput {
     val generationState = GenerationState(
-        checkNotNull(environment.projectEnvironment.classpathEnvironment).kotlinClassFinderFactory.createProjectLibrariesFinder(),
+        environment.classpathEnvironment.kotlinClassFinderFactory.createProjectLibrariesFinder(),
         input.configuration,
         ClassBuilderFactories.BINARIES,
         targetId = input.targetId,
@@ -160,7 +160,7 @@ internal fun generateCodeFromIr(
 
 @LegacyK2CliPipeline
 internal data class ModuleCompilerEnvironment(
-    val projectEnvironment: VfsBasedProjectEnvironment,
+    val classpathEnvironment: JvmClasspathEnvironment,
     val diagnosticsReporter: BaseDiagnosticsCollector
 )
 

@@ -5,12 +5,11 @@
 
 package org.jetbrains.kotlin.scripting.compiler.plugin.impl
 
-import com.intellij.openapi.util.Disposer
 import org.jetbrains.kotlin.cli.common.CLIConfigurationKeys
 import org.jetbrains.kotlin.cli.common.diagnosticsCollector
 import org.jetbrains.kotlin.cli.common.fir.reportToMessageCollector
 import org.jetbrains.kotlin.cli.common.messages.MessageCollector
-import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreEnvironment
+import org.jetbrains.kotlin.cli.pipeline.jvm.JvmCompilerEnvironmentFactory
 import org.jetbrains.kotlin.config.MessageCollectorAccess
 import org.jetbrains.kotlin.config.jvmTarget
 import org.jetbrains.kotlin.config.languageVersionSettings
@@ -43,6 +42,7 @@ import org.jetbrains.kotlin.scripting.compiler.plugin.definitions.getRefinedOrBa
 import org.jetbrains.kotlin.scripting.compiler.plugin.definitions.scriptRefinedCompilationConfigurationsCache
 import org.jetbrains.kotlin.scripting.compiler.plugin.dependencies.collectScriptsCompilationDependenciesRecursively
 import org.jetbrains.kotlin.syntax.KmpSourcesToPathsMapper
+import org.jetbrains.kotlin.scripting.compiler.plugin.scriptCompilerHostConfiguration
 import org.jetbrains.kotlin.syntax.NonPsiSourcesToPathsMapper
 import org.jetbrains.kotlin.utils.addToStdlib.firstIsInstanceOrNull
 import kotlin.script.experimental.api.*
@@ -76,9 +76,9 @@ class ScriptJvmK2CompilerIsolated(val hostConfiguration: ScriptingHostConfigurat
         }
 }
 
-class ScriptJvmK2CompilerFromEnvironment(
-    val environment: KotlinCoreEnvironment,
-    val hostConfiguration: ScriptingHostConfiguration,
+class ScriptJvmK2CompilerWithEnvironmentFactory(
+    private val environmentFactory: JvmCompilerEnvironmentFactory,
+    private val hostConfiguration: ScriptingHostConfiguration = environmentFactory.configuration.scriptCompilerHostConfiguration(),
 ) : ScriptCompilerProxy {
     override fun compile(
         script: SourceCode,
@@ -89,7 +89,7 @@ class ScriptJvmK2CompilerFromEnvironment(
             val configWithEffectiveHost = scriptCompilationConfiguration.with { hostConfiguration(effectiveHostConfig) }
             withScriptCompilationCache(script, configWithEffectiveHost, messageCollector) {
                 val compiler = ScriptJvmK2CompilerImpl(
-                    createCompilerStateFromEnvironment(environment, messageCollector, configWithEffectiveHost, effectiveHostConfig),
+                    createCompilerState(environmentFactory, messageCollector, configWithEffectiveHost, effectiveHostConfig),
                     SourceCode::convertScriptToFir
                 )
                 if (messageCollector.hasErrors()) failure(messageCollector)
@@ -189,7 +189,7 @@ class ScriptJvmK2CompilerImpl(
 
         configureLibrarySessionIfNeeded(state, compilerConfiguration, classpath)
 
-        val compilerEnvironment = ModuleCompilerEnvironment(state.projectEnvironment, reportingCtx.diagnosticsCollector)
+        val compilerEnvironment = ModuleCompilerEnvironment(state.environment.classpathEnvironment, reportingCtx.diagnosticsCollector)
         val renderDiagnosticName = compilerConfiguration.getBoolean(CLIConfigurationKeys.RENDER_DIAGNOSTIC_INTERNAL_NAME)
         val targetId = TargetId(script.name ?: "main", "java-production")
 
@@ -245,39 +245,14 @@ fun <T> withK2ScriptCompiler(
     parentMessageCollector: MessageCollector? = null,
     body: (ScriptJvmK2CompilerImpl) -> T,
 ): T {
-    val disposable = Disposer.newDisposable("Default disposable for scripting compiler")
-    return try {
-        body(
-            ScriptJvmK2CompilerImpl(
-                createIsolatedCompilerState(
-                    ScriptDiagnosticsMessageCollector(parentMessageCollector), disposable,
-                    scriptCompilationConfiguration,
-                    scriptCompilationConfiguration[ScriptCompilationConfiguration.hostConfiguration] ?: defaultJvmScriptingHostConfiguration
-                ),
-                SourceCode::convertScriptToFir
-            )
-        )
-    } finally {
-        Disposer.dispose(disposable)
+    return createIsolatedCompilerState(
+        ScriptDiagnosticsMessageCollector(parentMessageCollector),
+        scriptCompilationConfiguration,
+        scriptCompilationConfiguration[ScriptCompilationConfiguration.hostConfiguration] ?: defaultJvmScriptingHostConfiguration
+    ).use { state ->
+        body(ScriptJvmK2CompilerImpl(state, SourceCode::convertScriptToFir))
     }
 }
-
-@Deprecated(
-    "The parse tree is selected by the session, use `withK2ScriptCompiler` instead",
-    ReplaceWith("withK2ScriptCompiler(scriptCompilationConfiguration, parentMessageCollector, body)"),
-)
-fun <T> withK2ScriptCompilerWithLightTree(
-    scriptCompilationConfiguration: ScriptCompilationConfiguration,
-    parentMessageCollector: MessageCollector? = null,
-    body: (ScriptJvmK2CompilerImpl) -> T,
-): T = withK2ScriptCompiler(scriptCompilationConfiguration, parentMessageCollector, body)
-
-@Deprecated(
-    "The parse tree is selected by the session, use `convertScriptToFir` instead",
-    ReplaceWith("convertScriptToFir(session, diagnosticsReporter)"),
-)
-fun SourceCode.convertToFirViaLightTree(session: FirSession, diagnosticsReporter: BaseDiagnosticsCollector): FirFile =
-    convertScriptToFir(session, diagnosticsReporter)
 
 fun SourceCode.convertScriptToFir(session: FirSession, diagnosticsReporter: BaseDiagnosticsCollector): FirFile {
     val sourcesToPathsMapper = session.sourcesToPathsMapper

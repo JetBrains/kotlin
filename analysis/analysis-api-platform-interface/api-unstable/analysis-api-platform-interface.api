@@ -970,6 +970,27 @@ public final class org/jetbrains/kotlin/analysis/api/platform/restrictedAnalysis
 	public static final fun withRestrictedDataAccess (Lorg/jetbrains/kotlin/analysis/api/platform/restrictedAnalysis/KotlinRestrictedAnalysisService;Lkotlin/jvm/functions/Function0;)Ljava/lang/Object;
 }
 
+public abstract interface class org/jetbrains/kotlin/analysis/api/platform/scripting/KaScriptAnalysisConfigurationFactory : org/jetbrains/kotlin/analysis/api/platform/KaEngineService {
+	public static final field Companion Lorg/jetbrains/kotlin/analysis/api/platform/scripting/KaScriptAnalysisConfigurationFactory$Companion;
+	public abstract fun create (Lorg/jetbrains/kotlin/config/CompilerConfiguration;)Lorg/jetbrains/kotlin/analysis/api/platform/scripting/KotlinScriptAnalysisConfiguration;
+}
+
+public final class org/jetbrains/kotlin/analysis/api/platform/scripting/KaScriptAnalysisConfigurationFactory$Companion {
+	public final fun getInstance ()Lorg/jetbrains/kotlin/analysis/api/platform/scripting/KaScriptAnalysisConfigurationFactory;
+}
+
+public abstract interface class org/jetbrains/kotlin/analysis/api/platform/scripting/KotlinScriptAnalysisConfiguration {
+}
+
+public abstract interface class org/jetbrains/kotlin/analysis/api/platform/scripting/KotlinScriptAnalysisConfigurationProvider : org/jetbrains/kotlin/analysis/api/platform/KotlinOptionalPlatformComponent {
+	public static final field Companion Lorg/jetbrains/kotlin/analysis/api/platform/scripting/KotlinScriptAnalysisConfigurationProvider$Companion;
+	public abstract fun getConfiguration (Lorg/jetbrains/kotlin/analysis/api/projectStructure/KaScriptModule;)Lorg/jetbrains/kotlin/analysis/api/platform/scripting/KotlinScriptAnalysisConfiguration;
+}
+
+public final class org/jetbrains/kotlin/analysis/api/platform/scripting/KotlinScriptAnalysisConfigurationProvider$Companion {
+	public final fun getInstance ()Lorg/jetbrains/kotlin/analysis/api/platform/scripting/KotlinScriptAnalysisConfigurationProvider;
+}
+
 public abstract interface class org/jetbrains/kotlin/analysis/api/platform/statistics/KaStatisticsService : org/jetbrains/kotlin/analysis/api/platform/KaEngineService {
 	public static final field Companion Lorg/jetbrains/kotlin/analysis/api/platform/statistics/KaStatisticsService$Companion;
 	public abstract fun start ()V

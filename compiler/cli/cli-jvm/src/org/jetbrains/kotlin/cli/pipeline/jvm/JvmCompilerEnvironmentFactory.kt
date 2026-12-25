@@ -29,9 +29,10 @@ import java.io.File
  * asks for [classpathEnvironment] only; the PSI Java view (`-Xjava-direct=false`), the PSI parse kind, the light-tree parser and
  * plugins which read the project area ask for [projectEnvironment].
  *
- * The project environment registers the compiler plugins and runs `CompilerConfigurationExtension.updateConfiguration`, which may
- * change the content roots. A compilation whose plugins do so must request the project environment before the classpath: creating it
- * after the classpath fails if the content roots change, since the classpath is already built from them.
+ * The project environment registers the compiler plugins and, unless their configuration updates are already applied (see
+ * `tryApplyPluginConfigurationUpdates`), runs `CompilerConfigurationExtension.updateConfiguration`, which may change the content
+ * roots. A compilation whose plugins do so must request the project environment before the classpath: creating it after the
+ * classpath fails if the content roots change, since the classpath is already built from them.
  *
  * The factory owns the environments it created: [close] disposes the project environment and, unless the runtime is held through the given
  * [runtime] handle, releases its own handle on the runtime (which is disposed when no other compilation holds it).
@@ -94,6 +95,9 @@ class JvmCompilerEnvironmentFactory(
     private val projectEnvironmentDelegate = lazy(LazyThreadSafetyMode.NONE) {
         createProjectEnvironment(coreProjectEnvironment, classpathEnvironment)
     }
+
+    val projectEnvironmentIfCreated: VfsBasedProjectEnvironment?
+        get() = if (projectEnvironmentDelegate.isInitialized()) projectEnvironmentDelegate.value else null
 
     override fun close() {
         Disposer.dispose(disposable)
