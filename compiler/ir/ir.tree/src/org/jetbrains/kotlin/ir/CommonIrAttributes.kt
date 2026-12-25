@@ -6,11 +6,15 @@
 package org.jetbrains.kotlin.ir
 
 import org.jetbrains.kotlin.ir.declarations.*
+import org.jetbrains.kotlin.ir.expressions.IrAnnotation
 import org.jetbrains.kotlin.ir.expressions.IrCall
 import org.jetbrains.kotlin.ir.util.ModuleVisibilityProvider
 import org.jetbrains.kotlin.name.Name
 
 var IrFunction.defaultArgumentsDispatchFunction: IrFunction? by irAttribute(copyByDefault = false)
+
+/** This annotation was copied from the original type during type inference. */
+var IrAnnotation.isInferredTypeAnnotation: Boolean by irFlag(copyByDefault = true)
 
 /**
  * Suppression names from source annotations attached to an element that cannot carry IR annotations itself.

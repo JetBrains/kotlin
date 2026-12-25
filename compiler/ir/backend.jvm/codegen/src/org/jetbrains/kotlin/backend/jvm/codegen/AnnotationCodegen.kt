@@ -137,18 +137,11 @@ abstract class AnnotationCodegen(private val classCodegen: ClassCodegen) {
         }
         val type = declaredType.unboxedTypeIfRepresentedBy(asmType)
 
-        if (isBareTypeParameterWithNullableUpperBound(type)) {
-            // This is to account for the case of, say
-            //   class Function<R> { fun invoke(): R }
-            // it would be a shame to put @Nullable on the return type of the function, and force all callers to check for null,
-            // so we put no annotations
-            return
+        val annotationClass = when (type.nullabilityForAnnotation()) {
+            true -> Nullable::class.java
+            false -> NotNull::class.java
+            null -> return
         }
-
-        // A flexible type whose lower bound in not-null and upper bound is nullable, should not be annotated
-        if (type.isWithFlexibleNullability()) return
-
-        val annotationClass = if (type.isNullable()) Nullable::class.java else NotNull::class.java
 
         val descriptor = Type.getType(annotationClass).descriptor
         if (descriptor !in annotationDescriptorsAlreadyPresent) {
@@ -356,8 +349,23 @@ internal sealed class TypeAnnotationPosition {
     data object Supertype : TypeAnnotationPosition()
 }
 
-private fun isBareTypeParameterWithNullableUpperBound(type: IrType): Boolean {
-    return type.classifierOrNull?.owner is IrTypeParameter && !type.isMarkedNullable() && type.isNullable()
+private fun IrType.isBareTypeParameterWithNullableUpperBound(): Boolean {
+    return classifierOrNull?.owner is IrTypeParameter && !isMarkedNullable() && isNullable()
+}
+
+internal fun IrType.nullabilityForAnnotation(): Boolean? {
+    if (isBareTypeParameterWithNullableUpperBound()) {
+        // This is to account for the case of, say
+        //   class Function<R> { fun invoke(): R }
+        // it would be a shame to put @Nullable on the return type of the function, and force all callers to check for null,
+        // so we put no annotations
+        return null
+    }
+
+    // A flexible type whose lower bound in not-null and upper bound is nullable, should not be annotated
+    if (isWithFlexibleNullability()) return null
+
+    return isNullable()
 }
 
 internal fun IrClass.applicableJavaTargetSet(): Set<String>? {
