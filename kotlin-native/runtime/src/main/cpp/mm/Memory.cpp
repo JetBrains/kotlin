@@ -25,6 +25,10 @@
 #include "mm/ThreadState.hpp"
 #include "mm/MemoryDump.hpp"
 
+#ifdef KONAN_OBJC_INTEROP
+#include <pthread.h>
+#endif
+
 using namespace kotlin;
 
 #ifdef KONAN_OBJC_INTEROP

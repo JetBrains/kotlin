@@ -6,8 +6,6 @@
 #ifndef RUNTIME_MM_THREAD_REGISTRY_H
 #define RUNTIME_MM_THREAD_REGISTRY_H
 
-#include <pthread.h>
-
 #include "Common.h"
 #include "SingleLockList.hpp"
 #include "Utils.hpp"

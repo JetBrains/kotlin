@@ -9,6 +9,7 @@
 #include <cerrno>
 #include <cstdio>
 #include <memory>
+#include <mutex>
 #include <thread>
 #include <vector>
 
@@ -29,6 +30,7 @@
 #include "porting/VirtualMemory.hpp"
 #include "porting/ThreadExit.hpp"
 #include "porting/ThreadId.hpp"
+#include "porting/Threading.hpp"
 
 using namespace kotlin;
 
@@ -121,6 +123,20 @@ TEST(PortingTest, RandomWritesInsideRequestedSpan) {
     EXPECT_EQ(bytes.front(), 0);
     EXPECT_EQ(bytes.back(), 0);
     EXPECT_TRUE(std::any_of(bytes.begin(), bytes.end(), [](auto byte) { return byte != 0; }));
+}
+
+TEST(PortingTest, ThreadHandleMatchesCreatingAndRunningThread) {
+    std::mutex mutex;
+    std::unique_lock lock(mutex);
+    uint64_t handle = 0;
+    std::thread thread([&] {
+        std::lock_guard workerLock(mutex);
+        EXPECT_EQ(handle, porting::CurrentThreadHandle());
+    });
+    handle = porting::ThreadHandleOf(thread);
+    EXPECT_NE(handle, porting::CurrentThreadHandle());
+    lock.unlock();
+    thread.join();
 }
 
 TEST(PortingTest, UnwindRespectsBufferBounds) {

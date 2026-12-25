@@ -20,7 +20,8 @@
 
 #include <exception>
 #include <mutex>
-#include <unistd.h>
+#include <chrono>
+#include <thread>
 #include <vector>
 
 #include "KAssert.h"
@@ -69,7 +70,7 @@ class {
         std::abort();
       } else {
         kotlin::NativeOrUnregisteredThreadGuard guard(/* reentrant = */ true);
-        sleep(timeoutSec);
+        std::this_thread::sleep_for(std::chrono::seconds(timeoutSec));
         // We come here when another terminate handler hangs for 5 sec, that looks fatally broken. Go to forced exit now.
       }
       _Exit(EXIT_FAILURE); // force exit

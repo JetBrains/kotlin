@@ -1,39 +1,29 @@
 /*
- * Copyright 2025 JetBrains s.r.o. Use of this source code is governed by the Apache 2.0 license
- * that can be found in the LICENSE file.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
 #include <thread>
-#include <cstring>
 
-#include "Utils.hpp"
-#include "Memory.h"
-#include "Types.h"
 #include "ExternalRCRef.hpp"
+#include "Memory.h"
 #include "Runtime.h"
+#include "Types.h"
+#include "porting/Threading.hpp"
 
 using namespace kotlin;
 
-extern "C" {
+extern "C" void Kotlin_internal_executeAndRelease(mm::RawExternalRCRef* action);
 
-void Kotlin_internal_executeAndRelease(mm::RawExternalRCRef* action);
-
-void Kotlin_native_concurrent_startThreadImpl(mm::RawExternalRCRef* routine) {
-    kotlin::ThreadStateGuard guard(ThreadState::kNative);
-    std::thread thread{[routine]() {
-        kotlin::CalledFromNativeGuard guard;
+extern "C" void Kotlin_native_concurrent_startThreadImpl(mm::RawExternalRCRef* routine) {
+    ThreadStateGuard guard(ThreadState::kNative);
+    std::thread thread([routine] {
+        CalledFromNativeGuard guard;
         Kotlin_internal_executeAndRelease(routine);
-    }};
+    });
     thread.detach();
 }
 
-KULong Kotlin_native_concurrent_currentThreadId() {
-    auto tid = std::this_thread::get_id();
-    static_assert(sizeof(tid) <= sizeof(KULong), "Casting pthread_t to ULong will lose data");
-    // That's almost std::bit_cast. The latter requires sizeof equality of types.
-    KULong result = 0;
-    std::memcpy(&result, &tid, sizeof(tid));
-    return result;
-}
-
+extern "C" KULong Kotlin_native_concurrent_currentThreadId() {
+    return porting::CurrentThreadHandle();
 }

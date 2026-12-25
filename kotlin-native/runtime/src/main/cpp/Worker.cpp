@@ -14,17 +14,20 @@
  * limitations under the License.
  */
 
+#include <atomic>
+#include <chrono>
+#include <condition_variable>
 #include <cstdint>
 #include <cstdlib>
 #include <deque>
+#include <mutex>
 #include <set>
-#include <string.h>
-#include <stdio.h>
+#include <system_error>
+#include <thread>
 #include <unordered_map>
 #include <vector>
 
-#include <pthread.h>
-#include "PthreadUtils.h"
+#include "porting/Threading.hpp"
 
 #include "Exceptions.h"
 #include "ExternalRCRef.hpp"
@@ -127,9 +130,10 @@ class Worker {
         kind_(kind),
         name_(std::move(name)),
         exceptionHandling_(exceptionHandling) {
-    kotlin::ThreadStateGuard guard(ThreadState::kNative);
-    pthread_mutex_init(&lock_, nullptr);
-    pthread_cond_init(&cond_, nullptr);
+    if (kind == WorkerKind::kOther) {
+      threadId_ = std::this_thread::get_id();
+      platformThreadId_ = porting::CurrentThreadHandle();
+    }
   }
 
   ~Worker();
@@ -159,21 +163,13 @@ class Worker {
 
   WorkerKind kind() const { return kind_; }
 
-  pthread_t thread() const { return thread_; }
+  bool isCurrentThread() const { return threadId_ == std::this_thread::get_id(); }
+  KULong platformThreadId() const { return platformThreadId_; }
+  std::thread takeThread() { return std::move(thread_); }
 
   MemoryState* memoryState() { return memoryState_; }
 
  private:
-  void setThread(pthread_t thread) {
-    // For workers started using the Worker API, we set thread_ in startEventLoop when calling pthread_create.
-    // But we also set thread_ in WorkerInit to handle the main thread and threads calling Kotlin from native code.
-    // In this case, thread id will be set twice for workers started by the Worker API.
-    // This assert takes this into account.
-    RuntimeAssert(thread_ == 0 || pthread_equal(thread_, thread),
-                  "Cannot overwrite thread id for worker with id=%d", id());
-    thread_ = thread;
-  }
-
   void setMemoryState(MemoryState* state) {
     RuntimeAssert(memoryState_ == nullptr, "MemoryState is already set for the worker with id=%d", id());
     memoryState_ = state;
@@ -187,11 +183,14 @@ class Worker {
   DelayedJobSet delayed_;
   mm::OwningExternalRCRef name_;
   // Lock and condition for waiting on the queue.
-  pthread_mutex_t lock_;
-  pthread_cond_t cond_;
+  std::mutex lock_;
+  std::condition_variable cond_;
   WorkerExceptionHandling exceptionHandling_;
   bool terminated_ = false;
-  pthread_t thread_ = 0;
+  // Keep the IDs available during TLS teardown after transferring ownership of the thread to the registry.
+  std::thread thread_;
+  std::thread::id threadId_;
+  KULong platformThreadId_ = 0;
   // MemoryState for worker's thread.
   // We set it in WorkerInit and use to correctly switch thread states in woker's destructor.
   MemoryState* memoryState_ = nullptr;
@@ -201,42 +200,41 @@ namespace {
 
 THREAD_LOCAL_VARIABLE Worker* g_worker = nullptr;
 
-void waitInNativeState(pthread_cond_t* cond, pthread_mutex_t* mutex) {
+// The surrounding Locker owns the mutex before and after each wait.
+void waitInNativeState(std::condition_variable* cond, std::mutex* mutex) {
     kotlin::compactObjectPoolInCurrentThread();
-    CallWithThreadState<ThreadState::kNative>(pthread_cond_wait, cond, mutex);
+    ThreadStateGuard guard(ThreadState::kNative);
+    std::unique_lock lock(*mutex, std::adopt_lock);
+    cond->wait(lock);
+    lock.release();
 }
 
-void waitInNativeState(pthread_cond_t* cond,
-          pthread_mutex_t* mutex,
-          uint64_t timeoutNanoseconds,
-          uint64_t* microsecondsPassed = nullptr) {
+void waitInNativeState(std::condition_variable* cond, std::mutex* mutex, uint64_t timeoutNanoseconds,
+                       uint64_t* microsecondsPassed = nullptr) {
     kotlin::compactObjectPoolInCurrentThread();
-    CallWithThreadState<ThreadState::kNative>(WaitOnCondVar, cond, mutex, timeoutNanoseconds, microsecondsPassed);
-}
-
-KULong pthreadToNumber(pthread_t thread) {
-    static_assert(sizeof(pthread_t) <= sizeof(KULong), "Casting pthread_t to ULong will lose data");
-    // That's almost std::bit_cast. The latter requires sizeof equality of types.
-    KULong result = 0;
-    memcpy(&result, &thread, sizeof(pthread_t));
-    return result;
+    ThreadStateGuard guard(ThreadState::kNative);
+    auto start = microsecondsPassed ? konan::getTimeMicros() : 0;
+    std::unique_lock lock(*mutex, std::adopt_lock);
+    cond->wait_for(lock, std::chrono::nanoseconds(timeoutNanoseconds));
+    lock.release();
+    if (microsecondsPassed) *microsecondsPassed = konan::getTimeMicros() - start;
 }
 
 class Locker {
 public:
-    explicit Locker(pthread_mutex_t* lock, bool switchThreadState = true) : lock_(lock), switchThreadState_(switchThreadState) {
+    explicit Locker(std::mutex* lock, bool switchThreadState = true) : lock_(lock), switchThreadState_(switchThreadState) {
         if (switchThreadState) {
             kotlin::ThreadStateGuard guard(kotlin::ThreadState::kNative, true);
-            pthread_mutex_lock(lock_);
+            lock_->lock();
         } else {
             // We may need to create a locker when the current thread is already unregistered in the memory subsystem.
             // For such cases we allow locking without switching or checking the thread state.
-            pthread_mutex_lock(lock_);
+            lock_->lock();
         }
     }
-    Locker(pthread_mutex_t* lock, MemoryState* memoryState) : lock_(lock), memoryState_(memoryState) {
+    Locker(std::mutex* lock, MemoryState* memoryState) : lock_(lock), memoryState_(memoryState) {
         kotlin::ThreadStateGuard guard(memoryState, kotlin::ThreadState::kNative, true);
-        pthread_mutex_lock(lock_);
+        lock_->lock();
     }
 
     ~Locker() {
@@ -248,32 +246,23 @@ public:
                 guard = kotlin::ThreadStateGuard(ThreadState::kNative, true);
             }
         }
-        pthread_mutex_unlock(lock_);
+        lock_->unlock();
     }
 
 private:
-    pthread_mutex_t* lock_;
+    std::mutex* lock_;
     bool switchThreadState_ = true;
     MemoryState* memoryState_ = nullptr;
 };
 
 class Future {
  public:
-  Future(KInt id) : state_(SCHEDULED), id_(id) {
-    kotlin::ThreadStateGuard guard(ThreadState::kNative);
-    pthread_mutex_init(&lock_, nullptr);
-    pthread_cond_init(&cond_, nullptr);
-  }
+  Future(KInt id) : state_(SCHEDULED), id_(id) {}
 
   ~Future() {
-    {
-      Locker locker(&lock_);
-      // No one cared to consume result - dispose it.
-      result_.reset();
-    }
-    kotlin::ThreadStateGuard guard(ThreadState::kNative);
-    pthread_mutex_destroy(&lock_);
-    pthread_cond_destroy(&cond_);
+    Locker locker(&lock_);
+    // No one cared to consume result - dispose it.
+    result_.reset();
   }
 
   mm::OwningExternalRCRef consumeResultUnlocked() {
@@ -295,7 +284,6 @@ class Future {
       Locker locker(&lock_);
       return state_;
   }
-  // Those are called with the lock taken.
   KInt id() const { return id_; }
 
  private:
@@ -305,37 +293,20 @@ class Future {
   KInt id_;
   mm::OwningExternalRCRef result_;
   // Lock and condition for waiting on the future.
-  mutable pthread_mutex_t lock_;
-  mutable pthread_cond_t cond_;
+  mutable std::mutex lock_;
+  mutable std::condition_variable cond_;
 };
 
 class State {
  public:
-  State() {
-    kotlin::ThreadStateGuard guard(ThreadState::kNative);
-    pthread_mutex_init(&lock_, nullptr);
-    pthread_cond_init(&cond_, nullptr);
-
-    currentWorkerId_ = 1;
-    currentFutureId_ = 1;
-    currentVersion_ = 0;
-  }
-
-  ~State() {
-    kotlin::ThreadStateGuard guard(ThreadState::kNative);
-    // TODO: some sanity check here?
-    pthread_mutex_destroy(&lock_);
-    pthread_cond_destroy(&cond_);
-  }
-
   Worker* addWorkerUnlocked(WorkerExceptionHandling exceptionHandling, mm::OwningExternalRCRef name, WorkerKind kind) {
-    Worker* worker = nullptr;
-    {
-      Locker locker(&lock_);
-      worker = new Worker(nextWorkerId(), exceptionHandling, std::move(name), kind);
-      if (worker == nullptr) return nullptr;
-      workers_[worker->id()] = worker;
-    }
+    ThreadStateGuard guard(ThreadState::kNative);
+    Locker locker(&lock_);
+    auto* worker = new Worker(nextWorkerId(), exceptionHandling, std::move(name), kind);
+    // Initialize the handle before publishing the worker. The new thread
+    // can run WorkerInit before the std::thread constructor returns.
+    if (kind == WorkerKind::kNative) worker->startEventLoop();
+    workers_[worker->id()] = worker;
     return worker;
   }
 
@@ -345,7 +316,7 @@ class State {
     if (it == workers_.end()) return;
     Worker* worker = it->second;
     if (worker->kind() == WorkerKind::kNative) {
-      terminating_native_workers_[id] = worker->thread();
+      terminating_native_workers_.emplace(id, worker->takeThread());
     }
     workers_.erase(it);
   }
@@ -354,7 +325,7 @@ class State {
     {
       // We call destroyWorkerUnlocked from runtimeDeinit when TLS may be already deallocated,
       // so we have to use the pointer to MemoryState saved in the worker instance.
-      RuntimeAssert(pthread_equal(worker->thread(), pthread_self()),
+      RuntimeAssert(worker->isCurrentThread(),
                     "Worker destruction must be executed by the worker thread.");
       Locker locker(&lock_, worker->memoryState());
       auto id = worker->id();
@@ -376,7 +347,10 @@ class State {
     if (it == workers_.end()) return nullptr;
     worker = it->second;
 
-    future = new Future(nextFutureId());
+    {
+      ThreadStateGuard guard(ThreadState::kNative);
+      future = new Future(nextFutureId());
+    }
     futures_[future->id()] = future;
 
     Job job;
@@ -461,6 +435,7 @@ class State {
        auto it = futures_.find(id);
        if (it != futures_.end()) {
          futures_.erase(it);
+         ThreadStateGuard guard(ThreadState::kNative);
          delete future;
        }
     }
@@ -493,20 +468,16 @@ class State {
 
   void signalAnyFuture() {
     kotlin::AssertThreadState(ThreadState::kNative);
-    {
-      Locker locker(&lock_);
-      currentVersion_++;
-    }
-    pthread_cond_broadcast(&cond_);
+    Locker locker(&lock_);
+    currentVersion_++;
+    cond_.notify_all();
   }
 
   void signalAnyFuture(MemoryState* memoryState) {
     kotlin::AssertThreadState(memoryState, ThreadState::kNative);
-    {
-      Locker locker(&lock_, memoryState);
-      currentVersion_++;
-    }
-    pthread_cond_broadcast(&cond_);
+    Locker locker(&lock_, memoryState);
+    currentVersion_++;
+    cond_.notify_all();
   }
 
   KInt versionToken() {
@@ -525,30 +496,22 @@ class State {
     auto it = terminating_native_workers_.find(id);
     if (it == terminating_native_workers_.end()) return;
     // If this worker was not joined, detach it to free resources.
-    pthread_detach(it->second);
+    it->second.detach();
     terminating_native_workers_.erase(it);
   }
 
   void waitNativeWorkerTerminationUnlocked(KInt id) {
-      std::vector<std::pair<KInt, pthread_t>> workersToWait;
+      std::thread thread;
       {
           Locker locker(&lock_);
-
-          for (auto& kvp : terminating_native_workers_) {
-              RuntimeAssert(!pthread_equal(kvp.second, pthread_self()), "Native worker is joining with itself");
-              if (kvp.first == id) {
-                  workersToWait.push_back(kvp);
-              }
-          }
-          for (auto worker : workersToWait) {
-              terminating_native_workers_.erase(worker.first);
-          }
+          auto it = terminating_native_workers_.find(id);
+          if (it == terminating_native_workers_.end()) return;
+          RuntimeAssert(it->second.get_id() != std::this_thread::get_id(), "Native worker is joining with itself");
+          thread = std::move(it->second);
+          terminating_native_workers_.erase(it);
       }
-
       ThreadStateGuard guard(ThreadState::kNative);
-      for (auto worker : workersToWait) {
-          pthread_join(worker.second, nullptr);
-      }
+      thread.join();
   }
 
   KULong getWorkerPlatformThreadIdUnlocked(KInt id) {
@@ -557,7 +520,7 @@ class State {
       if (it == workers_.end()) {
           ThrowWorkerAlreadyTerminated();
       }
-      return pthreadToNumber(it->second->thread());
+      return it->second->platformThreadId();
   }
 
   OBJ_GETTER0(getActiveWorkers) {
@@ -577,32 +540,27 @@ class State {
   }
 
  private:
-  pthread_mutex_t lock_;
-  pthread_cond_t cond_;
+  std::mutex lock_;
+  std::condition_variable cond_;
   std::unordered_map<KInt, Future*> futures_;
   std::unordered_map<KInt, Worker*> workers_;
-  std::unordered_map<KInt, pthread_t> terminating_native_workers_;
-  KInt currentWorkerId_;
-  KInt currentFutureId_;
-  KInt currentVersion_;
+  std::unordered_map<KInt, std::thread> terminating_native_workers_;
+  KInt currentWorkerId_ = 1;
+  KInt currentFutureId_ = 1;
+  KInt currentVersion_ = 0;
 };
 
 State* theState() {
-  static State* state = nullptr;
+  // Several threads can enter the runtime concurrently for the first time.
+  static std::atomic<State*> state{nullptr};
+  State* current = state.load(std::memory_order_acquire);
+  if (current != nullptr) return current;
 
-  if (state != nullptr) {
-    return state;
-  }
-
-  State* result = new State();
-
-  State* old = __sync_val_compare_and_swap(&state, nullptr, result);
-  if (old != nullptr) {
-    delete result;
-    // Someone else inited this data.
-    return old;
-  }
-  return state;
+  ThreadStateGuard guard(ThreadState::kNative);
+  auto* candidate = new State();
+  if (state.compare_exchange_strong(current, candidate)) return candidate;
+  delete candidate;
+  return current;
 }
 
 void Future::storeResultUnlocked(mm::OwningExternalRCRef result, bool ok) {
@@ -611,10 +569,8 @@ void Future::storeResultUnlocked(mm::OwningExternalRCRef result, bool ok) {
     Locker locker(&lock_);
     state_ = ok ? COMPUTED : THROWN;
     result_ = std::move(result);
-    // Beware here: although manual clearly says that pthread_cond_broadcast() could be called outside
-    // of the taken lock, it's not on macOS (as of 10.13.1). If moved outside of the lock,
-    // some notifications are missing.
-    pthread_cond_broadcast(&cond_);
+    // Some platforms lose notifications if the lock is released before notifying.
+    cond_.notify_all();
   }
   theState()->signalAnyFuture();
 }
@@ -625,7 +581,7 @@ void Future::cancelUnlocked(MemoryState* memoryState) {
     Locker locker(&lock_, memoryState);
     state_ = CANCELLED;
     result_ = nullptr;
-    pthread_cond_broadcast(&cond_);
+    cond_.notify_all();
   }
   theState()->signalAnyFuture(memoryState);
 }
@@ -636,7 +592,6 @@ extern "C" void ReportUnhandledException(KRef e);
 KInt startWorker(WorkerExceptionHandling exceptionHandling, mm::OwningExternalRCRef name) {
   Worker* worker = theState()->addWorkerUnlocked(exceptionHandling, std::move(name), WorkerKind::kNative);
   if (worker == nullptr) return -1;
-  worker->startEventLoop();
   return worker->id();
 }
 
@@ -713,7 +668,6 @@ Worker* WorkerInit(MemoryState* memoryState) {
       worker = theState()->addWorkerUnlocked(WorkerExceptionHandling::kDefault, nullptr, WorkerKind::kOther);
       ::g_worker = worker;
   }
-  worker->setThread(pthread_self());
   worker->setMemoryState(memoryState);
   return worker;
 }
@@ -732,7 +686,7 @@ void WaitNativeWorkerTermination(KInt id) {
 }
 
 Worker::~Worker() {
-  RuntimeAssert(pthread_equal(thread(), pthread_self()),
+  RuntimeAssert(isCurrentThread(),
                 "Worker destruction must be executed by the worker thread.");
   // Cleanup jobs in the queue.
   for (auto job : queue_) {
@@ -769,15 +723,11 @@ Worker::~Worker() {
   name_.reset();
 
   kotlin::AssertThreadState(memoryState_, ThreadState::kNative);
-  pthread_mutex_destroy(&lock_);
-  pthread_cond_destroy(&cond_);
 }
 
 namespace {
 
-void* workerRoutine(void* argument) {
-  Worker* worker = reinterpret_cast<Worker*>(argument);
-
+void workerRoutine(Worker* worker) {
   // Kotlin_initRuntimeIfNeeded calls WorkerInit that needs
   // to see there's already a worker created for this thread.
   ::g_worker = worker;
@@ -791,15 +741,19 @@ void* workerRoutine(void* argument) {
   do {
     if (worker->processQueueElement(true) == JOB_TERMINATE) break;
   } while (true);
-
-  return nullptr;
 }
 
 }  // namespace
 
 void Worker::startEventLoop() {
-  kotlin::ThreadStateGuard guard(ThreadState::kNative);
-  pthread_create(&thread_, nullptr, workerRoutine, this);
+  kotlin::AssertThreadState(ThreadState::kNative);
+  try {
+    thread_ = std::thread(workerRoutine, this);
+  } catch (const std::system_error& error) {
+    RuntimeFail("Failed to create a worker thread: %s", error.what());
+  }
+  threadId_ = thread_.get_id();
+  platformThreadId_ = porting::ThreadHandleOf(thread_);
 }
 
 void Worker::putJob(Job job, bool toFront) {
@@ -809,14 +763,14 @@ void Worker::putJob(Job job, bool toFront) {
     queue_.push_front(job);
   else
     queue_.push_back(job);
-  pthread_cond_signal(&cond_);
+  cond_.notify_one();
 }
 
 void Worker::putDelayedJob(Job job) {
   kotlin::ThreadStateGuard guard(ThreadState::kNative);
   Locker locker(&lock_);
   delayed_.insert(job);
-  pthread_cond_signal(&cond_);
+  cond_.notify_one();
 }
 
 bool Worker::waitDelayed(bool blocking) {
