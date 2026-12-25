@@ -59,11 +59,11 @@ void alloc::Allocator::clearForTests() noexcept {
     impl_->pendingFinalizers() = FinalizerQueue();
 }
 
-void alloc::Allocator::TraverseAllocatedObjects(std::function<void(ObjHeader*)> fn) noexcept {
+void alloc::Allocator::TraverseAllocatedObjects(std::function<void(ObjHeader*)> fn) {
     impl_->heap().TraverseAllocatedObjects(fn);
 }
 
-void alloc::Allocator::TraverseAllocatedExtraObjects(std::function<void(mm::ExtraObjectData*)> fn) noexcept {
+void alloc::Allocator::TraverseAllocatedExtraObjects(std::function<void(mm::ExtraObjectData*)> fn) {
     impl_->heap().TraverseAllocatedExtraObjects(fn);
 }
 

@@ -63,13 +63,13 @@ void alloc::Allocator::ThreadData::clearForTests() noexcept {
     impl_->objectFactoryThreadQueue().ClearForTests();
 }
 
-void alloc::Allocator::TraverseAllocatedObjects(std::function<void(ObjHeader*)> fn) noexcept {
+void alloc::Allocator::TraverseAllocatedObjects(std::function<void(ObjHeader*)> fn) {
     for (auto node : impl_->objectFactory().LockForIter()) {
         fn(node.GetObjHeader());
     }
 }
 
-void alloc::Allocator::TraverseAllocatedExtraObjects(std::function<void(mm::ExtraObjectData*)> fn) noexcept {
+void alloc::Allocator::TraverseAllocatedExtraObjects(std::function<void(mm::ExtraObjectData*)> fn) {
     for (auto& extraObjectData : impl_->extraObjectDataFactory().LockForIter()) {
         fn(&extraObjectData);
     }

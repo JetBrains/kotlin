@@ -101,6 +101,31 @@ private fun dumpAndMeasureBytes(options: MemoryDumpOptions?): Long {
 }
 
 @Test
+@OptIn(ExperimentalNativeApi::class, NativeRuntimeApi::class, ExperimentalForeignApi::class, ObsoleteWorkersApi::class)
+fun dumpReportsWriteFailure() {
+    // Test the device when available, including on SDKs with an unknown OS family.
+    // Open without creating or truncating a file on systems without /dev/full.
+    val file = fopen("/dev/full", "r+") ?: return
+    try {
+        val fd = fileno(file)
+        assertTrue(fd >= 0)
+        val worker = Worker.start()
+        try {
+            // Keep a heap object larger than the stdio buffer alive across the failed dump.
+            val payload = worker.execute(TransferMode.SAFE, {}) { ByteArray(64 * 1024) }.result
+            GC.collect()
+            assertFalse(Debugging.dumpMemory(fd.toLong()))
+            assertEquals(64 * 1024, worker.execute(TransferMode.SAFE, { payload }) { it.size }.result)
+            assertTrue(dumpAndMeasureBytes(null) > 0)
+        } finally {
+            worker.requestTermination().result
+        }
+    } finally {
+        assertEquals(0, fclose(file))
+    }
+}
+
+@Test
 @OptIn(ExperimentalNativeApi::class, NativeRuntimeApi::class, ExperimentalForeignApi::class)
 fun dumpOmitPrimitiveArrayPayloadsIsSmaller() {
     val full = dumpAndMeasureBytes(null)

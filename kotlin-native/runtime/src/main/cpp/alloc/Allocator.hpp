@@ -53,9 +53,9 @@ public:
     // TODO: Move into AllocatorTestSupport.hpp
     void clearForTests() noexcept;
 
-    void TraverseAllocatedObjects(std::function<void(ObjHeader*)> fn) noexcept;
+    void TraverseAllocatedObjects(std::function<void(ObjHeader*)> fn);
 
-    void TraverseAllocatedExtraObjects(std::function<void(mm::ExtraObjectData*)> fn) noexcept;
+    void TraverseAllocatedExtraObjects(std::function<void(mm::ExtraObjectData*)> fn);
 
     void startFinalizerThreadIfNeeded() noexcept;
     void stopFinalizerThreadIfRunning() noexcept;

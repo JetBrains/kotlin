@@ -89,9 +89,8 @@ private:
     void DumpStr(const char* str) { DumpSpan(std_support::span<const char>(str, strlen(str) + 1)); }
 
     void DumpString(ObjHeader* obj) {
-        char* str = CreateCStringFromString(obj);
-        DumpStr(str);
-        DisposeCString(str);
+        std::unique_ptr<char, decltype(&DisposeCString)> str(CreateCStringFromString(obj), &DisposeCString);
+        DumpStr(str.get());
     }
 
     void DumpStringOrEmptyIfNull(ObjHeader* obj) {
