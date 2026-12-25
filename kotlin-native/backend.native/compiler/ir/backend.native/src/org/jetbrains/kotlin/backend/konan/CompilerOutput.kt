@@ -121,6 +121,7 @@ private fun collectLlvmModules(generationState: NativeGenerationState, generated
     val runtimeBitcodeFiles = buildList<String> {
         if (runtimeModulesConfig.containsDebuggingRuntime) add(RuntimeModule.DEBUG)
         add(RuntimeModule.RUNTIME)
+        add(RuntimeModule.PORTING)
 
         if (config.target.family == Family.OSX && config.minidumpLocation != null) {
             add(RuntimeModule.BREAKPAD)

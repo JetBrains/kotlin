@@ -9,6 +9,7 @@ package org.jetbrains.kotlin.backend.konan.llvm.runtime
 enum class RuntimeModule(val filename: String) {
     COMPILER_INTERFACE("compiler_interface.bc"),
     RUNTIME("runtime.bc"),
+    PORTING("porting.bc"),
     DEBUG("debug.bc"),
     ALLOC_LEGACY("legacy_alloc.bc"),
     ALLOC_CUSTOM("custom_alloc.bc"),

@@ -1,0 +1,24 @@
+/*
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
+ */
+
+#pragma once
+
+#include "porting/Calls.hpp"
+
+namespace kotlin::porting {
+
+using ThreadExitCallback = void (*)(void*);
+
+// Run callbacks on their registering thread in reverse order when it exits.
+KONAN_PORTING_SAFE_CALL void OnThreadExit(ThreadExitCallback callback, void* argument) noexcept;
+
+// False until the process-wide key has been initialized. Then true on a
+// thread without a handler, including when its callbacks are running.
+// Do not skip the initial thread's eager initializers before the first registration.
+// Never touch C++ thread_local objects here. The external calls checker uses this
+// before it can safely access its own thread-local guard.
+KONAN_PORTING_SAFE_CALL bool IsThreadExitKeyCleared() noexcept;
+
+} // namespace kotlin::porting

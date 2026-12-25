@@ -80,6 +80,12 @@ The main module contains:
   * [Adaptive](src/gcScheduler/adaptive): heuristics based on heap usage
   * [Aggressive](src/gcScheduler/aggressive): triggers GC on every newly encountered safepoint (used as a form of GC stress testing)
   * [Manual](src/gcScheduler/manual): GC is only triggered when explicitly requested
+* [Porting API](src/main/cpp/porting) and its [implementations](src/porting/cpp) in `porting.bc`
+  * One header per group of OS operations, with a matching implementation file.
+  * The main runtime owns the Kotlin entry points and portable behavior such as formatting
+    and time unit conversion. Platform code must work during runtime initialization and teardown.
+  * Keep the API private to the Kotlin revision. Avoid Kotlin objects in signatures and respect
+    the thread state and allocation restrictions documented in each header.
 * [Launcher](src/launcher): defines an entry point, when Kotlin/Native is compiled into an executable
 * ObjC interop and Swift Export support
   * [Main module parts](src/main/cpp) (files starting with `ObjC*` and `swiftExportRuntime` folder)

@@ -13,7 +13,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-#include <cstdio>
 #include <string>
 #include <vector>
 
@@ -24,9 +23,7 @@
 #include "Porting.h"
 #include "Types.h"
 #include "Exceptions.h"
-#ifdef KONAN_ANDROID
-#include "CompilerConstants.hpp"
-#endif
+#include "porting/Console.hpp"
 
 #include "utf8.h"
 
@@ -62,26 +59,12 @@ void Kotlin_io_Console_printToStdErr(KConstRef message) {
 
 void Kotlin_io_Console_println(KConstRef message) {
     Kotlin_io_Console_print(message);
-#ifndef KONAN_ANDROID
-    Kotlin_io_Console_println0();
-#else
-    // On Android single print produces logcat entry, so no need in linefeed.
-    if (!kotlin::compiler::printToAndroidLogcat()) {
-        Kotlin_io_Console_println0();
-    }
-#endif
+    if (!porting::ConsoleAddsNewline()) Kotlin_io_Console_println0();
 }
 
 void Kotlin_io_Console_printlnToStdErr(KConstRef message) {
     Kotlin_io_Console_printToStdErr(message);
-#ifndef KONAN_ANDROID
-    Kotlin_io_Console_println0ToStdErr();
-#else
-    // On Android single print produces logcat entry, so no need in linefeed.
-    if (!kotlin::compiler::printToAndroidLogcat()) {
-        Kotlin_io_Console_println0ToStdErr();
-    }
-#endif
+    if (!porting::ConsoleAddsNewline()) Kotlin_io_Console_println0ToStdErr();
 }
 
 void Kotlin_io_Console_println0() {
@@ -115,11 +98,11 @@ OBJ_GETTER0(Kotlin_io_Console_readlnOrNull) {
     {
         kotlin::ThreadStateGuard guard(kotlin::ThreadState::kNative);
         while (true) {
-            int result = fgetc(stdin);
+            int result = porting::ReadConsoleByte();
 
-            if (result == EOF || result == '\n') {
-                isEOF = (result == EOF);
-                isError = (ferror(stdin) != 0);
+            if (result < 0 || result == '\n') {
+                isEOF = result == -1;
+                isError = result < -1;
                 break;
             }
 

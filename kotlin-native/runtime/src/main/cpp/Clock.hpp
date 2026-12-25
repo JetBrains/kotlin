@@ -11,6 +11,7 @@
 #include <thread>
 
 #include "Saturating.hpp"
+#include "porting/Clock.hpp"
 
 namespace kotlin {
 
@@ -161,8 +162,8 @@ public:
     static constexpr bool is_steady = true;
 
     static time_point now() noexcept {
-        auto time = std::chrono::steady_clock::now().time_since_epoch();
-        return time_point(time);
+        auto time = std::chrono::nanoseconds(porting::MonotonicTimeNanos());
+        return time_point(std::chrono::duration_cast<std::chrono::steady_clock::duration>(time));
     }
 
 private:
