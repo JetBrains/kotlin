@@ -21,6 +21,7 @@
 #include "DoubleConversions.h"
 #include "Exceptions.h"
 #include "Types.h"
+#include "porting/CpuFeatures.hpp"
 
 #if __has_builtin(__builtin_roundeven) && __has_builtin(__builtin_roundevenf) && \
     (defined(__aarch64__) || defined(__SSE4_1__))
@@ -36,11 +37,10 @@
 #endif
 // Even if we can't use the builtins unconditionally, we are still able to:
 // - compile SSE 4.1-targeted functions calling the builtins
-// - use __builtin_cpu_supports("sse4.1") in runtime and call those if the check passes
+// - ask the runtime port whether the CPU supports SSE 4.1 before calling them
 #if !KONAN_USE_BUILTIN_ROUNDEVEN && defined(__x86_64__) && \
     __has_builtin(__builtin_roundeven) && \
     __has_builtin(__builtin_roundevenf) && \
-    __has_builtin(__builtin_cpu_supports) && \
     __has_attribute(target)
 #define KONAN_USE_RUNTIME_SSE41_ROUNDEVEN 1
 #else
@@ -186,7 +186,7 @@ KDouble Kotlin_math_round(KDouble x) {
 #if KONAN_USE_BUILTIN_ROUNDEVEN
     return __builtin_roundeven(x);
 #elif KONAN_USE_RUNTIME_SSE41_ROUNDEVEN
-    if (__builtin_cpu_supports("sse4.1")) {
+    if (kotlin::porting::cpuFeatures.sse41) {
         return roundevenSse41(x);
     }
 #endif
@@ -293,7 +293,7 @@ KFloat Kotlin_math_roundf(KFloat x) {
 #if KONAN_USE_BUILTIN_ROUNDEVEN
     return __builtin_roundevenf(x);
 #elif KONAN_USE_RUNTIME_SSE41_ROUNDEVEN
-    if (__builtin_cpu_supports("sse4.1")) {
+    if (kotlin::porting::cpuFeatures.sse41) {
         return roundevenfSse41(x);
     }
 #endif

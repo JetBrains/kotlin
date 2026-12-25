@@ -5,6 +5,7 @@
 
 #include "polyhash/common.h"
 #include "polyhash/PolyHash.h"
+#include "porting/CpuFeatures.hpp"
 
 #include <arm_neon.h>
 
@@ -60,26 +61,11 @@ struct NeonTraits {
     }
 };
 
-#if defined(__aarch64__)
-    const bool neonSupported = true; // AArch64 always supports Neon.
-#elif defined(__ANDROID__)
-    #include <cpu-features.h>
-    const bool neonSupported = android_getCpuFeatures() & ANDROID_CPU_ARM_FEATURE_NEON;
-#elif defined(__APPLE__)
-    const bool neonSupported = true; // It is supported starting from iPhone 3GS.
-#elif defined(__linux__) or defined(__unix__)
-    #include <sys/auxv.h>
-    #include <asm/hwcap.h>
-    const bool neonSupported = getauxval(AT_HWCAP) & HWCAP_NEON;
-#else
-    #error "Not supported"
-#endif
-
-}
+} // namespace
 
 template <typename UnitType>
 int polyHash(int length, UnitType const* str) {
-    if (!neonSupported) {
+    if (!kotlin::porting::cpuFeatures.neon) {
         return polyHash_naive(length, str);
     }
     uint32_t res = NeonTraits::polyHashUnaligned(length / 4, str);

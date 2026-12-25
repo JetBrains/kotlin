@@ -18,6 +18,7 @@
 #include "CompilerConstants.hpp"
 #include "MemoryUsageInfo.hpp"
 #include "porting/Clock.hpp"
+#include "porting/CpuFeatures.hpp"
 #include "porting/MemoryDump.hpp"
 #include "porting/MemoryUsage.hpp"
 #include "porting/Random.hpp"
@@ -26,6 +27,22 @@
 #include "porting/ThreadId.hpp"
 
 using namespace kotlin;
+
+TEST(PortingTest, DefaultCpuFeatures) {
+    const auto& features = porting::cpuFeatures;
+#if (defined(__x86_64__) || defined(__i386__)) && __has_builtin(__builtin_cpu_supports)
+    EXPECT_EQ(features.sse41, static_cast<bool>(__builtin_cpu_supports("sse4.1")));
+    EXPECT_EQ(features.avx2, static_cast<bool>(__builtin_cpu_supports("avx2")));
+#else
+    EXPECT_FALSE(features.sse41);
+    EXPECT_FALSE(features.avx2);
+#endif
+#if defined(__aarch64__) && defined(__ARM_NEON)
+    EXPECT_TRUE(features.neon);
+#elif !defined(__ARM_NEON)
+    EXPECT_FALSE(features.neon);
+#endif
+}
 
 TEST(PortingTest, ClocksShareMonotonicTimeBase) {
     const auto start = porting::MonotonicTimeNanos();

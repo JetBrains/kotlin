@@ -5,6 +5,7 @@
 
 #include "polyhash/common.h"
 #include "polyhash/PolyHash.h"
+#include "porting/CpuFeatures.hpp"
 
 #define __SSE41__ __attribute__((target("sse4.1")))
 #define __AVX2__ __attribute__((target("avx2")))
@@ -110,23 +111,15 @@ struct AVX2Traits {
 
 #pragma clang attribute pop
 
-    bool initialized = false;
-    bool sseSupported = false;
-    bool avx2Supported = false;
-
-}
+} // namespace
 
 template <typename UnitType>
 int polyHash(int length, UnitType const* str) {
-    if (!initialized) {
-        initialized = true;
-        sseSupported = __builtin_cpu_supports("sse4.1");
-        avx2Supported = __builtin_cpu_supports("avx2");
-    }
-    if (length < 16 || (!sseSupported && !avx2Supported)) {
+    const auto& features = kotlin::porting::cpuFeatures;
+    if (length < 16 || !features.sse41) {
         return polyHash_naive(length, str);
     }
-    uint32_t res = length < 32 || !avx2Supported
+    uint32_t res = length < 32 || !features.avx2
         ? SSETraits::polyHashUnaligned(length / 4, str)
         : AVX2Traits::polyHashUnaligned(length / 4, str);
     for (int i = length & 0xFFFFFFFC; i < length; ++i)
