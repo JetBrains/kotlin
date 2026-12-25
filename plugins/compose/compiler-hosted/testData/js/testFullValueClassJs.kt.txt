@@ -41,7 +41,7 @@ value class Full {
 
 }
 
-value class Inline {
+inline value class Inline {
   val i: Int
     field = i
     get

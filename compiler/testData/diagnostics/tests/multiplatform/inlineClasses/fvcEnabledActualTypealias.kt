@@ -1,0 +1,36 @@
+// RUN_PIPELINE_TILL: FIR2IR
+// LANGUAGE: +FullValueClasses
+// LANGUAGE: -StrictEquals
+//  ^^^ KT-88389
+// ISSUE: KT-91360
+// IGNORE_FIR_DIAGNOSTICS
+// WITH_STDLIB
+// LATEST_LV_DIFFERENCE
+//  ^^^ KT-92933: with the latest language version FIR2IR fails
+
+// MODULE: lib
+// FILE: lib.kt
+package lib
+
+inline value class LibInlineValue(val x: Int)
+value class LibValue(val x: Int)
+
+// MODULE: common
+// FILE: exp.kt
+package p
+
+expect inline value class E_inline_value_A_typealias_to_inline_value(val x: Int)
+<!EXPECT_ACTUAL_IR_INCOMPATIBILITY{JVM}!>expect<!> inline value class E_inline_value_A_typealias_to_value(val x: Int)
+<!EXPECT_ACTUAL_IR_INCOMPATIBILITY{JVM}!>expect<!> value class E_value_A_typealias_to_inline_value(x: Int)
+expect value class E_value_A_typealias_to_value(x: Int)
+
+// MODULE: jvm(lib)()(common)
+// FILE: act.kt
+package p
+
+actual typealias E_inline_value_A_typealias_to_inline_value = lib.LibInlineValue
+actual typealias <!EXPECT_ACTUAL_INCOMPATIBLE_CLASS_MODIFIERS!>E_inline_value_A_typealias_to_value<!> = lib.LibValue
+actual typealias <!EXPECT_ACTUAL_INCOMPATIBLE_CLASS_MODIFIERS!>E_value_A_typealias_to_inline_value<!> = lib.LibInlineValue
+actual typealias E_value_A_typealias_to_value = lib.LibValue
+
+/* GENERATED_FIR_TAGS: actual, classDeclaration, expect, primaryConstructor, propertyDeclaration, typeAliasDeclaration */

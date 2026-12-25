@@ -518,13 +518,17 @@ class StabilityInferencer(
                     val propertySubstitutions = substitutions + (type as IrSimpleType).substitutionMap()
                     valueClassDeclaration.knownStability(propertySubstitutions, currentlyAnalyzing, analysisEntryFile)?.let { return it }
                     // Like other abstract and sealed classes, abstract and sealed value classes may have subclasses of any stability.
-                    val primaryProperties = valueClassDeclaration.valueClassRepresentation?.underlyingPropertyNamesToTypes
+                    if (valueClassDeclaration.modality == Modality.ABSTRACT || valueClassDeclaration.modality == Modality.SEALED) {
+                        return Stability.Unknown(valueClassDeclaration)
+                    }
+                    // The underlying properties of a full value class are the parameters of its primary constructor.
+                    val primaryConstructor = valueClassDeclaration.primaryConstructor
                         ?: return Stability.Unknown(valueClassDeclaration)
                     val typeArguments = valueClassDeclaration.typeParameters.map { propertySubstitutions[it.symbol] }
                     val symbol = SymbolForAnalysis(valueClassDeclaration.symbol, typeArguments, analysisEntryFile)
                     if (symbol in currentlyAnalyzing) return Stability.Unstable
-                    Stability.Stable + primaryProperties.map { [_, type] ->
-                        stabilityOf(type, propertySubstitutions, currentlyAnalyzing + symbol, analysisEntryFile)
+                    Stability.Stable + primaryConstructor.parameters.map {
+                        stabilityOf(it.type, propertySubstitutions, currentlyAnalyzing + symbol, analysisEntryFile)
                     }
                 }
             }

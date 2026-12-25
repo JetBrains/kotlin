@@ -76,7 +76,7 @@ class SerializableIrGenerator(
             // a non-Any (value class) superclass, and under Project Valhalla (JVM) always, since their strict fields (JEP 401) must be
             // definitely assigned before `super()` even when they extend `Any`. Other value classes keep the plain order, as e.g. JS/ES6
             // doesn't allow using `this` before `super()`.
-            val assignFieldsBeforeSuper = irClass.isFullValueClass && irClass.isFinalClass &&
+            val assignFieldsBeforeSuper = irClass.valueClassKind == IrValueClassKind.Full && irClass.isFinalClass &&
                     (irClass.getSuperClassNotAny() != null || irClass.isKotlinValhallaValueClass(compilerContext.languageVersionSettings))
             // `this` can't be read before super(), so defaults read the preceding properties from local variables.
             val valuesBeforeSuper = mutableMapOf<Name, IrVariable>()

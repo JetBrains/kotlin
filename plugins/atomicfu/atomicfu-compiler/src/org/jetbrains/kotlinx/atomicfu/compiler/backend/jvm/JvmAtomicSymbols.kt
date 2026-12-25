@@ -8,6 +8,7 @@ package org.jetbrains.kotlinx.atomicfu.compiler.backend.jvm
 import org.jetbrains.kotlin.backend.common.extensions.IrPluginContext
 import org.jetbrains.kotlin.backend.common.ir.createExtensionReceiver
 import org.jetbrains.kotlin.descriptors.ClassKind
+import org.jetbrains.kotlin.descriptors.InlineClassRepresentation
 import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.ir.UNDEFINED_OFFSET
 import org.jetbrains.kotlin.ir.builders.declarations.*
@@ -15,6 +16,7 @@ import org.jetbrains.kotlin.ir.declarations.IrClass
 import org.jetbrains.kotlin.ir.declarations.IrFunction
 import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
 import org.jetbrains.kotlin.ir.declarations.IrPackageFragment
+import org.jetbrains.kotlin.ir.declarations.IrValueClassKind
 import org.jetbrains.kotlin.ir.expressions.IrCall
 import org.jetbrains.kotlin.ir.expressions.IrExpression
 import org.jetbrains.kotlin.ir.expressions.IrStatementOrigin
@@ -250,15 +252,15 @@ class JvmAtomicSymbols(
         shortName: String,
         classKind: ClassKind,
         classModality: Modality,
-        isValueClass: Boolean = false,
+        inlineClassRepresentation: InlineClassRepresentation<IrSimpleType>? = null,
     ): IrClassSymbol = irFactory.buildClass {
         name = Name.identifier(shortName)
         kind = classKind
         modality = classModality
-        isValue = isValueClass
     }.apply {
         parent = irPackage
         createThisReceiverParameter()
+        inlineClassRepresentation?.let { valueClassKind = IrValueClassKind.Inline(it) }
     }.symbol
 
     private val kotlinKClassJava: IrPropertySymbol = irFactory.buildProperty {

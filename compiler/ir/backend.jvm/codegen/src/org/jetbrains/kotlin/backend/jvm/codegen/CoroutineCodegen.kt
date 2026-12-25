@@ -102,7 +102,7 @@ private fun IrSimpleFunction.overridesReturningDifferentType(returnType: IrType)
             val owner = overridden.owner
             val overriddenReturnType = owner.returnType
 
-            if (!overriddenReturnType.erasedUpperBound.isInlineClass) return true
+            if (overriddenReturnType.erasedUpperBound.valueClassKind !is IrValueClassKind.Inline) return true
 
             if (overriddenReturnType.isNullable() &&
                 overriddenReturnType.makeNotNull().unboxInlineClass().isNullable()

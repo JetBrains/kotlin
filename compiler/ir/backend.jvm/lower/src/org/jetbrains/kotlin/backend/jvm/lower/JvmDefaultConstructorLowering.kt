@@ -9,8 +9,6 @@ import org.jetbrains.kotlin.backend.common.NonLocalClassLoweringPass
 import org.jetbrains.kotlin.backend.common.lower.createIrBuilder
 import org.jetbrains.kotlin.backend.common.phaser.PhasePrerequisites
 import org.jetbrains.kotlin.backend.jvm.JvmBackendContext
-import org.jetbrains.kotlin.backend.jvm.hasMangledParameters
-import org.jetbrains.kotlin.ir.declarations.isInlineClass
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
 import org.jetbrains.kotlin.descriptors.Modality
@@ -18,6 +16,7 @@ import org.jetbrains.kotlin.ir.builders.declarations.addConstructor
 import org.jetbrains.kotlin.ir.builders.irBlockBody
 import org.jetbrains.kotlin.ir.builders.irDelegatingConstructorCall
 import org.jetbrains.kotlin.ir.declarations.IrClass
+import org.jetbrains.kotlin.ir.declarations.IrValueClassKind
 import org.jetbrains.kotlin.ir.util.constructors
 import org.jetbrains.kotlin.ir.util.copyAnnotationsFrom
 import org.jetbrains.kotlin.ir.util.hasDefaultValue
@@ -34,7 +33,7 @@ import org.jetbrains.kotlin.ir.util.passTypeArgumentsFrom
 internal class JvmDefaultConstructorLowering(val context: JvmBackendContext) : NonLocalClassLoweringPass {
     override fun lower(irClass: IrClass) {
         if (irClass.kind != ClassKind.CLASS || irClass.visibility == DescriptorVisibilities.LOCAL ||
-            (irClass.isInlineClass) || irClass.isInner || irClass.modality == Modality.SEALED
+            irClass.valueClassKind is IrValueClassKind.Inline || irClass.isInner || irClass.modality == Modality.SEALED
         )
             return
 

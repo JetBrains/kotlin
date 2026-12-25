@@ -4,6 +4,7 @@
 // INFER_MAIN_MODULE
 // CHECK_OPTIMIZED_JS
 // ENABLE_UNUSED_PROPERTY_DCE
+// LANGUAGE: +FullValueClasses
 
 // MODULE: remove_unused_property
 // FILE: lib.kt
@@ -108,6 +109,23 @@ fun createAndUse(): A {
     return a
 }
 
+class RegularWithUnusedProperty(val x: Int)
+
+value class FullValueWithUnusedProperty(val x: Int)
+
+inline value class InlineValueWithUnusedProperty(val x: Int)
+
+fun fieldCount(a: Any): Int = js("Object").getOwnPropertyNames(a).length
+
+// The property of a value class is kept even if it's unused, unlike the property of a regular class.
+@JsExport
+fun fieldCountsOfClassesWithUnusedProperty(): String {
+    val regular: Any = RegularWithUnusedProperty(1)
+    val full: Any = FullValueWithUnusedProperty(2)
+    val inline: Any = InlineValueWithUnusedProperty(3)
+    return "regular=${fieldCount(regular)} full=${fieldCount(full)} inline=${fieldCount(inline)}"
+}
+
 @JsExport
 fun preventDce() {
     withIndirectEffects()
@@ -147,5 +165,8 @@ function box() {
         return "expected A's constructor to not invoke withLocationMutation (it should be pure)";
     if (ctor.includes("empty("))
         return "expected A's constructor to not invoke empty (it should be pure)";
+    const fieldCounts = this["remove_unused_property"].fieldCountsOfClassesWithUnusedProperty();
+    if (fieldCounts !== "regular=0 full=1 inline=1")
+        return `unexpected field counts of classes with an unused property: ${fieldCounts}`;
     return "OK";
 }

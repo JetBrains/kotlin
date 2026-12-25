@@ -54,7 +54,7 @@ abstract class IrTypeVisitor<out R, in D> : IrVisitor<R, D>() {
     }
 
     override fun visitClass(declaration: IrClass, data: D): R {
-        declaration.valueClassRepresentation?.mapUnderlyingType {
+        declaration.valueClassKind.mapUnderlyingType {
             visitTypeRecursively(declaration, it, data)
             it
         }

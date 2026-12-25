@@ -150,7 +150,7 @@ object AbstractExpectActualChecker {
             }
         }
 
-        if (!equalBy(expectClassSymbol, actualClass) { listOf(it.isCompanion, it.isInner, it.isValue, it.isInline, it.isRichError) }) {
+        if (!equalBy(expectClassSymbol, actualClass) { listOf(it.isCompanion, it.isInner, it.valueClassKind, it.isRichError) }) {
             add(ExpectActualIncompatibility.ClassModifiers)
         }
 

@@ -1305,10 +1305,7 @@ open class IrFileSerializer(
             .setName(stringSerializer.serializeName(clazz.name))
 
 
-        when (val representation = clazz.valueClassRepresentation) {
-            is InlineClassRepresentation -> proto.inlineClassRepresentation = serializeInlineClassRepresentation(representation)
-            is FullValueClassRepresentation, null -> Unit
-        }
+        clazz.inlineClassRepresentation?.let { proto.inlineClassRepresentation = serializeInlineClassRepresentation(it) }
 
         clazz.declarations.forEach {
             if (memberNeedsSerialization(it)) proto.addDeclaration(serializeDeclaration(it, clazz))

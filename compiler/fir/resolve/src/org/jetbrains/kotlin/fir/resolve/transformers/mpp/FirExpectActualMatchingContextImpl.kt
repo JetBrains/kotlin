@@ -34,6 +34,7 @@ import org.jetbrains.kotlin.resolve.calls.mpp.ExpectActualCollectionArgumentsCom
 import org.jetbrains.kotlin.resolve.calls.mpp.ExpectActualMatchingContext
 import org.jetbrains.kotlin.resolve.calls.mpp.ExpectActualMatchingContext.AnnotationCallInfo
 import org.jetbrains.kotlin.resolve.calls.mpp.ExpectActualMatchingContext.Companion.abstractMutableListModCountCallableId
+import org.jetbrains.kotlin.resolve.calls.mpp.ExpectActualMatchingContext.ValueClassKind
 import org.jetbrains.kotlin.resolve.checkers.OptInNames
 import org.jetbrains.kotlin.resolve.multiplatform.ExpectActualMatchingCompatibility
 import org.jetbrains.kotlin.types.AbstractTypeChecker
@@ -95,10 +96,16 @@ class FirExpectActualMatchingContextImpl private constructor(
         get() = asSymbol().resolvedStatus.isCompanion
     override val RegularClassSymbolMarker.isInner: Boolean
         get() = asSymbol().resolvedStatus.isInner
-    override val RegularClassSymbolMarker.isValue: Boolean
-        get() = asSymbol().let { it.resolvedStatus.isValue || it.isJavaValueClass }
-    override val RegularClassSymbolMarker.isInline: Boolean
-        get() = asSymbol().resolvedStatus.isInline
+    override val RegularClassSymbolMarker.valueClassKind: ValueClassKind
+        get() {
+            val symbol = asSymbol()
+            val status = symbol.resolvedStatus
+            return when {
+                status.isValue && status.isInline -> ValueClassKind.INLINE
+                status.isValue || symbol.isJavaValueClass -> ValueClassKind.FULL
+                else -> ValueClassKind.NON_VALUE
+            }
+        }
     override val RegularClassSymbolMarker.isFun: Boolean
         get() = asSymbol().resolvedStatus.isFun
     override val RegularClassSymbolMarker.isRichError: Boolean

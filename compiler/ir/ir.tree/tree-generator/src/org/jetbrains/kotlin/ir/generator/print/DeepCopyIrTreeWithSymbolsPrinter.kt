@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.ir.generator.print
 
-import org.jetbrains.kotlin.descriptors.ValueClassRepresentation
 import org.jetbrains.kotlin.generators.tree.*
 import org.jetbrains.kotlin.generators.tree.imports.ArbitraryImportable
 import org.jetbrains.kotlin.generators.tree.printer.*
@@ -190,8 +189,9 @@ internal class DeepCopyIrTreeWithSymbolsPrinter(
             typeRef.isSameClassAs(irTypeType) -> {
                 print(*valueArgs, safeCall, "remapType()")
             }
-            typeRef.isSameClassAs(type<ValueClassRepresentation<*>>()) -> {
+            typeRef.isSameClassAs(irValueClassKindType) -> {
                 addImport(irSimpleTypeType)
+                addImport(ArbitraryImportable(Packages.declarations, "mapUnderlyingType"))
                 print(*valueArgs, safeCall, "mapUnderlyingType { it.remapType() as IrSimpleType }")
             }
             typeRef is ClassRef<*> -> {

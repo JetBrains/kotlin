@@ -1,0 +1,22 @@
+CLASS IR_EXTERNAL_DECLARATION_STUB CLASS name:InlineValue modality:FINAL visibility:public [inline,value] superTypes:[kotlin.Any]
+  thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.InlineValue
+  CONSTRUCTOR IR_EXTERNAL_DECLARATION_STUB visibility:public returnType:<root>.InlineValue [primary]
+    VALUE_PARAMETER kind:Regular name:x index:0 type:kotlin.Int
+  FUN IR_EXTERNAL_DECLARATION_STUB name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [operator]
+    VALUE_PARAMETER IR_EXTERNAL_DECLARATION_STUB kind:DispatchReceiver name:<this> index:0 type:<root>.InlineValue
+    VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+    overridden:
+      public open fun equals (other: kotlin.Any?): kotlin.Boolean [operator] declared in kotlin.Any
+  FUN IR_EXTERNAL_DECLARATION_STUB name:hashCode visibility:public modality:OPEN returnType:kotlin.Int
+    VALUE_PARAMETER IR_EXTERNAL_DECLARATION_STUB kind:DispatchReceiver name:<this> index:0 type:<root>.InlineValue
+    overridden:
+      public open fun hashCode (): kotlin.Int declared in kotlin.Any
+  FUN IR_EXTERNAL_DECLARATION_STUB name:toString visibility:public modality:OPEN returnType:kotlin.String
+    VALUE_PARAMETER IR_EXTERNAL_DECLARATION_STUB kind:DispatchReceiver name:<this> index:0 type:<root>.InlineValue
+    overridden:
+      public open fun toString (): kotlin.String declared in kotlin.Any
+  PROPERTY IR_EXTERNAL_DECLARATION_STUB name:x visibility:public modality:FINAL [val]
+    FIELD PROPERTY_BACKING_FIELD name:x type:kotlin.Int visibility:public [final]
+    FUN IR_EXTERNAL_DECLARATION_STUB name:<get-x> visibility:public modality:FINAL returnType:kotlin.Int
+      VALUE_PARAMETER IR_EXTERNAL_DECLARATION_STUB kind:DispatchReceiver name:<this> index:0 type:<root>.InlineValue
+      correspondingProperty: PROPERTY IR_EXTERNAL_DECLARATION_STUB name:x visibility:public modality:FINAL [val]

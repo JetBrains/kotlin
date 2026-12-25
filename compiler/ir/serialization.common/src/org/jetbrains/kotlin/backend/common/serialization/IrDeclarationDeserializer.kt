@@ -363,6 +363,13 @@ class IrDeclarationDeserializer(
             } else {
                 flags.modality
             }
+            // The underlying type may refer to the type parameters of the class, so it is deserialized later.
+            val valueClassKind = when {
+                !flags.isValue -> IrValueClassKind.NonValue
+                proto.hasInlineClassRepresentation() -> IrValueClassKind.Inline(null)
+                // Inline classes with KLib version <= 1.5.20 are no longer supported
+                else -> IrValueClassKind.Full
+            }
             symbolTable.declareClass(signature, { symbol.checkSymbolType(CLASS_SYMBOL) }) {
                 irFactory.createClass(
                     startOffset = startOffset,
@@ -377,7 +384,7 @@ class IrDeclarationDeserializer(
                     isCompanion = flags.isCompanion,
                     isInner = flags.isInner,
                     isData = flags.isData,
-                    isValue = flags.isValue,
+                    valueClassKind = valueClassKind,
                     isExpect = flags.isExpect,
                     isFun = flags.isFun,
                     isError = flags.isError,
@@ -400,11 +407,8 @@ class IrDeclarationDeserializer(
 
                 thisReceiver = deserializeIrValueParameter(proto.thisReceiver, IrParameterKind.DispatchReceiver, startOffset)
 
-                valueClassRepresentation = when {
-                    !flags.isValue -> null
-                    proto.hasInlineClassRepresentation() -> deserializeInlineClassRepresentation(proto.inlineClassRepresentation)
-                    // Inline classes with KLib version <= 1.5.20 are no longer supported
-                    else -> deserializeFullValueClassRepresentation(this)
+                if (valueClassKind is IrValueClassKind.Inline) {
+                    this.valueClassKind = IrValueClassKind.Inline(deserializeInlineClassRepresentation(proto.inlineClassRepresentation))
                 }
 
                 // It has been decided not to deserialize the list of sealed subclasses because of KT-54028
@@ -419,12 +423,6 @@ class IrDeclarationDeserializer(
             deserializeName(proto.underlyingPropertyName),
             deserializeIrType(proto.underlyingPropertyType) as IrSimpleType,
         )
-
-    private fun deserializeFullValueClassRepresentation(irClass: IrClass): FullValueClassRepresentation<IrSimpleType> {
-        if (irClass.modality == Modality.ABSTRACT || irClass.modality == Modality.SEALED) return FullValueClassRepresentation(null)
-        val ctor = irClass.primaryConstructor ?: error("Full value class has no primary constructor: ${irClass.render()}")
-        return FullValueClassRepresentation(ctor.parameters.map { it.name to it.type as IrSimpleType })
-    }
 
     internal val deserializeTypeAliases: Boolean get() = settings.deserializeTypeAliases
 

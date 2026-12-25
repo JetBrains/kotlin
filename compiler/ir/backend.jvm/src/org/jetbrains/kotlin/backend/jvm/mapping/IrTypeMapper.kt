@@ -123,7 +123,7 @@ open class IrTypeMapper(val context: JvmBackendContext) : KotlinTypeMapperBase()
 
     fun boxType(irType: IrType): Type {
         val irClass = irType.classOrNull?.owner
-        if (irClass != null && irClass.isInlineClass) {
+        if (irClass != null && irClass.valueClassKind is IrValueClassKind.Inline) {
             return mapTypeAsDeclaration(irType)
         }
         val type = AbstractTypeMapper.mapType(this, irType)

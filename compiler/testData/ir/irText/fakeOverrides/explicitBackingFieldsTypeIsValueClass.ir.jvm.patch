@@ -3,7 +3,7 @@
 @@ -151,6 +151,8 @@
          overridden:
            public final fun <get-p4> (): <root>.I declared in <root>.A
-   CLASS CLASS name:V modality:FINAL visibility:public [value] superTypes:[<root>.I]
+   CLASS CLASS name:V modality:FINAL visibility:public [inline,value] superTypes:[<root>.I]
 +    annotations:
 +      JvmInline
      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.V

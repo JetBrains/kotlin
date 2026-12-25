@@ -38,7 +38,7 @@ FILE fqName:<root> fileName:/explicitBackingFieldsIrConsistencyTest.kt
             ARG <this>: TYPE_OP type=<root>.V origin=IMPLICIT_CAST typeOperand=<root>.V
               CALL 'public final fun <get-p> (): kotlin.Any declared in <root>.A' type=kotlin.Any origin=GET_PROPERTY
                 ARG <this>: GET_VAR '<this>: <root>.A declared in <root>.A.foo' type=<root>.A origin=IMPLICIT_ARGUMENT
-  CLASS CLASS name:V modality:FINAL visibility:public [value] superTypes:[kotlin.Any]
+  CLASS CLASS name:V modality:FINAL visibility:public [inline,value] superTypes:[kotlin.Any]
     annotations:
       JvmInline
     thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.V
@@ -57,7 +57,7 @@ FILE fqName:<root> fileName:/explicitBackingFieldsIrConsistencyTest.kt
       VALUE_PARAMETER kind:Regular name:x index:0 type:kotlin.Int
       BLOCK_BODY
         DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:V modality:FINAL visibility:public [value] superTypes:[kotlin.Any]' type=kotlin.Unit
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:V modality:FINAL visibility:public [inline,value] superTypes:[kotlin.Any]' type=kotlin.Unit
     FUN GENERATED_INLINE_CLASS_MEMBER name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [operator]
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.V
       VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?

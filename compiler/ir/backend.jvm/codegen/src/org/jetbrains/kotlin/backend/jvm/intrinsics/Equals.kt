@@ -7,13 +7,13 @@ package org.jetbrains.kotlin.backend.jvm.intrinsics
 
 import com.intellij.psi.tree.IElementType
 import org.jetbrains.kotlin.backend.jvm.codegen.*
-import org.jetbrains.kotlin.ir.declarations.isInlineClass
 import org.jetbrains.kotlin.backend.jvm.mapping.mapTypeAsDeclaration
 import org.jetbrains.kotlin.builtins.PrimitiveType
 import org.jetbrains.kotlin.codegen.AsmUtil
 import org.jetbrains.kotlin.codegen.AsmUtil.isPrimitive
 import org.jetbrains.kotlin.codegen.NumberComparisonUtils
 import org.jetbrains.kotlin.codegen.intrinsics.IntrinsicMethods
+import org.jetbrains.kotlin.ir.declarations.IrValueClassKind
 import org.jetbrains.kotlin.ir.expressions.*
 import org.jetbrains.kotlin.ir.symbols.IrTypeParameterSymbol
 import org.jetbrains.kotlin.ir.types.IrType
@@ -74,7 +74,10 @@ class Equals(val operator: IElementType) : IntrinsicMethod() {
         if (a.isNullConst() || b.isNullConst()) {
             val irValue = if (a.isNullConst()) b else a
             val value = irValue.accept(codegen, data)
-            return if (!isPrimitive(value.type) && (irValue.type.classOrNull?.owner?.isInlineClass != true || irValue.type.isNullable()))
+            return if (
+                !isPrimitive(value.type) &&
+                (irValue.type.classOrNull?.owner?.valueClassKind !is IrValueClassKind.Inline || irValue.type.isNullable())
+            )
                 BooleanNullCheck(expression, value)
             else {
                 value.discard()

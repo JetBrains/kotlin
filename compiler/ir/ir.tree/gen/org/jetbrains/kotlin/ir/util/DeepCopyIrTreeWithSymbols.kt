@@ -91,14 +91,13 @@ open class DeepCopyIrTreeWithSymbols(
             isCompanion = declaration.isCompanion
             isInner = declaration.isInner
             isData = declaration.isData
-            isValue = declaration.isValue
+            valueClassKind = declaration.valueClassKind.mapUnderlyingType { it.remapType() as IrSimpleType }
             isExpect = declaration.isExpect
             isFun = declaration.isFun
             isError = declaration.isError
             hasEnumEntries = declaration.hasEnumEntries
             superTypes = declaration.superTypes.memoryOptimizedMap { it.remapType() }
             thisReceiver = declaration.thisReceiver?.transform()
-            valueClassRepresentation = declaration.valueClassRepresentation?.mapUnderlyingType { it.remapType() as IrSimpleType }
             sealedSubclasses = declaration.sealedSubclasses.memoryOptimizedMap { symbolRemapper.getReferencedClass(it) }
             processAttributes(declaration)
         }

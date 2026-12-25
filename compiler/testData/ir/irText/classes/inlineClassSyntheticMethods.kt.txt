@@ -15,7 +15,7 @@ class C<T : Any?> {
 
 }
 
-value class IC<TT : Any?> {
+inline value class IC<TT : Any?> {
   val c: C<TT>
     field = c
     get
