@@ -24,4 +24,15 @@ define void @f(double %0) {
 ; CHECK-NEXT: }{{$}}
 }
 
+; On non-MSVC targets, terminate is an ordinary external function.
+declare void @terminate()
+
+; CHECK-LABEL: define void @otherTarget(
+; CHECK-NEXT: call void @Kotlin_callsChecker_check({{.*}}ptr @terminate)
+; CHECK-NEXT: call void @terminate()
+define void @otherTarget() {
+  call void @terminate()
+  ret void
+}
+
 ; CHECK: declare void @Kotlin_callsChecker_check(ptr, ptr, ptr)

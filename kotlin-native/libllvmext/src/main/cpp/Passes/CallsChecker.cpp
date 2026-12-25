@@ -274,7 +274,9 @@ static constexpr StringRef GoodFunctionNames[] = {
     "llvm.umin.*",
     "llvm.umul.*",
     "llvm.va_end",
+    "llvm.va_end.*",
     "llvm.va_start",
+    "llvm.va_start.*",
     "llvm.x86.avx2.*",
     "llvm.x86.ssse3.*",
     "llvm.x86.sse2.*",
@@ -298,9 +300,29 @@ static constexpr StringRef GoodFunctionNames[] = {
     // clang-format on
 };
 
-static SmallVector<StringRef> goodFunctionNamesSorted() {
+static SmallVector<StringRef> goodFunctionNamesSorted(const Module &M) {
   SmallVector<StringRef> Result(std::begin(GoodFunctionNames),
                                 std::end(GoodFunctionNames));
+  if (M.getTargetTriple().isWindowsMSVCEnvironment()) {
+    // The Microsoft equivalents of operator new/delete, snprintf's formatting
+    // helper, __cxa_throw and std::terminate. In particular, "terminate" has
+    // no special meaning on other targets.
+    Result.append({
+        "??2@YAPEAX_K@Z",  // operator new(unsigned __int64)
+        "??3@YAXPEAX_K@Z", // operator delete(void *, unsigned __int64)
+        "__stdio_common_vsprintf",
+        "_CxxThrowException",
+        "terminate",
+        // std::current_exception and std::rethrow_exception in the terminate
+        // handler can run in either thread state.
+        "?__ExceptionPtrCreate@@YAXPEAX@Z",
+        "?__ExceptionPtrCurrentException@@YAXPEAX@Z",
+        "?__ExceptionPtrToBool@@YA_NPEBX@Z",
+        "?__ExceptionPtrCopy@@YAXPEAXPEBX@Z",
+        "?__ExceptionPtrRethrow@@YAXPEBX@Z",
+        "?__ExceptionPtrDestroy@@YAXPEAX@Z",
+    });
+  }
   std::sort(Result.begin(), Result.end());
   return Result;
 }
@@ -505,7 +527,7 @@ bool CallsCheckerPass::load(Module &M) {
   auto &Ctx = M.getContext();
 
   loadIgnoredFunctions(M);
-  GoodFunctions = goodFunctionNamesSorted();
+  GoodFunctions = goodFunctionNamesSorted(M);
 
   Check = M.getOrInsertFunction(
       "Kotlin_callsChecker_check", Type::getVoidTy(Ctx),
@@ -591,7 +613,7 @@ bool ModuleCallsCheckerPass::run(Module &M) {
   auto &Ctx = M.getContext();
 
   SmallVector<Constant *> GoodFunctionsSorted;
-  for (auto S : goodFunctionNamesSorted()) {
+  for (auto S : goodFunctionNamesSorted(M)) {
     auto *V = ConstantDataArray::getString(Ctx, S);
     GoodFunctionsSorted.push_back(new GlobalVariable(
         M, V->getType(), true, GlobalValue::PrivateLinkage, V));
