@@ -180,6 +180,16 @@ internal fun Project.createGeneralTestTask(
         if (retryFailedGroupingTests.isPresent) {
             systemProperty("kotlin.test.grouping.engine.retry.failed.tests.isolated", retryFailedGroupingTests.get())
         }
+        // `-Pkotlin.test.grouping.engine.all.tests.isolated=true` makes `CompilerTestGroupingTestEngine` run every test alone.
+        // Any other value than `true` would be silently read as `false` by the tests, so it is rejected here.
+        val allGroupingTestsIsolated = project.providers.gradleProperty("kotlin.test.grouping.engine.all.tests.isolated")
+        if (allGroupingTestsIsolated.isPresent) {
+            val value = allGroupingTestsIsolated.get()
+            require(value == "true" || value == "false") {
+                "kotlin.test.grouping.engine.all.tests.isolated must be 'true' or 'false', but was '$value'"
+            }
+            systemProperty("kotlin.test.grouping.engine.all.tests.isolated", value)
+        }
         project.kotlinBuildProperties.junit5NumberOfThreadsForParallelExecution?.let { n ->
             systemProperty("junit.jupiter.execution.parallel.config.strategy", "fixed")
             systemProperty("junit.jupiter.execution.parallel.config.fixed.parallelism", n)

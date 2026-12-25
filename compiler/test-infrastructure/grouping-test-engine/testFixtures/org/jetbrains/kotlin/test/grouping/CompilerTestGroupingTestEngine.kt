@@ -11,6 +11,7 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import org.jetbrains.kotlin.test.DynamicWithMaxThresholdParallelExecutionConfigurationStrategy
 import org.jetbrains.kotlin.test.NonGroupingStageOutput
+import org.jetbrains.kotlin.test.TestInfrastructureInternals
 import org.jetbrains.kotlin.test.TestMetadata
 import org.jetbrains.kotlin.test.model.GroupingTestIsolator.BatchToken
 import org.jetbrains.kotlin.test.pinApplicationEnvironment
@@ -64,6 +65,8 @@ class CompilerTestGroupingTestEngine : TestEngine {
         /**
          * How many batches may be processed simultaneously. Together with [SIMULTANEOUS_METHODS_GROUP_SIZE_PROP], this bounds
          * the memory consumption of a run, as a test keeps its first-stage state alive until the grouping stage of its batch is over.
+         * With every test isolated (see [AllTestsIsolator]), a batch is a single test, so as many batches as there are worker threads
+         * are processed simultaneously instead.
          */
         private const val SIMULTANEOUS_METHODS_GROUPS_PROP = "kotlin.test.grouping.engine.simultaneous.methods.groups"
         private const val DEFAULT_SIMULTANEOUS_METHODS_GROUPS = 2
@@ -107,9 +110,12 @@ class CompilerTestGroupingTestEngine : TestEngine {
             workerPool = Executors.newFixedThreadPool(parallelism)
             dispatcher = workerPool.asCoroutineDispatcher()
 
-            val numberOfActiveBatches = params.get(SIMULTANEOUS_METHODS_GROUPS_PROP).orElse(null)?.toInt()?.also {
+            val simultaneousMethodsGroups = params.get(SIMULTANEOUS_METHODS_GROUPS_PROP).orElse(null)?.toInt()?.also {
                 require(it > 0) { "Number of simultaneous method groups must be positive, but was $it" }
             } ?: DEFAULT_SIMULTANEOUS_METHODS_GROUPS
+
+            @OptIn(TestInfrastructureInternals::class)
+            val numberOfActiveBatches = if (AllTestsIsolator.allTestsIsolated) parallelism else simultaneousMethodsGroups
 
             activeBatches = Semaphore(permits = numberOfActiveBatches)
 
