@@ -20,6 +20,8 @@ using Kotlin_getSourceInfo_FunctionType = int(*)(void * /*addr*/, SourceInfo* /*
  * These variables are *not* eligible for runtime optimizations, but can be changed after compiling caches.
  * So use this way for variables, which will be rarely accessed.
  */
+// The compiler overrides these globals by name. C++ linkage decorates them on the Microsoft ABI.
+extern "C" {
 RUNTIME_WEAK int32_t Kotlin_gcMutatorsCooperate = 0;
 RUNTIME_WEAK uint32_t Kotlin_auxGCThreads = 0;
 RUNTIME_WEAK uint32_t Kotlin_concurrentMarkMaxIterations = 100;
@@ -40,6 +42,7 @@ RUNTIME_WEAK uint8_t Kotlin_mmapTag = 0;
 RUNTIME_WEAK const char* Kotlin_minidumpLocation = nullptr;
 RUNTIME_WEAK int32_t Kotlin_minidumpOnSIGTERM = 0;
 RUNTIME_WEAK int32_t Kotlin_runtimeLogs[static_cast<size_t>(logging::Tag::kEnumSize)] = {0};
+} // extern "C"
 
 ALWAYS_INLINE bool compiler::gcMutatorsCooperate() noexcept {
     return Kotlin_gcMutatorsCooperate != 0;

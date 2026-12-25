@@ -25,7 +25,9 @@ struct KBox {
   const T value;
 };
 
-// Keep naming of these in sync with codegen part.
+// Codegen defines these globals by name. C linkage prevents the Microsoft C++ ABI from mangling them.
+extern "C" {
+
 extern const KBoolean BOOLEAN_RANGE_FROM;
 extern const KBoolean BOOLEAN_RANGE_TO;
 
@@ -50,6 +52,8 @@ extern KBox<KChar>    CHAR_CACHE[];
 extern KBox<KShort>   SHORT_CACHE[];
 extern KBox<KInt>     INT_CACHE[];
 extern KBox<KLong>    LONG_CACHE[];
+
+} // extern "C"
 
 namespace {
 
