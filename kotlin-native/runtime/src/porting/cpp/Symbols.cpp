@@ -47,10 +47,7 @@ const char* kotlin::porting::ImageName(const void* address) noexcept {
 #include <sys/mman.h>
 #include <sys/stat.h>
 #include <sys/types.h>
-
-#include <vector>
-
-#include "KAssert.h"
+#include <unistd.h>
 
 namespace {
 
@@ -74,48 +71,46 @@ struct SymRecord {
   Elf_Sym* symtabBegin;
   Elf_Sym* symtabEnd;
   char* strtab;
+  size_t strtabSize;
 };
-
-typedef std::vector<SymRecord> SymRecordList;
-
-SymRecordList* symbols = nullptr;
 
 // Unfortunately, symbol tables are stored in ELF sections not mapped
 // during regular execution, so we have to map binary ourselves.
-Elf_Ehdr* findElfHeader() {
-  int fd = open("/proc/self/exe", O_RDONLY);
-  if (fd < 0) return nullptr;
-  struct stat fd_stat;
-  if (fstat(fd, &fd_stat) < 0) return nullptr;
-  void* result = mmap(nullptr, fd_stat.st_size, PROT_READ, MAP_PRIVATE, fd, 0);
-  if (result == MAP_FAILED) return nullptr;
-  return (Elf_Ehdr*)result;
-}
-
-void initSymbols() {
-  RuntimeAssert(symbols == nullptr, "Init twice");
-  symbols = new SymRecordList();
-  Elf_Ehdr* ehdr = findElfHeader();
-  if (ehdr == nullptr) return;
-  RuntimeAssert(strncmp((const char*)ehdr->e_ident, ELFMAG, SELFMAG) == 0, "Must be an ELF");
-  char* mapAddress = (char*)ehdr;
-  Elf_Shdr* shdr = (Elf_Shdr*)(mapAddress + ehdr->e_shoff);
-  for (int i = 0; i < ehdr->e_shnum; i++) {
-    if (shdr[i].sh_type == SHT_SYMTAB) {   // Static symbol table.
-      SymRecord record;
-      record.symtabBegin = (Elf_Sym*)(mapAddress + shdr[i].sh_offset);
-      record.symtabEnd = (Elf_Sym*)((char*)record.symtabBegin + shdr[i].sh_size);
-      record.strtab = (char *)(mapAddress + shdr[shdr[i].sh_link].sh_offset);
-      symbols->push_back(record);
+std::vector<SymRecord> readSymbols() {
+    int fd = open("/proc/self/exe", O_RDONLY);
+    if (fd < 0) return {};
+    struct stat status;
+    if (fstat(fd, &status) < 0 || status.st_size < static_cast<off_t>(sizeof(Elf_Ehdr))) {
+        close(fd);
+        return {};
     }
-    if (shdr[i].sh_type == SHT_DYNSYM) {   // Dynamic symbol table.
-      SymRecord record;
-      record.symtabBegin = (Elf_Sym*)(mapAddress + shdr[i].sh_offset);
-      record.symtabEnd = (Elf_Sym*)((char*)record.symtabBegin + shdr[i].sh_size);
-      record.strtab = (char*)(mapAddress + shdr[shdr[i].sh_link].sh_offset);
-      symbols->push_back(record);
+    void* mapping = mmap(nullptr, status.st_size, PROT_READ, MAP_PRIVATE, fd, 0);
+    close(fd);
+    if (mapping == MAP_FAILED) return {};
+    auto* header = static_cast<Elf_Ehdr*>(mapping);
+    const auto size = static_cast<size_t>(status.st_size);
+    if (memcmp(header->e_ident, ELFMAG, SELFMAG) != 0 || header->e_shoff > size ||
+        header->e_shnum > (size - header->e_shoff) / sizeof(Elf_Shdr)) {
+        munmap(mapping, status.st_size);
+        return {};
     }
-  }
+    auto* base = static_cast<char*>(mapping);
+    auto* sections = reinterpret_cast<Elf_Shdr*>(base + header->e_shoff);
+    std::vector<SymRecord> symbols;
+    for (int i = 0; i < header->e_shnum; ++i) {
+        const auto& section = sections[i];
+        if (section.sh_type != SHT_SYMTAB && section.sh_type != SHT_DYNSYM) continue;
+        if (section.sh_link >= header->e_shnum || section.sh_offset > size || section.sh_size > size - section.sh_offset) continue;
+        const auto& strings = sections[section.sh_link];
+        if (strings.sh_offset > size || !strings.sh_size || strings.sh_size > size - strings.sh_offset) continue;
+        if (base[strings.sh_offset + strings.sh_size - 1] != '\0') continue;
+        if (section.sh_size % sizeof(Elf_Sym) != 0) continue;
+        auto* start = base + section.sh_offset;
+        symbols.push_back({reinterpret_cast<Elf_Sym*>(start), reinterpret_cast<Elf_Sym*>(start + section.sh_size),
+                           base + strings.sh_offset, strings.sh_size});
+    }
+    if (symbols.empty()) munmap(mapping, status.st_size);
+    return symbols;
 }
 
 const char* addressToSymbol(const void* address, ptrdiff_t& resultOffset) {
@@ -128,19 +123,17 @@ const char* addressToSymbol(const void* address, ptrdiff_t& resultOffset) {
     return info.dli_sname;
   }
 
-  // Otherwise, consult symbol table of the file.
-  if (symbols == nullptr) {
-    initSymbols();
-  }
+  // The first stack traces can race. Publish a complete table and keep
+  // the mapping available through static and thread-local destruction.
+  [[clang::no_destroy]] static const auto symbols = readSymbols();
+  auto addressValue = reinterpret_cast<uintptr_t>(address);
 
-  unsigned long addressValue = (unsigned long)address;
-
-  for (auto record : *symbols) {
+  for (const auto& record : symbols) {
     auto begin = record.symtabBegin;
     auto end = record.symtabEnd;
     while (begin < end) {
       // st_value is load address adjusted.
-      if (addressValue >= begin->st_value && addressValue < begin->st_value + begin->st_size) {
+      if (begin->st_name < record.strtabSize && addressValue >= begin->st_value && addressValue - begin->st_value < begin->st_size) {
         resultOffset = addressValue - begin->st_value;
         return &record.strtab[begin->st_name];
       }
@@ -237,13 +230,9 @@ static void* mapModuleFile(HMODULE hModule) {
       /* dwFileOffsetLow = */ 0,
       /* dwNumberOfBytesToMap = */ 0
   );
-  if (mapAddress == nullptr) {
-    // Failed to create map view.
-    CloseHandle(hFileMappingObject);
-    CloseHandle(hFile);
-    return nullptr;
-  }
-
+  // A mapped view keeps the file mapping alive on its own.
+  CloseHandle(hFileMappingObject);
+  CloseHandle(hFile);
   return mapAddress;
 }
 
@@ -255,12 +244,9 @@ class SymbolTable {
   IMAGE_SYMBOL* symbols = nullptr;
   DWORD numberOfSymbols = 0;
 
-  // Note: it doesn't free resources yet.
-  ~SymbolTable() {}
-
   static const int SYMBOL_SHORT_NAME_LENGTH = 8;
 
-  void getSymbolName(IMAGE_SYMBOL* sym, char* resultBuffer, size_t resultBufferSize) {
+  void getSymbolName(IMAGE_SYMBOL* sym, char* resultBuffer, size_t resultBufferSize) const {
     if (sym->N.Name.Short != 0) {
       // ShortName is not zero-terminated if its length exactly equals SYMBOL_SHORT_NAME_LENGTH.
       // Copy it to the buffer and zero-terminate explicitly:
@@ -277,13 +263,13 @@ class SymbolTable {
     }
   }
 
-  const void* getSymbolAddress(IMAGE_SYMBOL* symbol) {
+  const void* getSymbolAddress(IMAGE_SYMBOL* symbol) const {
     IMAGE_SECTION_HEADER* sectionHeader = &sectionHeaders[symbol->SectionNumber - 1];
     return (const void*)(imageBase + sectionHeader->VirtualAddress + symbol->Value);
   }
 
   // Finds symbol having nearest smaller address
-  IMAGE_SYMBOL* findFunctionSymbol(const void* address) {
+  IMAGE_SYMBOL* findFunctionSymbol(const void* address) const {
     IMAGE_SYMBOL* result = nullptr;
     auto addressPtr = reinterpret_cast<uintptr_t>(address);
     auto resultPtr = reinterpret_cast<uintptr_t>(nullptr);
@@ -301,7 +287,12 @@ class SymbolTable {
   }
 
  public:
-  explicit SymbolTable(HMODULE hModule) {
+  SymbolTable() {
+    HMODULE hModule = nullptr;
+    if (!GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+                            reinterpret_cast<LPCWSTR>(&kotlin::porting::LookupSymbol), &hModule)) {
+      return;
+    }
     imageBase = (char*)hModule;
     IMAGE_DOS_HEADER* dosHeader = (IMAGE_DOS_HEADER*)imageBase;
     RuntimeAssert(dosHeader->e_magic == IMAGE_DOS_SIGNATURE, "PE executable e_magic mismatch");
@@ -325,7 +316,7 @@ class SymbolTable {
     }
   }
 
-  bool functionAddressToSymbol(const void* address, char* resultBuffer, size_t resultBufferSize, ptrdiff_t &resultOffset) {
+  bool functionAddressToSymbol(const void* address, char* resultBuffer, size_t resultBufferSize, ptrdiff_t &resultOffset) const {
     IMAGE_SYMBOL* symbol = findFunctionSymbol(address);
     if (symbol == nullptr) {
       return false;
@@ -338,22 +329,12 @@ class SymbolTable {
 
 };
 
-SymbolTable* theExeSymbolTable = nullptr;
-
 }  // namespace
 
 bool kotlin::porting::LookupSymbol(const void* address, char* resultBuffer, size_t resultBufferSize, ptrdiff_t& resultOffset) noexcept {
     if (!address || !resultBufferSize) return false;
-  if (theExeSymbolTable == nullptr) {
-    // Note: do not protecting the lazy initialization by critical sections for simplicity;
-    // this doesn't have any serious consequences.
-    HMODULE hModule = nullptr;
-    int rv = GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
-               reinterpret_cast<LPCWSTR>(&LookupSymbol), &hModule);
-    RuntimeAssert(rv != 0, "GetModuleHandleExW fails");
-    theExeSymbolTable = new SymbolTable(hModule);
-  }
-  return theExeSymbolTable->functionAddressToSymbol(address, resultBuffer, resultBufferSize, resultOffset);
+    static const SymbolTable symbols;
+    return symbols.functionAddressToSymbol(address, resultBuffer, resultBufferSize, resultOffset);
 }
 
 #elif __has_include(<dlfcn.h>)

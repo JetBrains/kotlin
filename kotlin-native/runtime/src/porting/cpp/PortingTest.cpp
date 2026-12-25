@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <cerrno>
 #include <cstdio>
 #include <memory>
@@ -177,4 +178,30 @@ TEST(PortingTest, MemoryDumpReportsInvalidDescriptor) {
     int error = errno;
     EXPECT_EQ(stream, nullptr);
     EXPECT_EQ(error, EBADF);
+}
+
+TEST(PortingTest, ConcurrentSymbolLookup) {
+    // A local function forces the executable symbol-table fallback on ELF.
+    const auto* address = reinterpret_cast<const void*>(+[] {});
+    struct Lookup {
+        char name[256] = "unknown";
+        ptrdiff_t offset = -1;
+        bool found = false;
+    };
+    std::array<Lookup, 8> lookups;
+    std::atomic<size_t> ready{0};
+    std::vector<std::thread> threads;
+    for (auto& result : lookups) {
+        threads.emplace_back([&] {
+            ++ready;
+            while (ready != lookups.size()) std::this_thread::yield();
+            result.found = porting::LookupSymbol(address, result.name, sizeof(result.name), result.offset);
+        });
+    }
+    for (auto& thread : threads) thread.join();
+    for (const auto& result : lookups) {
+        EXPECT_EQ(result.found, lookups.front().found);
+        EXPECT_STREQ(result.name, lookups.front().name);
+        EXPECT_EQ(result.offset, lookups.front().offset);
+    }
 }
