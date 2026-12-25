@@ -23,7 +23,7 @@ fun bar2a(a: A) {
 // FILE: jvm.kt
 actual interface A {
     context(c: C)
-    actual fun foo()
+    actual <!CONTEXTUAL_OVERLOAD_SHADOWED!>fun foo()<!>
 
     fun foo()
 }

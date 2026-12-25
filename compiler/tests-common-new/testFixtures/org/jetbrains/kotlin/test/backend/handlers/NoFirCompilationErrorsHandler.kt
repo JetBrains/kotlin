@@ -52,9 +52,13 @@ class NoFirCompilationErrorsHandler(
                         if (!ignoreErrors) {
                             val diagnosticText = diagnostic.renderMessage()
                             val range = diagnostic.firstRange
-                            val locationText = (firFile.source as? KtPsiSourceElement)?.psi?.containingFile?.let { psiFile ->
-                                PsiDiagnosticUtils.atLocation(psiFile, range.toPlatformTextRange())
-                            } ?: "${firFile.name}:$range"
+                            val locationText = if (firFile != null) {
+                                (firFile.source as? KtPsiSourceElement)?.psi?.containingFile?.let { psiFile ->
+                                    PsiDiagnosticUtils.atLocation(psiFile, range.toPlatformTextRange())
+                                } ?: "${firFile.name}:$range"
+                            } else {
+                                "unknown location"
+                            }
                             error("${diagnostic.factory.name}: $diagnosticText at $locationText")
                         }
                     }

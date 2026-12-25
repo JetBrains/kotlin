@@ -46,7 +46,7 @@ context(<!COROUTINE_CONTEXT_AS_CONTEXT_PARAMETER_IS_RESERVED!>ctx: CoroutineCont
 val propertyWithContext: Int get() = 42
 
 open class Base<T> {
-    context(t: T) open fun foo() = Unit
+    context(t: T) open <!CONTEXTUAL_OVERLOAD_SHADOWED!>fun foo()<!> = Unit
     open fun foo() = Unit
 }
 

@@ -204,6 +204,21 @@ class FirDiagnosticsHandler(testServices: TestServices) : FirAnalysisHandler(tes
                 fullDiagnosticsRenderer.storeFullDiagnosticRender(module, diagnostics.map { it.diagnostic }, file, testServices)
             }
         }
+
+        checkUnexpectedSourcelessDiagnostics(frontendDiagnosticsPerFile[null].map { it.diagnostic })
+    }
+
+    private fun checkUnexpectedSourcelessDiagnostics(sourcelessDiagnostics: List<KtDiagnostic>) {
+        val unexpectedDiagnostics = sourcelessDiagnostics.filter {
+            it.severity == Severity.ERROR || it.factory == FallbackDiagnostics.FALLBACK_WARNING
+        }
+        if (unexpectedDiagnostics.isNotEmpty()) {
+            assertions.fail {
+                unexpectedDiagnostics.joinToString(separator = "\n\n", prefix = "Diagnostics were reported without source:\n\n") {
+                    "${it.factoryName}: ${it.renderMessage()}"
+                }
+            }
+        }
     }
 
     private fun collectDebugInfoDiagnostics(
@@ -626,7 +641,7 @@ fun KtDiagnostic.toMetaInfos(
     }
 }
 
-typealias DiagnosticsMap = MultiMap<FirFile, DiagnosticWithKmpCompilationMode, List<DiagnosticWithKmpCompilationMode>>
+typealias DiagnosticsMap = MultiMap<FirFile?, DiagnosticWithKmpCompilationMode, List<DiagnosticWithKmpCompilationMode>>
 
 data class DiagnosticWithKmpCompilationMode(val diagnostic: KtDiagnostic, val kmpCompilationMode: KmpCompilationMode)
 
@@ -678,18 +693,28 @@ open class FirDiagnosticCollectorService(val testServices: TestServices) : TestS
         val allFiles = info.partsForDependsOnModules.flatMap { it.firFilesByTestFile.values }
         val platformPart = info.partsForDependsOnModules.last()
         val lazyDeclarationResolver = platformPart.session.lazyDeclarationResolver
-        val result = listMultiMapOf<FirFile, DiagnosticWithKmpCompilationMode>()
+        val result = listMultiMapOf<FirFile?, DiagnosticWithKmpCompilationMode>()
 
         lazyDeclarationResolver.disableLazyResolveContractChecksInside {
             fun processDiagnosticsFromCliPhase(diagnosticsCollector: BaseDiagnosticsCollector, mode: KmpCompilationMode) {
                 val diagnosticsPerFirFile = buildMap {
                     for ([sourceFile, diagnostics] in diagnosticsCollector.diagnosticsByFile) {
-                        if (sourceFile == null) continue
-                        val firFile = allFiles.first { it.sourceFile == sourceFile }
+                        val firFile = if (sourceFile != null) allFiles.first { it.sourceFile == sourceFile } else null
                         put(firFile, diagnostics)
                     }
                 }
                 result += diagnosticsPerFirFile.convertToTestDiagnostics(mode)
+            }
+
+            fun FirOutputPartForDependsOnModule.runCheckers(
+                files: Collection<FirFile>,
+                mppCheckerKind: MppCheckerKind,
+                mode: KmpCompilationMode,
+            ) {
+                val diagnosticsCollector = DiagnosticsCollectorImpl()
+                val diagnosticsPerFirFile = session.runCheckers(scopeSession, files, diagnosticsCollector, mppCheckerKind)
+                val sourcelessDiagnostics = diagnosticsCollector.diagnosticsByFile[null].orEmpty()
+                result += (diagnosticsPerFirFile + (null to sourcelessDiagnostics)).convertToTestDiagnostics(mode)
             }
 
             when (info) {
@@ -704,22 +729,12 @@ open class FirDiagnosticCollectorService(val testServices: TestServices) : TestS
                 }
                 else -> {
                     if (!platformPart.session.languageVersionSettings.getFlag(AnalysisFlags.headerMode)) {
-                        result += platformPart.session.runCheckers(
-                            platformPart.scopeSession,
-                            allFiles,
-                            DiagnosticsCollectorImpl(),
-                            mppCheckerKind = MppCheckerKind.Platform
-                        ).convertToTestDiagnostics(KmpCompilationMode.PLATFORM)
+                        platformPart.runCheckers(allFiles, MppCheckerKind.Platform, KmpCompilationMode.PLATFORM)
                     }
 
                     for (part in info.partsForDependsOnModules) {
                         if (!part.session.languageVersionSettings.getFlag(AnalysisFlags.headerMode)) {
-                            result += part.session.runCheckers(
-                                part.scopeSession,
-                                part.firFilesByTestFile.values,
-                                DiagnosticsCollectorImpl(),
-                                mppCheckerKind = MppCheckerKind.Common
-                            ).convertToTestDiagnostics(KmpCompilationMode.PLATFORM)
+                            part.runCheckers(part.firFilesByTestFile.values, MppCheckerKind.Common, KmpCompilationMode.PLATFORM)
                         }
                     }
 
@@ -732,12 +747,7 @@ open class FirDiagnosticCollectorService(val testServices: TestServices) : TestS
             if (DISABLE_DOUBLE_CHECKING_COMMON_DIAGNOSTICS !in testServices.defaultDirectives) {
                 for (part in info.partsForDependsOnModules.dropLast(1)) {
                     part.session.turnOnMetadataCompilationAnalysisFlag {
-                        result += part.session.runCheckers(
-                            part.scopeSession,
-                            part.firFilesByTestFile.values,
-                            DiagnosticsCollectorImpl(),
-                            mppCheckerKind = MppCheckerKind.Platform
-                        ).convertToTestDiagnostics(KmpCompilationMode.METADATA)
+                        part.runCheckers(part.firFilesByTestFile.values, MppCheckerKind.Platform, KmpCompilationMode.METADATA)
                     }
                 }
             }
@@ -761,9 +771,9 @@ open class FirDiagnosticCollectorService(val testServices: TestServices) : TestS
         return result
     }
 
-    private fun Map<FirFile, List<KtDiagnostic>>.convertToTestDiagnostics(
+    private fun Map<out FirFile?, List<KtDiagnostic>>.convertToTestDiagnostics(
         mode: KmpCompilationMode
-    ): Map<FirFile, List<DiagnosticWithKmpCompilationMode>> {
+    ): Map<FirFile?, List<DiagnosticWithKmpCompilationMode>> {
         return mapValues { entry -> entry.value.mapNotNull {
                 runIf(it.isValid) {
                     DiagnosticWithKmpCompilationMode(it, mode)
@@ -781,7 +791,7 @@ open class FirDiagnosticCollectorService(val testServices: TestServices) : TestS
 
     protected fun collectSyntaxDiagnostics(
         part: FirOutputPartForDependsOnModule,
-        destination: ListMultiMap<FirFile, DiagnosticWithKmpCompilationMode>,
+        destination: ListMultiMap<FirFile?, DiagnosticWithKmpCompilationMode>,
     ) {
         for ([_, firFile] in part.firFilesByTestFile) {
             val syntaxErrors = if (firFile.psi != null) {

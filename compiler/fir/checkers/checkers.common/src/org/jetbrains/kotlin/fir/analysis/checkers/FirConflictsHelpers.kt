@@ -310,8 +310,12 @@ private fun <D : FirBasedSymbol<*>, S : D> FirDeclarationCollector<D>.collect(
                         conflicts.add(otherDeclaration)
                         declarationConflictingSymbols.getOrPut(otherDeclaration) { SmartSet.create() }.add(declaration)
                     }
-                    ConflictState.ContextParameterShadowing -> {
+                    // Each pair of declarations is only compared once, so both directions have to be recorded.
+                    ConflictState.DeclarationShadowed -> {
                         shadowing.add(otherDeclaration)
+                    }
+                    ConflictState.ConflictingShadowed -> {
+                        declarationShadowedViaContextParameters.getOrPut(otherDeclaration) { SmartSet.create() }.add(declaration)
                     }
                     ConflictState.NoConflict -> {}
                 }
@@ -505,8 +509,9 @@ private fun FirDeclarationCollector<FirBasedSymbol<*>>.collectTopLevelConflict(
 
     when (getConflictState(declaration, conflictingSymbol)) {
         ConflictState.Conflict -> declarationConflictingSymbols
-        ConflictState.ContextParameterShadowing -> declarationShadowedViaContextParameters
-        ConflictState.NoConflict -> return
+        ConflictState.DeclarationShadowed -> declarationShadowedViaContextParameters
+        // The conflicting symbol is recorded when it is collected itself, possibly as a part of another file.
+        ConflictState.ConflictingShadowed, ConflictState.NoConflict -> return
     }.getOrPut(declaration) { SmartSet.create() }.add(conflictingSymbol)
 }
 
@@ -536,7 +541,8 @@ private fun areCompatibleMainFunctions(
 
 private enum class ConflictState {
     Conflict,
-    ContextParameterShadowing,
+    DeclarationShadowed,
+    ConflictingShadowed,
     NoConflict,
 }
 
@@ -587,8 +593,13 @@ private fun FirDeclarationOverloadabilityHelper.getConflictStateWithContextParam
 ): ConflictState {
     return when (getContextParameterShadowing(declaration, conflicting)) {
         BothWays -> ConflictState.Conflict
-        Shadowing -> ConflictState.ContextParameterShadowing
-        None -> ConflictState.NoConflict
+        Shadowing -> ConflictState.DeclarationShadowed
+        None -> when {
+            // Shadowing isn't symmetric. Only a declaration with context parameters can be shadowed, so don't compare other ones again.
+            conflicting.hasContextParameters && getContextParameterShadowing(conflicting, declaration) == Shadowing ->
+                ConflictState.ConflictingShadowed
+            else -> ConflictState.NoConflict
+        }
     }
 }
 
