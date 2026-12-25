@@ -22,6 +22,18 @@
 
 using namespace kotlin;
 
+TEST(ClockInternalTest, WaitUntilViaFor_PreservesSubmillisecondRemainder) {
+    using Clock = test_support::manual_clock;
+    constexpr auto until = std::chrono::time_point<Clock, milliseconds>(milliseconds(1));
+    auto now = [] { return Clock::time_point() + std::chrono::microseconds(400); };
+    auto result = internal::waitUntilViaFor(now, std::chrono::seconds(1), until, false, [](auto interval) {
+        static_assert(std::is_same_v<decltype(interval), std::chrono::nanoseconds>);
+        EXPECT_EQ(interval, std::chrono::microseconds(600));
+        return true;
+    });
+    EXPECT_TRUE(result);
+}
+
 TEST(ClockInternalTest, WaitUntilViaFor_Int_ImmediateOK) {
     using TimePoint = std::chrono::time_point<test_support::manual_clock>;
     testing::StrictMock<testing::MockFunction<TimePoint()>> nowF;

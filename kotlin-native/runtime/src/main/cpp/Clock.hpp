@@ -16,6 +16,14 @@ namespace kotlin {
 
 namespace internal {
 
+// Preserve the clock's precision when the deadline uses a coarser period.
+// saturating has an explicit conversion, so duration's converting constructor cannot unwrap it.
+template <typename StepDuration, typename Rep, typename Period>
+auto waitInterval(StepDuration step, std::chrono::duration<saturating<Rep>, Period> left) {
+    using Interval = std::chrono::duration<Rep, Period>;
+    return left > step ? Interval(step) : std::chrono::duration_cast<Interval>(left);
+}
+
 template <typename NowF, typename StepDuration, typename Clock, typename Rep, typename Period, typename Ret, typename WaitForF>
 Ret waitUntilViaFor(
         NowF&& nowF,
@@ -28,9 +36,7 @@ Ret waitUntilViaFor(
         if (current >= until) {
             return timeoutValue;
         }
-        auto left = until - current;
-        // Shield standard library from saturating types.
-        auto interval = left > step ? std::chrono::duration<Rep, Period>(step) : std::chrono::duration<Rep, Period>(left);
+        auto interval = waitInterval(step, until - current);
         if (auto value = std::invoke(std::forward<WaitForF>(waitForF), interval); value != timeoutValue) {
             return value;
         }
@@ -48,9 +54,7 @@ void waitUntilViaFor(
         if (current >= until) {
             return;
         }
-        auto left = until - current;
-        // Shield standard library from saturating types.
-        auto interval = left > step ? std::chrono::duration<Rep, Period>(step) : std::chrono::duration<Rep, Period>(left);
+        auto interval = waitInterval(step, until - current);
         std::invoke(std::forward<WaitForF>(waitForF), interval);
     }
 }
