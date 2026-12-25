@@ -551,8 +551,7 @@ public class Uuid private constructor(
          * designed to be unique with a very high probability, regardless of when or where it is generated.
          * The uuid is produced using a cryptographically secure pseudorandom number generator (CSPRNG)
          * available on the platform. If the underlying system has not collected enough entropy, this function
-         * may block until sufficient entropy is collected, and the CSPRNG is fully initialized. It is worth mentioning
-         * that the PRNG used in the Kotlin/WasmWasi target is not guaranteed to be cryptographically secure.
+         * may block until sufficient entropy is collected, and the CSPRNG is fully initialized.
          * See the list below for details about the API used for producing the random uuid in each supported target.
          *
          * Note that the returned uuid is not recommended for use for cryptographic purposes.
@@ -563,7 +562,7 @@ public class Uuid private constructor(
          *   - Kotlin/JVM - [java.security.SecureRandom](https://docs.oracle.com/javase/8/docs/api/java/security/SecureRandom.html)
          *   - Kotlin/JS - [Crypto.getRandomValues()](https://developer.mozilla.org/en-US/docs/Web/API/Crypto/getRandomValues)
          *   - Kotlin/WasmJs - [Crypto.getRandomValues()](https://developer.mozilla.org/en-US/docs/Web/API/Crypto/getRandomValues)
-         *   - Kotlin/WasmWasi - [random_get](https://github.com/WebAssembly/WASI/blob/main/legacy/preview1/docs.md#random_get)
+         *   - Kotlin/WasmWasi - [wasi:random@0.2.12](https://github.com/WebAssembly/WASI/blob/wasi-0.2/proposals/random)
          *   - Kotlin/Native:
          *       - Linux targets - [getrandom](https://www.man7.org/linux/man-pages/man2/getrandom.2.html)
          *       - Apple and Android Native targets - [arc4random_buf](https://man7.org/linux/man-pages/man3/arc4random_buf.3.html)
@@ -588,8 +587,7 @@ public class Uuid private constructor(
          * designed to be unique with a very high probability, regardless of when or where it is generated.
          * The uuid is produced using a cryptographically secure pseudorandom number generator (CSPRNG)
          * available on the platform. If the underlying system has not collected enough entropy, this function
-         * may block until sufficient entropy is collected, and the CSPRNG is fully initialized. It is worth mentioning
-         * that the PRNG used in the Kotlin/WasmWasi target is not guaranteed to be cryptographically secure.
+         * may block until sufficient entropy is collected, and the CSPRNG is fully initialized.
          * See the list below for details about the API used for producing the random uuid in each supported target.
          *
          * Note that the returned uuid is not recommended for use for cryptographic purposes.
@@ -600,7 +598,7 @@ public class Uuid private constructor(
          *   - Kotlin/JVM - [java.security.SecureRandom](https://docs.oracle.com/javase/8/docs/api/java/security/SecureRandom.html)
          *   - Kotlin/JS - [Crypto.getRandomValues()](https://developer.mozilla.org/en-US/docs/Web/API/Crypto/getRandomValues)
          *   - Kotlin/WasmJs - [Crypto.getRandomValues()](https://developer.mozilla.org/en-US/docs/Web/API/Crypto/getRandomValues)
-         *   - Kotlin/WasmWasi - [random_get](https://github.com/WebAssembly/WASI/blob/main/legacy/preview1/docs.md#random_get)
+         *   - Kotlin/WasmWasi - [wasi:random@0.2.12](https://github.com/WebAssembly/WASI/blob/wasi-0.2/proposals/random)
          *   - Kotlin/Native:
          *       - Linux targets - [getrandom](https://www.man7.org/linux/man-pages/man2/getrandom.2.html)
          *       - Apple and Android Native targets - [arc4random_buf](https://man7.org/linux/man-pages/man3/arc4random_buf.3.html)
@@ -639,8 +637,6 @@ public class Uuid private constructor(
          * available on the platform.
          * If the underlying system has not collected enough entropy, this function
          * may block until sufficient entropy is collected, and the CSPRNG is fully initialized.
-         * It is worth mentioning
-         * that the PRNG used in the Kotlin/WasmWasi target is not guaranteed to be cryptographically secure.
          * See the list below for details about the API used for producing the random uuid in each supported target.
          *
          * Note that the returned uuid is not recommended for use for cryptographic purposes.
@@ -651,7 +647,7 @@ public class Uuid private constructor(
          *   - Kotlin/JVM - [java.security.SecureRandom](https://docs.oracle.com/javase/8/docs/api/java/security/SecureRandom.html)
          *   - Kotlin/JS - [Crypto.getRandomValues()](https://developer.mozilla.org/en-US/docs/Web/API/Crypto/getRandomValues)
          *   - Kotlin/WasmJs - [Crypto.getRandomValues()](https://developer.mozilla.org/en-US/docs/Web/API/Crypto/getRandomValues)
-         *   - Kotlin/WasmWasi - [random_get](https://github.com/WebAssembly/WASI/blob/main/legacy/preview1/docs.md#random_get)
+         *   - Kotlin/WasmWasi - [wasi:random@0.2.12](https://github.com/WebAssembly/WASI/blob/wasi-0.2/proposals/random)
          *   - Kotlin/Native:
          *       - Linux targets - [getrandom](https://www.man7.org/linux/man-pages/man2/getrandom.2.html)
          *       - Apple and Android Native targets - [arc4random_buf](https://man7.org/linux/man-pages/man3/arc4random_buf.3.html)
@@ -693,8 +689,6 @@ public class Uuid private constructor(
          * available on the platform.
          * If the underlying system has not collected enough entropy, this function
          * may block until sufficient entropy is collected, and the CSPRNG is fully initialized.
-         * It is worth mentioning
-         * that the PRNG used in the Kotlin/WasmWasi target is not guaranteed to be cryptographically secure.
          * See the list below for details about the API used for producing the random uuid in each supported target.
          *
          * Note that the returned uuid is not recommended for use for cryptographic purposes.
@@ -705,7 +699,7 @@ public class Uuid private constructor(
          *   - Kotlin/JVM - [java.security.SecureRandom](https://docs.oracle.com/javase/8/docs/api/java/security/SecureRandom.html)
          *   - Kotlin/JS - [Crypto.getRandomValues()](https://developer.mozilla.org/en-US/docs/Web/API/Crypto/getRandomValues)
          *   - Kotlin/WasmJs - [Crypto.getRandomValues()](https://developer.mozilla.org/en-US/docs/Web/API/Crypto/getRandomValues)
-         *   - Kotlin/WasmWasi - [random_get](https://github.com/WebAssembly/WASI/blob/main/legacy/preview1/docs.md#random_get)
+         *   - Kotlin/WasmWasi - [wasi:random@0.2.12](https://github.com/WebAssembly/WASI/blob/wasi-0.2/proposals/random)
          *   - Kotlin/Native:
          *       - Linux targets - [getrandom](https://www.man7.org/linux/man-pages/man2/getrandom.2.html)
          *       - Apple and Android Native targets - [arc4random_buf](https://man7.org/linux/man-pages/man3/arc4random_buf.3.html)
