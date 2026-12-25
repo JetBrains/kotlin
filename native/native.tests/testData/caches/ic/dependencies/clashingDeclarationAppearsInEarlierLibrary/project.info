@@ -1,0 +1,24 @@
+// DISABLE_NATIVE: targetFamily=MINGW
+
+// A declaration referenced by a cached file gets a twin: another library, which comes earlier in the load order,
+// starts declaring a function with the same signature.
+// lib2 <- user <- main, and lib1 which nothing depends on. user.kt calls twin.f() declared by lib2.
+//
+// STEP 1 adds twin.kt declaring twin.f() to lib1, while user is not recompiled. The IR linker takes
+// the declaration from the first library declaring it, so now the call goes to lib1. Nothing leads from
+// the new file to user.kt, but its cache must be rebuilt nevertheless: a change of the declarations
+// clashing with each other makes all the caches obsolete. Otherwise the cache would keep calling lib2,
+// while the clean link of the same klibs calls lib1.
+//
+// STEP 2 removes twin.kt from lib1, and the call goes to lib2 again.
+
+MODULES: lib1, lib2, user, main
+
+STEP 0:
+    libs: lib1, lib2, user, main
+
+STEP 1:
+    libs: lib1, main
+
+STEP 2:
+    libs: lib1, main

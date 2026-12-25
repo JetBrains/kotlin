@@ -1,0 +1,15 @@
+STEP 0:
+    dependencies: lib2
+    modifications:
+        U : user.kt -> user.kt
+    added cache: user.kt
+
+// user is not recompiled, the cache of user.kt is rebuilt because twin.f() is now taken from lib1
+STEP 1:
+    dependencies: lib2
+    modified cache: user.kt
+
+// user is not recompiled, the cache of user.kt is rebuilt because twin.f() is taken from lib2 again
+STEP 2:
+    dependencies: lib2
+    modified cache: user.kt
