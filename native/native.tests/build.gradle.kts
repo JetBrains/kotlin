@@ -104,8 +104,9 @@ projectTests {
     nativeTestTask("debuggerTest", "debugger")
     nativeTestTask("cachesTest", "caches")
     nativeTestTask("klibTest", "klib")
-    nativeTestTask("standaloneTest", "standalone")
-    nativeTestTask("gcTest", "gc")
+    // Both groups include WITH_PLATFORM_LIBS tests, such as printf and memoryDump.
+    nativeTestTask("standaloneTest", "standalone", requirePlatformLibs = true)
+    nativeTestTask("gcTest", "gc", requirePlatformLibs = true)
 
     nativeTestTask(
         "test",
