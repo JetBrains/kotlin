@@ -219,9 +219,11 @@ LLVMTargetMachineRef LLVMKotlinCreateTargetMachine(
     TO.FunctionSections = true;
     TO.DataSections = true;
   }
-  if (TT.isOSWindows() || TT.isAndroid()) {
-    TO.EmulatedTLS = true;
-  }
+  // In-process emission bypasses Clang's driver. Honor the triple's TLS
+  // default (including OHOS) and keep Kotlin/Native's existing ABI choices.
+  TO.EmulatedTLS =
+      (TT.isOSWindows() && !TT.isWindowsMSVCEnvironment()) || TT.isAndroid() ||
+      TT.hasDefaultEmulatedTLS();
 
   llvm::TargetMachine *TM =
       Target->createTargetMachine(TT, CPU ? CPU : "", Features ? Features : "",
