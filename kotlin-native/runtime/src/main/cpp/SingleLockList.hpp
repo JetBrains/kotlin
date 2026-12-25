@@ -12,6 +12,7 @@
 #include <mutex>
 #include <type_traits>
 
+#include "Common.h"
 #include "concurrent/Mutex.hpp"
 #include "Utils.hpp"
 #include "std_support/Memory.hpp"
@@ -165,7 +166,7 @@ private:
         }
     }
 
-    [[no_unique_address]] NodeAllocator allocator_;
+    KONAN_NO_UNIQUE_ADDRESS NodeAllocator allocator_;
     NodeOwner root_;
     Node* last_ = nullptr;
     Mutex mutex_;

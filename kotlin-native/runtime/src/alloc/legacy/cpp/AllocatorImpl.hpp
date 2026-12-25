@@ -9,6 +9,7 @@
 
 #include <optional>
 
+#include "Common.h"
 #include "ExtraObjectDataFactory.hpp"
 #include "gc/GC.hpp"
 #include "gcScheduler/GCScheduler.hpp"
@@ -79,7 +80,7 @@ public:
     ExtraObjectDataFactory::ThreadQueue& extraObjectDataFactoryThreadQueue() noexcept { return extraObjectDataFactoryThreadQueue_; }
 
 private:
-    [[no_unique_address]] ObjectFactoryTraits objectFactoryTraits_;
+    KONAN_NO_UNIQUE_ADDRESS ObjectFactoryTraits objectFactoryTraits_;
     ObjectFactoryImpl::ThreadQueue objectFactoryThreadQueue_;
     ExtraObjectDataFactory::ThreadQueue extraObjectDataFactoryThreadQueue_;
 };

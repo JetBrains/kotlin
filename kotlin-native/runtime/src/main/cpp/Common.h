@@ -34,6 +34,14 @@
 
 #define ALWAYS_INLINE __attribute__((always_inline))
 #define NO_INLINE __attribute__((noinline))
+
+// Clang ignores [[no_unique_address]] when targeting the Microsoft C++ ABI.
+#ifdef _MSC_VER
+#define KONAN_NO_UNIQUE_ADDRESS [[msvc::no_unique_address]]
+#else
+#define KONAN_NO_UNIQUE_ADDRESS [[no_unique_address]]
+#endif
+
 #define PERFORMANCE_INLINE __attribute__((annotate("performance_inline")))
 
 #define OPTNONE __attribute__((optnone))

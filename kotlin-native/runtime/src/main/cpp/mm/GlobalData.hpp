@@ -9,6 +9,7 @@
 #include "alloc/Allocator.hpp"
 #include "mm/AppStateTracking.hpp"
 #include "CallsChecker.hpp"
+#include "Common.h"
 #include "gc/GC.hpp"
 #include "gcScheduler/GCScheduler.hpp"
 #include "mm/GlobalsRegistry.hpp"
@@ -44,7 +45,7 @@ private:
     GlobalData() noexcept;
     ~GlobalData() = delete;
 
-    [[no_unique_address]] CallsChecker callsChecker_;
+    KONAN_NO_UNIQUE_ADDRESS CallsChecker callsChecker_;
     ThreadRegistry threadRegistry_;
     AppStateTracking appStateTracking_;
     GlobalsRegistry globalsRegistry_;

@@ -16,6 +16,9 @@ using namespace kotlin;
 
 namespace {
 
+// A stateless allocator must leave the deleter empty on both GNU and Microsoft C++ ABIs.
+static_assert(std::is_empty_v<std_support::allocator_deleter<int, std::allocator<int>>>);
+
 class EmptyClass {};
 
 class Class {
