@@ -115,9 +115,11 @@ private fun initializePath() =
                 .split(File.pathSeparatorChar)
                 .map { if (it == "") "." else it }
 
-// Track the libraries that we have already loaded.
-private var loadedLibraries = mutableSetOf<String>()
+private val loadedLibraries = mutableSetOf<String>()
 
+// Serialize lookup and loading within this class loader. Parallel compiler invocations
+// could otherwise load two temporary copies of LLVM and initialize targets in only one.
+@Synchronized
 private fun tryLoadKonanLibrary(dir: String, fullLibraryName: String, runFromDaemon: Boolean): Boolean {
     if (loadedLibraries.contains(fullLibraryName)) {
         // Already loaded a library with this name.
