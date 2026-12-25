@@ -12,7 +12,8 @@ namespace kotlin::porting {
 using ThreadExitCallback = void (*)(void*);
 
 // The runtime registers callbacks in native state. Run them on their
-// registering thread in reverse order when it exits.
+// registering thread in reverse order when it exits. Callbacks registered
+// during teardown run after the current batch, with the key still cleared.
 void OnThreadExit(ThreadExitCallback callback, void* argument) noexcept;
 
 // Called in native state just before a runtime-owned Kotlin thread returns.

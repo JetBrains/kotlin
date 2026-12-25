@@ -93,6 +93,14 @@ TEST(PortingTest, ThreadExitIsLifoAndClearsRegistrationBeforeCallbacks) {
                 [](void* data) {
                     EXPECT_TRUE(konan::isOnThreadExitNotSetOrAlreadyStarted());
                     static_cast<std::vector<int>*>(data)->push_back(2);
+                    // A callback registered during teardown runs on a later pass.
+                    porting::OnThreadExit(
+                            [](void* nested) {
+                                EXPECT_TRUE(porting::IsThreadExitKeyCleared());
+                                static_cast<std::vector<int>*>(nested)->push_back(3);
+                            },
+                            data);
+                    EXPECT_TRUE(porting::IsThreadExitKeyCleared());
                 },
                 &calls);
         EXPECT_FALSE(konan::isOnThreadExitNotSetOrAlreadyStarted());
@@ -100,7 +108,7 @@ TEST(PortingTest, ThreadExitIsLifoAndClearsRegistrationBeforeCallbacks) {
         // The default implementation leaves callbacks to the pthread key destructor.
         EXPECT_TRUE(calls.empty());
     }).join();
-    EXPECT_EQ(calls, (std::vector<int>{2, 1}));
+    EXPECT_EQ(calls, (std::vector<int>{2, 1, 3}));
 }
 
 TEST(PortingTest, AnonymousMemoryIsZeroFilledAndWritable) {
