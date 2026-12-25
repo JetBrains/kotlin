@@ -119,7 +119,14 @@ namespace {
 class TerminateHandlersRegistry : kotlin::Pinned {
 public:
     static TerminateHandlersRegistry& instance() {
+#ifdef _MSC_VER
+        // The Microsoft C runtime keeps a separate terminate handler for each thread.
+        // The handler can run while the thread destroys its thread-local objects, so never destroy the registry.
+        // It only allocates memory on threads with a custom native handler.
+        [[clang::no_destroy]] static thread_local TerminateHandlersRegistry instance;
+#else
         [[clang::no_destroy]] static TerminateHandlersRegistry instance;
+#endif
         return instance;
     }
 
@@ -171,6 +178,8 @@ private:
         auto previousHandler = std::set_terminate(newHandler);
         // Threads attaching to the runtime can reinstall our handler even when no native handler has changed.
         if (previousHandler == newHandler) return;
+        // The process aborts anyway when there are no handlers left. This is the default for the Microsoft C runtime.
+        if (previousHandler == &std::abort) return;
         previousHandlers_.push_back(previousHandler);
     }
 
