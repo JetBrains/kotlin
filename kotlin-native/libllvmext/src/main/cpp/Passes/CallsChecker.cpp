@@ -421,7 +421,12 @@ bool CallsCheckerPass::run(CallBase &C) {
   // - For Objective-C method calls, the object is still alive, so we can safely
   //   get the method implementation. (The method itself may be 'release', which
   //   might destroy the object).
-  IRBuilder<> Builder(&C);
+  // The check runs in the same exception handler as the original call.
+  // Other operand bundles belong to the callee and must stay on that call.
+  SmallVector<OperandBundleDef, 1> Bundles;
+  if (auto Funclet = C.getOperandBundle(LLVMContext::OB_funclet))
+    Bundles.emplace_back(*Funclet);
+  IRBuilder<> Builder(&C, nullptr, Bundles);
   if (CalleeInfo->Name == "llvm.objc.retainAutoreleasedReturnValue") {
     // We are about to generate some code around this call.
     // Generating it before the call is harmful:
