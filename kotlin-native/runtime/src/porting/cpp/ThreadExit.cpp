@@ -56,6 +56,9 @@ void kotlin::porting::OnThreadExit(ThreadExitCallback callback, void* argument) 
     RuntimeCheck(pthread_setspecific(terminationKey, record) == 0, "Cannot register thread exit callback");
 }
 
+// Destructors of pthread keys run without global locks.
+void kotlin::porting::OnRuntimeThreadFinishing() noexcept {}
+
 bool kotlin::porting::IsThreadExitKeyCleared() noexcept {
     return ready.load(std::memory_order_acquire) && pthread_getspecific(terminationKey) == nullptr;
 }

@@ -28,6 +28,7 @@
 #include <unordered_map>
 #include <vector>
 
+#include "porting/ThreadExit.hpp"
 #include "porting/Threading.hpp"
 
 #include "Exceptions.h"
@@ -739,14 +740,16 @@ void workerRoutine(Worker* worker) {
   ::g_worker = worker;
   Kotlin_initRuntimeIfNeeded();
 
-  // Only run this routine in the runnable state. The moment between this routine exiting and thread
-  // destructors running will be spent in the native state. `Kotlin_deinitRuntimeCallback` ensures
-  // that runtime deinitialization switches back to the runnable state.
-  kotlin::ThreadStateGuard guard(worker->memoryState(), ThreadState::kRunnable);
+  {
+    // Leave the runnable state before running thread-exit callbacks.
+    // Kotlin_deinitRuntimeCallback switches back to runnable for deinitialization.
+    kotlin::ThreadStateGuard guard(worker->memoryState(), ThreadState::kRunnable);
 
-  do {
-    if (worker->processQueueElement(true) == JOB_TERMINATE) break;
-  } while (true);
+    do {
+      if (worker->processQueueElement(true) == JOB_TERMINATE) break;
+    } while (true);
+  }
+  porting::OnRuntimeThreadFinishing();
 }
 
 }  // namespace

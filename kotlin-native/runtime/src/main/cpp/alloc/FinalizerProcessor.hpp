@@ -19,6 +19,7 @@
 #include "Logging.hpp"
 #include "objc_support/AutoreleasePool.hpp"
 #include "objc_support/RunLoopSource.hpp"
+#include "porting/ThreadExit.hpp"
 
 #if KONAN_OBJC_INTEROP
 #include <CoreFoundation/CFRunLoop.h>
@@ -84,6 +85,7 @@ public:
                 initialized_ = false;
             }
             initializedCondVar_.notify_all();
+            porting::OnRuntimeThreadFinishing();
         });
     }
 

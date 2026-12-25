@@ -9,6 +9,7 @@
 #include "Memory.h"
 #include "Runtime.h"
 #include "Types.h"
+#include "porting/ThreadExit.hpp"
 #include "porting/Threading.hpp"
 
 using namespace kotlin;
@@ -18,8 +19,11 @@ extern "C" void Kotlin_internal_executeAndRelease(mm::RawExternalRCRef* action);
 extern "C" void Kotlin_native_concurrent_startThreadImpl(mm::RawExternalRCRef* routine) {
     ThreadStateGuard guard(ThreadState::kNative);
     std::thread thread([routine] {
-        CalledFromNativeGuard guard;
-        Kotlin_internal_executeAndRelease(routine);
+        {
+            CalledFromNativeGuard guard;
+            Kotlin_internal_executeAndRelease(routine);
+        }
+        porting::OnRuntimeThreadFinishing();
     });
     thread.detach();
 }

@@ -15,6 +15,11 @@ using ThreadExitCallback = void (*)(void*);
 // registering thread in reverse order when it exits.
 void OnThreadExit(ThreadExitCallback callback, void* argument) noexcept;
 
+// Called in native state just before a runtime-owned Kotlin thread returns.
+// If the OS runs exit callbacks under a lock, drain them here and clear the key
+// before invoking them. Foreign threads must still use the OS callback.
+void OnRuntimeThreadFinishing() noexcept;
+
 // False until the process-wide key has been initialized. Then true on a
 // thread without a handler, including when its callbacks are running.
 // Do not skip the initial thread's eager initializers before the first registration.

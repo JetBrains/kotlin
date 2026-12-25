@@ -96,6 +96,9 @@ TEST(PortingTest, ThreadExitIsLifoAndClearsRegistrationBeforeCallbacks) {
                 },
                 &calls);
         EXPECT_FALSE(konan::isOnThreadExitNotSetOrAlreadyStarted());
+        porting::OnRuntimeThreadFinishing();
+        // The default implementation leaves callbacks to the pthread key destructor.
+        EXPECT_TRUE(calls.empty());
     }).join();
     EXPECT_EQ(calls, (std::vector<int>{2, 1}));
 }
