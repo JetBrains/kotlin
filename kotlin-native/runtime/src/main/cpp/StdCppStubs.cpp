@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+#include <cstddef>
+
 #include "KAssert.h"
 #include "Porting.h"
 #include "Common.h"
@@ -30,16 +32,19 @@ RUNTIME_EXPORT RUNTIME_WEAK extern "C" char* Konan_cxa_demangle(
   return nullptr;
 }
 
+// libc++ provides its own inline overload in its ABI namespace.
+#if defined(__GLIBCXX__)
 namespace std {
 RUNTIME_WEAK void __throw_length_error(const char* __s __attribute__((unused))) {
   RuntimeCheck(false, "%s", __s);
 }
 
 }  // namespace std
+#endif
 
 #endif // KONAN_LINUX || KONAN_WINDOWS
 
-#if KONAN_LINUX
+#if KONAN_LINUX && defined(__GLIBCXX__)
 
 #include <system_error>
 
@@ -54,4 +59,4 @@ const std::error_category& std_system_category_backward_compatibility_with_gcc_4
     return std::system_category();
 }
 
-#endif // KONAN_LINUX
+#endif // KONAN_LINUX && defined(__GLIBCXX__)
