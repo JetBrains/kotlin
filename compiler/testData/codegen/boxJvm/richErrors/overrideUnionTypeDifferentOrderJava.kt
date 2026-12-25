@@ -1,6 +1,5 @@
 // LANGUAGE: +RichErrors
 // ISSUE: KT-92211, KT-93056
-// IGNORE_BACKEND: JVM
 
 // FILE: J.java
 public interface J<T> {

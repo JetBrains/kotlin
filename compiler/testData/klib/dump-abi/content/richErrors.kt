@@ -4,6 +4,7 @@
 package rich_errors.test
 
 error class Err
+error class Err2
 
 fun mapInt(x: Int): Int | Err = x
 
@@ -15,3 +16,6 @@ fun <T: NonError, E: RichError> consumeGenericUnion(x: T | E): T = if (x is NonE
 
 fun overload(x: Int | Err) {}
 fun overload(x: String | Err) {}
+
+fun <E: RichError> errorVariantsOrder1(x: Int | Err | Err2 | E) {}
+fun <E: RichError> errorVariantsOrder2(x: Int | E | Err2 | Err) {}

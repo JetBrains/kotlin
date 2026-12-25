@@ -1,0 +1,3 @@
+STEP 0:
+    arguments: -Xrich-errors
+    dependencies: stdlib, lib1
