@@ -10,10 +10,12 @@
 #include "Passes/PrepareThreadSanitizer.h"
 #include "Passes/RemoveRedundantSafepoints.h"
 
+#include "llvm/IR/EHPersonalities.h"
 #include "llvm/Passes/PassBuilder.h"
 #include "llvm/Support/Error.h"
 #include "llvm/Support/ErrorHandling.h"
 #include "llvm/Support/FormatVariadic.h"
+#include "llvm/Transforms/Scalar/CallSiteSplitting.h"
 
 #include <optional>
 
@@ -65,9 +67,23 @@ static auto parsePass(StringRef Name, StringRef PassName, F &&Parser)
   return std::make_optional(std::move(*Param));
 }
 
+// CallSiteSplitting can copy a call before a catchret without adding the
+// required "funclet" operand bundle. Code generation then treats the rest
+// of the handler as unreachable.
+static bool shouldRunOptionalPass(StringRef Pass, Any IR) {
+  if (Pass != CallSiteSplittingPass::name())
+    return true;
+  const auto *F = any_cast<const Function *>(&IR);
+  return !F || !(*F)->hasPersonalityFn() ||
+         !isFuncletEHPersonality(
+             classifyEHPersonality((*F)->getPersonalityFn()));
+}
+
 PassPluginLibraryInfo getKotlinPluginInfo() {
   return {LLVM_PLUGIN_API_VERSION, "Kotlin", LLVM_VERSION_STRING,
           [](PassBuilder &PB) {
+            if (auto *PIC = PB.getPassInstrumentationCallbacks())
+              PIC->registerShouldRunOptionalPassCallback(shouldRunOptionalPass);
             PB.registerPipelineParsingCallback(
                 [](StringRef Name, ModulePassManager &PM,
                    ArrayRef<PassBuilder::PipelineElement>) {
