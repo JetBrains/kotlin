@@ -10,7 +10,7 @@ class Foo<K> {
 
 class Bar {
     val bar = <!CANNOT_INFER_PARAMETER_TYPE!>foo<!> {}
-    val baz = <!TYPE_ARGUMENTS_NOT_ALLOWED!>foo<!><Int> {}
+    val baz = foo<Int> {}
 }
 
 /* GENERATED_FIR_TAGS: classDeclaration, functionDeclaration, functionalType, getter, lambdaLiteral, nullableType,
