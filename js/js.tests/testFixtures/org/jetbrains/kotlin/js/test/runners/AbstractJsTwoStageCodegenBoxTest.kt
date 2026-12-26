@@ -21,6 +21,7 @@ import org.jetbrains.kotlin.js.test.klib.JsGroupingStageBoxRunner
 import org.jetbrains.kotlin.js.test.klib.JsGroupingTestIsolator
 import org.jetbrains.kotlin.js.test.klib.JsInProcessSecondStageFacade
 import org.jetbrains.kotlin.platform.js.JsPlatforms
+import org.jetbrains.kotlin.test.Constructor
 import org.jetbrains.kotlin.test.FirParser
 import org.jetbrains.kotlin.test.TargetBackend
 import org.jetbrains.kotlin.test.TestInfrastructureInternals
@@ -55,6 +56,8 @@ import org.jetbrains.kotlin.test.klib.KlibZipFileSystemCacheCloser
 import org.jetbrains.kotlin.test.klib.KlibZipFileSystemCacheConfigurator
 import org.jetbrains.kotlin.test.model.AfterAnalysisChecker
 import org.jetbrains.kotlin.test.model.ArtifactKinds
+import org.jetbrains.kotlin.test.model.BinaryArtifactHandler
+import org.jetbrains.kotlin.test.model.BinaryArtifacts
 import org.jetbrains.kotlin.test.model.DependencyKind
 import org.jetbrains.kotlin.test.model.FrontendKinds
 import org.jetbrains.kotlin.test.services.CompilationStage
@@ -74,6 +77,19 @@ abstract class AbstractJsTwoStageCodegenBoxTestBase(
 
     protected open val additionalIgnoreDirectives: List<ValueDirective<TargetBackend>>?
         get() = null
+
+    /** The handlers the executable of an isolated test is processed with, in the order they run. */
+    protected open val isolatedTestHandlers: List<Constructor<BinaryArtifactHandler<BinaryArtifacts.Js>>>
+        get() = listOf(
+            ::JsSourceMapPathRewriter,
+            ::JsTypeScriptCompilationHandler,
+            ::NodeJsGeneratorHandler,
+            ::JsBoxRunner,
+            ::JsAstHandler,
+            ::JsSourceMapValidator,
+            ::JsIrRecompiledArtifactsIdentityHandler,
+            ::JsSizeHandler,
+        )
 
     protected open fun NonGroupingStageTestConfigurationBuilder.configureFirstStagePipeline() {
         commonConfigurationForJsTest()
@@ -125,16 +141,7 @@ abstract class AbstractJsTwoStageCodegenBoxTestBase(
                     { testServices ->
                         JsGroupingStageBoxRunner(
                             testServices,
-                            isolatedTestHandlers = listOf(
-                                ::JsSourceMapPathRewriter,
-                                ::JsTypeScriptCompilationHandler,
-                                ::NodeJsGeneratorHandler,
-                                ::JsBoxRunner,
-                                ::JsAstHandler,
-                                ::JsSourceMapValidator,
-                                ::JsIrRecompiledArtifactsIdentityHandler,
-                                ::JsSizeHandler,
-                            ),
+                            isolatedTestHandlers = isolatedTestHandlers,
                             groupedBatchHandlers = listOf(
                                 ::JsAstHandler,
                                 ::JsSourceMapValidator,
@@ -271,7 +278,7 @@ abstract class AbstractJsES6WithConstLetCodegenBoxTest : AbstractJsES6CodegenBox
     }
 }
 
-private fun TwoStageTestConfigurationBuilder.useEs6() = commonConfiguration {
+internal fun TwoStageTestConfigurationBuilder.useEs6() = commonConfiguration {
     defaultDirectives {
         +ES6_MODE
     }

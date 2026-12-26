@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.js.test.runners
 
-import org.jetbrains.kotlin.js.test.utils.configureSteppingTests
 import org.jetbrains.kotlin.test.FirParser
 import org.jetbrains.kotlin.test.TargetBackend
 import org.jetbrains.kotlin.test.builders.TestConfigurationBuilder
@@ -25,20 +24,5 @@ abstract class AbstractJsES6Test(
             }
         }
         builder.configureLoweredIrDumpHandlers()
-    }
-}
-
-abstract class AbstractJsES6SteppingTest(
-    testGroupOutputDirPrefix: String = "debug/steppingEs6/"
-) : AbstractJsES6Test(
-    pathToTestDir = "compiler/testData/debug/stepping/",
-    testGroupOutputDirPrefix = testGroupOutputDirPrefix
-) {
-    override val enableBoxHandlers: Boolean
-        get() = false
-
-    override fun configure(builder: TestConfigurationBuilder) {
-        super.configure(builder)
-        builder.configureSteppingTests()
     }
 }

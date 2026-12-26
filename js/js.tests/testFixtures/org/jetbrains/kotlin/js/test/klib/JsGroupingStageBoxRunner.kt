@@ -19,12 +19,12 @@ import org.jetbrains.kotlin.test.NonGroupingStageOutput
 import org.jetbrains.kotlin.test.NonGroupingTestRunner.Companion.shouldRun
 import org.jetbrains.kotlin.test.TestInfrastructureInternals
 import org.jetbrains.kotlin.test.WrappedException
-import org.jetbrains.kotlin.test.backend.handlers.JsBinaryArtifactHandler
 import org.jetbrains.kotlin.test.checkTestInfrastructure
 import org.jetbrains.kotlin.test.grouping.GroupedTestsResultProtocol
 import org.jetbrains.kotlin.test.grouping.GroupedTestsResultProtocol.ParsedBatchResult.Analysis.FailureKind
 import org.jetbrains.kotlin.test.groupingStageInputs
 import org.jetbrains.kotlin.test.model.ArtifactKinds
+import org.jetbrains.kotlin.test.model.BinaryArtifactHandler
 import org.jetbrains.kotlin.test.model.BinaryArtifacts
 import org.jetbrains.kotlin.test.model.TestModule
 import org.jetbrains.kotlin.test.model.DependencyDescription
@@ -49,8 +49,8 @@ import org.jetbrains.kotlin.utils.DFS.topologicalOrder
  */
 open class JsGroupingStageBoxRunner(
     testServices: TestServices,
-    private val isolatedTestHandlers: List<Constructor<JsBinaryArtifactHandler>>,
-    private val groupedBatchHandlers: List<Constructor<JsBinaryArtifactHandler>> = emptyList(),
+    private val isolatedTestHandlers: List<Constructor<BinaryArtifactHandler<BinaryArtifacts.Js>>>,
+    private val groupedBatchHandlers: List<Constructor<BinaryArtifactHandler<BinaryArtifacts.Js>>> = emptyList(),
     private val artifactsAreDumped: Boolean = false,
 ) : GroupingStageHandler<BinaryArtifacts.Js>(
     testServices,
@@ -83,18 +83,18 @@ open class JsGroupingStageBoxRunner(
     }
 
     /**
-     * Runs [handlers] the way `TestRunner` does: [JsBinaryArtifactHandler.processModule] of all of them first, then
-     * [JsBinaryArtifactHandler.processAfterAllModules], which is told whether any of the calls has failed. A handler
-     * that asks not to run after a failure is skipped then (see [JsBinaryArtifactHandler.shouldRun]).
+     * Runs [handlers] the way `TestRunner` does: [BinaryArtifactHandler.processModule] of all of them first, then
+     * [BinaryArtifactHandler.processAfterAllModules], which is told whether any of the calls has failed. A handler
+     * that asks not to run after a failure is skipped then (see [BinaryArtifactHandler.shouldRun]).
      */
     private fun runHandlers(
-        handlers: List<JsBinaryArtifactHandler>,
+        handlers: List<BinaryArtifactHandler<BinaryArtifacts.Js>>,
         module: TestModule,
         artifact: BinaryArtifacts.Js,
         reportFailure: (Throwable) -> Unit,
     ) {
         var someAssertionWasFailed = false
-        fun JsBinaryArtifactHandler.runUnlessSkipped(action: JsBinaryArtifactHandler.() -> Unit) {
+        fun BinaryArtifactHandler<BinaryArtifacts.Js>.runUnlessSkipped(action: BinaryArtifactHandler<BinaryArtifacts.Js>.() -> Unit) {
             if (!shouldRun(thereWasAnException = someAssertionWasFailed)) return
             try {
                 action()
@@ -194,7 +194,9 @@ open class JsGroupingStageBoxRunner(
     }
 
     @OptIn(TestInfrastructureInternals::class)
-    private fun Constructor<JsBinaryArtifactHandler>.createInStageOfThisRunner(services: TestServices): JsBinaryArtifactHandler =
+    private fun Constructor<BinaryArtifactHandler<BinaryArtifacts.Js>>.createInStageOfThisRunner(
+        services: TestServices,
+    ): BinaryArtifactHandler<BinaryArtifacts.Js> =
         invoke(services).also { it.setCompilationStage(compilationStage) }
 
     protected class GroupedBatchExecution(val executionName: String, val output: String, val vmFailure: ScriptExecutionException?)

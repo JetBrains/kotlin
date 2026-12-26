@@ -6,15 +6,11 @@
 package org.jetbrains.kotlin.js.test.utils
 
 import org.jetbrains.kotlin.js.config.TsCompilationStrategy
-import org.jetbrains.kotlin.js.test.JsSteppingTestAdditionalSourceProvider
-import org.jetbrains.kotlin.js.test.handlers.JsDebugRunner
 import org.jetbrains.kotlin.js.test.handlers.JsDtsHandler
 import org.jetbrains.kotlin.js.test.handlers.JsExportSourcePreprocessor
-import org.jetbrains.kotlin.js.test.handlers.JsSourceMapValidator
 import org.jetbrains.kotlin.test.backend.handlers.JsBinaryArtifactHandler
 import org.jetbrains.kotlin.test.builders.TestConfigurationBuilder
 import org.jetbrains.kotlin.test.builders.configureJsArtifactsHandlersStep
-import org.jetbrains.kotlin.test.builders.jsArtifactsHandlersStep
 import org.jetbrains.kotlin.test.directives.JsEnvironmentConfigurationDirectives
 import org.jetbrains.kotlin.test.services.TestServices
 import org.jetbrains.kotlin.utils.bind
@@ -28,20 +24,6 @@ fun TestConfigurationBuilder.configureLineNumberTests(createLineNumberHandler: (
     }
     configureJsArtifactsHandlersStep {
         useHandlers(createLineNumberHandler)
-    }
-}
-
-fun TestConfigurationBuilder.configureSteppingTests() {
-    defaultDirectives {
-        +JsEnvironmentConfigurationDirectives.ONLY_DEV
-        +JsEnvironmentConfigurationDirectives.NO_COMMON_FILES
-    }
-    useAdditionalSourceProviders(::JsSteppingTestAdditionalSourceProvider)
-    jsArtifactsHandlersStep {
-        useHandlers(
-            ::JsDebugRunner,
-            ::JsSourceMapValidator,
-        )
     }
 }
 
