@@ -15,9 +15,9 @@ import com.intellij.psi.PsiManager
 import org.jetbrains.kotlin.*
 import org.jetbrains.kotlin.psi.KtFile
 import org.jetbrains.kotlin.scripting.compiler.plugin.impl.PsiScriptAnnotationsCollector
+import org.jetbrains.kotlin.scripting.compiler.plugin.impl.withResolvedImportScripts
 import org.jetbrains.kotlin.scripting.definitions.ScriptDefinition
 import org.jetbrains.kotlin.scripting.definitions.runReadAction
-import org.jetbrains.kotlin.scripting.scriptFileName
 import org.jetbrains.kotlin.scripting.withCorrectExtension
 import java.io.File
 import kotlin.script.experimental.api.*
@@ -72,18 +72,21 @@ fun refineScriptCompilationConfiguration(
     }
 }
 
+/**
+ * The imported scripts are resolved by path, as in the K2 compiler; [knownVirtualFileSources] is ignored and kept for binary compatibility.
+ */
 fun refineScriptCompilationConfiguration(
     compilationConfiguration: ScriptCompilationConfiguration,
     sourceCode: SourceCode,
     collectedData: ScriptCollectedData,
-    knownVirtualFileSources: MutableMap<String, VirtualFileScriptSource>?,
+    @Suppress("unused") knownVirtualFileSources: MutableMap<String, VirtualFileScriptSource>?,
     definition: ScriptDefinition,
 ): ResultWithDiagnostics<ScriptCompilationConfigurationWrapper> =
     compilationConfiguration.refineOnAnnotations(sourceCode, collectedData)
         .onSuccess {
             it.refineBeforeCompiling(sourceCode, collectedData)
         }.onSuccess {
-            it.resolveImportsToVirtualFiles(knownVirtualFileSources)
+            it.withResolvedImportScripts(sourceCode)
         }.onSuccess {
             ScriptCompilationConfigurationWrapper(
                 sourceCode,
@@ -96,49 +99,6 @@ fun ScriptCompilationConfiguration.adjustByDefinition(definition: ScriptDefiniti
 
 private fun additionalClasspath(definition: ScriptDefinition): List<File> {
     return definition.hostConfiguration[ScriptingHostConfiguration.configurationDependencies].toClassPathOrEmpty()
-}
-
-fun ScriptCompilationConfiguration.resolveImportsToVirtualFiles(
-    knownFileBasedSources: MutableMap<String, VirtualFileScriptSource>?,
-): ResultWithDiagnostics<ScriptCompilationConfiguration> {
-    // the resolving is needed while CoreVirtualFS does not cache the files, so attempt to find vf and then PSI by path leads
-    // to different PSI files, which breaks mappings needed by script descriptor
-    // resolving only to virtual file allows to simplify serialization and maybe a bit more future proof
-
-    val localFS: VirtualFileSystem by lazy(LazyThreadSafetyMode.NONE) {
-        val fileManager = VirtualFileManager.getInstance()
-        fileManager.getFileSystem(StandardFileSystems.FILE_PROTOCOL)
-    }
-
-    val resolvedImports = get(ScriptCompilationConfiguration.importScripts)?.map { sourceCode ->
-        when (sourceCode) {
-            is VirtualFileScriptSource -> sourceCode
-            is FileBasedScriptSource -> {
-                val path = sourceCode.file.normalize().absolutePath
-                knownFileBasedSources?.get(path) ?: run {
-                    val virtualFile = localFS.findFileByPath(path)
-                        ?: return@resolveImportsToVirtualFiles makeFailureResult("Imported source file not found: ${sourceCode.file}".asErrorDiagnostics())
-                    VirtualFileScriptSource(virtualFile).also {
-                        knownFileBasedSources?.set(path, it)
-                    }
-                }
-            }
-
-            else -> {
-                // TODO: support knownFileBasedSources here as well
-                val scriptFileName = sourceCode.scriptFileName(sourceCode, this)
-                val virtualFile = ScriptLightVirtualFile(
-                    scriptFileName,
-                    sourceCode.locationId,
-                    sourceCode.text
-                )
-                VirtualFileScriptSource(virtualFile)
-            }
-        }
-    }
-
-    val updatedConfiguration = if (resolvedImports.isNullOrEmpty()) this else this.with { resolvedImportScripts(resolvedImports) }
-    return updatedConfiguration.asSuccess()
 }
 
 fun SourceCode.getVirtualFile(definition: ScriptDefinition?): VirtualFile {

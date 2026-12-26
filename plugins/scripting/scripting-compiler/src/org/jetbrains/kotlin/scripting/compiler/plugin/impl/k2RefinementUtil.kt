@@ -9,6 +9,8 @@ import org.jetbrains.kotlin.diagnostics.impl.BaseDiagnosticsCollector
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.declarations.FirFile
 import org.jetbrains.kotlin.fir.syntax.parseTreeKind
+import org.jetbrains.kotlin.scripting.compiler.plugin.dependencies.isIdentifiedByContent
+import org.jetbrains.kotlin.scripting.compiler.plugin.dependencies.uniqueLocationId
 import org.jetbrains.kotlin.scripting.resolve.InvalidScriptResolverAnnotation
 import org.jetbrains.kotlin.scripting.resolve.resolvedImportScripts
 import org.jetbrains.kotlin.syntax.PsiParseTreeKind
@@ -109,20 +111,26 @@ internal fun ScriptCompilationConfiguration.refineAllWithFirAnnotationSession(
     }
 }
 
-private fun ScriptCompilationConfiguration.withResolvedImportScripts(
+internal fun ScriptCompilationConfiguration.withResolvedImportScripts(
     script: SourceCode,
 ): ResultWithDiagnostics<ScriptCompilationConfiguration> {
     val resolvedScripts = this[ScriptCompilationConfiguration.importScripts]?.map { imported ->
-        if (imported is FileBasedScriptSource && !imported.file.exists())
+        // other file-based sources (virtual files, PSI) are supplied by the host and may have no copy on the local disk
+        if (imported is FileScriptSource && !imported.file.exists())
             return makeFailureResult("Imported source file not found: ${imported.file}".asErrorDiagnostics(path = script.locationId))
         when (imported) {
             is FileScriptSource -> {
                 val absoluteFile = imported.file.normalize().absoluteFile
                 if (imported.file == absoluteFile) imported else FileScriptSource(absoluteFile)
             }
-            else -> imported
+            // the compiled imports are found again by their location, so a source without a reliable one gets its content-based id
+            // an unnamed one gets the name from that id as well, since the script class name is derived from the name
+            else -> if (imported.isIdentifiedByContent) {
+                val id = imported.uniqueLocationId()
+                StringScriptSource(imported.text, imported.name ?: "import_${id.removePrefix("$")}.kts", id)
+            } else imported
         }
-    }
+    }?.distinctBy { it.uniqueLocationId() } // a script imported several times is compiled and passed to the importing script once
     return if (resolvedScripts.isNullOrEmpty()) asSuccess()
     else with { resolvedImportScripts(resolvedScripts) }.asSuccess()
 }

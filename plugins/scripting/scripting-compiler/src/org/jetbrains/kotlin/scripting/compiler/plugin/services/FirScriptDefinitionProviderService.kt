@@ -19,7 +19,6 @@ import org.jetbrains.kotlin.scripting.configuration.ScriptingConfigurationKeys
 import org.jetbrains.kotlin.scripting.definitions.ScriptConfigurationsProvider
 import org.jetbrains.kotlin.scripting.definitions.ScriptDefinition
 import org.jetbrains.kotlin.scripting.definitions.ScriptDefinitionProvider
-import org.jetbrains.kotlin.scripting.resolve.KtFileScriptSource
 import kotlin.script.experimental.api.*
 import kotlin.script.experimental.host.ScriptingHostConfiguration
 import kotlin.script.experimental.host.with
@@ -29,12 +28,6 @@ class FirScriptDefinitionProviderService(
     session: FirSession,
     getDefaultHostConfiguration: () -> ScriptingHostConfiguration,
 ) : FirExtensionSessionComponent(session) {
-
-    @Deprecated("The host configuration based provider should be used instead")
-    var definitionProvider: ScriptDefinitionProvider? = null
-
-    @Deprecated("The host configuration based cache should be used instead")
-    var configurationProvider: ScriptConfigurationsProvider? = null
 
     private val defaultHostConfiguration: ScriptingHostConfiguration by lazy { getDefaultHostConfiguration() }
 
@@ -53,32 +46,16 @@ class FirScriptDefinitionProviderService(
             ScriptingHostConfiguration.scriptRefinedCompilationConfigurationsCache
         )
 
-    fun getDefaultConfiguration(): ResultWithDiagnostics<ScriptCompilationConfiguration> {
-        @Suppress("DEPRECATION")
-        return definitionProvider?.getDefaultDefinition()?.compilationConfiguration?.asSuccess()
-            ?: compilationConfigurationProvider.getDefaultCompilationConfiguration()
-    }
+    fun getDefaultConfiguration(): ResultWithDiagnostics<ScriptCompilationConfiguration> =
+        compilationConfigurationProvider.getDefaultCompilationConfiguration()
 
-    fun getBaseConfiguration(sourceCode: SourceCode): ResultWithDiagnostics<ScriptCompilationConfiguration>? {
-        @Suppress("DEPRECATION")
-        return definitionProvider?.let { it.findDefinition(sourceCode)?.compilationConfiguration?.asSuccess() }
-            ?: compilationConfigurationProvider.findBaseCompilationConfiguration(sourceCode)
-    }
+    fun getBaseConfiguration(sourceCode: SourceCode): ResultWithDiagnostics<ScriptCompilationConfiguration>? =
+        compilationConfigurationProvider.findBaseCompilationConfiguration(sourceCode)
 
     fun getRefinedConfiguration(sourceCode: SourceCode): ResultWithDiagnostics<ScriptCompilationConfiguration>? {
         // if the cache is not configured, returns base configuration. This is used for accessing configuration during refinement, see collectAndResolveScriptAnnotationsViaFir
         val hostBasedCache = refinedCompilationConfigurationCache ?: return getBaseConfiguration(sourceCode)
         return hostBasedCache.getRefinedCompilationConfiguration(sourceCode) ?: run {
-            if (sourceCode is KtFileScriptSource) {
-                @Suppress("DEPRECATION")
-                configurationProvider?.getScriptCompilationConfiguration(sourceCode)?.let {
-                    when (it) {
-                        is ResultWithDiagnostics.Success -> it.value.configuration?.asSuccess()
-                        is ResultWithDiagnostics.Failure -> it
-                    }
-                }
-            } else null
-        } ?: run {
             getBaseConfiguration(sourceCode)?.onSuccess {
                 it.refineAllWithFirAnnotationSession(
                     sourceCode,

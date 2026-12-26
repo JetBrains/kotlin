@@ -17,10 +17,9 @@ import org.jetbrains.kotlin.script.loadScriptingPlugin
 import org.jetbrains.kotlin.scripting.compiler.plugin.impl.PsiScriptAnnotationsCollector
 import org.jetbrains.kotlin.scripting.compiler.plugin.impl.ScriptDiagnosticsMessageCollector
 import org.jetbrains.kotlin.scripting.compiler.plugin.impl.ScriptJvmK2CompilerIsolated
-import org.jetbrains.kotlin.scripting.compiler.plugin.impl.createCompilationContextFromEnvironment
-import org.jetbrains.kotlin.scripting.compiler.plugin.impl.getScriptKtFile
 import org.jetbrains.kotlin.scripting.resolve.InvalidScriptResolverAnnotation
 import org.jetbrains.kotlin.scripting.test.TestDisposable
+import org.jetbrains.kotlin.scripting.test.makeScriptKtFile
 import org.jetbrains.kotlin.scripting.test.updateWithBaseCompilerArguments
 import org.jetbrains.kotlin.test.ConfigurationKind
 import org.jetbrains.kotlin.test.KotlinTestUtils
@@ -239,8 +238,7 @@ class ConstructAnnotationTest {
 
         @OptIn(CoreEnvironmentDeprecation::class)
         val environment = KotlinCoreEnvironment.create(testRootDisposable, compilationConfiguration)
-        val context = createCompilationContextFromEnvironment(configuration, environment, messageCollector)
-        val ktFile = getScriptKtFile(source, configuration, context.environment.project, messageCollector).valueOr { return it }
+        val ktFile = makeScriptKtFile(source, configuration, environment.project, messageCollector).valueOr { return it }
         if (messageCollector.hasErrors()) {
             return makeFailureResult(messageCollector.diagnostics)
         }

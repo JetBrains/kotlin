@@ -5,18 +5,16 @@
 
 package org.jetbrains.kotlin.cli.pipeline.web
 
-import org.jetbrains.kotlin.CoreEnvironmentDeprecation
 import org.jetbrains.kotlin.cli.CliDiagnostics.COMPILER_ARGUMENTS_ERROR
 import org.jetbrains.kotlin.cli.common.*
 import org.jetbrains.kotlin.cli.extensionsStorage
 import org.jetbrains.kotlin.cli.hasMessageCollectorErrors
 import org.jetbrains.kotlin.cli.js.platformChecker
-import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreEnvironment
-import org.jetbrains.kotlin.cli.jvm.compiler.toVfsBasedProjectEnvironment
 import org.jetbrains.kotlin.cli.pipeline.CheckCompilationErrors
 import org.jetbrains.kotlin.cli.pipeline.ConfigurationPipelineArtifact
 import org.jetbrains.kotlin.cli.pipeline.PerformanceNotifications
 import org.jetbrains.kotlin.cli.pipeline.PipelinePhase
+import org.jetbrains.kotlin.cli.pipeline.lazyFrontendProjectEnvironment
 import org.jetbrains.kotlin.cli.report
 import org.jetbrains.kotlin.compiler.plugin.CompilerPluginRegistrar
 import org.jetbrains.kotlin.compiler.plugin.ExperimentalCompilerApi
@@ -44,8 +42,7 @@ object WebFrontendPipelinePhase : PipelinePhase<ConfigurationPipelineArtifact, W
     override fun executePhase(input: ConfigurationPipelineArtifact): WebFrontendPipelineArtifact? {
         val configuration = input.configuration
 
-        @OptIn(CoreEnvironmentDeprecation::class)
-        val environmentForJS = KotlinCoreEnvironment.create(input.rootDisposable, configuration)
+        val environmentForJS = configuration.lazyFrontendProjectEnvironment(input.rootDisposable)
         configuration.perfManager?.let {
             @OptIn(PotentiallyIncorrectPhaseTimeMeasurement::class)
             it.notifyCurrentPhaseFinishedIfNeeded()
@@ -56,7 +53,11 @@ object WebFrontendPipelinePhase : PipelinePhase<ConfigurationPipelineArtifact, W
         val klibs = loadWebKlibs(configuration, configuration.platformChecker)
 
         val extensionStorage = configuration.extensionsStorage ?: error("Extensions storage is not registered")
-        val groupedSources = collectSources(configuration, environmentForJS.toVfsBasedProjectEnvironment())
+        val groupedSources = collectSources(
+            configuration,
+            additionalSourceFilesInput = { environmentForJS.value.additionalSourceFilesInput(configuration) },
+            projectEnvironment = { environmentForJS.value },
+        )
 
         if (
             groupedSources.isEmpty() &&

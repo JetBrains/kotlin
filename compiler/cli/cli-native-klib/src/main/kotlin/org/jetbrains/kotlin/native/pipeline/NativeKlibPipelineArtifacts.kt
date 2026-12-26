@@ -7,7 +7,6 @@ package org.jetbrains.kotlin.native.pipeline
 
 import org.jetbrains.kotlin.backend.common.IrModuleInfo
 import org.jetbrains.kotlin.backend.common.serialization.SerializerOutput
-import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreEnvironment
 import org.jetbrains.kotlin.cli.pipeline.Fir2IrPipelineArtifact
 import org.jetbrains.kotlin.cli.pipeline.FrontendPipelineArtifact
 import org.jetbrains.kotlin.cli.pipeline.LoadedIrPipelineArtifact
@@ -17,16 +16,6 @@ import org.jetbrains.kotlin.fir.pipeline.AllModulesFrontendOutput
 import org.jetbrains.kotlin.fir.pipeline.Fir2IrActualizedResult
 import org.jetbrains.kotlin.native.Fir2IrOutput
 import org.jetbrains.kotlin.native.NativeFirstStagePhaseContext
-
-data class NativeConfigurationArtifact(
-    override val configuration: CompilerConfiguration,
-    val environment: KotlinCoreEnvironment,
-) : PipelineArtifact() {
-    @CliPipelineInternals(OPT_IN_MESSAGE)
-    override fun withCompilerConfiguration(newConfiguration: CompilerConfiguration): NativeConfigurationArtifact {
-        return copy(configuration = newConfiguration)
-    }
-}
 
 data class NativeFrontendArtifact(
     override val frontendOutput: AllModulesFrontendOutput,

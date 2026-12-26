@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.cli.pipeline.jvm
 
-import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.*
 import org.jetbrains.kotlin.backend.jvm.JvmIrCodegenFactory
 import org.jetbrains.kotlin.cli.common.buildFile
@@ -40,9 +39,10 @@ object JvmLoweringsPipelinePhase : PipelinePhase<JvmFir2IrPipelineArtifact, JvmL
     postActions = setOf(CheckCompilationErrors.CheckDiagnosticCollector)
 ) {
     override fun executePhase(input: JvmFir2IrPipelineArtifact): JvmLoweredIrPipelineArtifact {
-        (val fir2IrResult = result, val configuration, val environment, val allSourceFiles = sourceFiles, val mainClassFqName) = input
+        (val fir2IrResult = result, val configuration, val environmentFactory, val allSourceFiles = sourceFiles, val mainClassFqName) = input
         val diagnosticsCollector = configuration.diagnosticsCollector
-        val project = environment.project
+        // the inliner reads the class files of the libraries
+        val virtualFileFinder = environmentFactory.classpathEnvironment.kotlinClassFinderFactory.createProjectLibrariesFinder()
         val classResolver = FirJvmBackendClassResolver(fir2IrResult.components)
         val jvmBackendExtension = FirJvmBackendExtension(
             fir2IrResult.components,
@@ -58,7 +58,6 @@ object JvmLoweringsPipelinePhase : PipelinePhase<JvmFir2IrPipelineArtifact, JvmL
         val codegenFactory = JvmIrCodegenFactory(configuration)
 
         val chunk = configuration.moduleChunk!!.modules
-        val localFileSystem = VirtualFileManager.getInstance().getFileSystem(StandardFileSystems.FILE_PROTOCOL)
         val codegenInputs = ArrayList<JvmIrCodegenFactory.CodegenInput>(chunk.size)
 
         val buildFile = configuration.buildFile
@@ -83,21 +82,22 @@ object JvmLoweringsPipelinePhase : PipelinePhase<JvmFir2IrPipelineArtifact, JvmL
                 }
 
                 else -> {
+                    val localFileSystem = VirtualFileManager.getInstance().getFileSystem(StandardFileSystems.FILE_PROTOCOL)
                     val sourceFiles = module.getSourceFiles(allSourceFiles.asKtFilesList(), localFileSystem, buildFile)
                     codegenFactory.getModuleChunkBackendInput(baseBackendInput, sourceFiles)
                 }
             }
 
             codegenInputs += runLowerings(
-                project, configurationForModule, module, codegenFactory, backendInput, diagnosticsCollector, classResolver,
+                virtualFileFinder, configurationForModule, module, codegenFactory, backendInput, diagnosticsCollector, classResolver,
             )
         }
 
-        return JvmLoweredIrPipelineArtifact(configuration, environment, mainClassFqName, codegenInputs, input.sourceFiles)
+        return JvmLoweredIrPipelineArtifact(configuration, environmentFactory, mainClassFqName, codegenInputs, input.sourceFiles)
     }
 
     private fun runLowerings(
-        project: Project,
+        virtualFileFinder: VirtualFileFinder,
         configuration: CompilerConfiguration,
         module: Module?,
         codegenFactory: JvmIrCodegenFactory,
@@ -106,7 +106,7 @@ object JvmLoweringsPipelinePhase : PipelinePhase<JvmFir2IrPipelineArtifact, JvmL
         backendClassResolver: JvmBackendClassResolver,
     ): JvmIrCodegenFactory.CodegenInput {
         val state = GenerationState(
-            VirtualFileFinder.getInstance(project),
+            virtualFileFinder,
             configuration,
             builderFactory = configuration.get(customClassBuilderFactory, ClassBuilderFactories.BINARIES),
             targetId = module?.let(::TargetId),

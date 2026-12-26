@@ -26,12 +26,13 @@ interface IncrementalCompilationComponentsWithCustomScope : IncrementalCompilati
  * to the classpath representation.
  */
 internal fun IncrementalCompilationComponents.precompiledOutputRootsFromCustomScope(
-    projectEnvironment: VfsBasedProjectEnvironment,
+    projectEnvironment: () -> VfsBasedProjectEnvironment,
 ): List<JvmClasspathRootId>? {
     @Suppress("DEPRECATION")
     if (this !is IncrementalCompilationComponentsWithCustomScope) return null
-    val roots = createSearchScope(projectEnvironment).directories()
-    projectEnvironment.registerIndexedClasspathRoots(roots)
+    val environment = projectEnvironment()
+    val roots = createSearchScope(environment).directories()
+    environment.registerIndexedClasspathRoots(roots)
     return roots.map { it.asJvmClasspathRootId() }
 }
 

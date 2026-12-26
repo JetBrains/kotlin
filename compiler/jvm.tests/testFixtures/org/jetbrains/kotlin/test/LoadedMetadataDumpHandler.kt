@@ -88,7 +88,7 @@ class JvmLoadedMetadataDumpHandler(testServices: TestServices) : AbstractLoadedM
             sources = GroupedKtSources.EMPTY,
             rootModuleName = moduleName,
             configuration = configuration,
-            projectEnvironment = environment,
+            compilationEnvironment = environment,
             librariesClasspath = JvmClasspath.ProjectLibraries(),
             libraryList = libraryList,
             incrementalCompilationContext = null,

@@ -30,6 +30,7 @@ import org.jetbrains.kotlin.fir.session.AbstractFirMetadataSessionFactory.JarMet
 import org.jetbrains.kotlin.incremental.js.IncrementalDataProvider
 import org.jetbrains.kotlin.incremental.js.KmpIncrementalDataProvider
 import org.jetbrains.kotlin.jvm.environment.JvmClasspath
+import org.jetbrains.kotlin.jvm.environment.JvmCompilationEnvironment
 import org.jetbrains.kotlin.library.KotlinLibrary
 import org.jetbrains.kotlin.library.SerializedIrFile
 import org.jetbrains.kotlin.library.impl.klibIrComponentFromFiles
@@ -251,7 +252,7 @@ private fun IncrementalDataProvider.toKlibIcData(moduleData: FirModuleData, kmpM
 fun prepareMetadataSessions(
     sources: GroupedKtSources,
     configuration: CompilerConfiguration,
-    projectEnvironment: VfsBasedProjectEnvironment,
+    environment: JvmCompilationEnvironment,
     rootModuleName: Name,
     extensionRegistrars: List<FirExtensionRegistrar>,
     librariesClasspath: JvmClasspath,
@@ -259,7 +260,7 @@ fun prepareMetadataSessions(
     resolvedLibraries: List<KotlinLibrary>,
     incrementalCompilationContext: IncrementalCompilationContext?,
 ): List<SessionWithSources> {
-    val packagePartProvider = projectEnvironment.getPackagePartProvider(librariesClasspath) as PackageAndMetadataPartProvider
+    val packagePartProvider = environment.getPackagePartProvider(librariesClasspath) as PackageAndMetadataPartProvider
     val languageVersionSettings = configuration.languageVersionSettings
     val targetPlatform = configuration.targetPlatform ?: CommonPlatforms.defaultCommonPlatform
     val sessionFactory = FirMetadataSessionFactory(targetPlatform)
@@ -267,7 +268,7 @@ fun prepareMetadataSessions(
         createJvmContext = {
             FirJvmSessionFactory.Context(
                 configuration,
-                projectEnvironment,
+                environment,
                 librariesClasspath,
                 // A metadata compilation builds no Java facade: this context only registers the JVM session
                 // components, `FirMetadataSessionFactory` never calls `FirJvmSessionFactory.create*Session`.
@@ -297,7 +298,7 @@ fun prepareMetadataSessions(
                 JarMetadataProviderComponents(
                     packagePartProvider,
                     librariesClasspath,
-                    projectEnvironment,
+                    environment,
                 ),
                 resolvedLibraries,
                 languageVersionSettings,
@@ -307,7 +308,7 @@ fun prepareMetadataSessions(
         createSourceSession = { moduleData, kmpModuleKind, sessionConfigurator ->
             sessionFactory.createSourceSession(
                 moduleData,
-                projectEnvironment,
+                environment,
                 incrementalCompilationContext,
                 extensionRegistrars,
                 configuration,

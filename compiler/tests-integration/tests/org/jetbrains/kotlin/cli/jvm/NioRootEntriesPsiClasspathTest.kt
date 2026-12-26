@@ -14,6 +14,7 @@ import com.intellij.psi.search.GlobalSearchScope
 import com.intellij.psi.search.ProjectScope
 import com.intellij.util.io.URLUtil
 import org.jetbrains.kotlin.CoreEnvironmentDeprecation
+import org.jetbrains.kotlin.cli.FrontendConfigurationKeys
 import org.jetbrains.kotlin.cli.common.testEnvironment
 import org.jetbrains.kotlin.cli.jvm.compiler.CliVirtualFileFinderFactory
 import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCliJavaFileManagerImpl
@@ -26,6 +27,7 @@ import org.jetbrains.kotlin.cli.jvm.index.JavaFileExtension
 import org.jetbrains.kotlin.cli.jvm.index.JavaFileExtensions
 import org.jetbrains.kotlin.cli.jvm.index.VfsClassFileHandle
 import org.jetbrains.kotlin.cli.jvm.index.nio.JarClassFileHandle
+import org.jetbrains.kotlin.cli.pipeline.jvm.JvmCompilerEnvironmentFactory
 import org.jetbrains.kotlin.cli.pipeline.jvm.JvmFrontendPipelinePhase
 import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.config.JVMConfigurationKeys
@@ -36,6 +38,7 @@ import org.jetbrains.kotlin.jvm.environment.JvmClasspath
 import org.jetbrains.kotlin.jvm.environment.JvmClasspathRootId
 import org.jetbrains.kotlin.load.kotlin.VirtualFileFinderFactory
 import org.jetbrains.kotlin.name.ClassId
+import org.jetbrains.kotlin.syntax.KmpParseTreeKind
 import org.jetbrains.kotlin.test.KotlinTestUtils
 import org.jetbrains.kotlin.test.testFramework.disposeRootDisposable
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -43,6 +46,7 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertInstanceOf
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Files
@@ -207,6 +211,38 @@ class NioRootEntriesPsiClasspathTest {
         }
     }
 
+    /** With the KMP parse tree kind and FastJar, the classpath environment reads the jar through an archive cache of its own. */
+    @Test
+    fun kmpClasspathEnvironmentReadsJarThroughOwnArchiveCache() {
+        val jar = jarWithClass()
+        val archives = FastJarFileSystem.createArchiveCacheIfUnmappingPossible()
+        assumeTrue(archives != null, "Mapped buffers cannot be unmapped on this runtime")
+        archives?.clear()
+        JvmCompilerEnvironmentFactory(kmpConfiguration(jar)).use { factory ->
+            val handle = factory.classpathEnvironment.kotlinClassFinderFactory.index.findClassFiles(
+                ClassId.fromString("p/A"), JavaFileExtensions(JavaFileExtension.CLASS)
+            ).single()
+            assertInstanceOf(JarClassFileHandle::class.java, handle)
+            assertTrue(handle.readBytes().isNotEmpty())
+            val path = jar.toAbsolutePath().normalize()
+            val applicationArchives = KotlinCoreApplicationEnvironment.instance?.fastJarFileSystem?.archives
+            assertTrue(applicationArchives == null || applicationArchives.cachedArchivePaths.none { it.toAbsolutePath().normalize() == path })
+        }
+    }
+
+    /** With the KMP parse tree kind, `-Xuse-fast-jar-file-system=false` still selects the core jar file system for both views. */
+    @Test
+    fun kmpEnvironmentReadsJarWithoutFastJar() {
+        val jar = jarWithClass()
+        JvmCompilerEnvironmentFactory(kmpConfiguration(jar, fastJar = false)).use { factory ->
+            val handle = factory.classpathEnvironment.kotlinClassFinderFactory.index.findClassFiles(
+                ClassId.fromString("p/A"), JavaFileExtensions(JavaFileExtension.CLASS)
+            ).single()
+            assertInstanceOf(VfsClassFileHandle::class.java, handle)
+            assertJarReadWithoutFastJar(jar, factory.projectEnvironment.project)
+        }
+    }
+
     /** A root the VFS cannot open is left out of a search scope over the roots, as it is when the scope finds roots by path. */
     @Test
     fun searchScopeSkipsRootWithoutVirtualFile() {
@@ -235,6 +271,12 @@ class NioRootEntriesPsiClasspathTest {
             useNioJvmDependenciesIndex = true
             useFastJarFileSystem = fastJar
             addJvmClasspathRoot(jar.toFile())
+        }
+
+    private fun kmpConfiguration(jar: Path, fastJar: Boolean = true): CompilerConfiguration =
+        configuration(jar, fastJar = fastJar).apply {
+            put(FrontendConfigurationKeys.PARSE_TREE_KIND, KmpParseTreeKind)
+            testEnvironment = true
         }
 
     /** The jar is cached under one key, although both the NIO entries and the FastJar handler read it. */

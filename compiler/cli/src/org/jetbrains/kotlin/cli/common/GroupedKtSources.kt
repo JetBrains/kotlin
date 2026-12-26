@@ -18,6 +18,7 @@ import org.jetbrains.kotlin.KtPsiSourceFile
 import org.jetbrains.kotlin.KtSourceFile
 import org.jetbrains.kotlin.KtVirtualFileSourceFile
 import org.jetbrains.kotlin.cli.CliDiagnostics
+import org.jetbrains.kotlin.cli.jvm.compiler.JvmClasspathEnvironment
 import org.jetbrains.kotlin.cli.jvm.compiler.VfsBasedProjectEnvironment
 import org.jetbrains.kotlin.cli.jvm.compiler.allSourceFilesSequence
 import org.jetbrains.kotlin.cli.jvm.compiler.findFileByPath
@@ -75,14 +76,32 @@ private val ktSourceFileComparator = Comparator<KtSourceFile> { o1, o2 ->
 /**
  * Collects the Kotlin sources of the compilation from the source roots in [compilerConfiguration].
  */
-fun collectSources(compilerConfiguration: CompilerConfiguration, projectEnvironment: VfsBasedProjectEnvironment): GroupedKtSources {
+fun collectSources(compilerConfiguration: CompilerConfiguration, projectEnvironment: VfsBasedProjectEnvironment): GroupedKtSources =
+    collectSources(
+        compilerConfiguration,
+        additionalSourceFilesInput = { projectEnvironment.additionalSourceFilesInput(compilerConfiguration) },
+        projectEnvironment = { projectEnvironment },
+    )
+
+/**
+ * Collects the Kotlin sources of the compilation from the source roots in [compilerConfiguration].
+ *
+ * The tree-based parse kinds read the sources by path; they request [additionalSourceFilesInput] only if a
+ * [CollectAdditionalSourceFilesExtension] applies to a non-`.kt` source. The PSI parse kind requests [projectEnvironment] and builds
+ * the extension input from it.
+ */
+fun collectSources(
+    compilerConfiguration: CompilerConfiguration,
+    additionalSourceFilesInput: () -> AdditionalSourceFilesInput,
+    projectEnvironment: () -> VfsBasedProjectEnvironment,
+): GroupedKtSources {
     return when {
-        compilerConfiguration.parseTreeKind.isPsi -> compilerConfiguration.collectPsiSources(projectEnvironment)
-        else -> compilerConfiguration.collectIoFileSources(projectEnvironment)
+        compilerConfiguration.parseTreeKind.isPsi -> compilerConfiguration.collectPsiSources(projectEnvironment())
+        else -> compilerConfiguration.collectIoFileSources(additionalSourceFilesInput)
     }
 }
 
-private fun CompilerConfiguration.collectIoFileSources(projectEnvironment: VfsBasedProjectEnvironment): GroupedKtSources {
+private fun CompilerConfiguration.collectIoFileSources(additionalSourceFilesInput: () -> AdditionalSourceFilesInput): GroupedKtSources {
     // calling `getKotlinSourceFileExtensions` from the scripting plugin may trigger expensive script definition discovery mechanism,
     // therefore this part is called lazily ony if a file other that .kt or .java one is encountered among the sources
     val kotlinFileExtensions by lazy {
@@ -102,7 +121,7 @@ private fun CompilerConfiguration.collectIoFileSources(projectEnvironment: VfsBa
         path = { FileUtilKt.toSystemIndependentName(it.path) },
         isKotlinFile = { it.extension in kotlinFileExtensions },
         createSourceFile = ::KtIoFileSourceFile,
-        applyExtensions = { applySourcesExtensions(projectEnvironment, it) },
+        applyExtensions = { applyFirProcessSourcesExtension(this, additionalSourceFilesInput, it) },
     )
 }
 
@@ -129,21 +148,24 @@ private fun CompilerConfiguration.collectPsiSources(projectEnvironment: VfsBased
             it.fileType == KotlinFileType.INSTANCE
         },
         createSourceFile = ::KtVirtualFileSourceFile,
-        applyExtensions = { applySourcesExtensions(projectEnvironment, it) },
+        applyExtensions = { applyFirProcessSourcesExtension(this, { projectEnvironment.additionalSourceFilesInput(this) }, it) },
     ).toPsiSources(projectEnvironment.project)
 }
 
 private fun VfsBasedProjectEnvironment.findVirtualFile(file: File): VirtualFile? =
     knownFileSystems.findFileByPath(file.absoluteFile.normalize().path, StandardFileSystems.FILE_PROTOCOL)
 
-private fun CompilerConfiguration.applySourcesExtensions(
-    projectEnvironment: VfsBasedProjectEnvironment,
-    sources: List<KtSourceFile>,
-): Iterable<KtSourceFile> =
-    applyFirProcessSourcesExtension(projectEnvironment.additionalSourceFilesInput(this), sources)
-
 fun VfsBasedProjectEnvironment.additionalSourceFilesInput(configuration: CompilerConfiguration): AdditionalSourceFilesInput =
     CliAdditionalSourceFilesInput(configuration, this)
+
+/**
+ * The input of [CollectAdditionalSourceFilesExtension] for a tree-based parse kind of a JVM compilation without a project: sources are
+ * looked up by path, and the classpath grows through this classpath environment.
+ */
+fun JvmClasspathEnvironment.additionalSourceFilesInput(configuration: CompilerConfiguration): AdditionalSourceFilesInput {
+    check(!configuration.parseTreeKind.isPsi) { "The PSI parse kind looks up sources through the project environment" }
+    return IoFileAdditionalSourceFilesInput(configuration, this)
+}
 
 private class CliAdditionalSourceFilesInput(
     override val configuration: CompilerConfiguration,
@@ -160,8 +182,25 @@ private class CliAdditionalSourceFilesInput(
 
     override fun findSourceFile(file: Path): KtSourceFile? =
         if (isPsi) projectEnvironment.findVirtualFile(file.toFile())?.let(::KtVirtualFileSourceFile)
-        else file.toAbsolutePath().normalize().takeIf { it.isRegularFile() }?.let { KtIoFileSourceFile(it.toFile()) }
+        else findIoSourceFile(file)
 }
+
+private class IoFileAdditionalSourceFilesInput(
+    override val configuration: CompilerConfiguration,
+    private val classpathEnvironment: JvmClasspathEnvironment,
+) : AdditionalSourceFilesInput {
+    override val compilationEnvironment: JvmCompilationEnvironment
+        get() = classpathEnvironment
+
+    override fun updateClasspath(classpath: List<Path>) {
+        classpathEnvironment.updateClasspath(classpath.map { JvmClasspathRoot(it.toFile()) })
+    }
+
+    override fun findSourceFile(file: Path): KtSourceFile? = findIoSourceFile(file)
+}
+
+private fun findIoSourceFile(file: Path): KtSourceFile? =
+    file.toAbsolutePath().normalize().takeIf { it.isRegularFile() }?.let { KtIoFileSourceFile(it.toFile()) }
 
 private fun <F> CompilerConfiguration.collectSourceFiles(
     findFile: (File) -> F?,
@@ -245,19 +284,16 @@ private fun GroupedKtSources.toPsiSources(project: Project): GroupedKtSources {
 }
 
 /**
- * Applies [CollectAdditionalSourceFilesExtension] instances to the set of initial sources
- * @param input what the extensions get from the compilation
- * @param sources sources to process
- * @return the sources processed by each applicable extension in turn; [sources] if there is none
- *
- * @see CollectAdditionalSourceFilesExtension.isApplicable
- * @see CollectAdditionalSourceFilesExtension.collectSources
+ * Passes [sources] through each applicable [CollectAdditionalSourceFilesExtension] in turn; [input] is requested only if an extension
+ * applies.
  */
 private fun applyFirProcessSourcesExtension(
-    input: AdditionalSourceFilesInput,
+    configuration: CompilerConfiguration,
+    input: () -> AdditionalSourceFilesInput,
     sources: Iterable<KtSourceFile>,
 ): Iterable<KtSourceFile> {
-    val configuration = input.configuration
     val extensions = configuration.getCompilerExtensions(CollectAdditionalSourceFilesExtension).filter { it.isApplicable(configuration) }
-    return extensions.fold(sources) { res, ext -> ext.collectSources(input, res) }
+    if (extensions.isEmpty()) return sources
+    val extensionInput = input()
+    return extensions.fold(sources) { res, ext -> ext.collectSources(extensionInput, res) }
 }

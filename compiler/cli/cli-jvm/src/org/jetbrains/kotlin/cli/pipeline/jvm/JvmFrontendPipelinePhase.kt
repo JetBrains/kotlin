@@ -38,6 +38,7 @@ import org.jetbrains.kotlin.fir.pipeline.*
 import org.jetbrains.kotlin.fir.session.*
 import org.jetbrains.kotlin.jvm.environment.JvmClasspath
 import org.jetbrains.kotlin.jvm.environment.JvmClasspathRootId
+import org.jetbrains.kotlin.jvm.environment.JvmCompilationEnvironment
 import org.jetbrains.kotlin.load.kotlin.PackagePartProvider
 import org.jetbrains.kotlin.modules.Module
 import org.jetbrains.kotlin.name.Name
@@ -66,7 +67,8 @@ object JvmFrontendPipelinePhase : PipelinePhase<ConfigurationPipelineArtifact, J
             return null
         }
 
-        val environment = createProjectEnvironment(configuration, rootDisposable)
+        val environmentFactory = JvmCompilerEnvironmentFactory(configuration, rootDisposable)
+        val compilationEnvironment = environmentFactory.createCompilationEnvironment()
         if (CheckDiagnosticCollector.checkHasErrors(configuration)) {
             perfManager?.notifyPhaseFinished(PhaseType.Initialization)
             return null
@@ -85,7 +87,11 @@ object JvmFrontendPipelinePhase : PipelinePhase<ConfigurationPipelineArtifact, J
             }
         }
 
-        val sources = collectSources(configuration, environment)
+        val sources = collectSources(
+            configuration,
+            additionalSourceFilesInput = environmentFactory::additionalSourceFilesInput,
+            projectEnvironment = { environmentFactory.projectEnvironment },
+        )
         val allSources = sources.allFiles
 
         perfManager?.notifyPhaseFinished(PhaseType.Initialization)
@@ -107,7 +113,7 @@ object JvmFrontendPipelinePhase : PipelinePhase<ConfigurationPipelineArtifact, J
         }
 
         val [librariesClasspath, incrementalCompilationContext] =
-            prepareIncrementalCompilationContextAndLibrariesClasspath(configuration, environment)
+            prepareIncrementalCompilationContextAndLibrariesClasspath(configuration) { environmentFactory.projectEnvironment }
 
         val moduleName = when {
             chunk.modules.size > 1 -> chunk.modules.joinToString(separator = "+") { it.getModuleName() }
@@ -124,7 +130,7 @@ object JvmFrontendPipelinePhase : PipelinePhase<ConfigurationPipelineArtifact, J
             sources = sources,
             rootModuleName = Name.special("<$moduleName>"),
             configuration = configuration,
-            projectEnvironment = environment,
+            compilationEnvironment = compilationEnvironment,
             librariesClasspath = librariesClasspath,
             libraryList = libraryList,
             incrementalCompilationContext,
@@ -134,7 +140,7 @@ object JvmFrontendPipelinePhase : PipelinePhase<ConfigurationPipelineArtifact, J
         outputs.runPlatformCheckers(configuration.diagnosticsCollector)
 
         val frontendOutput = AllModulesFrontendOutput(outputs)
-        return JvmFrontendPipelineArtifact(frontendOutput, configuration, environment, allSources)
+        return JvmFrontendPipelineArtifact(frontendOutput, configuration, environmentFactory, allSources)
     }
 
     private fun checkNotSupportedPlugins(compilerConfiguration: CompilerConfiguration): Boolean {
@@ -226,7 +232,7 @@ object JvmFrontendPipelinePhase : PipelinePhase<ConfigurationPipelineArtifact, J
         sources: GroupedKtSources,
         rootModuleName: Name,
         configuration: CompilerConfiguration,
-        projectEnvironment: VfsBasedProjectEnvironment,
+        compilationEnvironment: JvmCompilationEnvironment,
         librariesClasspath: JvmClasspath,
         libraryList: DependencyListForCliModule,
         incrementalCompilationContext: IncrementalCompilationContext?,
@@ -244,9 +250,9 @@ object JvmFrontendPipelinePhase : PipelinePhase<ConfigurationPipelineArtifact, J
 
         val context = FirJvmSessionFactory.Context(
             configuration,
-            projectEnvironment,
+            compilationEnvironment,
             librariesClasspath,
-            javaInterop = projectEnvironment.javaInterop(configuration, perfManager = configuration.perfManager),
+            javaInterop = compilationEnvironment.javaInterop(configuration, perfManager = configuration.perfManager),
         )
 
         return SessionConstructionUtils.prepareSessions(
@@ -271,7 +277,7 @@ object JvmFrontendPipelinePhase : PipelinePhase<ConfigurationPipelineArtifact, J
                 }.ifEmpty { return@l emptyList() }
 
                 val classpath = JvmClasspath.Roots(dependencies.map(JvmClasspathRootId::of))
-                val kotlinClassFinder = projectEnvironment.getKotlinClassFinder(classpath)
+                val kotlinClassFinder = compilationEnvironment.getKotlinClassFinder(classpath)
                 val moduleData = moduleDataProvider.allModuleData.first { it.session == session }
                 val provider = JvmClassFileBasedSymbolProvider(
                     session,

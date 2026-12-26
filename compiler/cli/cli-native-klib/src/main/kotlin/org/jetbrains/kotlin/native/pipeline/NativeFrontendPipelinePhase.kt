@@ -5,11 +5,8 @@
 
 package org.jetbrains.kotlin.native.pipeline
 
-import org.jetbrains.kotlin.CoreEnvironmentDeprecation
 import org.jetbrains.kotlin.cli.common.*
-import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreEnvironment
 import org.jetbrains.kotlin.cli.jvm.compiler.VfsBasedProjectEnvironment
-import org.jetbrains.kotlin.cli.jvm.compiler.toVfsBasedProjectEnvironment
 import org.jetbrains.kotlin.cli.pipeline.*
 import org.jetbrains.kotlin.compiler.plugin.getCompilerExtensions
 import org.jetbrains.kotlin.config.CompilerConfiguration
@@ -35,10 +32,9 @@ object NativeFrontendPipelinePhase : PipelinePhase<ConfigurationPipelineArtifact
         val config = NativeFirstStageCompilationConfig(configuration)
         val phaseContext = NativeFirstStagePhaseContext(config)
 
-        @OptIn(CoreEnvironmentDeprecation::class)
-        val environment = KotlinCoreEnvironment.create(rootDisposable, configuration)
+        val environment = configuration.lazyFrontendProjectEnvironment(rootDisposable)
 
-        val firOutput = phaseContext.firFrontend(environment.toVfsBasedProjectEnvironment(), configuration)
+        val firOutput = phaseContext.firFrontend(environment, configuration)
         return NativeFrontendArtifact(
             firOutput,
             configuration = configuration,
@@ -47,10 +43,14 @@ object NativeFrontendPipelinePhase : PipelinePhase<ConfigurationPipelineArtifact
     }
 
     private fun NativeFirstStagePhaseContext.firFrontend(
-        environment: VfsBasedProjectEnvironment,
+        environment: Lazy<VfsBasedProjectEnvironment>,
         configuration: CompilerConfiguration,
     ): AllModulesFrontendOutput {
-        val groupedSources = collectSources(configuration, environment)
+        val groupedSources = collectSources(
+            configuration,
+            additionalSourceFilesInput = { environment.value.additionalSourceFilesInput(configuration) },
+            projectEnvironment = { environment.value },
+        )
         val extensionRegistrars = configuration.getCompilerExtensions(FirExtensionRegistrar)
 
         // FIR

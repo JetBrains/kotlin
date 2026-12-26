@@ -51,6 +51,7 @@ dependencies {
     implementation(project(":analysis:analysis-api"))
     implementation(project(":analysis:analysis-internal-utils"))
     implementation(project(":analysis:stubs"))
+    implementation(project(":kotlin-scripting-common"))
     implementation(libs.caffeine)
 
     implementation(libs.opentelemetry.api)

@@ -15,33 +15,31 @@ import org.jetbrains.kotlin.cli.pipeline.ConfigurationPipelineArtifact
 import org.jetbrains.kotlin.cli.pipeline.PipelinePhase
 import org.jetbrains.kotlin.cli.report
 import org.jetbrains.kotlin.compiler.plugin.getCompilerExtensions
+import org.jetbrains.kotlin.compiler.plugin.registerCompilerPluginExtensions
 import org.jetbrains.kotlin.config.expressionToEvaluate
 
 object JvmScriptPipelinePhase : PipelinePhase<ConfigurationPipelineArtifact, JvmScriptPipelineArtifact>(
     name = "JvmScriptPipelinePhase",
 ) {
     override fun executePhase(input: ConfigurationPipelineArtifact): JvmScriptPipelineArtifact? {
-        val (configuration, rootDisposable) = input
+        val configuration = input.configuration
         if (configuration.scriptMode && configuration.freeArgsForScript.isEmpty()) {
             configuration.report(SCRIPTING_ERROR, "Specify script source path to evaluate")
             return null
         }
 
-        val environmentFactory = JvmCompilerEnvironmentFactory(configuration, rootDisposable)
-
         val result = if (configuration.scriptMode || configuration.expressionToEvaluate != null) {
             val argumentsStub = K2JVMCompilerArguments().apply {
                 script = true
             }
-            // The project environment registers the compiler plugins, ScriptEvaluationExtension among them: create it before the lookup
-            val projectEnvironment = environmentFactory.coreProjectEnvironment
+            configuration.registerCompilerPluginExtensions(input.rootDisposable)
             val scriptingEvaluator = configuration.getCompilerExtensions(ScriptEvaluationExtension)
                 .find { it.isAccepted(argumentsStub) }
             if (scriptingEvaluator == null) {
                 configuration.report(SCRIPTING_ERROR, "Unable to evaluate script, no scripting plugin loaded")
                 return null
             }
-            scriptingEvaluator.eval(configuration, projectEnvironment)
+            scriptingEvaluator.eval(configuration)
         } else {
             configuration.report(COMPILER_ARGUMENTS_ERROR, "No source files specified.")
             return null
