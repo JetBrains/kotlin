@@ -78,6 +78,9 @@ abstract class AbstractJsTwoStageCodegenBoxTestBase(
     protected open val additionalIgnoreDirectives: List<ValueDirective<TargetBackend>>?
         get() = null
 
+    protected open val failOnFrontendErrors: Boolean
+        get() = true
+
     /** The handlers the executable of an isolated test is processed with, in the order they run. */
     protected open val isolatedTestHandlers: List<Constructor<BinaryArtifactHandler<BinaryArtifacts.Js>>>
         get() = listOf(
@@ -125,8 +128,10 @@ abstract class AbstractJsTwoStageCodegenBoxTestBase(
             defaultDirectivesForJsBackendSecondStageTest(pathToTestDir, testGroupOutputDirPrefix)
             defaultDiagnosticsDirectivesForCodegenTest()
             setUpFirstStageForJsBoxTest(FirParser.LightTree)
-            configureFirHandlersStep {
-                commonFirHandlersForCodegenTest()
+            if (failOnFrontendErrors) {
+                configureFirHandlersStep {
+                    commonFirHandlersForCodegenTest()
+                }
             }
 
             useFailureSuppressors(JsArtifactsDumpHandler::Suppressor)
