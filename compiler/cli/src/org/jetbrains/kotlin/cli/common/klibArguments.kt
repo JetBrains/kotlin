@@ -15,6 +15,7 @@ import org.jetbrains.kotlin.cli.common.arguments.cliArgument
 import org.jetbrains.kotlin.cli.report
 import org.jetbrains.kotlin.config.*
 import org.jetbrains.kotlin.config.CommonConfigurationKeys.LANGUAGE_VERSION_SETTINGS
+import org.jetbrains.kotlin.io.FastZipFileSystemAccessor
 import org.jetbrains.kotlin.io.ZipFileSystemAccessor
 import org.jetbrains.kotlin.io.ZipFileSystemCacheableAccessor
 import org.jetbrains.kotlin.io.ZipFileSystemInPlaceAccessor
@@ -53,10 +54,12 @@ fun CompilerConfiguration.setupCommonKlibArguments(
         setupKlibAbiCompatibilityLevel()
     }
 
+    useFastKlibFileSystem = arguments.useFastKlibFileSystem
     zipFileSystemAccessor = arguments.getZipFileSystemAccessor(
         zipFileAccessorCacheLimitArgument = CommonKlibBasedCompilerArguments::klibZipFileAccessorCacheLimit,
         configuration = this,
-        rootDisposable = rootDisposable
+        rootDisposable = rootDisposable,
+        useFastKlibFileSystem = arguments.useFastKlibFileSystem,
     )
 }
 
@@ -80,6 +83,7 @@ fun CompilerConfiguration.copyCommonKlibArgumentsFrom(source: CompilerConfigurat
     // ABI compatibility level (the one that actually affects the KLIB serialization).
     klibAbiCompatibilityLevel = source.klibAbiCompatibilityLevel
 
+    useFastKlibFileSystem = source.useFastKlibFileSystem
     zipFileSystemAccessor = source.zipFileSystemAccessor
 }
 
@@ -104,10 +108,12 @@ private fun CompilerConfiguration.parseCustomKotlinAbiVersion(customKlibAbiVersi
     return KotlinAbiVersion(version[0], version[1], version[2])
 }
 
+@JvmOverloads
 fun <A : CommonCompilerArguments> A.getZipFileSystemAccessor(
     zipFileAccessorCacheLimitArgument: KProperty1<A, String>,
     configuration: CompilerConfiguration,
     rootDisposable: Disposable,
+    useFastKlibFileSystem: Boolean = true,
 ): ZipFileSystemAccessor? {
     val cacheLimitRawValue: String = zipFileAccessorCacheLimitArgument.get(this)
     val cacheLimit: Int? = cacheLimitRawValue.toIntOrNull()
@@ -122,8 +128,24 @@ fun <A : CommonCompilerArguments> A.getZipFileSystemAccessor(
         )
         return null
     }
-    return if (cacheLimit > 0) {
-        DisposableZipFileSystemAccessor(cacheLimit).also { Disposer.register(rootDisposable, it) }
+    if (useFastKlibFileSystem) {
+        val fastAccessor = FastZipFileSystemAccessor.createIfSupported(cacheLimit)
+        if (fastAccessor != null) {
+            Disposer.register(rootDisposable, Disposable { fastAccessor.reset() })
+            return fastAccessor
+        }
+    }
+    // Legacy ZipFileSystemCacheableAccessor retains open FDs per cached archive; cap fallback/default paths at 500
+    // and clamp to the OS open-FD soft limit.
+    val legacyBaseLimit =
+        if (useFastKlibFileSystem || cacheLimit == FastZipFileSystemAccessor.DEFAULT_CACHE_LIMIT) {
+            minOf(cacheLimit, ZipFileSystemCacheableAccessor.FALLBACK_CACHE_LIMIT)
+        } else {
+            cacheLimit
+        }
+    return if (legacyBaseLimit > 0) {
+        val clampedLimit = ZipFileSystemCacheableAccessor.clampToOpenFileDescriptorBudget(legacyBaseLimit)
+        DisposableZipFileSystemAccessor(clampedLimit).also { Disposer.register(rootDisposable, it) }
     } else {
         ZipFileSystemInPlaceAccessor
     }

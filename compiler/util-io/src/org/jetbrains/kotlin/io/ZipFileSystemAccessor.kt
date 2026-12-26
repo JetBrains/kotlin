@@ -124,7 +124,42 @@ class ZipFileSystemCacheableAccessor(private val cacheLimit: Int) : ZipFileSyste
 
     companion object {
         private const val LOAD_FACTOR = 0.75f
+        private const val MIN_RESERVED_FDS = 128L
+        const val FALLBACK_CACHE_LIMIT = 500
 
-        private fun computeInitialCapacity(cacheLimit: Int) = (1f + cacheLimit.toFloat() / LOAD_FACTOR).toInt()
+        private fun computeInitialCapacity(cacheLimit: Int): Int =
+            if (cacheLimit > 0) (1f + minOf(cacheLimit, 512).toFloat() / LOAD_FACTOR).toInt() else 16
+
+        /**
+         * Clamps [configuredLimit] against the OS open file descriptor soft limit ([maxOpenFileDescriptors])
+         * to prevent `EMFILE` when retaining open ZIP file systems.
+         */
+        fun clampToOpenFileDescriptorBudget(
+            configuredLimit: Int,
+            maxOpenFileDescriptors: Long? = readMaxOpenFileDescriptors(),
+        ): Int {
+            if (configuredLimit <= 0) return configuredLimit
+            val softLimit = maxOpenFileDescriptors
+                ?: return minOf(configuredLimit, FALLBACK_CACHE_LIMIT)
+            val reservedFds = maxOf(MIN_RESERVED_FDS, softLimit / 4L)
+            return (softLimit - reservedFds).coerceIn(1L, configuredLimit.toLong()).toInt()
+        }
+
+        private fun readMaxOpenFileDescriptors(): Long? {
+            val bean = java.lang.management.ManagementFactory.getOperatingSystemMXBean()
+            val limit = try {
+                (bean as? com.sun.management.UnixOperatingSystemMXBean)?.maxFileDescriptorCount
+            } catch (t: Throwable) {
+                when (t) {
+                    is LinkageError,
+                    is UnsupportedOperationException,
+                    is SecurityException,
+                    is InternalError -> return null
+                    else -> throw t
+                }
+            } ?: return null
+            // Linux RLIM_INFINITY (~0UL) casts to -1L in OpenJDK's getMaxFileDescriptorCount0.
+            return if (limit == -1L) Long.MAX_VALUE else limit.takeIf { it > 0L }
+        }
     }
 }

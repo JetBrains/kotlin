@@ -74,9 +74,9 @@ Note: The prefixes are applied in the same order as they are passed in this CLI 
 
     @Argument(
         value = "-Xklib-zip-file-accessor-cache-limit",
-        description = "Maximum number of klibs that can be cached during compilation. Default is 64.",
+        description = "Maximum number of klibs that can be cached during compilation. Default is unbounded.",
     )
-    var klibZipFileAccessorCacheLimit: String = "64"
+    var klibZipFileAccessorCacheLimit: String = "2147483647"
         set(value) {
             checkFrozen()
             field = value
@@ -111,6 +111,16 @@ Note: The prefixes are applied in the same order as they are passed in this CLI 
         description = "Skip library compatibility checks for stdlib and kotlin.test library.",
     )
     var skipLibrarySpecialCompatibilityChecks: Boolean = false
+        set(value) {
+            checkFrozen()
+            field = value
+        }
+
+    @Argument(
+        value = "-Xuse-fast-klib-file-system",
+        description = "Use fast memory-mapped KLIB file system accessor for reading KLIB archives. Enabled by default.",
+    )
+    var useFastKlibFileSystem: Boolean = true
         set(value) {
             checkFrozen()
             field = value

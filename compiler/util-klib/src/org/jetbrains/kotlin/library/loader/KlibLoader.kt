@@ -5,8 +5,8 @@
 
 package org.jetbrains.kotlin.library.loader
 
+import org.jetbrains.kotlin.io.FastZipFileSystemAccessor
 import org.jetbrains.kotlin.io.ZipFileSystemAccessor
-import org.jetbrains.kotlin.io.ZipFileSystemInPlaceAccessor
 import org.jetbrains.kotlin.library.KotlinAbiVersion
 import org.jetbrains.kotlin.library.KotlinLibrary
 import org.jetbrains.kotlin.library.hasAbi
@@ -117,7 +117,7 @@ class KlibLoader(init: KlibLoaderSpec.() -> Unit) {
             minPermittedAbiVersion = minPermittedAbiVersion,
             maxPermittedAbiVersion = maxPermittedAbiVersion,
             minSupportedCompilerVersionHint = minSupportedCompilerVersionHint,
-            zipFileSystemAccessor = zipFileSystemAccessor ?: ZipFileSystemInPlaceAccessor,
+            zipFileSystemAccessor = zipFileSystemAccessor ?: FastZipFileSystemAccessor.inPlaceInstance,
             manifestTransformer = manifestTransformer,
             cancellationChecker = cancellationChecker,
         ).loadLibraries()

@@ -8,7 +8,6 @@ package org.jetbrains.kotlin.library.impl
 import org.jetbrains.kotlin.library.KlibLayoutReader
 import org.jetbrains.kotlin.library.components.KlibIrComponent
 import org.jetbrains.kotlin.library.components.KlibIrComponentLayout
-import kotlin.io.path.exists
 
 internal abstract class AbstractKlibIrComponentImpl() : KlibIrComponent {
     protected abstract val irFiles: IrArrayReader
@@ -51,7 +50,7 @@ internal class KlibIrComponentImpl(
     }
 
     override val irFileEntries: IrMultiArrayReader? by lazy {
-        if (layoutReader.readInPlace { it.irFileEntriesFile.exists() })
+        if (layoutReader.hasEntry { irFileEntriesFile })
             IrMultiArrayReader(layoutReader, KlibIrComponentLayout::irFileEntriesFile)
         else
             null
@@ -74,7 +73,7 @@ internal class KlibIrComponentImpl(
     }
 
     override val signatureDebugInfos: IrMultiArrayReader? by lazy {
-        if (layoutReader.readInPlace { it.signaturesDebugInfoFile.exists() })
+        if (layoutReader.hasEntry { signaturesDebugInfoFile })
             IrMultiArrayReader(layoutReader, KlibIrComponentLayout::signaturesDebugInfoFile)
         else
             null

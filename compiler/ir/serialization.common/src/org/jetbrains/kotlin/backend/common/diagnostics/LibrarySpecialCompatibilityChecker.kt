@@ -13,10 +13,9 @@ import org.jetbrains.kotlin.tooling.core.KotlinToolingVersion
 import org.jetbrains.kotlin.tooling.core.isDev
 import org.jetbrains.kotlin.tooling.core.isSnapshot
 import java.io.ByteArrayInputStream
+import java.io.IOException
 import java.nio.file.Path
 import java.util.jar.Manifest
-import kotlin.io.path.isRegularFile
-import kotlin.io.path.readBytes
 
 /** See KT-68322 for details. */
 abstract class LibrarySpecialCompatibilityChecker {
@@ -168,15 +167,17 @@ private class JarManifestComponent(
     private val layoutReader: KlibLayoutReader<JarManifestComponentLayout>
 ) : KlibComponent {
     val jarManifest: Manifest?
-        get() = layoutReader.readInPlaceOrFallback(null) {
-            ByteArrayInputStream(it.jarManifestFile.readBytes()).use(::Manifest)
+        get() = try {
+            ByteArrayInputStream(layoutReader.readEntryBytes { jarManifestFile }).use(::Manifest)
+        } catch (_: IOException) {
+            null
         }
 
     object Kind : KlibComponent.Kind<JarManifestComponent, JarManifestComponentLayout> {
         override fun createLayout(root: Path) = JarManifestComponentLayout(root)
 
         override fun createComponentIfDataInKlibIsAvailable(layoutReader: KlibLayoutReader<JarManifestComponentLayout>) =
-            if (layoutReader.readInPlaceOrFallback(false) { it.jarManifestFile.isRegularFile() }) JarManifestComponent(layoutReader) else null
+            if (layoutReader.hasEntry { jarManifestFile }) JarManifestComponent(layoutReader) else null
     }
 }
 
