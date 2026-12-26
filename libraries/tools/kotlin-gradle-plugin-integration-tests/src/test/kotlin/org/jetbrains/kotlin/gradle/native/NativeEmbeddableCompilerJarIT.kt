@@ -28,7 +28,8 @@ internal class NativeEmbeddableCompilerJarIT : KGPBaseTest() {
     @GradleTest
     fun shouldNotUseRegularJarInDefaultConfig(gradleVersion: GradleVersion) {
         nativeProject("executables".withPrefix, gradleVersion) {
-            build(":linkDebugExecutableHost") {
+            // only the native tool runner loads the compiler from the K/N distribution
+            build(":linkDebugExecutableHost", buildOptions = defaultBuildOptions.copy(runViaBuildToolsApi = false)) {
                 assertNativeTasksClasspath(":linkDebugExecutableHost", ":compileKotlinHost") {
                     assert(!it.includesRegularJar()) {
                         assertionFailedMessage(it)

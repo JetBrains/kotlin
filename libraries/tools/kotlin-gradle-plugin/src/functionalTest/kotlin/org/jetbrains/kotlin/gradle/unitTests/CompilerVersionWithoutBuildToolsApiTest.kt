@@ -9,6 +9,7 @@ import org.gradle.api.Project
 import org.jetbrains.kotlin.gradle.dsl.multiplatformExtension
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.PropertyNames.KOTLIN_JS_RUN_COMPILER_VIA_BUILD_TOOLS_API
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.PropertyNames.KOTLIN_METADATA_RUN_COMPILER_VIA_BUILD_TOOLS_API
+import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.PropertyNames.KOTLIN_NATIVE_RUN_COMPILER_VIA_BUILD_TOOLS_API
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.PropertyNames.KOTLIN_WASM_RUN_COMPILER_VIA_BUILD_TOOLS_API
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics
 import org.jetbrains.kotlin.gradle.plugin.getKotlinPluginVersion
@@ -65,8 +66,20 @@ class CompilerVersionWithoutBuildToolsApiTest {
 
     @Test
     fun testNativeCompilationDoesNotReportCompilerVersion() {
-        val project = buildProject(disabledProperty = KOTLIN_JS_RUN_COMPILER_VIA_BUILD_TOOLS_API, disabled = false)
+        val project = buildProject(disabledProperty = KOTLIN_NATIVE_RUN_COMPILER_VIA_BUILD_TOOLS_API, disabled = false)
 
+        // The klib compilation runs via the Build Tools API, and the test project has no repository with the custom compiler,
+        // so resolving it may fail with KotlinCompilerVersionNotFound
+        runCatching { project.resolveTaskDependencies(":compileKotlinLinuxX64") }
+        project.assertNoDiagnostics(KotlinToolingDiagnostics.KotlinCompilerVersionWithoutBuildToolsApi)
+    }
+
+    @Test
+    fun testNativeCompilationOfThePluginDoesNotReportCompilerVersion() {
+        val project = buildProject(disabledProperty = KOTLIN_NATIVE_RUN_COMPILER_VIA_BUILD_TOOLS_API) { getKotlinPluginVersion() }
+
+        // The klib compilation runs via the Build Tools API, and the test project has no repository with the custom compiler,
+        // so resolving it may fail with KotlinCompilerVersionNotFound
         project.resolveTaskDependencies(":compileKotlinLinuxX64")
         project.assertNoDiagnostics(KotlinToolingDiagnostics.KotlinCompilerVersionWithoutBuildToolsApi)
     }

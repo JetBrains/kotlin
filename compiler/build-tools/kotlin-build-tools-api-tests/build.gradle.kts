@@ -53,13 +53,13 @@ val unpackedResources = configurations.detachedConfiguration(
 // both the stdlib and the compiler are taken from the bootstrap K/N distribution; the compiler jar is appended after the regular
 // Build Tools API classpath so that the current compiler classes win over the (older) copies in that fat jar.
 val isKotlinNativeEnabled = kotlinBuildProperties.isKotlinNativeEnabled.get()
-val (nativeStdlibKlib: FileCollection, nativeCompilerClasspath: FileCollection?) = if (isKotlinNativeEnabled) {
+val nativeStdlibKlib: FileCollection = if (isKotlinNativeEnabled) {
     configurations.detachedConfiguration(
         dependencies.project(":kotlin-native:runtime", configuration = "nativeStdlib")
-    ) to null
+    )
 } else {
     val bootstrapNativeDistribution = registerNativeBootstrapDistribution()
-    files(bootstrapNativeDistribution.map { it.stdlib }) to files(bootstrapNativeDistribution.map { it.compilerClasspath })
+    files(bootstrapNativeDistribution.map { it.stdlib })
 }
 
 val isNativeImageDaemonEnabled = kotlinBuildProperties.booleanProperty("kotlin.build.native-image.kotlin-daemon").get()
@@ -331,11 +331,7 @@ testing {
                 implementation(project(":compiler:build-tools:kotlin-build-tools-api"))
                 implementation(project(":compiler:arguments"))
                 if (isRegular) {
-                    if (this@configureSuite.name == "testNative") {
-                        addSpecificBuildToolsImpl(extraCompilerClasspath = nativeCompilerClasspath)
-                    } else {
-                        addSpecificBuildToolsImpl()
-                    }
+                    addSpecificBuildToolsImpl()
                 }
             }
 
