@@ -73,13 +73,31 @@ sourcesJar()
 javadocJar()
 
 projectTests {
+    // The two-stage JS box tests are a separate task to run in a JVM of their own. The tests of a JVM share one application environment,
+    // and an Analysis API test fails with "Called from a write action" if a compiler test has created it. The grouping engine makes
+    // this more likely.
+    val jsBoxTests = "org.jetbrains.kotlinx.jspo.runners.JsPlainObjectsBoxTestGenerated*"
+    testTask(
+        taskName = "jsBoxTest",
+        enableGroupingTestEngine = true,
+        skipInLocalBuild = false,
+    ) {
+        groupingEngineSettings(batchSize = 1, simultaneousBatches = 8) // Every test is isolated.
+        filter.includeTestsMatching(jsBoxTests)
+        setUpJsIrBoxTests()
+
+        testFederation {
+            contractTestsFor(Js)
+        }
+    }
+
     testTask {
+        filter.excludeTestsMatching(jsBoxTests)
+        setUpJsIrBoxTests()
+
         testFederation {
             contractTestsFor(Frontend, CommonBackend, Js, AnalysisApi)
         }
-
-        useJsIrBoxTests(buildDir = layout.buildDirectory)
-        addClasspathProperty(jsoIrRuntimeForTests, "jso.runtime.path")
     }
 
     testGenerator("org.jetbrains.kotlinx.jspo.TestGeneratorKt", generateTestsInBuildDirectory = true)
@@ -88,4 +106,9 @@ projectTests {
 
     testData(project(":js:js.translator").isolated, "testData/_commonFiles")
     testData(project(":plugins:js-plain-objects:compiler-plugin").isolated, "testData")
+}
+
+fun Test.setUpJsIrBoxTests() {
+    useJsIrBoxTests(buildDir = layout.buildDirectory)
+    addClasspathProperty(jsoIrRuntimeForTests, "jso.runtime.path")
 }

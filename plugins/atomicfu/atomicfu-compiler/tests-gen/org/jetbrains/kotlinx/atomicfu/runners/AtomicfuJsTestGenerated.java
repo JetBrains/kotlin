@@ -20,7 +20,7 @@ import java.util.regex.Pattern;
 @TestDataPath("$PROJECT_ROOT")
 public class AtomicfuJsTestGenerated extends AbstractAtomicfuJsTest {
   private void run(String fileName) {
-    runTest("plugins/atomicfu/atomicfu-compiler/testData/box/" + fileName);
+    initTestRunnerAndCreateModuleStructure("plugins/atomicfu/atomicfu-compiler/testData/box/" + fileName);
   }
 
   @Test
@@ -33,7 +33,7 @@ public class AtomicfuJsTestGenerated extends AbstractAtomicfuJsTest {
   @TestDataPath("$PROJECT_ROOT")
   public class Atomic_extensions {
     private void run(String fileName) {
-      runTest("plugins/atomicfu/atomicfu-compiler/testData/box/atomic_extensions/" + fileName);
+      initTestRunnerAndCreateModuleStructure("plugins/atomicfu/atomicfu-compiler/testData/box/atomic_extensions/" + fileName);
     }
 
     @Test
@@ -119,7 +119,7 @@ public class AtomicfuJsTestGenerated extends AbstractAtomicfuJsTest {
   @TestDataPath("$PROJECT_ROOT")
   public class Atomics_basic {
     private void run(String fileName) {
-      runTest("plugins/atomicfu/atomicfu-compiler/testData/box/atomics_basic/" + fileName);
+      initTestRunnerAndCreateModuleStructure("plugins/atomicfu/atomicfu-compiler/testData/box/atomics_basic/" + fileName);
     }
 
     @Test
@@ -247,7 +247,7 @@ public class AtomicfuJsTestGenerated extends AbstractAtomicfuJsTest {
   @TestDataPath("$PROJECT_ROOT")
   public class Companion_blocks {
     private void run(String fileName) {
-      runTest("plugins/atomicfu/atomicfu-compiler/testData/box/companion_blocks/" + fileName);
+      initTestRunnerAndCreateModuleStructure("plugins/atomicfu/atomicfu-compiler/testData/box/companion_blocks/" + fileName);
     }
 
     @Test
@@ -303,7 +303,7 @@ public class AtomicfuJsTestGenerated extends AbstractAtomicfuJsTest {
   @TestDataPath("$PROJECT_ROOT")
   public class Context_parameters {
     private void run(String fileName) {
-      runTest("plugins/atomicfu/atomicfu-compiler/testData/box/context_parameters/" + fileName);
+      initTestRunnerAndCreateModuleStructure("plugins/atomicfu/atomicfu-compiler/testData/box/context_parameters/" + fileName);
     }
 
     @Test
@@ -323,7 +323,7 @@ public class AtomicfuJsTestGenerated extends AbstractAtomicfuJsTest {
   @TestDataPath("$PROJECT_ROOT")
   public class Delegated {
     private void run(String fileName) {
-      runTest("plugins/atomicfu/atomicfu-compiler/testData/box/delegated/" + fileName);
+      initTestRunnerAndCreateModuleStructure("plugins/atomicfu/atomicfu-compiler/testData/box/delegated/" + fileName);
     }
 
     @Test
@@ -355,7 +355,7 @@ public class AtomicfuJsTestGenerated extends AbstractAtomicfuJsTest {
   @TestDataPath("$PROJECT_ROOT")
   public class Locks {
     private void run(String fileName) {
-      runTest("plugins/atomicfu/atomicfu-compiler/testData/box/locks/" + fileName);
+      initTestRunnerAndCreateModuleStructure("plugins/atomicfu/atomicfu-compiler/testData/box/locks/" + fileName);
     }
 
     @Test
@@ -381,7 +381,7 @@ public class AtomicfuJsTestGenerated extends AbstractAtomicfuJsTest {
   @TestDataPath("$PROJECT_ROOT")
   public class Top_level {
     private void run(String fileName) {
-      runTest("plugins/atomicfu/atomicfu-compiler/testData/box/top-level/" + fileName);
+      initTestRunnerAndCreateModuleStructure("plugins/atomicfu/atomicfu-compiler/testData/box/top-level/" + fileName);
     }
 
     @Test
@@ -413,7 +413,7 @@ public class AtomicfuJsTestGenerated extends AbstractAtomicfuJsTest {
   @TestDataPath("$PROJECT_ROOT")
   public class Trace {
     private void run(String fileName) {
-      runTest("plugins/atomicfu/atomicfu-compiler/testData/box/trace/" + fileName);
+      initTestRunnerAndCreateModuleStructure("plugins/atomicfu/atomicfu-compiler/testData/box/trace/" + fileName);
     }
 
     @Test

@@ -19,7 +19,7 @@ import java.util.regex.Pattern;
 @TestDataPath("$PROJECT_ROOT")
 public class JsLightTreePluginBlackBoxCodegenForComposeTestGenerated extends AbstractJsLightTreePluginBlackBoxCodegenForComposeTest {
   private void run(String fileName) {
-    runTest("plugins/compose/compiler-hosted/testData/js/" + fileName);
+    initTestRunnerAndCreateModuleStructure("plugins/compose/compiler-hosted/testData/js/" + fileName);
   }
 
   @Test

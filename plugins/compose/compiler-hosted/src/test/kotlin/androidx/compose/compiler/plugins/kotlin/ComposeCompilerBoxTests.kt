@@ -15,18 +15,18 @@ import org.jetbrains.kotlin.analysis.test.framework.services.libraries.TestModul
 import org.jetbrains.kotlin.analysis.test.framework.test.configurators.AnalysisApiTestConfigurator
 import org.jetbrains.kotlin.analysis.test.framework.test.configurators.AnalysisApiTestConfiguratorFactoryData
 import org.jetbrains.kotlin.config.JvmTarget
-import org.jetbrains.kotlin.js.test.runners.AbstractJsTest
+import org.jetbrains.kotlin.js.test.runners.AbstractJsTwoStageCodegenBoxTestBase
 import org.jetbrains.kotlin.test.TargetBackend
 import org.jetbrains.kotlin.test.TestJdkKind
 import org.jetbrains.kotlin.test.builders.TestConfigurationBuilder
-import org.jetbrains.kotlin.test.builders.configureFirHandlersStep
+import org.jetbrains.kotlin.test.builders.TwoStageTestConfigurationBuilder
 import org.jetbrains.kotlin.test.configuration.configureModernJavaTest
 import org.jetbrains.kotlin.test.directives.CodegenTestDirectives.DISABLE_IR_FIELD_VISIBILITY_CHECK
 import org.jetbrains.kotlin.test.directives.CodegenTestDirectives.DISABLE_IR_VISIBILITY_CHECKS
 import org.jetbrains.kotlin.test.directives.CodegenTestDirectives.DUMP_KT_IR
 import org.jetbrains.kotlin.test.directives.ConfigurationDirectives.WITH_STDLIB
 import org.jetbrains.kotlin.test.directives.DiagnosticsDirectives.RENDER_DIAGNOSTICS_FULL_TEXT
-import org.jetbrains.kotlin.test.frontend.fir.handlers.FirDiagnosticsHandler
+import org.jetbrains.kotlin.test.grouping.AllTestsIsolator
 import org.jetbrains.kotlin.test.runners.AbstractPhasedJvmDiagnosticLightTreeTest
 import org.jetbrains.kotlin.test.runners.codegen.AbstractFirLightTreeBlackBoxCodegenTest
 import org.jetbrains.kotlinx.serialization.configureForKotlinxSerialization
@@ -70,26 +70,25 @@ open class AbstractPhasedJvmDiagnosticLightTreeForComposeTest : AbstractPhasedJv
     }
 }
 
-open class AbstractJsLightTreePluginBlackBoxCodegenForComposeTest : AbstractJsTest(
+open class AbstractJsLightTreePluginBlackBoxCodegenForComposeTest : AbstractJsTwoStageCodegenBoxTestBase(
     pathToTestDir = "plugins/compose/compiler-hosted/testData/js",
     testGroupOutputDirPrefix = "compose/js/",
 ) {
-    override fun configure(builder: TestConfigurationBuilder) {
+    override fun configure(builder: TwoStageTestConfigurationBuilder) {
         super.configure(builder)
-        builder.composeCompilerPluginConfiguration()
-        builder.defaultDirectives {
-            +WITH_STDLIB
-            // triggered by kotlinx.coroutines 1.8.0
-            DISABLE_IR_VISIBILITY_CHECKS.with(TargetBackend.JS_IR)
-            // triggered by kotlinx.coroutines 1.8.0
-            DISABLE_IR_FIELD_VISIBILITY_CHECK.with(TargetBackend.JS_IR)
-            +DUMP_KT_IR
-        }
-        builder.useCustomRuntimeClasspathProviders(::ComposeJsClasspathProvider)
-        builder.configureFirHandlersStep {
-            useHandlers(
-                ::FirDiagnosticsHandler
-            )
+        builder.nonGroupingStage {
+            composeCompilerPluginConfiguration()
+            defaultDirectives {
+                +WITH_STDLIB
+                // triggered by kotlinx.coroutines 1.8.0
+                DISABLE_IR_VISIBILITY_CHECKS.with(TargetBackend.JS_IR)
+                // triggered by kotlinx.coroutines 1.8.0
+                DISABLE_IR_FIELD_VISIBILITY_CHECK.with(TargetBackend.JS_IR)
+                +DUMP_KT_IR
+            }
+            useCustomRuntimeClasspathProviders(::ComposeJsClasspathProvider)
+            // Every test has an expected IR dump.
+            useGroupingTestIsolators({ AllTestsIsolator(it, isolated = true) })
         }
     }
 }
