@@ -126,7 +126,7 @@ abstract class LogicSystem(private val context: ConeInferenceContext) {
     }
 
     fun approveOperationStatement(flow: PersistentFlow, statement: OperationStatement): TypeStatements {
-        return approveOperationStatement(flow.implications.toMutableMap(), statement, removeApprovedOrImpossible = false)
+        return approveOperationStatement(flow.implications, statement, removeApprovedOrImpossible = false)
     }
 
     fun approveOperationStatement(
