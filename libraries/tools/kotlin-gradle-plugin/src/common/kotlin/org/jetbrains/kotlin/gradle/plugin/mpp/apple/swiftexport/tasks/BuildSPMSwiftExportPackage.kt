@@ -17,10 +17,15 @@ import org.gradle.api.provider.ProviderFactory
 import org.gradle.api.tasks.*
 import org.gradle.work.DisableCachingByDefault
 import org.gradle.work.NormalizeLineEndings
+import org.jetbrains.kotlin.build.report.metrics.SWIFT_EXPORT_MERGE_LIBRARIES
+import org.jetbrains.kotlin.build.report.metrics.SWIFT_EXPORT_PACKAGE_BUILD
+import org.jetbrains.kotlin.build.report.metrics.measure
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.*
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.swiftimport.FetchSyntheticImportProjectPackages
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.swiftimport.SwiftImportFingerprintedCoordinationService
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.swiftimport.sharedCheckoutFor
+import org.jetbrains.kotlin.gradle.report.UsesBuildMetricsService
+import org.jetbrains.kotlin.gradle.report.registerBuildMetricsReporter
 import org.jetbrains.kotlin.gradle.utils.getFile
 import org.jetbrains.kotlin.gradle.utils.property
 import org.jetbrains.kotlin.gradle.utils.relativeOrAbsolute
@@ -35,7 +40,7 @@ internal abstract class BuildSPMSwiftExportPackage @Inject constructor(
     providerFactory: ProviderFactory,
     private val objectFactory: ObjectFactory,
     private val fileSystem: FileSystemOperations,
-) : DefaultTask() {
+) : DefaultTask(), UsesBuildMetricsService {
     init {
         onlyIf(SwiftExportConstants.MACOS_HOST_REQUIRED) { HostManager.hostIsMac }
     }
@@ -146,14 +151,15 @@ internal abstract class BuildSPMSwiftExportPackage @Inject constructor(
 
     @TaskAction
     fun run() {
+        val metrics = registerBuildMetricsReporter()
         // xcodebuild leaves the outputs of earlier runs here, including those of an old module name. Their object
         // files would be packed into the library, and on a case-insensitive file system a module renamed only in case
         // would be written into the old `.swiftmodule`. libtool doesn't create its output directory, so recreate them.
         val intermediates = listOf(interfacesPath, objectFilesPath, libraryFilesPath)
         fileSystem.delete { it.delete(intermediates) }
         intermediates.forEach { it.getFile().mkdirs() }
-        buildSyntheticPackage()
-        packObjectFilesIntoLibrary()
+        metrics.measure(SWIFT_EXPORT_PACKAGE_BUILD) { buildSyntheticPackage() }
+        metrics.measure(SWIFT_EXPORT_MERGE_LIBRARIES) { packObjectFilesIntoLibrary() }
     }
 
     private fun buildSyntheticPackage() {
