@@ -5,11 +5,8 @@
 
 package org.jetbrains.kotlin.js.test.runners
 
-import org.jetbrains.kotlin.js.test.handlers.JsIrRecompiledArtifactsIdentityHandler
-import org.jetbrains.kotlin.js.test.handlers.JsSizeHandler
 import org.jetbrains.kotlin.parsing.parseBoolean
 import org.jetbrains.kotlin.test.FirParser
-import org.jetbrains.kotlin.test.TargetBackend
 import org.jetbrains.kotlin.test.backend.handlers.IrPreprocessedInlineFunctionDumpHandler
 import org.jetbrains.kotlin.test.backend.handlers.IrTextDumpHandler
 import org.jetbrains.kotlin.test.builders.*
@@ -25,38 +22,8 @@ import org.jetbrains.kotlin.test.frontend.fir.handlers.FirCfgConsistencyHandler
 import org.jetbrains.kotlin.test.frontend.fir.handlers.FirCfgDumpHandler
 import org.jetbrains.kotlin.test.frontend.fir.handlers.FirDumpHandler
 import org.jetbrains.kotlin.test.frontend.fir.handlers.FirResolvedTypesVerifier
-import org.jetbrains.kotlin.test.services.configuration.JsEnvironmentConfigurator
 import java.lang.Boolean.getBoolean
 
-
-abstract class AbstractJsTest(
-    pathToTestDir: String = "${JsEnvironmentConfigurator.TEST_DATA_DIR_PATH}/box/",
-    testGroupOutputDirPrefix: String,
-    targetBackend: TargetBackend = TargetBackend.JS_IR,
-    val parser: FirParser = FirParser.LightTree,
-) : AbstractJsBlackBoxCodegenTestBase(targetBackend, pathToTestDir, testGroupOutputDirPrefix) {
-    override val backendFacades: JsBackendFacades
-        get() = JsBackendFacades.WithRecompilation
-
-    override fun configure(builder: TestConfigurationBuilder) {
-        super.configure(builder)
-        with(builder) {
-            setUpFirstStageForJsBoxTest(parser)
-            configureJsArtifactsHandlersStep {
-                useHandlers(
-                    ::JsIrRecompiledArtifactsIdentityHandler,
-                    ::JsSizeHandler,
-                )
-            }
-
-            forTestsMatching("${JsEnvironmentConfigurator.TEST_DATA_DIR_PATH}/box/closure/inlineAnonymousFunctions/*") {
-                defaultDirectives {
-                    +JsEnvironmentConfigurationDirectives.GENERATE_INLINE_ANONYMOUS_FUNCTIONS
-                }
-            }
-        }
-    }
-}
 
 fun TestConfigurationBuilder.setUpFirstStageForJsBoxTest(parser: FirParser) {
     setUpDefaultDirectivesForJsBoxTest(parser)

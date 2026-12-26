@@ -14,10 +14,10 @@ import org.jetbrains.kotlin.test.model.TestArtifactKind
 import org.jetbrains.kotlin.test.services.TestServices
 
 /**
- * Copies the JS output of a grouped batch into the `js/js.tests/build/out` directories of the tests of the batch,
- * as [JsArtifactsDumpHandler.Checker] does for a test of the one-stage pipeline, so that JS stack traces are navigable
- * in the IDE. The checker is not registered as an after-analysis checker here: it would run at the end of the
- * non-grouping stage, when no JS exists yet, so this grouping stage handler runs it instead.
+ * Copies the JS output of a grouped batch into the `js/js.tests/build/out` directories of the tests of the batch
+ * with [JsArtifactsDumpHandler.Checker], so that JS stack traces are navigable in the IDE. The checker is not registered
+ * as an after-analysis checker here: it would run at the end of the non-grouping stage, when no JS exists yet, so this
+ * grouping stage handler runs it instead.
  *
  * The executable of a grouped batch is produced into the artifacts directory of the first test of the batch, so it is
  * dumped as the JS of that test; an isolated test is the only test of its batch. The directories of the other tests

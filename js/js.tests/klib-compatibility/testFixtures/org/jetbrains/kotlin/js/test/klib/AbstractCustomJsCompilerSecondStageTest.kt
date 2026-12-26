@@ -104,9 +104,8 @@ open class AbstractCustomJsCompilerSecondStageTest : AbstractTwoStageKotlinCompi
         groupingStage {
             facadeStep(::CustomJsCompilerSecondStageGroupingFacade)
             handlersStep(ArtifactKinds.Js, CompilationStage.SECOND) {
-                // A grouped batch is checked by running `box()` of every test only: the per-test checks of the one-stage
-                // pipeline do not apply to a batched executable. This is fine for forward compatibility tests.
-                // An isolated test is checked as in the one-stage pipeline.
+                // A grouped batch is checked by running `box()` of every test only: the handlers of an isolated test
+                // do not apply to a batched executable. This is fine for forward compatibility tests.
                 useHandlers(
                     { testServices ->
                         JsGroupingStageBoxRunner(

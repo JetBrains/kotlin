@@ -40,7 +40,7 @@ object JsTestHelpersModuleTransformer : HelperModuleExtractingTransformer() {
         file.isAdditional && file.name.endsWith(".kt") && detectPackage(file, SourceContentView.ORIGINAL) in HELPER_PACKAGES
 }
 
-/** An isolated test keeps the module structure of the one-stage pipeline, which its checks expect. */
+/** The module structure of an isolated test is kept as it is, because the checks of the test expect it. */
 @OptIn(TestInfrastructureInternals::class)
 class JsGroupedTestHelpersModuleTransformer(private val testServices: TestServices) : ModuleStructureTransformer() {
     override fun transformModuleStructure(moduleStructure: TestModuleStructure, defaultsProvider: DefaultsProvider): TestModuleStructure {

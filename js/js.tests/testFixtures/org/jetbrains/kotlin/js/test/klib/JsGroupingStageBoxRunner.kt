@@ -38,14 +38,14 @@ import org.jetbrains.kotlin.utils.DFS.topologicalOrder
 /**
  * Runs the executable the grouping stage has linked, on V8.
  *
- * The executable of an isolated test is processed by the handlers of the one-stage pipeline, exactly as it is there.
+ * The executable of an isolated test is processed by [isolatedTestHandlers].
  * The executable of a grouped batch is run once per translation mode by calling its result-collecting driver; what
  * the driver prints is parsed by [GroupedTestsResultProtocol], and every failure is reported against the test it
  * belongs to, so a failed test does not fail the rest of its batch. A failed check of [groupedBatchHandlers] fails them all.
  *
- * @param isolatedTestHandlers The handlers of the one-stage pipeline to process the executable of an isolated test
- *   with. They check the executable of a single test, which a grouped batch does not have, so a test that relies on
- *   one of them for a check that none of [groupedBatchHandlers] makes has to be isolated.
+ * @param isolatedTestHandlers The handlers to process the executable of an isolated test with. They check the executable
+ *   of a single test, which a grouped batch does not have, so a test that relies on one of them for a check that none of
+ *   [groupedBatchHandlers] makes has to be isolated.
  */
 open class JsGroupingStageBoxRunner(
     testServices: TestServices,

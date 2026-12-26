@@ -104,8 +104,7 @@ open class AbstractCustomJsCompilerFirstStageTest(val testDataRoot: String = "co
             facadeStep(JsInProcessSecondStageFacade::Grouping)
             handlersStep(ArtifactKinds.Js, CompilationStage.SECOND) {
                 useHandlers(
-                    // An isolated test is checked as in the one-stage pipeline. `JsArtifactsDumpHandler.Checker` is run
-                    // for it, as for a grouped batch, by `JsGroupingStageArtifactsDumper`.
+                    // `JsArtifactsDumpHandler.Checker` is run by `JsGroupingStageArtifactsDumper`.
                     { testServices ->
                         JsGroupingStageBoxRunner(
                             testServices,
