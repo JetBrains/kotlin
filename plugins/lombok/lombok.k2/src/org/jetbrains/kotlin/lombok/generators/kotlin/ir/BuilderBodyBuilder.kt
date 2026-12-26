@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.lombok.generators.kotlin.ir
 
 import org.jetbrains.kotlin.backend.common.ir.ValueRemapper
+import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.fir.backend.FirMetadataSource
 import org.jetbrains.kotlin.fir.declarations.FirCallableDeclaration
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
@@ -17,6 +18,8 @@ import org.jetbrains.kotlin.ir.UNDEFINED_OFFSET
 import org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin.GeneratedByPlugin
 import org.jetbrains.kotlin.ir.expressions.IrBranch
 import org.jetbrains.kotlin.ir.expressions.IrConstructorCall
+import org.jetbrains.kotlin.ir.expressions.IrDeclarationReference
+import org.jetbrains.kotlin.ir.expressions.IrDelegatingConstructorCall
 import org.jetbrains.kotlin.ir.expressions.IrExpression
 import org.jetbrains.kotlin.ir.expressions.IrExpressionBody
 import org.jetbrains.kotlin.ir.expressions.IrGetValue
@@ -42,8 +45,11 @@ import org.jetbrains.kotlin.ir.util.IrTypeParameterRemapper
 import org.jetbrains.kotlin.ir.util.TypeRemapper
 import org.jetbrains.kotlin.ir.util.getSimpleFunction
 import org.jetbrains.kotlin.ir.util.isNullable
+import org.jetbrains.kotlin.ir.util.parentClassOrNull
 import org.jetbrains.kotlin.ir.util.primaryConstructor
+import org.jetbrains.kotlin.ir.util.superClass
 import org.jetbrains.kotlin.ir.util.remapTypes
+import org.jetbrains.kotlin.ir.util.statements
 import org.jetbrains.kotlin.ir.visitors.IrElementTransformerVoid
 import org.jetbrains.kotlin.lombok.generators.BuilderDeclarationType
 import org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey
@@ -108,7 +114,7 @@ object BuilderBodyBuilder : IrBodyBuilder<BuilderGeneratorKey>() {
                     )
                 }
             }
-            Self -> error("Not yet implemented")
+            Self -> buildSelf(declaration)
         }
     }
 
@@ -123,7 +129,7 @@ object BuilderBodyBuilder : IrBodyBuilder<BuilderGeneratorKey>() {
         val field = builderClass.findBuilderField(parameter.name) ?: return
 
         +irSetField(irGet(thisParameter), field, irGet(parameter))
-        builderClass.defaultFlagField(parameter.name)?.let { flagField ->
+        builderClass.defaultFlagProperty(parameter.name)?.backingField?.let { flagField ->
             +irSetField(irGet(thisParameter), flagField, irTrue())
         }
         +irReturn(irGet(thisParameter))
@@ -199,7 +205,8 @@ object BuilderBodyBuilder : IrBodyBuilder<BuilderGeneratorKey>() {
         for (parameter in regularParameters) {
             val value = buildSingularOrRegularValue(
                 builderClass, declaration, thisParameter,
-                parameter.name, typeRemapper.remapType(parameter.type), parameter.defaultValue,
+                parameter.name, typeRemapper.remapType(parameter.type),
+                parameter.defaultValue ?: callable.delegatedDefaultValue(parameter),
                 singularFieldNames, build.useGuavaForSingular, valueRemapper, typeRemapper
             ) ?: continue
             val temp = irTemporary(value, nameHint = parameter.name.identifier)
@@ -253,6 +260,19 @@ object BuilderBodyBuilder : IrBodyBuilder<BuilderGeneratorKey>() {
         }
     }
 
+    @OptIn(UnsafeDuringIrConstructionAPI::class)
+    private fun IrFunction.delegatedDefaultValue(parameter: IrValueParameter): IrExpressionBody? {
+        var constructor = this as? IrConstructor
+        while (constructor != null) {
+            val delegatedCall = constructor.body?.statements[0] as? IrDelegatingConstructorCall ?: return null
+            constructor = delegatedCall.symbol.owner
+            val correspondingParameter = constructor.parameters.firstOrNull { it.name == parameter.name }
+            val defaultValue = correspondingParameter?.defaultValue
+            if (defaultValue != null) return defaultValue
+        }
+        return null
+    }
+
     /**
      * Generate a value for a builder item (it can be a parameter or a property).
      *
@@ -270,14 +290,19 @@ object BuilderBodyBuilder : IrBodyBuilder<BuilderGeneratorKey>() {
         valueRemapper: DefaultValueRemapper,
         typeRemapper: TypeRemapper,
     ): IrExpression? {
-        val field = builderClass.findBuilderField(itemName) ?: return null
-        val fieldRead = irGetField(irGet(thisParameter), field)
+        val property = builderClass.findBuilderProperty(itemName) ?: return null
+        val field = property.backingField
+        val fieldRead = if (field != null && property.parentClassOrNull == builderClass) {
+            irGetField(irGet(thisParameter), field)
+        } else {
+            irCall(property.getter!!.symbol).apply { arguments[0] = irGet(thisParameter) }
+        }
         return when {
             itemName in singularFieldNames ->
-                buildSingularResult(field, thisParameter, itemType, useGuavaForSingular)
-            else -> builderClass.defaultFlagField(itemName)?.let { flagField ->
+                buildSingularResult(fieldRead, itemType, useGuavaForSingular)
+            else -> builderClass.defaultFlagProperty(itemName)?.let { flagProperty ->
                 buildDefaultOrSetValue(
-                    declaration, itemDefaultValue, itemType, flagField, thisParameter, fieldRead, valueRemapper, typeRemapper
+                    declaration, itemDefaultValue, itemType, flagProperty, thisParameter, fieldRead, valueRemapper, typeRemapper
                 )
             } ?: fieldRead
         }
@@ -293,7 +318,7 @@ object BuilderBodyBuilder : IrBodyBuilder<BuilderGeneratorKey>() {
         declaration: IrSimpleFunction,
         defaultValue: IrExpressionBody?,
         valueType: IrType,
-        flagField: IrField,
+        flagProperty: IrProperty,
         thisParameter: IrValueParameter,
         fieldRead: IrExpression,
         valueRemapper: DefaultValueRemapper,
@@ -301,12 +326,23 @@ object BuilderBodyBuilder : IrBodyBuilder<BuilderGeneratorKey>() {
     ): IrExpression {
         val defaultExpression = defaultValue?.expression ?: return fieldRead
         val copiedDefault = valueRemapper.remap(defaultExpression, declaration).also { it.remapTypes(typeRemapper) }
+        val flagField = flagProperty.backingField
+        val flagRead = if (flagField != null && flagProperty.parentClassOrNull == declaration.parentClassOrNull) {
+            irGetField(irGet(thisParameter), flagField)
+        } else {
+            irCall(flagProperty.getter!!.symbol).apply { arguments[0] = irGet(thisParameter) }
+        }
         return irIfThenElse(
             valueType,
-            irGetField(irGet(thisParameter), flagField),
+            flagRead,
             fieldRead,
             copiedDefault,
         )
+    }
+
+    private fun IrBlockBodyBuilder.buildBuilderFactory(declaration: IrSimpleFunction) {
+        val classToInstantiate = findClassToInstantiate(declaration)
+        +irReturn(irConstructBuilder(declaration, classToInstantiate))
     }
 
     /**
@@ -336,9 +372,24 @@ object BuilderBodyBuilder : IrBodyBuilder<BuilderGeneratorKey>() {
     }
 
     @OptIn(UnsafeDuringIrConstructionAPI::class)
-    private fun IrBlockBodyBuilder.buildBuilderFactory(declaration: IrSimpleFunction) {
+    private fun findClassToInstantiate(declaration: IrSimpleFunction): IrClass {
         val builderClass = declaration.returnType.classOrNull!!.owner
-        +irReturn(irConstructBuilder(declaration, builderClass))
+        return builderClass.takeIf {
+            it.modality != Modality.ABSTRACT && it.modality != Modality.SEALED
+        } ?: run {
+            var parent = declaration.parentClassOrNull
+            while (parent != null) {
+                val candidate = parent.declarations.filterIsInstance<IrClass>().find {
+                    val key = (it.origin as? GeneratedByPlugin)?.pluginKey as? BuilderGeneratorKey
+                    key?.type is BuilderDeclarationType.Class.BuilderImpl && it.name.asString().startsWith(builderClass.name.asString())
+                }
+                if (candidate != null) {
+                    return@run candidate
+                }
+                parent = parent.parentClassOrNull
+            }
+            null
+        } ?: builderClass
     }
 
     /**
@@ -364,12 +415,12 @@ object BuilderBodyBuilder : IrBodyBuilder<BuilderGeneratorKey>() {
     private fun IrBlockBodyBuilder.buildToBuilder(declaration: IrSimpleFunction) {
         val entityClass = declaration.parent as IrClass
         val thisParameter = declaration.dispatchReceiverParameter!!
-        val builderClass = declaration.returnType.classOrNull!!.owner
+        val builderClass = findClassToInstantiate(declaration)
         val singularFieldNames = builderClass.singularFieldNames()
 
         val builder = irTemporary(irConstructBuilder(declaration, builderClass), nameHint = "builder")
-        val fields = builderClass.declarations.mapNotNull {
-            if (it is IrProperty && !it.isDefaultFlagField()) {
+        val fields = builderClass.builderProperties().mapNotNull {
+            if (!it.isDefaultFlagField()) {
                 it.backingField
             } else {
                 null
@@ -378,15 +429,24 @@ object BuilderBodyBuilder : IrBodyBuilder<BuilderGeneratorKey>() {
         for (field in fields) {
             val property = entityClass.findDeclaration<IrProperty> { it.name == field.name } ?: continue
             val getter = property.getter ?: continue
+            val builderProperty = builderClass.builderProperties().firstOrNull { it.backingField == field } ?: continue
             val entityValue = irCall(getter.symbol).apply { arguments[0] = irGet(thisParameter) }
             val newValue = if (field.name in singularFieldNames) {
                 copySingularValue(field, entityValue)
             } else {
                 entityValue
             }
-            +irSetField(irGet(builder), field, newValue)
+            if (builderProperty.parentClassOrNull == builderClass) {
+                +irSetField(irGet(builder), field, newValue)
+            } else {
+                +irCall(builderProperty.setter!!.symbol).apply {
+                    arguments[0] = irGet(builder)
+                    arguments[1] = newValue
+                }
+            }
+
             // The entity's current value must be preserved verbatim on `build()`, not silently re-defaulted.
-            builderClass.defaultFlagField(field.name)?.let { flagField ->
+            builderClass.defaultFlagProperty(field.name)?.backingField?.let { flagField ->
                 +irSetField(irGet(builder), flagField, irTrue())
             }
         }
@@ -394,16 +454,46 @@ object BuilderBodyBuilder : IrBodyBuilder<BuilderGeneratorKey>() {
         +irReturn(irGet(builder))
     }
 
-    @OptIn(UnsafeDuringIrConstructionAPI::class)
-    private fun IrClass.findBuilderField(name: Name): IrField? =
-        declarations.firstNotNullOfOrNull { declaration ->
-            val field = (declaration as? IrProperty)?.backingField
-            field?.takeIf { it.name == name }
-        }
+    private fun IrClass.findBuilderField(name: Name): IrField? {
+        return findBuilderProperty(name)?.backingField
+    }
+
+    private fun IrClass.findBuilderProperty(name: Name): IrProperty? {
+        return builderProperties().find { it.name == name }
+    }
 
     @OptIn(UnsafeDuringIrConstructionAPI::class)
+    private fun IrClass.builderProperties(): Sequence<IrProperty> {
+        return sequence {
+            var klass: IrClass? = this@builderProperties
+            while (klass != null) {
+                klass.declarations.forEach { declaration ->
+                    if (declaration is IrProperty) {
+                        yield(declaration)
+                    }
+                }
+                klass = klass.superClass
+            }
+        }
+    }
+
+    @OptIn(UnsafeDuringIrConstructionAPI::class)
+    private fun IrClass.builderFunctions(): Sequence<IrFunction> {
+        return sequence {
+            var klass: IrClass? = this@builderFunctions
+            while (klass != null) {
+                klass.declarations.forEach { declaration ->
+                    if (declaration is IrFunction) {
+                        yield(declaration)
+                    }
+                }
+                klass = klass.superClass
+            }
+        }
+    }
+
     private fun IrClass.singularFieldNames(): Set<Name> =
-        declarations.asSequence()
+        builderFunctions()
             .filterIsInstance<IrSimpleFunction>()
             .mapNotNull { (it.origin as? GeneratedByPlugin)?.pluginKey as? BuilderGeneratorKey }
             .map { it.type }
@@ -415,14 +505,12 @@ object BuilderBodyBuilder : IrBodyBuilder<BuilderGeneratorKey>() {
         ((origin as? GeneratedByPlugin)?.pluginKey as? BuilderGeneratorKey)?.type is BuilderDeclarationType.DefaultFlagField
 
     /** The hidden `$set` flag field backing a `@Builder.Default` field named [fieldName], if one was generated. */
-    @OptIn(UnsafeDuringIrConstructionAPI::class)
-    private fun IrClass.defaultFlagField(fieldName: Name): IrField? =
-        declarations.firstNotNullOfOrNull { declaration ->
-            val property = declaration as? IrProperty ?: return@firstNotNullOfOrNull null
+    private fun IrClass.defaultFlagProperty(fieldName: Name): IrProperty? =
+        builderProperties().firstNotNullOfOrNull { property ->
             val type = ((property.origin as? GeneratedByPlugin)?.pluginKey as? BuilderGeneratorKey)?.type
             (type as? BuilderDeclarationType.DefaultFlagField)
                 ?.takeIf { it.fieldName == fieldName }
-                ?.let { property.backingField }
+                ?.let { property }
         }
 
     // -------------------------------- @Singular support --------------------------------
@@ -668,25 +756,24 @@ object BuilderBodyBuilder : IrBodyBuilder<BuilderGeneratorKey>() {
      */
     @OptIn(UnsafeDuringIrConstructionAPI::class)
     private fun IrBlockBodyBuilder.buildSingularResult(
-        field: IrField,
-        thisParameter: IrValueParameter,
+        fieldRead: IrDeclarationReference,
         entityParameterType: IrType,
         useGuava: Boolean,
     ): IrExpression {
-        val info = singularCollectionInfo(field.type) ?: return irGetField(irGet(thisParameter), field)
+        val info = singularCollectionInfo(fieldRead.type) ?: return fieldRead
         if (info.kind == SingularKind.TABLE) {
-            return buildTableSingularResult(field, thisParameter, info)
+            return buildTableSingularResult(fieldRead, info)
         }
         entityParameterType.guavaCollectionKindOrNull()?.let { guavaKind ->
-            return buildGuavaSingularResult(field, thisParameter, info, guavaKind)
+            return buildGuavaSingularResult(fieldRead, info, guavaKind)
         }
         // `lombok.singular.useGuava`: whatever the declared collection type, build the Guava immutable collection
         // Lombok builds for it. Without Guava on the classpath, `FirLombokBuilderChecker` reports an error.
         if (useGuava) {
-            return buildGuavaSingularResult(field, thisParameter, info, info.useGuavaCollectionKind())
+            return buildGuavaSingularResult(fieldRead, info, info.useGuavaCollectionKind())
         }
         if (info.sorted) {
-            return buildSortedSingularResult(field, thisParameter, info, entityParameterType)
+            return buildSortedSingularResult(fieldRead, info, entityParameterType)
         }
         val builtIns = pluginContext.irBuiltIns
         // Built from `info`'s (already-substituted, builder-scoped) type arguments rather than the entity
@@ -698,8 +785,8 @@ object BuilderBodyBuilder : IrBodyBuilder<BuilderGeneratorKey>() {
             else -> builtIns.listClass.typeWith(info.typeArguments)
         }
 
-        val fieldTmp = irTemporary(irGetField(irGet(thisParameter), field), nameHint = "singular")
-        fun nonNullField() = irImplicitCast(irGet(fieldTmp), field.type.makeNotNull())
+        val fieldTmp = irTemporary(fieldRead, nameHint = "singular")
+        fun nonNullField() = irImplicitCast(irGet(fieldTmp), fieldRead.type.makeNotNull())
 
         val sizeGetter = if (info.kind == SingularKind.MAP) builtIns.mapClass.owner.getPropertyGetter("size")!!
         else builtIns.collectionClass.owner.getPropertyGetter("size")!!
@@ -712,7 +799,7 @@ object BuilderBodyBuilder : IrBodyBuilder<BuilderGeneratorKey>() {
         if (info.kind != SingularKind.MAP) {
             branches += irBranch(irEquals(irGet(sizeTmp), irInt(1)), singleElementCollection(info, nonNullField()))
         }
-        branches += irElseBranch(unmodifiableDefensiveCopy(info, field.file, nonNullField()))
+        branches += irElseBranch(unmodifiableDefensiveCopy(info, (fieldRead.symbol.owner as IrDeclaration).file, nonNullField()))
 
         return irWhen(resultType, branches)
     }
@@ -723,8 +810,7 @@ object BuilderBodyBuilder : IrBodyBuilder<BuilderGeneratorKey>() {
      */
     @OptIn(UnsafeDuringIrConstructionAPI::class)
     private fun IrBlockBodyBuilder.buildSortedSingularResult(
-        field: IrField,
-        thisParameter: IrValueParameter,
+        fieldRead: IrDeclarationReference,
         info: SingularCollectionInfo,
         entityParameterType: IrType,
     ): IrExpression {
@@ -734,12 +820,13 @@ object BuilderBodyBuilder : IrBodyBuilder<BuilderGeneratorKey>() {
             LombokNames.JAVA_NAVIGABLE_MAP_ID -> "unmodifiableNavigableMap"
             else -> if (info.kind == SingularKind.MAP) "unmodifiableSortedMap" else "unmodifiableSortedSet"
         }
-        val unmodifiable = pluginContext.finderForSource(field.file).findClass(JAVA_COLLECTIONS_ID)!!.owner
+        val file = (fieldRead.symbol.owner as IrDeclaration).file
+        val unmodifiable = pluginContext.finderForSource(file).findClass(JAVA_COLLECTIONS_ID)!!.owner
             .getSimpleFunction(unmodifiableName)!!
 
-        val copy = irTemporary(newMutableBacking(info, field.file), nameHint = "sorted")
-        val fieldTmp = irTemporary(irGetField(irGet(thisParameter), field), nameHint = "singular")
-        val source = irImplicitCast(irGet(fieldTmp), field.type.makeNotNull())
+        val copy = irTemporary(newMutableBacking(info, file), nameHint = "sorted")
+        val fieldTmp = irTemporary(fieldRead, nameHint = "singular")
+        val source = irImplicitCast(irGet(fieldTmp), fieldRead.type.makeNotNull())
         val addAllCall = if (info.kind == SingularKind.MAP) {
             irCallOp(builtIns.mutableMapClass.owner.getSimpleFunction("putAll")!!, builtIns.unitType, irGet(copy), source)
         } else {
@@ -752,8 +839,7 @@ object BuilderBodyBuilder : IrBodyBuilder<BuilderGeneratorKey>() {
 
     /** `build()`'s per-field result for a Guava-declared `@Singular` field: `field == null ? Guava.of() : Guava.copyOf(field)`. */
     private fun IrBlockBodyBuilder.buildGuavaSingularResult(
-        field: IrField,
-        thisParameter: IrValueParameter,
+        fieldRead: IrDeclarationReference,
         info: SingularCollectionInfo,
         guavaKind: GuavaCollectionKind,
     ): IrExpression {
@@ -763,18 +849,18 @@ object BuilderBodyBuilder : IrBodyBuilder<BuilderGeneratorKey>() {
         } else {
             setOf(builtIns.collectionClass, builtIns.mutableCollectionClass)
         }
-        return buildImmutableOfCopyOfResult(field, thisParameter, info, guavaKind.classId, expectedParamClassifiers)
+        return buildImmutableOfCopyOfResult(fieldRead, info, guavaKind.classId, expectedParamClassifiers)
     }
 
     /** `build()`'s per-field result for a `@Singular` table field: `field == null ? ImmutableTable.of() : ImmutableTable.copyOf(field)`. */
+    @OptIn(UnsafeDuringIrConstructionAPI::class)
     private fun IrBlockBodyBuilder.buildTableSingularResult(
-        field: IrField,
-        thisParameter: IrValueParameter,
+        fieldRead: IrDeclarationReference,
         info: SingularCollectionInfo,
     ): IrExpression {
-        val tableClassifier = pluginContext.finderForSource(field.file).findClass(LombokNames.TABLE_ID)
-            ?: return irGetField(irGet(thisParameter), field)
-        return buildImmutableOfCopyOfResult(field, thisParameter, info, LombokNames.IMMUTABLE_TABLE_ID, setOf(tableClassifier))
+        val tableClassifier = pluginContext.finderForSource((fieldRead.symbol.owner as IrDeclaration).file).findClass(LombokNames.TABLE_ID)
+            ?: return fieldRead
+        return buildImmutableOfCopyOfResult(fieldRead, info, LombokNames.IMMUTABLE_TABLE_ID, setOf(tableClassifier))
     }
 
     /**
@@ -785,14 +871,13 @@ object BuilderBodyBuilder : IrBodyBuilder<BuilderGeneratorKey>() {
      */
     @OptIn(UnsafeDuringIrConstructionAPI::class)
     private fun IrBlockBodyBuilder.buildImmutableOfCopyOfResult(
-        field: IrField,
-        thisParameter: IrValueParameter,
+        fieldRead: IrDeclarationReference,
         info: SingularCollectionInfo,
         immutableClassId: ClassId,
         copyOfParamClassifiers: Set<IrClassSymbol>,
     ): IrExpression {
-        val immutableClass = pluginContext.finderForSource(field.file).findClass(immutableClassId)
-            ?: return irGetField(irGet(thisParameter), field)
+        val immutableClass = pluginContext.finderForSource((fieldRead.symbol.owner as IrDeclaration).file).findClass(immutableClassId)
+            ?: return fieldRead
         val resultType = immutableClass.typeWith(info.typeArguments)
         val staticFunctions = immutableClass.owner.declarations.filterIsInstance<IrSimpleFunction>()
 
@@ -805,8 +890,8 @@ object BuilderBodyBuilder : IrBodyBuilder<BuilderGeneratorKey>() {
                         ?.let { (it.type as? IrSimpleType)?.classifier in copyOfParamClassifiers } == true
         }
 
-        val fieldTmp = irTemporary(irGetField(irGet(thisParameter), field), nameHint = "singular")
-        val nonNullField = irImplicitCast(irGet(fieldTmp), field.type.makeNotNull())
+        val fieldTmp = irTemporary(fieldRead, nameHint = "singular")
+        val nonNullField = irImplicitCast(irGet(fieldTmp), fieldRead.type.makeNotNull())
 
         return irIfNull(
             resultType,
@@ -980,7 +1065,7 @@ object BuilderBodyBuilder : IrBodyBuilder<BuilderGeneratorKey>() {
         }
 
     private fun IrSimpleFunction.constructedTypeArguments(): List<IrType> =
-        (returnType as? IrSimpleType)?.arguments?.map { it.typeOrFail } ?: emptyList()
+        (returnType as? IrSimpleType)?.arguments?.mapNotNull { it.typeOrNull } ?: emptyList()
 
     /**
      * Builds the call whose result [buildBuildMethod] returns: the entity constructor, or the
@@ -1027,4 +1112,9 @@ object BuilderBodyBuilder : IrBodyBuilder<BuilderGeneratorKey>() {
             val property = fir.correspondingPropertyForBuilderSetter as? FirPropertySymbol ?: return false
             return property.whyNotIncludedInBuilder(parameterNames = emptySet(), resolveInProcess = false) != null
         }
+
+    private fun IrBlockBodyBuilder.buildSelf(declaration: IrSimpleFunction) {
+        val thisParameter = declaration.dispatchReceiverParameter!!
+        +irReturn(irGet(thisParameter))
+    }
 }
