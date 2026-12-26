@@ -97,7 +97,7 @@ internal fun CheckerContext.analyzePropertiesSerializers(
         if (customSerializerType != null && serializerSymbol != null) {
             // Do not account for @Polymorphic and @Contextual, as they are serializers for T: Any
             // and would not be compatible on direct comparison
-            if (customSerializerType.classId in SerializersClassIds.setOfSpecialSerializers) return
+            if (customSerializerType.classId in SerializersClassIds.setOfSpecialSerializers) continue
 
             val serializerForType = customSerializerType.serializerForType(session)?.fullyExpandedType()
 
