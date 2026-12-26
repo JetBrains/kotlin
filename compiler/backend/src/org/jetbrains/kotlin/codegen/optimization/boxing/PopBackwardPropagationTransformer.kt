@@ -42,10 +42,10 @@ private typealias Transformation = (AbstractInsnNode) -> Unit
 
 class PopBackwardPropagationTransformer : MethodTransformer() {
     override fun transform(internalClassName: String, methodNode: MethodNode) {
+        if (methodNode.instructions.none { it.opcode == Opcodes.POP }) return
         if (!OptimizationMethodVisitor.canBeOptimizedUsingSourceInterpreter(methodNode)) return
-        if (methodNode.instructions.any { it.isPop() || it.isPurePush() }) {
-            Transformer(methodNode).transform()
-        }
+
+        Transformer(methodNode).transform()
     }
 
     private class Transformer(val methodNode: MethodNode) {
