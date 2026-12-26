@@ -27,7 +27,7 @@ It does **not** include:
 
 We use gradle-profiler in `--benchmark` mode, which:
 
-1. Runs 2 warmup iterations to stabilize the Gradle daemon and JIT compilation.
+1. Runs warmup iterations to stabilize the Gradle daemon and JIT compilation.
 2. Discards warmup measurements.
 3. Runs 20 measured iterations, recording wall time per iteration.
 4. Restarts the daemon between scenarios (so cross-scenario JIT state doesn't bleed).
@@ -81,7 +81,7 @@ The script does **not** test for normality, do bootstrap CI, or handle outliers 
 
 - **Filesystem differences matter.** macOS APFS, Linux ext4, and Windows NTFS each have different concurrent-write semantics, which can affect kapt's parallel file writes (when applicable). Cross-platform comparison of absolute numbers is unreliable; relative comparisons on the same machine are the intended use case.
 
-- **JIT warmup matters.** The 2 warmup iterations let HotSpot compile hot methods. If you observe a downward trend across measured iterations, increase warmup count.
+- **JIT warmup matters.** Warmup iterations let HotSpot compile hot methods. If you observe a downward trend across measured iterations, increase warmup count.
 
 - **Background load matters.** Run benchmarks with no other CPU- or disk-intensive workloads competing. macOS users: disable Time Machine, Spotlight indexing, and antivirus scanning of the project directory.
 
@@ -129,17 +129,3 @@ gradle-profiler supports `--profile async-profiler` (CPU flame graphs) and `--pr
 - **No `kapt.apt` sub-decomposition.** The benchmark measures `kapt.apt` as an opaque whole; per-processor or per-round timing is not exposed by public kapt.
 - **No `kapt.initial` sub-decomposition.** Same; FIR build / Fir2Ir / JVM bytegen are not separately timed by public kapt.
 - **macOS reference numbers only.** Linux and Windows reference numbers are not included.
-
-## Reproducing the reference numbers
-
-Run the 9-cell default suite (3 workloads × 3 sizes) and summarize:
-
-```bash
-cd benchmarks/jvm/kapt
-gradle-profiler --benchmark \
-    --output-dir profile-out \
-    --scenario-file kapt.scenarios
-python3 scripts/summarize_benchmark.py "profile-out/benchmark.csv"
-```
-
-Total compute: ~30 minutes wall on an M3 Max. Each scenario takes ~1–4 minutes depending on workload size and machine speed.
