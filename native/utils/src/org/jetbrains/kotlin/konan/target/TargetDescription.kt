@@ -28,7 +28,7 @@ class TargetDescription(
 ) : Serializable {
     init {
         require(name.matches(Regex("[a-zA-Z0-9][a-zA-Z0-9_.-]*"))) { "Invalid target name '$name'." }
-        require(name !in HostManager.reservedNames) {
+        require(name !in HostManager.reservedNames && name != NativeCustomSdk.PORTABLE_TARGET) {
             "'$name' is a name of Kotlin/Native. Choose another name for the target."
         }
         require(family == null || family.matches(Regex("[a-z][a-z0-9._-]*"))) { "Invalid OS family '$family' of the target '$name'." }

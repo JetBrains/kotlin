@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.konan.library
 
 import org.jetbrains.kotlin.io.listDirectoryEntriesIfDirectoryExists
 import org.jetbrains.kotlin.konan.target.KonanTarget
+import org.jetbrains.kotlin.konan.target.NativeCustomSdk
 import org.jetbrains.kotlin.library.Klib
 import org.jetbrains.kotlin.library.loader.KlibLibraryProvider
 import java.io.File
@@ -33,7 +34,7 @@ class KlibNativeDistributionLibraryProvider(
     private val canonicalNativeHome: Path = if (nativeHome.exists()) nativeHome.toRealPath() else nativeHome
 
     private var withStdlib = false
-    private var withPlatformLibsForTarget: KonanTarget? = null
+    private var platformLibsDirectory: Path? = null
 
     init {
         object : KlibNativeDistributionLibraryProviderSpec {
@@ -42,7 +43,13 @@ class KlibNativeDistributionLibraryProvider(
             }
 
             override fun withPlatformLibs(target: KonanTarget) {
-                withPlatformLibsForTarget = target
+                platformLibsDirectory = canonicalNativeHome.resolve(KONAN_DISTRIBUTION_KLIB_DIR)
+                    .resolve(KONAN_DISTRIBUTION_PLATFORM_LIBS_DIR)
+                    .resolve(target.visibleName)
+            }
+
+            override fun withPlatformLibs(sdk: NativeCustomSdk) {
+                platformLibsDirectory = sdk.platformLibraries.toPath().let { if (it.exists()) it.toRealPath() else it }
             }
         }.init()
     }
@@ -55,11 +62,8 @@ class KlibNativeDistributionLibraryProvider(
                 .pathString
         }
 
-        withPlatformLibsForTarget?.let { target ->
-            canonicalNativeHome.resolve(KONAN_DISTRIBUTION_KLIB_DIR)
-                .resolve(KONAN_DISTRIBUTION_PLATFORM_LIBS_DIR)
-                .resolve(target.visibleName)
-                .listDirectoryEntriesIfDirectoryExists()
+        platformLibsDirectory?.let { directory ->
+            directory.listDirectoryEntriesIfDirectoryExists()
                 .filter { it.isDirectory() && it.name.startsWith(KONAN_PLATFORM_LIBS_NAME_PREFIX) }
                 .sortedBy { it.name } // `listDirectoryEntries` returns entries in a FS-dependent order
                 .mapTo(this) { it.pathString }
@@ -67,7 +71,8 @@ class KlibNativeDistributionLibraryProvider(
     }
 
     override fun postProcessLoadedLibrary(klib: Klib, wasLoadedByTheCurrentProvider: Boolean) {
-        klib.isFromKotlinNativeDistribution = klib.canonicalPath.startsWith(canonicalNativeHome)
+        klib.isFromKotlinNativeDistribution = klib.canonicalPath.startsWith(canonicalNativeHome) ||
+                platformLibsDirectory?.let { klib.canonicalPath.startsWith(it) } == true
         klib.isImplicitlyLoadedFromKotlinNativeDistribution = wasLoadedByTheCurrentProvider
     }
 }
@@ -75,4 +80,5 @@ class KlibNativeDistributionLibraryProvider(
 interface KlibNativeDistributionLibraryProviderSpec {
     fun withStdlib()
     fun withPlatformLibs(target: KonanTarget)
+    fun withPlatformLibs(sdk: NativeCustomSdk)
 }

@@ -151,6 +151,14 @@ abstract class LinkerFlags(val configurables: Configurables) {
      */
     abstract fun LinkerArguments.finalLinkCommands(): List<Command>
 
+    /** Package objects and flatten static dependencies with the distribution's llvm-ar. */
+    protected fun LinkerArguments.llvmArCommands(): List<Command> =
+            llvmArStaticLibraryCommands("${configurables.absoluteLlvmHome}/bin/llvm-ar", executable, objectFiles, staticLibraries, tempFiles)
+
+    /** Pass paths in a GNU-style response file. Empty inputs produce no argument. */
+    protected fun LinkerArguments.gnuResponseFileArgs(prefix: String, paths: List<String>): List<String> =
+            paths.asGccSpreadArgument(prefix, tempFiles)
+
     /**
      * Returns list of commands that link object files into a single one.
      * Pre-linkage is useful for hiding dependency symbols.

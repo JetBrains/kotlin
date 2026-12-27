@@ -90,7 +90,7 @@ class TargetDescriptionTest {
             val failure = assertThrows(IllegalArgumentException::class.java) { create() }
             assertTrue(message in failure.message.orEmpty(), failure.message)
         }
-        for (name in listOf("linux_x64", "linux", "host")) {
+        for (name in listOf("linux_x64", "linux", "host", "custom_sdk")) {
             check("'$name' is a name of Kotlin/Native") { describe("x86_64-unknown-linux-gnu", name = name) }
         }
         check("Invalid target name") { describe("x86_64-unknown-linux-gnu", name = "a/b") }
