@@ -70,7 +70,9 @@ class DoubleMathNativeTest {
 
     @Test fun customNaNRounding() {
         val quietNaNBitMask = 1L shl 51
-        for (bits in longArrayOf(0x7ff0_0000_0000_0001L, -0x000f_ffff_ffff_ffffL, 0x7ff8000000000001L)) {
+        val signaling = 0x7ff0_0000_0000_0001L
+        val quiet = signaling or quietNaNBitMask
+        for (bits in longArrayOf(signaling, signaling or Long.MIN_VALUE, quiet, quiet or Long.MIN_VALUE or 0x34L)) {
             val value = Double.fromBits(bits)
             val expectedBits = bits or quietNaNBitMask
 
@@ -216,7 +218,9 @@ class FloatMathNativeTest {
 
     @Test fun customNaNRounding() {
         val quietNaNBitMask = 1 shl 22
-        for (bits in intArrayOf(0x7f80_0001, -0x007f_ffff, 0x7fc00001)) {
+        val signaling = 0x7f80_0001
+        val quiet = signaling or quietNaNBitMask
+        for (bits in intArrayOf(signaling, signaling or Int.MIN_VALUE, quiet, quiet or Int.MIN_VALUE or 0x34)) {
             val value = Float.fromBits(bits)
             val expectedBits = bits or quietNaNBitMask
 

@@ -131,6 +131,24 @@ namespace {
 }
 #endif
 
+namespace {
+    // On some architectures (e.g. RISC-V), ceil and floor leave signaling NaNs untouched
+    // and arithmetic canonicalizes NaNs. Set the quiet bit without changing the sign or payload.
+#if KONAN_X64 || KONAN_X86 || KONAN_ARM64 || KONAN_ARM32
+    constexpr bool needsExplicitNaNQuieting = false;
+#else
+    constexpr bool needsExplicitNaNQuieting = true;
+#endif
+
+    inline KDouble quietNaN(KDouble x) {
+        return bitsToDouble(doubleToBits(x) | (KLong{1} << (DBL_MANT_DIG - 2)));
+    }
+
+    inline KFloat quietNaN(KFloat x) {
+        return bitsToFloat(floatToBits(x) | (KInt{1} << (FLT_MANT_DIG - 2)));
+    }
+}
+
 extern "C" {
 
 // region Double math.
@@ -180,8 +198,14 @@ KDouble Kotlin_math_log10(KDouble x) { return log10(x); }
 KDouble Kotlin_math_log2(KDouble x) { return log2(x); }
 KDouble Kotlin_math_ln1p(KDouble x) { return log1p(x); }
 
-KDouble Kotlin_math_ceil(KDouble x) { return ceil(x); }
-KDouble Kotlin_math_floor(KDouble x) { return floor(x); }
+KDouble Kotlin_math_ceil(KDouble x) {
+    if (needsExplicitNaNQuieting && __builtin_isnan(x)) return quietNaN(x);
+    return ceil(x);
+}
+KDouble Kotlin_math_floor(KDouble x) {
+    if (needsExplicitNaNQuieting && __builtin_isnan(x)) return quietNaN(x);
+    return floor(x);
+}
 KDouble Kotlin_math_round(KDouble x) {
 #if KONAN_USE_BUILTIN_ROUNDEVEN
     return __builtin_roundeven(x);
@@ -194,6 +218,7 @@ KDouble Kotlin_math_round(KDouble x) {
     // The check also guarantees that the cast of x to int64_t below is defined.
     if (!(fabs(x) < 0x1p52)) {
         if (__builtin_isnan(x)) {
+            if (needsExplicitNaNQuieting) return quietNaN(x);
             // Arithmetic quiets signaling NaNs, preserving the rest of their payload, just like roundeven.
             return x + x;
         }
@@ -287,8 +312,14 @@ KFloat Kotlin_math_log10f(KFloat x) { return log10f(x); }
 KFloat Kotlin_math_log2f(KFloat x) { return log2f(x); }
 KFloat Kotlin_math_ln1pf(KFloat x) { return log1pf(x); }
 
-KFloat Kotlin_math_ceilf(KFloat x) { return ceilf(x); }
-KFloat Kotlin_math_floorf(KFloat x) { return floorf(x); }
+KFloat Kotlin_math_ceilf(KFloat x) {
+    if (needsExplicitNaNQuieting && __builtin_isnan(x)) return quietNaN(x);
+    return ceilf(x);
+}
+KFloat Kotlin_math_floorf(KFloat x) {
+    if (needsExplicitNaNQuieting && __builtin_isnan(x)) return quietNaN(x);
+    return floorf(x);
+}
 KFloat Kotlin_math_roundf(KFloat x) {
 #if KONAN_USE_BUILTIN_ROUNDEVEN
     return __builtin_roundevenf(x);
@@ -301,6 +332,7 @@ KFloat Kotlin_math_roundf(KFloat x) {
     // The check also guarantees that the cast of x to int32_t below is defined.
     if (!(fabsf(x) < 0x1p23f)) {
         if (__builtin_isnan(x)) {
+            if (needsExplicitNaNQuieting) return quietNaN(x);
             // Arithmetic quiets signaling NaNs, preserving the rest of their payload, just like roundevenf.
             return x + x;
         }
