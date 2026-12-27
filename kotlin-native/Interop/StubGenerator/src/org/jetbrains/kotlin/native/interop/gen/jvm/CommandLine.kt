@@ -38,6 +38,7 @@ const val DISABLE_EXCEPTION_PRETTIFIER = "Xdisable-exception-prettifier"
 const val USER_SETUP_HINT = "Xuser-setup-hint"
 const val KONAN_DATA_DIR = "Xkonan-data-dir"
 const val KONAN_HOME = "Xkonan-home"
+const val CUSTOM_SDK = "Xcustom-sdk"
 const val CCALL_MODE = "Xccall-mode"
 const val KLIB_ABI_COMPATIBILITY_LEVEL = "Xklib-abi-compatibility-level"
 const val MACRO_COLLECTION_IMPL = "Xmacro-collection-impl"
@@ -90,6 +91,7 @@ open class CInteropArguments(argParser: ArgParser =
                                 ArgParser("cinterop",
                                         prefixStyle = ArgParser.OptionPrefixStyle.JVM)): CommonInteropArguments(argParser) {
     val target by argParser.option(ArgType.String, description = "native target to compile to").default("host")
+    val customSdk by argParser.option(ArgType.String, CUSTOM_SDK, description = "Path to a Kotlin/Native SDK directory")
     val def by argParser.option(ArgType.String, description = "the library definition file")
     val header by argParser.option(ArgType.String, description = "header file to produce kotlin bindings for")
             .multiple().delimiter(",")

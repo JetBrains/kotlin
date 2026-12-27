@@ -5,8 +5,19 @@
 
 package org.jetbrains.kotlin.konan.target
 
-abstract class AbstractToolConfig(konanHome: String, userProvidedTargetName: String?, propertyOverrides: Map<String, String>, konanDataDir: String? = null) {
-    private val distribution = Distribution(konanHome, propertyOverrides = propertyOverrides, konanDataDir = konanDataDir)
+abstract class AbstractToolConfig(
+    konanHome: String,
+    userProvidedTargetName: String?,
+    propertyOverrides: Map<String, String>,
+    konanDataDir: String? = null,
+    externalTargets: List<TargetDescription> = emptyList(),
+) {
+    private val distribution = Distribution(
+        konanHome,
+        propertyOverrides = propertyOverrides,
+        konanDataDir = konanDataDir,
+        externalTargets = externalTargets,
+    )
     private val platformManager = PlatformManager(distribution)
     private val targetManager = platformManager.targetManager(userProvidedTargetName)
     private val host = HostManager.host

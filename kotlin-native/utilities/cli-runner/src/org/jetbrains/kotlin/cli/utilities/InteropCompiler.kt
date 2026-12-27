@@ -6,6 +6,7 @@ package org.jetbrains.kotlin.cli.utilities
 
 import org.jetbrains.kotlin.cli.common.arguments.K2NativeCompilerArguments
 import org.jetbrains.kotlin.cli.common.arguments.cliArgument
+import org.jetbrains.kotlin.konan.target.NativeCustomSdk
 import org.jetbrains.kotlin.konan.target.PlatformManager
 import org.jetbrains.kotlin.utils.KotlinNativePaths
 import org.jetbrains.kotlin.native.interop.gen.jvm.InternalInteropOptions
@@ -42,9 +43,9 @@ fun invokeInterop(flavor: String, args: Array<String>, runFromDaemon: Boolean): 
     val cstubsName ="cstubs"
     val libraries = arguments.library
     val targetRequest = arguments.target
-    val target = PlatformManager(
+    val target = if (arguments.customSdk != null) NativeCustomSdk.PORTABLE_TARGET else PlatformManager(
         KotlinNativePaths.homePath.absolutePath,
-        konanDataDir = arguments.konanDataDir).targetManager(targetRequest).target
+        konanDataDir = arguments.konanDataDir).targetManager(targetRequest).target.visibleName
 
     val cinteropArgsToCompiler = Interop().interop("native", args,
             InternalInteropOptions(generatedDir.absolutePathString(),
@@ -61,11 +62,12 @@ fun invokeInterop(flavor: String, args: Array<String>, runFromDaemon: Boolean): 
         generatedDir.pathString,
         "-produce", "library",
         "-o", outputFileName,
-        "-target", target.visibleName,
+        "-target", target,
         "-manifest", manifest.pathString,
         "-opt-in=kotlin.native.SymbolNameIsInternal",
         "-Xtemporary-files-dir=$temporaryFilesDir") +
         nativeStubs +
+        arguments.customSdk?.let { arrayOf("-$CUSTOM_SDK=$it") }.orEmpty() +
         cinteropArgsToCompiler +
         libraries.flatMap { listOf("-library", it) } +
         (if (arguments.nostdlib) arrayOf("-$NOSTDLIB") else emptyArray()) +

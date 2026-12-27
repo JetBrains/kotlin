@@ -132,15 +132,20 @@ fun generatePlatformLibraries(args: Array<String>) = usingNativeMemoryAllocator 
     val konanDataDir by argParser.option(ArgType.String,
             fullName = "Xkonan-data-dir",
             description = "Path to konan and dependencies root folder")
+    val customSdk by argParser.option(ArgType.String, fullName = "Xcustom-sdk",
+            description = "Path to a Kotlin/Native SDK directory")
 
     argParser.parse(args)
+    require(customSdk == null || cacheDirectoryPath == null) { "Custom SDKs do not support cache generation." }
+    val sdk = customSdk?.let { NativeCustomSdk.load(it, KotlinNativePaths.homePath) }
 
     val distribution = Distribution(
             KotlinNativePaths.homePath.absolutePath,
             onlyDefaultProfiles = false,
             runtimeFileOverride = null,
             propertyOverrides = parseKeyValuePairs(overrideKonanProperties),
-            konanDataDir = konanDataDir
+            konanDataDir = konanDataDir,
+            externalTargets = listOfNotNull(sdk?.description),
     )
 
     val platformManager = PlatformManager(distribution)
@@ -152,7 +157,7 @@ fun generatePlatformLibraries(args: Array<String>) = usingNativeMemoryAllocator 
             ?: Path(distribution.konanSubdir, "platformDef", target.visibleName)
 
     val outputDirectory = outputDirectoryPath?.let(::Path)
-            ?: Path(distribution.klib, "platform", target.visibleName)
+            ?: Path(distribution.platformLibs(target))
 
     val cacheDirectory = cacheDirectoryPath?.let(::Path)
 
@@ -181,6 +186,10 @@ fun generatePlatformLibraries(args: Array<String>) = usingNativeMemoryAllocator 
 
                 konanDataDir?.let {
                     add("-Xkonan-data-dir")
+                    add(it)
+                }
+                customSdk?.let {
+                    add("-Xcustom-sdk")
                     add(it)
                 }
             }

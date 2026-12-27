@@ -17,14 +17,17 @@ import org.jetbrains.kotlin.konan.test.blackbox.support.TestCase
 import org.jetbrains.kotlin.konan.test.blackbox.support.TestKind
 import org.jetbrains.kotlin.konan.test.blackbox.support.TestName
 import org.jetbrains.kotlin.konan.test.blackbox.support.compilation.callCompiler
+import org.jetbrains.kotlin.konan.test.blackbox.support.compilation.invokeCInterop
 import org.jetbrains.kotlin.konan.test.blackbox.support.runner.TestExecutable
 import org.jetbrains.kotlin.konan.test.blackbox.support.settings.KotlinNativeClassLoader
 import org.jetbrains.kotlin.konan.test.blackbox.support.settings.KotlinNativeHome
+import org.jetbrains.kotlin.library.KLIB_PROPERTY_NATIVE_TARGETS
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import java.io.File
+import java.util.Properties
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 import kotlin.test.assertContains
@@ -135,5 +138,42 @@ class CustomSdkTest : AbstractNativeSimpleTest() {
             "-o", buildDir.resolve("binary.klib").path, expected = ExitCode.COMPILATION_ERROR,
         )
         assertContains(output, "Library failed platform-specific check")
+    }
+
+    @Test
+    fun portableLibrariesCannotImportSdkBindings() {
+        val header = sdk.resolve("files/include/sdk_example.h").apply {
+            parentFile.mkdirs()
+            writeText("static inline int sdk_increment(int number) { return number + 1; }")
+        }
+        val def = buildDir.resolve("arithmetic.def").apply {
+            writeText("package = platform.arithmetic\nheaders = ${header.name}\nheaderFilter = ${header.name}\n")
+        }
+        val output = buildDir.resolve("org.jetbrains.kotlin.native.platform.arithmetic")
+        val interop = invokeCInterop(
+            testRunSettings.get<KotlinNativeClassLoader>().classLoader,
+            output.toPath(),
+            arrayOf("-Xcustom-sdk", sdk.path, "-def", def.path, "-nopack", "-o", output.path),
+        )
+        assertEquals(ExitCode.OK, interop.exitCode, interop.toolOutput)
+        val manifest = Properties().apply { output.resolve("default/manifest").inputStream().use(::load) }
+        val target = NativeCustomSdk.read(sdk.path).target.klibTarget
+        assertEquals(target, manifest.getProperty(KLIB_PROPERTY_NATIVE_TARGETS))
+
+        val main = source("main", """
+            @OptIn(kotlinx.cinterop.ExperimentalForeignApi::class)
+            fun main() {
+                check(platform.arithmetic.sdk_increment(42) == 43)
+            }
+        """)
+        val rejected = compile(
+            "-target", "custom_sdk", "-p", "library", "-l", output.path, main.path,
+            "-o", buildDir.resolve("invalid").path, expected = ExitCode.COMPILATION_ERROR,
+        )
+        assertContains(rejected, target)
+
+        val platform = sdk.resolve("platformLibs")
+        output.copyRecursively(platform.resolve(output.name))
+        compileAndRun(main)
     }
 }

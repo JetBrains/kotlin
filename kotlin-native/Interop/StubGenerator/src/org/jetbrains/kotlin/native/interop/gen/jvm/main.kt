@@ -33,6 +33,8 @@ import org.jetbrains.kotlin.konan.library.*
 import org.jetbrains.kotlin.konan.target.CompilerOutputKind
 import org.jetbrains.kotlin.konan.target.Distribution
 import org.jetbrains.kotlin.konan.target.KonanTarget
+import org.jetbrains.kotlin.konan.target.NativeCustomSdk
+import org.jetbrains.kotlin.konan.target.TargetDescription
 import org.jetbrains.kotlin.konan.util.DefFile
 import org.jetbrains.kotlin.library.*
 import org.jetbrains.kotlin.library.KotlinAbiVersion.Companion.FIRST_SUPPORTED_COMPILER_VERSION
@@ -273,13 +275,27 @@ private fun processCLib(
         cinteropArguments.argParser.printError("-def or -pkg should be provided!")
     }
 
+    require(cinteropArguments.target != NativeCustomSdk.PORTABLE_TARGET || cinteropArguments.customSdk != null) {
+        "Specify '-Xcustom-sdk' to generate C bindings for 'custom_sdk'."
+    }
+    val sdk = cinteropArguments.customSdk?.let { path ->
+        require(flavor == KotlinPlatform.NATIVE) { "Custom SDKs require native interop." }
+        require(cinteropArguments.overrideKonanProperties.isEmpty()) { "Cannot override Kotlin/Native properties with a custom SDK." }
+        NativeCustomSdk.load(path, cinteropArguments.konanHome?.let(::File) ?: KotlinNativePaths.homePath).also {
+            require(cinteropArguments.target in listOf("host", NativeCustomSdk.PORTABLE_TARGET, it.id)) {
+                "The SDK is for the target '${it.id}', not '${cinteropArguments.target}'."
+            }
+        }
+    }
+
     val tool = prepareTool(
-            cinteropArguments.target,
+            sdk?.id ?: cinteropArguments.target,
             flavor,
             runFromDaemon,
             parseKeyValuePairs(cinteropArguments.overrideKonanProperties),
             konanDataDir = cinteropArguments.konanDataDir,
             cinteropArguments.konanHome,
+            externalTargets = listOfNotNull(sdk?.description),
     )
 
     val def = DefFile(defFile, tool.target)
@@ -310,7 +326,7 @@ private fun processCLib(
         if (projectDir == null || Paths.get(it).isAbsolute)
             it
         else Paths.get(projectDir, it).absolutePathString()
-    }
+    } + listOfNotNull(sdk?.libraryDirectory?.takeIf { it.isDirectory }?.path)
 
     val fqParts = (cinteropArguments.pkg ?: def.config.packageName)?.split('.')
             ?: defFile!!.name.split('.').reversed().drop(1)
@@ -318,7 +334,7 @@ private fun processCLib(
     checkPackageName(outKtPkg)
 
     val loadedLibraries = when (flavor) {
-        KotlinPlatform.NATIVE -> loadLibraries(cinteropArguments, tool.target)
+        KotlinPlatform.NATIVE -> loadLibraries(cinteropArguments, tool.target, sdk)
         else -> listOf()
     }
 
@@ -328,7 +344,7 @@ private fun processCLib(
 
     val imports = parseImports(loadedLibraries)
 
-    val library = buildNativeLibrary(tool, def, cinteropArguments, imports)
+    val library = buildNativeLibrary(tool, def, cinteropArguments, imports, sdk)
 
     // when this tool does not compile native library, make the generated source consumable by external compiler (i.e. do not strip includes)
     (
@@ -483,7 +499,7 @@ private fun processCLib(
     }
 
     val compiledFiles = if (cinteropArguments.headerMode) emptyList() else {
-        compileSources(nativeLibsDir, tool, cinteropArguments)
+        compileSources(nativeLibsDir, tool, cinteropArguments, sdk)
     }
 
     return when (stubIrOutput) {
@@ -525,6 +541,7 @@ private fun processCLib(
                     serializedMetadata = serializedMetadata,
                     nativeBitcodeFiles = (compiledFiles + listOfNotNull(nativeOutputPath)).map(::Path),
                     target = tool.target,
+                    klibTarget = tool.target.klibTarget,
                     moduleName = moduleName,
                     outputPath = Path(outputPath),
                     manifest = def.manifestAddendProperties,
@@ -591,18 +608,19 @@ private fun checkKlibAbiCompatibilityLevel(cinteropArguments: CInteropArguments)
 private fun compileSources(
         nativeLibsDir: String,
         toolConfig: ToolConfig,
-        cinteropArguments: CInteropArguments
+        cinteropArguments: CInteropArguments,
+        sdk: NativeCustomSdk?,
 ): List<String> = cinteropArguments.compileSource.mapIndexed { index, source ->
     // Mangle file name to avoid collisions.
     val mangledFileName = "${index}_${File(source).nameWithoutExtension}"
     val outputFileName = "$nativeLibsDir/${mangledFileName}.bc"
-    val compilerArgs = cinteropArguments.sourceCompileOptions.toTypedArray()
+    val compilerArgs = (cinteropArguments.sourceCompileOptions + listOfNotNull(sdk?.includeOption)).toTypedArray()
     val compilerCmd = toolConfig.clang.clangCXX(*compilerArgs, source, "-emit-llvm", "-c", "-o", outputFileName)
     runCmd(compilerCmd.toTypedArray(), verbose = cinteropArguments.verbose)
     outputFileName
 }
 
-private fun loadLibraries(cinteropArguments: CInteropArguments, target: KonanTarget): List<KotlinLibrary> {
+private fun loadLibraries(cinteropArguments: CInteropArguments, target: KonanTarget, sdk: NativeCustomSdk?): List<KotlinLibrary> {
     val distribution = Distribution(
             cinteropArguments.konanHome ?: KotlinNativePaths.homePath.absolutePath,
             konanDataDir = cinteropArguments.konanDataDir
@@ -614,10 +632,12 @@ private fun loadLibraries(cinteropArguments: CInteropArguments, target: KonanTar
         libraryProviders(
                 KlibNativeDistributionLibraryProvider(File(distribution.konanHome)) {
                     runUnless(cinteropArguments.nostdlib) { withStdlib() }
-                    runUnless(noDefaultLibs) { withPlatformLibs(target) }
+                    runUnless(noDefaultLibs) {
+                        if (sdk != null) withPlatformLibs(sdk) else withPlatformLibs(target)
+                    }
                 }
         )
-        platformChecker(KlibPlatformChecker.Native(target.name))
+        platformChecker(if (sdk != null) SdkKlibPlatformChecker(target) else KlibPlatformChecker.Native(target.name))
         minPermittedAbiVersion(KotlinAbiVersion.FIRST_SUPPORTED, FIRST_SUPPORTED_COMPILER_VERSION)
         maxPermittedAbiVersion(KotlinAbiVersion.CURRENT)
         manifestTransformer(KlibNativeManifestTransformer(target))
@@ -648,18 +668,23 @@ internal fun prepareTool(
         propertyOverrides: Map<String, String> = emptyMap(),
         konanDataDir: String? = null,
         konanHome: String? = null,
-) = ToolConfig(target, flavor, propertyOverrides, konanDataDir, konanHome).also {
+        externalTargets: List<TargetDescription> = emptyList(),
+) = ToolConfig(target, flavor, propertyOverrides, konanDataDir, konanHome, externalTargets).also {
     if (!runFromDaemon) it.prepare() // Daemon prepares the tool himself. (See KonanToolRunner.kt)
     else require(konanHome == null) { "custom konanHome cannot be specified when running from daemon" }
 }
 
 internal val predefinedObjCClassesIncludingCategories: Set<String> by lazy { setOf("NSView", "UIView") }
 
+private val NativeCustomSdk.includeOption: String?
+    get() = includeDirectory.takeIf { it.isDirectory }?.let { "-I${it.path}" }
+
 internal fun buildNativeLibrary(
         tool: ToolConfig,
         def: DefFile,
         arguments: CInteropArguments,
-        imports: Imports
+        imports: Imports,
+        sdk: NativeCustomSdk? = null,
 ): NativeLibrary {
     val additionalHeaders = (arguments.header).toTypedArray()
     val additionalCompilerOpts = (arguments.compilerOpts +
@@ -669,6 +694,7 @@ internal fun buildNativeLibrary(
     val language = selectNativeLanguage(def.config)
     val compilerOpts: List<String> = mutableListOf<String>().apply {
         addAll(def.config.compilerOpts)
+        sdk?.includeOption?.let { add(it) }
         addAll(tool.getDefaultCompilerOptsForLanguage(language))
         addAll(additionalCompilerOpts)
         addAll(getCompilerFlagsForVfsOverlay(arguments.headerFilterPrefix.toTypedArray(), def))

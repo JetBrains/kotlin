@@ -32,6 +32,7 @@ fun createInteropLibrary(
         moduleName: String,
         nativeBitcodeFiles: List<Path>,
         target: KonanTarget,
+        klibTarget: String = target.visibleName,
         manifest: Properties,
         dependencies: List<KotlinLibrary>,
         nopack: Boolean,
@@ -51,7 +52,7 @@ fun createInteropLibrary(
                             metadataVersion = klibAbiCompatibilityLevel.toCInteropKlibMetadataVersion(),
                     )
             )
-            platformAndTargets(BuiltInsPlatform.NATIVE, target.visibleName)
+            platformAndTargets(BuiltInsPlatform.NATIVE, klibTarget)
             customProperties {
                 this += (manifest - KLIB_PROPERTY_DEPENDS) // Do not propagate the `depends=` property from *.def files, rely on `dependencies` instead.
             }

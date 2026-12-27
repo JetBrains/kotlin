@@ -29,7 +29,14 @@ class ToolConfig(
         propertyOverrides: Map<String, String>,
         konanDataDir: String? = null,
         val konanHome: String? = null,
-) : AbstractToolConfig(konanHome ?: KotlinNativePaths.homePath.absolutePath, userProvidedTargetName, propertyOverrides, konanDataDir) {
+        externalTargets: List<TargetDescription> = emptyList(),
+) : AbstractToolConfig(
+        konanHome ?: KotlinNativePaths.homePath.absolutePath,
+        userProvidedTargetName,
+        propertyOverrides,
+        konanDataDir,
+        externalTargets,
+) {
 
     val clang = when (flavor) {
         KotlinPlatform.JVM -> platform.clangForJni
