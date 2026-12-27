@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.konan.target
 import org.jetbrains.kotlin.io.readProperties
 import java.io.File
 import java.net.URLClassLoader
+import java.security.MessageDigest
 import java.util.Properties
 
 /** A Kotlin/Native SDK built by `:kotlin-native:assembleCustomSdk`. It adds its [target] to a Kotlin/Native distribution. */
@@ -35,6 +36,23 @@ class NativeCustomSdk private constructor(val root: File, private val manifest: 
     val platformLibraries: File get() = root.resolve("platformLibs")
     val includeDirectory: File get() = root.resolve("files/include")
     val libraryDirectory: File get() = root.resolve("files/lib")
+
+    // SDKs with the same library ABI may still have different runtime bitcode or compiler extensions.
+    // Both affect generated machine code. Keep the cache key independent of the installation directory.
+    val cacheFingerprint: String by lazy {
+        val digest = MessageDigest.getInstance("SHA-256")
+        for (entry in listOf("manifest.properties", "runtime", "compiler-extension.jar", "platformLibs")) {
+            val files = root.resolve(entry).walkTopDown().filter { it.isFile }.sortedBy { it.invariantSeparatorsPath }
+            for (file in files) {
+                digest.update(file.relativeTo(root).invariantSeparatorsPath.toByteArray())
+                digest.update(0)
+                digest.update(file.length().toString().toByteArray())
+                digest.update(0)
+                digest.update(file.readBytes())
+            }
+        }
+        digest.digest().take(16).joinToString("") { "%02x".format(it) }
+    }
 
     /** The compiler can load more classes of the extension at any time, so its class loader stays open. */
     fun createExtension(): NativeSdkExtension? {

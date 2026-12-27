@@ -24,6 +24,7 @@ import org.jetbrains.kotlin.library.manifest
 import org.jetbrains.kotlin.library.uniqueName
 import org.jetbrains.kotlin.metadata.deserialization.MetadataVersion
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNotSame
 import org.junit.jupiter.api.Assertions.assertNull
@@ -92,6 +93,21 @@ class NativeCustomSdkTest {
         assertEquals(first.target, second.target)
         val properties = Properties().apply { putAll(second.description.konanProperties()) }
         assertEquals("${second.root.path}/files/sysroot", properties.targetString("targetSysRoot", second.target))
+    }
+
+    @Test
+    fun cacheFingerprint() {
+        val runtime = sdk.resolve("runtime").createDirectories().resolve("runtime.bc")
+        runtime.writeText("first")
+        val original = load().cacheFingerprint
+        runtime.writeText("other")
+        val rebuilt = load().cacheFingerprint
+        assertNotEquals(original, rebuilt)
+
+        writeManifest("abiVersion" to "2")
+        val upgraded = load().cacheFingerprint
+        assertNotEquals(rebuilt, upgraded)
+        assertEquals(upgraded, load(sdk.moveTo(root.resolve("moved.knsdk"))).cacheFingerprint)
     }
 
     @Test

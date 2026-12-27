@@ -202,7 +202,7 @@ class CacheBuilder(
         val cacheDirectory = config.incrementalCacheDirectory!!
         // The directory is only created along with the first cache built in it.
         if (!cacheDirectory.isDirectory()) return
-        val cacheNamesOfLinkedLibraries = config.klibDag.librariesReverseTopoSorted.flatMapTo(mutableSetOf()) {
+        val cacheNamesOfLinkedLibraries = config.cachedLibraries.cacheableLibraries.flatMapTo(mutableSetOf()) {
             listOf(CachedLibraries.getPerFileCachedLibraryName(it), CachedLibraries.getCachedLibraryName(it))
         }
         cacheDirectory.listDirectoryEntries()
@@ -220,7 +220,7 @@ class CacheBuilder(
         val lastRebuiltArchives = mutableListOf<Path>()
 
         // Note: The libraries should be in the reverse topo-order here!
-        config.klibDag.librariesReverseTopoSorted.forEach { library ->
+        config.cachedLibraries.cacheableLibraries.forEach { library ->
             // For MinGW target avoid compiling caches for anything except stdlib.
             if (!config.target.supportsLibraryCaches() && !library.isNativeStdlib) {
                 return@forEach

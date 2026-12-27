@@ -646,6 +646,7 @@ class NativeSecondStageCompilationConfig(override val configuration: CompilerCon
      * which are only propagated to the cache builds are passed as is and don't change the cache flavor.
      */
     internal val cacheBuildOptions = CacheBuildOptions(configuration, target, debug, optimizationsEnabled) {
+        option(NativeConfigurationKeys.CUSTOM_SDK, configuration.customSdk, default = null) { it.cacheFingerprint }
         option(BinaryOptions.perFileCacheForStdlib, perFileCacheForStdlib, defaultPerFileCacheForStdlib)
         option(NativeConfigurationKeys.PROPERTY_LAZY_INITIALIZATION, propertyLazyInitialization, defaultPropertyLazyInitialization)
         option(BinaryOptions.sanitizer, sanitizer, default = null)
@@ -717,7 +718,6 @@ class NativeSecondStageCompilationConfig(override val configuration: CompilerCon
     internal val dumpBuiltCachesTo = configuration.dumpBuiltCachesTo
 
     internal val ignoreCacheReason = when {
-        configuration.customSdk != null -> "with a custom SDK"
         optimizationsEnabled && !enableReleaseBinaryCache -> "with global optimizations"
         else -> configuration.findOptionIncompatibleWithCaches()?.let { "with $it" }
     }

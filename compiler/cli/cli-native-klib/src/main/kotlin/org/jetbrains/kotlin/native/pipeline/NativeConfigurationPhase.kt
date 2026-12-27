@@ -170,8 +170,8 @@ object NativeKlibConfigurationUpdater : ConfigurationUpdater<K2NativeCompilerArg
         if (target != null && target != NativeCustomSdk.PORTABLE_TARGET && target != sdk.id) {
             report(KONAN_ARGUMENT_ERROR, "The SDK is for the target '${sdk.id}', not '$target'.")
         }
-        if (outputKind.isCache || arguments.runtimeFile != null) {
-            report(KONAN_ARGUMENT_ERROR, "Custom SDKs do not support cache generation or runtime overrides.")
+        if (arguments.runtimeFile != null) {
+            report(KONAN_ARGUMENT_ERROR, "Custom SDKs do not support runtime overrides.")
         }
         if (arguments.overrideKonanProperties.isNotEmpty()) {
             report(KONAN_ARGUMENT_ERROR, "Cannot use '-Xoverride-konan-properties' with a custom SDK.")

@@ -16,6 +16,7 @@ import org.jetbrains.kotlin.cli.report
 import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.io.canonicalPathString
 import org.jetbrains.kotlin.io.listDirectoryEntriesIfDirectoryExists
+import org.jetbrains.kotlin.konan.config.customSdk
 import org.jetbrains.kotlin.konan.target.CompilerOutputKind
 import org.jetbrains.kotlin.konan.target.KonanTarget
 import org.jetbrains.kotlin.konan.target.supportsLibraryCaches
@@ -298,7 +299,19 @@ class CachedLibraries(
                     .mapNotNull { it?.trySelectCacheFor(this) }
                     .firstOrNull()
 
-    private val allCaches: Map<KotlinLibrary, Cache> = klibDag.librariesReverseTopoSorted.mapNotNull { library ->
+    // SDK functions are bound at the final link, when all providers are known. A cache also needs
+    // caches for all its dependencies, so leave the dependents of these libraries for the final link too.
+    internal val cacheableLibraries = if (configuration.customSdk == null) klibDag.librariesReverseTopoSorted else {
+        val boundAtLink = mutableSetOf<KotlinLibrary>()
+        klibDag.librariesReverseTopoSorted.filterNot { library ->
+            if (library.hasSdkFunctions || klibDag.getDirectDependencies(library).any { it in boundAtLink }) {
+                boundAtLink += library
+            }
+            library in boundAtLink
+        }
+    }
+
+    private val allCaches: Map<KotlinLibrary, Cache> = cacheableLibraries.mapNotNull { library ->
         val explicitPath = explicitCaches[library]
 
         val cache = if (explicitPath != null) {

@@ -686,9 +686,9 @@ internal object EagerInitializedPropertySerializer {
 class CacheMetadata(
         val hash: FingerprintHash,
         val host: KonanTarget,
-        val target: KonanTarget,
+        val targetName: String,
         val compilerFingerprint: String,
-        val runtimeFingerprint: String?, // only present in caches using the runtime (i.e. for stdlib)
+        val runtimeFingerprint: String?, // only present for stdlib caches using the distribution runtime
         // Combined fingerprint of the monolithically cached dependencies (auto-cached external libraries
         // and IC'ed cinterop libraries) the cache was built against.
         val dependenciesFingerprint: FingerprintHash?,
@@ -704,7 +704,7 @@ object CacheMetadataSerializer {
         listOfNotNull(
                 "hash" to metadata.hash.toString(),
                 "host" to metadata.host.toString(),
-                "target" to metadata.target.toString(),
+                "target" to metadata.targetName,
                 "compilerFingerprint" to metadata.compilerFingerprint,
                 metadata.runtimeFingerprint?.let { "runtimeFingerprint" to it },
                 metadata.dependenciesFingerprint?.let { "dependenciesFingerprint" to it.toString() },
@@ -720,7 +720,7 @@ object CacheMetadataSerializer {
             CacheMetadata(
                     hash = FingerprintHash.fromString(this["hash"] as String)!!,
                     host = KonanTarget.predefinedTargets[this["host"] as String]!!,
-                    target = KonanTarget.predefinedTargets[this["target"] as String]!!,
+                    targetName = this["target"] as String,
                     compilerFingerprint = this["compilerFingerprint"] as String,
                     runtimeFingerprint = this["runtimeFingerprint"] as String?,
                     dependenciesFingerprint = (this["dependenciesFingerprint"] as String?)?.let { FingerprintHash.fromString(it) },
@@ -796,4 +796,3 @@ internal object ClassHierarchySerializer {
         }
     }
 }
-

@@ -20,6 +20,7 @@ import org.jetbrains.kotlin.backend.konan.serialization.RawValGettersSerializer
 import org.jetbrains.kotlin.backend.konan.util.compilerFingerprint
 import org.jetbrains.kotlin.backend.konan.util.runtimeFingerprint
 import org.jetbrains.kotlin.konan.config.cachedLibraryDependenciesFingerprint
+import org.jetbrains.kotlin.konan.config.customSdk
 import org.jetbrains.kotlin.konan.target.HostManager
 import org.jetbrains.kotlin.konan.target.isHeaderCache
 import org.jetbrains.kotlin.library.KotlinLibrary
@@ -37,7 +38,8 @@ import kotlin.random.Random
 
 private fun NativeGenerationState.generateCacheMetadata(): CacheMetadata {
     val library = cacheInfo!!.klib
-    val runtimeFingerprint = if (library.isNativeStdlib) {
+    // A custom SDK's runtime is already part of the cache flavor and has no distribution fingerprint.
+    val runtimeFingerprint = if (library.isNativeStdlib && config.configuration.customSdk == null) {
         config.distribution.runtimeFingerprint(config.target)
     } else {
         null
@@ -45,7 +47,7 @@ private fun NativeGenerationState.generateCacheMetadata(): CacheMetadata {
     return CacheMetadata(
             hash = klibHash,
             host = HostManager.host,
-            target = config.target,
+            targetName = config.target.toString(),
             compilerFingerprint = config.distribution.compilerFingerprint,
             runtimeFingerprint = runtimeFingerprint,
             dependenciesFingerprint = config.configuration[CACHE_BATCH]?.let { batch ->

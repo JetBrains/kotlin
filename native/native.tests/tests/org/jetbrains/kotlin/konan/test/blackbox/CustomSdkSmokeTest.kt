@@ -11,10 +11,12 @@ import org.jetbrains.kotlin.konan.target.ClangArgs
 import org.jetbrains.kotlin.konan.target.CompilerOutputKind
 import org.jetbrains.kotlin.konan.target.binaryFormat
 import org.jetbrains.kotlin.konan.target.id
+import org.jetbrains.kotlin.konan.target.supportsLibraryCaches
 import org.jetbrains.kotlin.konan.test.blackbox.support.ClassLevelProperty
 import org.jetbrains.kotlin.konan.test.blackbox.support.EnforcedProperty
 import org.jetbrains.kotlin.konan.test.blackbox.support.TestCInteropArgs
 import org.jetbrains.kotlin.konan.test.blackbox.support.TestCase
+import org.jetbrains.kotlin.konan.test.blackbox.support.TestCompilerArgs
 import org.jetbrains.kotlin.konan.test.blackbox.support.TestKind
 import org.jetbrains.kotlin.konan.test.blackbox.support.compilation.BinaryLibraryCompilation
 import org.jetbrains.kotlin.konan.test.blackbox.support.compilation.TestCompilationArtifact.BinaryLibrary
@@ -30,6 +32,7 @@ import org.jetbrains.kotlin.konan.test.blackbox.support.settings.Timeouts
 import org.jetbrains.kotlin.konan.test.blackbox.support.settings.configurables
 import org.jetbrains.kotlin.konan.test.blackbox.support.util.compileWithClangToStaticLibrary
 import org.jetbrains.kotlin.native.executors.runProcess
+import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty
@@ -53,6 +56,7 @@ class CustomSdkSmokeTest : AbstractNativeSimpleTest() {
         expectedStdout: String,
         expectedExitCode: Int = 0,
         expectedStderr: String? = null,
+        freeCompilerArgs: TestCompilerArgs = TestCompilerArgs.EMPTY,
         extras: TestCase.NoTestRunnerExtras = TestCase.NoTestRunnerExtras("main"),
     ) {
         // An executor that just returns zero must not make an unexecuted program look successful.
@@ -65,7 +69,7 @@ class CustomSdkSmokeTest : AbstractNativeSimpleTest() {
             },
         )
         val testCase = generateTestCaseWithSingleFile(
-            main, testKind = TestKind.STANDALONE_NO_TR, extras = extras, checks = checks,
+            main, freeCompilerArgs = freeCompilerArgs, testKind = TestKind.STANDALONE_NO_TR, extras = extras, checks = checks,
         )
         val compilation = compileToExecutableInOneStage(
             testCase, tryPassSystemCacheDirectory = false, dependencies = libraries.map { it.asLibraryDependency() }
@@ -182,6 +186,30 @@ class CustomSdkSmokeTest : AbstractNativeSimpleTest() {
     }
 
     @Test
+    fun compilerCaches() {
+        assumeTrue(targets.testTarget.supportsLibraryCaches())
+        val library = compileLibrary(testRunSettings, source("cached", "fun answer() = 42")).assertSuccess().resultingArtifact
+        val main = source("main", "fun main() = println(answer())")
+        val cache = buildDir.resolve("cache").apply { mkdirs() }
+
+        fun build(name: String): List<File> {
+            val report = buildDir.resolve("$name.txt")
+            val args = TestCompilerArgs(listOf(
+                "-Xauto-cache-from=$buildDir",
+                "-Xauto-cache-dir=$cache",
+                "-Xdump-built-caches-to=$report",
+                "-Xbinary=enableReleaseBinaryCache=true",
+            ))
+            compileAndRun(main, library, expectedStdout = "42", freeCompilerArgs = args)
+            return report.readLines().map(::File)
+        }
+
+        val built = build("cold")
+        assertTrue(built.any { it.startsWith(cache) && it.isFile }, "Expected a library cache in $cache, got $built")
+        assertEquals(emptyList(), build("warm"))
+    }
+
+    @Test
     fun portableLibrary() {
         val contract = source("contract", """
             @file:OptIn(kotlin.experimental.ExperimentalNativeApi::class)
@@ -208,7 +236,10 @@ class CustomSdkSmokeTest : AbstractNativeSimpleTest() {
                 check(smoke.contract.answer() == 42)
                 println("portable library OK")
             }
-        """), KLIB(library), expectedStdout = "portable library OK")
+        """), KLIB(library), expectedStdout = "portable library OK",
+            // The provider is only visible at the final link, even when the contract is in an auto-cacheable directory.
+            freeCompilerArgs = TestCompilerArgs(listOf("-Xauto-cache-from=$buildDir", "-Xbinary=enableReleaseBinaryCache=true")),
+        )
     }
 
     private fun compileLibrary(kind: BinaryLibraryKind): File {

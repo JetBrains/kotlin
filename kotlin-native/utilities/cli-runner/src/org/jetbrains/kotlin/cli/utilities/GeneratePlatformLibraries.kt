@@ -136,7 +136,6 @@ fun generatePlatformLibraries(args: Array<String>) = usingNativeMemoryAllocator 
             description = "Path to a Kotlin/Native SDK directory")
 
     argParser.parse(args)
-    require(customSdk == null || cacheDirectoryPath == null) { "Custom SDKs do not support cache generation." }
     val sdk = customSdk?.let { NativeCustomSdk.load(it, KotlinNativePaths.homePath) }
 
     val distribution = Distribution(
@@ -174,7 +173,8 @@ fun generatePlatformLibraries(args: Array<String>) = usingNativeMemoryAllocator 
     val logger = Logger(if (verbose) Logger.Level.VERBOSE else Logger.Level.NORMAL)
 
     val cacheInfo = cacheDirectory?.let {
-        CacheInfo(it, cacheKind.outputKind.visibleName, cacheArgs + targetCacheArgs)
+        val sdkArgs = listOfNotNull(customSdk?.let { path -> "-Xcustom-sdk=$path" })
+        CacheInfo(it, cacheKind.outputKind.visibleName, cacheArgs + targetCacheArgs + sdkArgs)
     }
 
     val cinteropOptions = CInteropOptions(

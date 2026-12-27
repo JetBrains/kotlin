@@ -15,6 +15,7 @@ import org.jetbrains.kotlin.cli.CliDiagnostics
 import org.jetbrains.kotlin.cli.report
 import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.konan.config.NativeConfigurationKeys
+import org.jetbrains.kotlin.konan.config.customSdk
 import org.jetbrains.kotlin.konan.config.filesToCache
 import org.jetbrains.kotlin.konan.config.konanLibraryToAddToCache
 import org.jetbrains.kotlin.konan.config.makePerFileCache
@@ -163,6 +164,9 @@ class CacheSupport(
     internal val librariesToCache: Map<KotlinLibrary, PartialCacheInfo> = buildMap {
         val isBatch = configuration[CACHE_BATCH] != null
         for ([kotlinLibrary, filesToCache] in requestedFilesToCache) {
+            if (configuration.customSdk != null && kotlinLibrary.hasSdkFunctions) {
+                configuration.reportCompilationErrorAndThrow("Cannot cache '${kotlinLibrary.path}' because its SDK functions require final linking.")
+            }
             val libraryCache = cachedLibraries.getLibraryCache(kotlinLibrary, allowIncomplete = true)
             if (isBatch) {
                 if (filesToCache.isEmpty()) {

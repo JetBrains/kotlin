@@ -319,7 +319,7 @@ object NativeConfigurationKeys {
         GENERATE_TEST_RUNNER to CachePolicy.NOT_PROPAGATED,
         KONAN_INCLUDED_BINARIES to CachePolicy.NOT_PROPAGATED,
         KONAN_HOME to CachePolicy.NOT_PROPAGATED,
-        CUSTOM_SDK to CachePolicy.NOT_PROPAGATED,
+        CUSTOM_SDK to CachePolicy.AFFECTS_CODEGEN,
         KONAN_LIBRARIES to CachePolicy.NOT_PROPAGATED,
         LIGHT_DEBUG to CachePolicy.AFFECTS_CODEGEN,
         GENERATE_DEBUG_TRAMPOLINE to CachePolicy.AFFECTS_CODEGEN,

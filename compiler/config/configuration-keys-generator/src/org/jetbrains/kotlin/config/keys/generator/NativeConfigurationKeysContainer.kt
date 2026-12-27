@@ -42,7 +42,7 @@ object NativeConfigurationKeysContainer : NativeKeysContainer("org.jetbrains.kot
     val GENERATE_TEST_RUNNER by key<TestRunnerKind>(cachePolicy = NOT_PROPAGATED)
     val KONAN_INCLUDED_BINARIES by key<List<String>>(cachePolicy = NOT_PROPAGATED)
     val KONAN_HOME by key<String>(cachePolicy = NOT_PROPAGATED)
-    val CUSTOM_SDK by key<NativeCustomSdk>("Resolved external Kotlin/Native SDK.", cachePolicy = NOT_PROPAGATED)
+    val CUSTOM_SDK by key<NativeCustomSdk>("Resolved external Kotlin/Native SDK.", cachePolicy = AFFECTS_CODEGEN)
     val KONAN_LIBRARIES by key<List<String>>(cachePolicy = NOT_PROPAGATED)
     val LIGHT_DEBUG by key<Boolean>(cachePolicy = AFFECTS_CODEGEN)
     val GENERATE_DEBUG_TRAMPOLINE by key<Boolean>("Generates debug trampolines to make debugger breakpoint resolution more accurate.", cachePolicy = AFFECTS_CODEGEN)

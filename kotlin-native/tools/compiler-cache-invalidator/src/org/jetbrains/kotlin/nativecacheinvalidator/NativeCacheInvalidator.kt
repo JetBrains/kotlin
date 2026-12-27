@@ -69,10 +69,11 @@ private fun FingerprintedDistribution.validateStaleCache(cache: Cache): Boolean 
         return false
     }
     cache.metadata.runtimeFingerprint?.let { cacheRuntimeFingerprint ->
-        val distributionRuntimeFingerprint = runtimeFingerprint(cache.metadata.target)
+        val target = KonanTarget.predefinedTargets.getValue(cache.metadata.targetName)
+        val distributionRuntimeFingerprint = runtimeFingerprint(target)
         if (cacheRuntimeFingerprint != distributionRuntimeFingerprint) {
             logger.info("""
-            |Cache at ${cache.rootDir.toRelativeString(distributionRoot)} is invalid. Runtime fingerprint mismatch (for ${cache.metadata.target}).
+            |Cache at ${cache.rootDir.toRelativeString(distributionRoot)} is invalid. Runtime fingerprint mismatch (for $target).
             |    distribution: $distributionRuntimeFingerprint
             |    cache:        $cacheRuntimeFingerprint
         """.trimMargin())
