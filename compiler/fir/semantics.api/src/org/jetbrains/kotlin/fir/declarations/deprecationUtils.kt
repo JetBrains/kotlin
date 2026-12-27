@@ -247,11 +247,15 @@ private fun FirAnnotation.getDeprecationLevel(): DeprecationLevelValue? {
     return DeprecationLevelValue.entries.find { it.name == targetName }
 }
 
+private val EMPTY_DEPRECATION_STORAGE = DeprecationAnnotationInfoPerUseSiteStorage(emptyMap())
+
 private fun List<FirAnnotation>.extractDeprecationAnnotationInfoPerUseSite(
     fromJava: Boolean,
     session: FirSession,
     versionRequirements: List<VersionRequirement>?,
 ): DeprecationAnnotationInfoPerUseSiteStorage {
+    if (isEmpty() && versionRequirements.isNullOrEmpty()) return EMPTY_DEPRECATION_STORAGE
+
     // NB: We can't expand typealiases (`toAnnotationClassId`), because it
     // requires `lookupTag.tySymbol()`, but we can have cycles in annotations.
     // See the commit message for an example.
