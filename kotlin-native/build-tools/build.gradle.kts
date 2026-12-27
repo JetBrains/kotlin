@@ -42,6 +42,7 @@ dependencies {
 
 tasks.test {
     useJUnitPlatform()
+    inputs.file("../konan/konan.properties").withPathSensitivity(PathSensitivity.RELATIVE)
 }
 
 kotlin {

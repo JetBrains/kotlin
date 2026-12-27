@@ -5,9 +5,20 @@
 
 package org.jetbrains.kotlin.nativeDistribution
 
+import org.jetbrains.kotlin.konan.TempFiles
+import org.jetbrains.kotlin.konan.properties.KonanPropertiesLoader
 import org.jetbrains.kotlin.konan.target.Architecture
+import org.jetbrains.kotlin.konan.target.Distribution
+import org.jetbrains.kotlin.konan.target.Family
+import org.jetbrains.kotlin.konan.target.HostManager
+import org.jetbrains.kotlin.konan.target.LinkerArguments
+import org.jetbrains.kotlin.konan.target.LinkerOutputKind
+import org.jetbrains.kotlin.konan.target.Platform
+import org.jetbrains.kotlin.konan.target.PlatformManager
+import org.jetbrains.kotlin.konan.target.TargetDescription
 import org.jetbrains.kotlin.konan.target.id
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -109,5 +120,57 @@ class CustomSdkDescriptionTest {
         checkFails("byte order", "aarch64-unknown-linux-gnu", bigEndian, defaults = macros())
         checkFails("object file format", "powerpc64-ibm-aix", macros(elf = false))
         checkFails("object file format", "x86_64-pc-windows-msvc", macros())
+    }
+
+    @Test
+    fun printedDescriptionCreatesTheSameTarget() {
+        fun manager(vararg externalTargets: TargetDescription) = PlatformManager(Distribution(
+                konanHome = File("..").canonicalPath,
+                // The build chooses the version of LLVM.
+                propertyOverrides = mapOf("llvmHome.${HostManager.hostName}" to root.resolve("llvm").path),
+                konanDataDir = root.path,
+                externalTargets = externalTargets.toList(),
+        ))
+
+        fun linkCommands(platform: Platform, kind: LinkerOutputKind): List<String> = with(platform.linker) {
+            LinkerArguments(
+                    tempFiles = TempFiles(root.path),
+                    objectFiles = listOf("main.o"),
+                    executable = root.resolve("main").path,
+                    staticLibraries = listOf("library.a"),
+                    dynamicLibraries = emptyList(),
+                    linkerArgs = listOf("-lsample"),
+                    optimize = true,
+                    debug = false,
+                    kind = kind,
+                    outputDsymBundle = "",
+            ).finalLinkCommands().flatMap { it.argsWithExecutable }
+        }
+
+        val manager = manager()
+        for (target in manager.enabled.filter { !it.family.isAppleFamily }) {
+            val sdk = parse(manager.describeTarget(target))
+            sdk.validate((manager.loader(target) as KonanPropertiesLoader).properties)
+            val description = sdk.target
+            assertEquals(target.family, description.target.family)
+            assertEquals(target.architecture, description.target.architecture)
+
+            val platform = manager.platform(target)
+            val external = manager(description).platform(description.target)
+            // An SDK chooses the GCC installation explicitly and uses the tools from LLVM. The flags of ARM32 are the defaults of its triple.
+            fun compilerArgs(platform: Platform) = platform.clang.clangXXArgs.filter {
+                it !in setOf("-mfpu=vfp", "-mfloat-abi=hard", "-Wno-unused-command-line-argument") &&
+                        !it.startsWith("--gcc-triple=") && !it.startsWith("-B")
+            }
+            assertEquals(compilerArgs(platform), compilerArgs(external), target.name)
+            assertFalse(target.family != Family.ANDROID && "targetToolchain" in description.properties)
+            fun relocationModes(platform: Platform) = with(platform.configurables) {
+                listOf(executableRelocationMode, dynamicLibraryRelocationMode, staticLibraryRelocationMode)
+            }
+            assertEquals(relocationModes(platform), relocationModes(external), target.name)
+            for (kind in listOf(LinkerOutputKind.EXECUTABLE, LinkerOutputKind.DYNAMIC_LIBRARY)) {
+                assertEquals(linkCommands(platform, kind), linkCommands(external, kind), target.name)
+            }
+        }
     }
 }

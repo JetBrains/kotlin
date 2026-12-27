@@ -208,6 +208,16 @@ abstract class AssembleCustomSdk @Inject constructor(
 }
 
 fun Project.registerCustomSdkAssembly() {
+    tasks.register("printTargetDescription") {
+        description = "Prints the properties of -PcustomSdk.target=<target> for the description of a new Kotlin/Native SDK."
+        val platforms = platformManager
+        val target = providers.gradleProperty("customSdk.target")
+        doLast {
+            val name = target.orNull ?: throw GradleException("Specify '-PcustomSdk.target=<target>' to print its description.")
+            println(platforms.describeTarget(platforms.targetByName(name)))
+        }
+    }
+
     val name = "assembleCustomSdk"
     val sdk = customSdkDescription()
     if (sdk == null) {

@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.nativeDistribution
 
+import com.google.gson.GsonBuilder
 import com.google.gson.JsonElement
 import com.google.gson.JsonParser
 import org.gradle.api.Project
@@ -14,8 +15,14 @@ import org.gradle.kotlin.dsl.register
 import org.jetbrains.kotlin.bitcode.CompileToBitcodeExtension
 import org.jetbrains.kotlin.clangArgs
 import org.jetbrains.kotlin.dependencies.NativeDependenciesExtension
+import org.jetbrains.kotlin.io.resolvablePropertyString
 import org.jetbrains.kotlin.konan.properties.KonanPropertiesLoader
+import org.jetbrains.kotlin.konan.target.Family
+import org.jetbrains.kotlin.konan.target.HostManager
+import org.jetbrains.kotlin.konan.target.KonanTarget
+import org.jetbrains.kotlin.konan.target.PlatformManager
 import org.jetbrains.kotlin.konan.target.TargetDescription
+import org.jetbrains.kotlin.konan.target.hostTargetSuffix
 import org.jetbrains.kotlin.konan.target.withSanitizer
 import org.jetbrains.kotlin.platformManager
 import org.jetbrains.kotlin.resolveLlvmUtility
@@ -107,6 +114,33 @@ internal fun parseCustomSdkDescription(file: File): CustomSdkDescription {
             }.orEmpty(),
             compilerExtension = json.get("compilerExtension")?.string("compilerExtension"),
     )
+}
+
+/** Describes a [target] of the distribution like in `target.json`, to start a new SDK from it. */
+internal fun PlatformManager.describeTarget(target: KonanTarget): String {
+    require(!target.family.isAppleFamily) { "External targets for Apple platforms aren't supported. Choose another target than '$target'." }
+    val konanProperties = (loader(target) as KonanPropertiesLoader).properties
+    val properties = buildMap {
+        for (name in TargetDescription.targetProperties) konanProperties.getProperty("$name.$target")?.let { put(name, it) }
+        val hostTarget = hostTargetSuffix(HostManager.host, target)
+        for (name in TargetDescription.hostTargetProperties) konanProperties.getProperty("$name.$hostTarget")?.let { put(name, it) }
+        // Only the Android linker runs tools of this toolchain. Without the property, the SDK works on every host.
+        if (target.family != Family.ANDROID) remove("targetToolchain")
+    }
+    val id = "my-target"
+    val defaults = TargetDescription(id, null, properties, File(id)).defaultProperties
+
+    // Values can refer to the same tool in different ways.
+    fun resolve(value: String?): String =
+            Properties().apply { putAll(konanProperties); setProperty("value", value.orEmpty()) }.resolvablePropertyString("value").orEmpty()
+
+    val description = properties.filter { (name, value) -> resolve(defaults[name]) != resolve(value) }.toMutableMap()
+    // Kotlin/Native also downloads tools that an SDK doesn't use, like a debugger.
+    val used = description.filterKeys { it != "dependencies" }.values.map { resolve(it) }
+    description.computeIfPresent("dependencies") { _, dependencies ->
+        dependencies.split(' ').filter { name -> name.isNotEmpty() && used.any { resolve(name) in it } }.joinToString(" ").ifEmpty { null }
+    }
+    return GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create().toJson(mapOf("id" to id) + description)
 }
 
 /** Add the sources and flags of the SDK selected by `customSdk.description` to the runtime for its target. */
