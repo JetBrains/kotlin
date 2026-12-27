@@ -852,8 +852,9 @@ internal abstract class FunctionGenerationContext(
             exceptionHandler: ExceptionHandler
     ): LLVMValueRef {
         if (llvmCallable is LlvmFunction && llvmCallable.isNoUnwind) {
-            return llvmCallable.buildCall(builder, args)
+            return llvmCallable.buildCall(builder, args, funclet = currentFunclet)
         }
+        check(currentFunclet == null) { "A call to ${llvmCallable.name} inside a funclet can throw" }
 
         val unwind = when (exceptionHandler) {
             ExceptionHandler.Caller -> {
@@ -1050,10 +1051,28 @@ internal abstract class FunctionGenerationContext(
         if (switchThreadState) {
             switchThreadState(Runnable)
         }
-        call(llvm.setCurrentFrameFunction, listOf(slotsPhi!!))
-        setCurrentFrameIsCalled = true
+        restoreCurrentFrame()
 
         return landingpad
+    }
+
+    /** An exception skips the epilogues of the functions it leaves, so make this function's frame current again. */
+    internal fun restoreCurrentFrame() {
+        call(llvm.setCurrentFrameFunction, listOf(slotsPhi!!))
+        setCurrentFrameIsCalled = true
+    }
+
+    /** The `catchpad` or `cleanuppad` that contains the code being generated. See [ExceptionModel]. */
+    private var currentFunclet: LLVMValueRef? = null
+
+    internal fun <R> inFunclet(pad: LLVMValueRef, code: () -> R): R {
+        check(currentFunclet == null) { "Nested funclets in ${function.name}" }
+        currentFunclet = pad
+        try {
+            return code()
+        } finally {
+            currentFunclet = null
+        }
     }
 
     fun extractElement(vector: LLVMValueRef, index: LLVMValueRef, name: String = ""): LLVMValueRef {

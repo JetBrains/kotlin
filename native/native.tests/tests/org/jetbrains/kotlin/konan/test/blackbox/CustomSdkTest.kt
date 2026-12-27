@@ -6,7 +6,11 @@
 package org.jetbrains.kotlin.konan.test.blackbox
 
 import org.jetbrains.kotlin.cli.common.ExitCode
+import org.jetbrains.kotlin.konan.exec.Command
+import org.jetbrains.kotlin.konan.target.Configurables
 import org.jetbrains.kotlin.konan.target.HostManager
+import org.jetbrains.kotlin.konan.target.LinkerArguments
+import org.jetbrains.kotlin.konan.target.LinkerFlags
 import org.jetbrains.kotlin.konan.target.NativeCustomSdk
 import org.jetbrains.kotlin.konan.target.NativeSdkExtension
 import org.jetbrains.kotlin.konan.target.Platform
@@ -33,9 +37,17 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 
 class TestSdkExtension : NativeSdkExtension() {
-    override fun createLinker(sdk: NativeCustomSdk, platform: Platform) = platform.linker
+    override fun createLinker(sdk: NativeCustomSdk, platform: Platform) =
+        if (sdk.id == "microsoft") NoLinker(platform.configurables) else platform.linker
+
+    private class NoLinker(configurables: Configurables) : LinkerFlags(configurables) {
+        override val useCompilerDriverAsLinker get() = false
+        override fun filterStaticLibraries(binaries: List<String>) = emptyList<String>()
+        override fun LinkerArguments.finalLinkCommands() = emptyList<Command>()
+    }
 
     override fun createTargetAbi(sdk: NativeCustomSdk) = object : TargetAbi() {
         override fun integerExtension(type: IntegerType, default: Extension) = when (type) {
@@ -44,6 +56,9 @@ class TestSdkExtension : NativeSdkExtension() {
             IntegerType.Byte -> Extension.NONE
             else -> default
         }
+
+        override val exceptionModel: ExceptionModel
+            get() = if (sdk.id == "microsoft") ExceptionModel.MICROSOFT else super.exceptionModel
     }
 }
 
@@ -94,13 +109,13 @@ class CustomSdkTest : AbstractNativeSimpleTest() {
     }
 
     /** Use the stock runtime to test the compiler without invoking the SDK Gradle build. */
-    private fun createSdk(id: String) {
+    private fun createSdk(id: String, triple: String? = null) {
         val target = HostManager.host
         val home = testRunSettings.get<KotlinNativeHome>()
         home.dir.resolve("konan/targets/$target/native").copyRecursively(sdk.resolve("runtime"), overwrite = true)
         val properties = (TargetDescription.targetProperties + TargetDescription.hostTargetProperties)
             .filter { home.properties.containsKey("$it.$target") }.associateWith { "\$$it.$target" }.toMutableMap()
-        properties["targetTriple"] = home.properties.getProperty("targetTriple.$target")
+        properties["targetTriple"] = triple ?: home.properties.getProperty("targetTriple.$target")
         sdk.resolve("manifest.properties").writeText(
             """
                 formatVersion=${NativeCustomSdk.FORMAT_VERSION}
@@ -168,6 +183,48 @@ class CustomSdkTest : AbstractNativeSimpleTest() {
             "-o", buildDir.resolve("binary.klib").path, expected = ExitCode.COMPILATION_ERROR,
         )
         assertContains(output, "Library failed platform-specific check")
+    }
+
+    /** The stock runtime uses another C++ ABI, so only check the generated code without linking a program. */
+    @Test
+    fun microsoftExceptionModel() {
+        createSdk("microsoft", triple = "x86_64-pc-windows-msvc")
+        val main = source("exceptions", """
+            private class Failure(val value: Int) : Exception()
+
+            private fun fail(value: Int): Nothing = throw Failure(value)
+
+            fun catchFailure(value: Int): Int {
+                var count = 0
+                val error = try {
+                    try {
+                        fail(value)
+                    } finally {
+                        count++
+                    }
+                } catch (e: Failure) {
+                    e
+                }
+                return error.value + count
+            }
+
+            fun main() = println(catchFailure(1))
+        """)
+        val ir = buildDir.resolve("ir").apply { mkdirs() }
+        compile(
+            "-Xcustom-sdk=$sdk", main.path, "-o", buildDir.resolve("exceptions").path,
+            "-Xsave-llvm-ir-after=Codegen", "-Xsave-llvm-ir-directory=$ir",
+        )
+        val code = ir.resolve("out.Codegen.ll").readText()
+        assertContains(code, Regex("catchFailure.*personality ptr @__CxxFrameHandler3"))
+        assertContains(code, "??_R0?AVExceptionObjHolder@@@8")
+        for (instruction in listOf("catchswitch", "catchpad", "catchret", "cleanuppad", "cleanupret")) {
+            assertContains(code, Regex("\\b$instruction\\b"))
+        }
+        for (function in listOf("SetCurrentFrame", "Kotlin_getExceptionObject", "LeaveFrame", "terminate")) {
+            assertContains(code, Regex("""call .*@$function\(.*"funclet"\(token """))
+        }
+        assertFalse("__gxx_personality" in code)
     }
 
     @Test

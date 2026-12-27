@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.backend.konan.llvm
 
+import kotlinx.cinterop.cValuesOf
 import kotlinx.cinterop.toCValues
 import llvm.*
 
@@ -20,10 +21,24 @@ sealed class LlvmCallable(
     val numParams: Int by lazy { LLVMCountParamTypes(functionType) }
     val isConstant by lazy { llvmValue.isConst }
 
-    fun buildCall(builder: LLVMBuilderRef, args: List<LLVMValueRef>, name: String = "") =
-            LLVMBuildCall2(builder, functionType, llvmValue, args.toCValues(), args.size, name)!!.also {
-                attributeProvider.addCallSiteAttributes(it)
+    /** A call inside a [funclet] (`catchpad` or `cleanuppad`) must refer to it. */
+    fun buildCall(builder: LLVMBuilderRef, args: List<LLVMValueRef>, name: String = "", funclet: LLVMValueRef? = null): LLVMValueRef {
+        val call = if (funclet == null) {
+            LLVMBuildCall2(builder, functionType, llvmValue, args.toCValues(), args.size, name)!!
+        } else {
+            val tag = "funclet"
+            val bundle = LLVMCreateOperandBundle(tag, tag.length.toLong(), cValuesOf(funclet), 1)!!
+            try {
+                LLVMBuildCallWithOperandBundles(
+                        builder, functionType, llvmValue, args.toCValues(), args.size, cValuesOf(bundle), 1, name
+                )!!
+            } finally {
+                LLVMDisposeOperandBundle(bundle)
             }
+        }
+        attributeProvider.addCallSiteAttributes(call)
+        return call
+    }
 
     fun buildInvoke(builder: LLVMBuilderRef, args: List<LLVMValueRef>, success: LLVMBasicBlockRef, catch: LLVMBasicBlockRef, name: String = "") =
             LLVMBuildInvoke2(builder, functionType, llvmValue, args.toCValues(), args.size, success, catch, name)!!.also {

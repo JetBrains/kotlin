@@ -622,7 +622,7 @@ internal class CodegenLlvmHelpers(private val generationState: NativeGenerationS
         global
     }
 
-    val exceptionModel = ExceptionModel.forTarget(target)
+    val exceptionModel = ExceptionModel.forTarget(target, context.config.sdkTargetAbi)
 
     val cxxStdTerminate = externalNativeRuntimeFunction(
             exceptionModel.terminateFunctionName,

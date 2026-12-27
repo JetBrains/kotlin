@@ -5,9 +5,12 @@
 
 package org.jetbrains.kotlin.backend.konan.llvm
 
+import kotlinx.cinterop.toCValues
 import llvm.*
+import org.jetbrains.kotlin.backend.konan.llvm.ThreadState.Runnable
 import org.jetbrains.kotlin.konan.target.BinaryFormat
 import org.jetbrains.kotlin.konan.target.KonanTarget
+import org.jetbrains.kotlin.konan.target.TargetAbi
 import org.jetbrains.kotlin.konan.target.binaryFormat
 
 /**
@@ -23,7 +26,10 @@ internal sealed class ExceptionModel(
         val kotlinExceptionTypeName: String,
 ) {
     companion object {
-        fun forTarget(target: KonanTarget): ExceptionModel = ItaniumExceptionModel(target)
+        fun forTarget(target: KonanTarget, abi: TargetAbi?): ExceptionModel = when (abi?.exceptionModel) {
+            null, TargetAbi.ExceptionModel.ITANIUM -> ItaniumExceptionModel(target)
+            TargetAbi.ExceptionModel.MICROSOFT -> MicrosoftExceptionModel
+        }
     }
 
     /** Returns the caught Kotlin exception. Ordinary code can follow at the resulting builder position. */
@@ -149,4 +155,112 @@ private class ItaniumExceptionModel(target: KonanTarget) : ExceptionModel(
         LLVMBuildResume(builder, landingpad)
         Unit
     }
+}
+
+/**
+ * Funclets and `__CxxFrameHandler3`, as Clang uses for the Microsoft C++ ABI.
+ *
+ * LLVM outlines a `catchpad` or `cleanuppad` into a separate function that the C runtime calls during unwinding. Every call inside
+ * must name its funclet, otherwise LLVM treats the call as unreachable. So a funclet contains only a few calls to the runtime.
+ */
+private object MicrosoftExceptionModel : ExceptionModel(
+        personalityFunctionName = "__CxxFrameHandler3",
+        terminateFunctionName = "terminate",
+        kotlinExceptionTypeName = "??_R0?AVExceptionObjHolder@@@8",
+) {
+    override fun catchKotlinException(generator: FunctionGenerationContext): LLVMValueRef = with(generator) {
+        val pad = basicBlock("catchKotlinException", position()?.start)
+        val caught = basicBlock("caughtKotlinException", position()?.start)
+        // The C runtime writes the address of the C++ exception here.
+        val holder = alloca(llvm.pointerType, isObjectType = false)
+
+        val catchSwitch = buildCatchSwitch(pad)
+        val exception = appendingTo(pad) { takeKotlinException(catchSwitch, holder, switchThreadState = false, caught) }
+        positionAtEnd(caught)
+        exception
+    }
+
+    override fun filterExceptions(
+            generator: FunctionGenerationContext,
+            outerHandler: ExceptionHandler,
+            wrapObjCExceptions: Boolean,
+            switchThreadState: Boolean,
+    ) = with(generator) {
+        check(!wrapObjCExceptions) { "Objective-C exception wrapping requires the Itanium exception model" }
+        val fatalForeignExceptionBlock = basicBlock("fatalForeignException", position()?.start)
+        val pad = basicBlock("catchKotlinException", position()?.start)
+        val forwardKotlinExceptionBlock = basicBlock("forwardKotlinException", position()?.start)
+        val holder = alloca(llvm.pointerType, isObjectType = false)
+
+        // The C runtime tries the handlers in this order.
+        val catchSwitch = buildCatchSwitch(pad, fatalForeignExceptionBlock)
+
+        val exception = appendingTo(pad) { takeKotlinException(catchSwitch, holder, switchThreadState, forwardKotlinExceptionBlock) }
+        appendingTo(forwardKotlinExceptionBlock) { outerHandler.genThrow(this, exception) }
+
+        appendingTo(fatalForeignExceptionBlock) {
+            // Terminate inside the catch, so that the handler can inspect the current exception.
+            inFunclet(buildCatchPad(catchSwitch, llvm.kNull, CATCH_ALL, llvm.kNull)) {
+                if (switchThreadState) switchThreadState(Runnable)
+                restoreCurrentFrame()
+                call(llvm.cxxStdTerminate, emptyList())
+            }
+            unreachable()
+        }
+        Unit
+    }
+
+    override fun cleanup(generator: FunctionGenerationContext, action: () -> Unit) = with(generator) {
+        setPersonality()
+        val pad = LLVMBuildCleanupPad(builder, null, null, 0, "")!!
+        inFunclet(pad) {
+            restoreCurrentFrame()
+            action()
+        }
+        LLVMBuildCleanupRet(builder, pad, null)
+        Unit
+    }
+
+    /** Leaving the funclet destroys the C++ exception, so take the Kotlin object and store it in the frame first. */
+    private fun FunctionGenerationContext.takeKotlinException(
+            catchSwitch: LLVMValueRef,
+            holder: LLVMValueRef,
+            switchThreadState: Boolean,
+            next: LLVMBasicBlockRef,
+    ): LLVMValueRef {
+        val pad = buildCatchPad(catchSwitch, kotlinExceptionRtti, CATCH_BY_REFERENCE, holder)
+        val exception = inFunclet(pad) {
+            if (switchThreadState) switchThreadState(Runnable)
+            restoreCurrentFrame()
+            call(llvm.Kotlin_getExceptionObject, listOf(load(llvm.pointerType, holder)), Lifetime.GLOBAL)
+        }
+        LLVMBuildCatchRet(builder, pad, next)
+        return exception
+    }
+
+    private fun FunctionGenerationContext.setPersonality() {
+        LLVMSetPersonalityFn(function.asCallback(), llvm.personalityFunction.asCallback())
+    }
+
+    private fun FunctionGenerationContext.buildCatchSwitch(vararg handlers: LLVMBasicBlockRef): LLVMValueRef {
+        setPersonality()
+        // All protected calls are in ordinary code, so there is neither a parent funclet nor an unwind destination.
+        val catchSwitch = LLVMBuildCatchSwitch(builder, null, null, handlers.size, "")!!
+        handlers.forEach { LLVMAddHandler(catchSwitch, it) }
+        return catchSwitch
+    }
+
+    private fun FunctionGenerationContext.buildCatchPad(
+            catchSwitch: LLVMValueRef,
+            type: LLVMValueRef,
+            flags: Int,
+            holder: LLVMValueRef,
+    ): LLVMValueRef {
+        val args = listOf(type, llvm.int32(flags), holder)
+        return LLVMBuildCatchPad(builder, catchSwitch, args.toCValues(), args.size, "")!!
+    }
+
+    // HandlerType::adjectives in the C runtime.
+    private const val CATCH_BY_REFERENCE = 0x8
+    private const val CATCH_ALL = 0x40
 }

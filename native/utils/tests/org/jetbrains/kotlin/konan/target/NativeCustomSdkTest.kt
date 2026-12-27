@@ -134,7 +134,7 @@ class NativeCustomSdkTest {
 
     class Extension : NativeSdkExtension() {
         override fun createTargetAbi(sdk: NativeCustomSdk) = object : TargetAbi() {
-            override val vector128Representation = Vector128Representation.INT128
+            override val exceptionModel = ExceptionModel.MICROSOFT
         }
     }
 
@@ -144,7 +144,7 @@ class NativeCustomSdkTest {
         writeManifest("compilerExtension" to Extension::class.java.name)
         val sdk = load()
         val extension = checkNotNull(sdk.createExtension())
-        assertEquals(TargetAbi.Vector128Representation.INT128, extension.createTargetAbi(sdk).vector128Representation)
+        assertEquals(TargetAbi.ExceptionModel.MICROSOFT, extension.createTargetAbi(sdk).exceptionModel)
         assertNotSame(extension, sdk.createExtension())
     }
 
