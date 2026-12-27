@@ -126,7 +126,9 @@ private fun Project.createLinkTask(binary: NativeBinary) {
         task.toolOptions.freeCompilerArgs.addAll(providers.provider { PropertiesProvider(project).nativeLinkArgs })
         task.runViaBuildToolsApi.value(false).disallowChanges() // K/N is not yet supported
         task.generateCompilerRefIndex.value(false).disallowChanges() // CRI requires BTA, which is not supported for K/N
-        task.kotlinNativeProvider.set(task.chooseKotlinNativeProvider(enabledOnCurrentHost, task.konanTarget, project))
+        task.kotlinNativeProvider.set(
+            task.chooseKotlinNativeProvider(enabledOnCurrentHost, task.konanTarget, project, task.customSdkDirectory)
+        )
 
         // Frameworks actively uses symlinks.
         // Gradle build cache transforms symlinks into regular files https://guides.gradle.org/using-build-cache/#symbolic_links

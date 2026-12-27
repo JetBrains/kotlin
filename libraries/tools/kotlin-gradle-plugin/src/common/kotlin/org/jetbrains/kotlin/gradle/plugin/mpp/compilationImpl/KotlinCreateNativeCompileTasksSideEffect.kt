@@ -88,7 +88,8 @@ internal val KotlinCreateNativeCompileTasksSideEffect = KotlinCompilationSideEff
                 task.chooseKotlinNativeProvider(
                     enabled,
                     compilation.konanTarget,
-                    project
+                    project,
+                    task.customSdkDirectory,
                 )
             }
         )

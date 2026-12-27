@@ -9,6 +9,8 @@
 package org.jetbrains.kotlin.gradle.plugin.mpp
 
 import org.gradle.api.Project
+import org.gradle.api.attributes.AttributeCompatibilityRule
+import org.gradle.api.attributes.CompatibilityCheckDetails
 import org.jetbrains.kotlin.gradle.internal.properties.nativeProperties
 import org.jetbrains.kotlin.gradle.plugin.AbstractKotlinTargetConfigurator
 import org.jetbrains.kotlin.gradle.plugin.KotlinNativeTargetConfigurator
@@ -24,6 +26,7 @@ import org.jetbrains.kotlin.gradle.utils.lenient
 import org.jetbrains.kotlin.gradle.utils.setupNativeCompiler
 import org.jetbrains.kotlin.konan.target.HostManager
 import org.jetbrains.kotlin.konan.target.KonanTarget
+import org.jetbrains.kotlin.konan.target.NativeCustomSdk
 
 internal abstract class AbstractKotlinNativeTargetPreset<T : KotlinNativeTarget>(
     override val name: String,
@@ -87,6 +90,30 @@ internal open class KotlinNativeTargetPreset(name: String, project: Project, kon
 
     override fun instantiateTarget(name: String): KotlinNativeTarget {
         return project.objects.newInstance(KotlinNativeTarget::class.java, project, konanTarget)
+    }
+}
+
+internal class CustomSdkTargetPreset(project: Project, val sdk: NativeCustomSdk?) :
+    KotlinNativeTargetPreset("customSdk", project, sdk?.target ?: NativeCustomSdk.portableTarget) {
+
+    override fun instantiateTarget(name: String): KotlinNativeTarget {
+        SingleActionPerProject.run(project, "customSdkCompatibility") {
+            project.dependencies.attributesSchema.attribute(KotlinNativeTarget.konanTargetAttribute) {
+                it.compatibilityRules.add(CustomSdkCompatibility::class.java)
+            }
+        }
+        return super.instantiateTarget(name)
+    }
+
+    // A concrete SDK can also consume portable KLIBs. Its attribute contains the ID and the ABI version.
+    class CustomSdkCompatibility : AttributeCompatibilityRule<String> {
+        override fun execute(details: CompatibilityCheckDetails<String>) {
+            if (details.producerValue == NativeCustomSdk.PORTABLE_TARGET &&
+                details.consumerValue?.startsWith("${NativeCustomSdk.PORTABLE_TARGET}.") == true
+            ) {
+                details.compatible()
+            }
+        }
     }
 }
 

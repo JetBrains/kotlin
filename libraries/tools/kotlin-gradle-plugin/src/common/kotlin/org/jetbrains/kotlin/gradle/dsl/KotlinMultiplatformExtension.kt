@@ -34,7 +34,9 @@ import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinWasmTargetPreset
 import org.jetbrains.kotlin.gradle.utils.KotlinCommonCompilerOptionsDefault
 import org.jetbrains.kotlin.gradle.utils.addConfigurationMetrics
 import org.jetbrains.kotlin.gradle.utils.newInstance
+import org.jetbrains.kotlin.konan.target.NativeCustomSdk
 import org.jetbrains.kotlin.statistics.metrics.BooleanMetrics
+import java.io.File
 import javax.inject.Inject
 
 internal fun ExtensionContainer.KotlinMultiplatformExtension(
@@ -79,6 +81,31 @@ internal constructor(
 
     final override val targets: NamedDomainObjectCollection<KotlinTarget>
         get() = targetsContainer.targets
+
+    /**
+     * Creates a Kotlin/Native target using an external [sdk]. Omit [sdk] to publish a portable
+     * Kotlin library from `customSdkMain` without resolving any platform libraries.
+     * With multiple SDK targets, give each a distinct [name]. The default hierarchy creates
+     * `customSdkMain` and `customSdkTest` for their shared sources.
+     */
+    @ExperimentalKotlinGradlePluginApi
+    fun customSdk(
+        sdk: File? = null,
+        name: String = "customSdk",
+        configure: KotlinNativeTarget.() -> Unit = {},
+    ): KotlinNativeTarget {
+        val existing = (targets.findByName(name) as? KotlinNativeTarget)?.customSdkPreset
+        val directory = sdk?.absoluteFile?.normalize()
+        require(existing == null || existing.sdk?.root == directory) { "Target '$name' already uses a different SDK." }
+        require(targets.none {
+            it is KotlinNativeTarget && it.customSdkPreset != null && it.name != name &&
+                    (name == "customSdk" || it.name == "customSdk")
+        }) {
+            "Specify a name for each custom SDK target. 'customSdk' is reserved for shared source sets when using multiple SDKs."
+        }
+        val preset = existing ?: CustomSdkTargetPreset(project, directory?.let { NativeCustomSdk.read(it.path) })
+        return presetFunctions.configureOrCreate(name, preset, project, configure)
+    }
 
     @Suppress("DEPRECATION")
     @Deprecated(

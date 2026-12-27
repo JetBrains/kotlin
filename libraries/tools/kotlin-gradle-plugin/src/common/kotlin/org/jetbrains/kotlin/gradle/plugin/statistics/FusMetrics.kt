@@ -50,6 +50,7 @@ import org.jetbrains.kotlin.gradle.utils.addConfigurationMetrics
 import org.jetbrains.kotlin.gradle.utils.runMetricMethodSafely
 import org.jetbrains.kotlin.gradle.utils.withType
 import org.jetbrains.kotlin.konan.target.HostManager
+import org.jetbrains.kotlin.konan.target.isPredefined
 import org.jetbrains.kotlin.statistics.metrics.*
 
 internal sealed interface FusMetrics
@@ -386,8 +387,11 @@ internal object KotlinJsBrowserTestMetrics : FusMetrics {
 internal object MultiplatformTargetMetrics : FusMetrics {
     internal fun collectMetrics(target: KotlinTarget, project: Project) {
         /* Report the platform to the build stats service */
-        val targetName = if (target is KotlinNativeTarget) target.konanTarget.name
-        else target.platformType.name
+        val targetName = when {
+            // The names of external targets come from users, so they aren't reported.
+            target is KotlinNativeTarget && target.konanTarget.isPredefined -> target.konanTarget.name
+            else -> target.platformType.name
+        }
         project.addConfigurationMetrics {
             it.put(StringListMetrics.MPP_PLATFORMS, targetName)
         }

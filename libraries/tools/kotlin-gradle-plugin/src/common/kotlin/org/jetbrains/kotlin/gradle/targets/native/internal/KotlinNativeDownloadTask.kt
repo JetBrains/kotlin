@@ -70,13 +70,13 @@ internal fun Project.getOrRegisterDownloadKotlinNativeDistributionTask(): TaskPr
         kotlinNativeDownloadTaskName,
         configureTask = {
             launch {
-                val targets = multiplatformExtensionOrNull?.awaitTargets()?.toSet().orEmpty()
+                val targets = multiplatformExtensionOrNull?.awaitTargets().orEmpty().filterIsInstance<KotlinNativeTarget>()
                 kotlinNativeProvider.set(
                     KotlinNativeFromToolchainProvider(
                         project,
-                        targets.filterIsInstance<KotlinNativeTarget>().map { it.konanTarget }.toSet(),
+                        targets.map { it.konanTarget }.toSet(),
                         kotlinNativeBundleBuildService,
-                        true
+                        customSdks = targets.mapNotNull { it.customSdkPreset?.sdk?.root }.toSet(),
                     )
                 )
                 val koanDir = kotlinNativeProvider.flatMap { (it as KotlinNativeFromToolchainProvider).actualNativeHomeDirectory }

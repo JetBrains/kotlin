@@ -61,10 +61,14 @@ private fun inferCommonizerTarget(compilations: Iterable<KotlinCompilation<*>>):
 @UnsafeApi("Use compilation.commonizerTarget instead")
 internal fun inferCommonizerTarget(compilation: KotlinCompilation<*>): CommonizerTarget? {
     if (compilation is KotlinNativeCompilation) {
+        if (compilation.target.customSdkPreset != null) return null
         return LeafCommonizerTarget(compilation.konanTarget)
     }
 
     if (compilation is KotlinSharedNativeCompilation) {
+        // The commonizer only works with the platform libraries of the distribution.
+        val platforms = compilation.defaultSourceSet.internal.compilations
+        if (platforms.any { it is KotlinNativeCompilation && it.target.customSdkPreset != null }) return null
         return inferCommonizerTarget(compilation.defaultSourceSet) ?: CommonizerTarget(compilation.konanTargets)
     }
 

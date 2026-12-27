@@ -40,6 +40,7 @@ import org.jetbrains.kotlin.gradle.report.UsesBuildMetricsService
 import org.jetbrains.kotlin.gradle.targets.native.DisableNativeCacheSettings
 import org.jetbrains.kotlin.gradle.targets.native.UsesKonanPropertiesBuildService
 import org.jetbrains.kotlin.gradle.targets.native.appliesTo
+import org.jetbrains.kotlin.gradle.targets.native.internal.listLibraryFiles
 import org.jetbrains.kotlin.gradle.targets.native.internal.getOriginalPlatformLibrariesForTargetWithKonanDistribution
 import org.jetbrains.kotlin.gradle.targets.native.tasks.CompilerPluginData
 import org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeLinkOutputs
@@ -110,6 +111,11 @@ constructor(
     @get:Internal
     internal val konanTarget = compilation.konanTarget
 
+    @get:InputDirectory
+    @get:Optional
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    internal val customSdkDirectory: File? = binary.compilation.target.customSdkPreset?.sdk?.root
+
     private val objects = project.objects
     private val simpleKotlinNativeVersion = project.nativeProperties.kotlinNativeVersion
 
@@ -122,9 +128,13 @@ constructor(
     // It would be great to simplify this logic in the future, as it's currently a source of inconsistency and confusion.
     @get:Internal
     internal val excludeDependencies
-        get() = objects.getOriginalPlatformLibrariesForTargetWithKonanDistribution(actualNativeHomeDirectory.map {
-            KonanDistribution(it)
-        }, konanTarget)
+        get() = if (customSdkDirectory != null) {
+            objects.fileCollection().from(customSdkDirectory.resolve("platformLibs").listLibraryFiles())
+        } else {
+            objects.getOriginalPlatformLibrariesForTargetWithKonanDistribution(actualNativeHomeDirectory.map {
+                KonanDistribution(it)
+            }, konanTarget)
+        }
 
     @get:Classpath
     @get:NormalizeLineEndings
@@ -167,7 +177,7 @@ constructor(
         simpleKotlinNativeVersion
             .map { KotlinToolingVersion(it) }
             .zip(disableCacheSettings) { version, settings ->
-                settings.any { it.appliesTo(version) }
+                customSdkDirectory != null || settings.any { it.appliesTo(version) }
             }
     )
 
@@ -322,7 +332,8 @@ constructor(
             args.optimization = optimized
             args.debug = debuggable
             args.enableAssertions = debuggable
-            args.target = konanTarget.name
+            args.target = target
+            args.customSdk = customSdkDirectory?.path
             args.produce = outputKind.name.toLowerCaseAsciiOnly()
             args.multiPlatform = true
             args.nostdlib = true

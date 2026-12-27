@@ -28,6 +28,9 @@ internal val KotlinCreateNativeCInteropTasksSideEffect = KotlinCompilationSideEf
     val project = compilation.project
     val compilationInfo = KotlinCompilationInfo(compilation)
     compilation.cinterops.all { interop ->
+        val sdk = compilation.target.customSdkPreset?.let {
+            requireNotNull(it.sdk) { "C interop '${interop.name}' requires a concrete Kotlin/Native SDK." }
+        }
         val params = CInteropProcess.Params(
             settings = interop,
             targetName = compilation.target.name,
@@ -49,7 +52,8 @@ internal val KotlinCreateNativeCInteropTasksSideEffect = KotlinCompilationSideEf
             val enabledOnCurrentHost = compilation.konanTarget.enabledOnCurrentHostForBinariesCompilation
             it.enabled = enabledOnCurrentHost
             it.definitionFile.set(params.settings.definitionFile)
-            it.kotlinNativeProvider.set(it.chooseKotlinNativeProvider(enabledOnCurrentHost, it.konanTarget, project))
+            it.customSdkDirectory.set(sdk?.root)
+            it.kotlinNativeProvider.set(it.chooseKotlinNativeProvider(enabledOnCurrentHost, it.konanTarget, project, sdk?.root))
             it.isGeneratedCinterop = interop.isGeneratedCinterop
 
             it.kotlinCompilerArgumentsLogLevel
@@ -60,10 +64,12 @@ internal val KotlinCreateNativeCInteropTasksSideEffect = KotlinCompilationSideEf
 
         project.launch {
             project.getOrRegisterDownloadKotlinNativeDistributionTask()
-            project.commonizeCInteropTask()?.configure { commonizeCInteropTask ->
-                commonizeCInteropTask.from(interopTask)
+            if (sdk == null) {
+                project.commonizeCInteropTask()?.configure { commonizeCInteropTask ->
+                    commonizeCInteropTask.from(interopTask)
+                }
+                project.copyCommonizeCInteropForIdeTask()
             }
-            project.copyCommonizeCInteropForIdeTask()
         }
 
         val interopOutput = project.files(interopTask.map { it.outputFileProvider })

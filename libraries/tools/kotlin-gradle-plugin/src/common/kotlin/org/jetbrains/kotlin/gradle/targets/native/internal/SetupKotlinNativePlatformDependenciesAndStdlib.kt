@@ -18,6 +18,7 @@ import org.jetbrains.kotlin.gradle.plugin.KotlinProjectSetupAction
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.Companion.kotlinPropertiesProvider
 import org.jetbrains.kotlin.gradle.plugin.launch
 import org.jetbrains.kotlin.gradle.plugin.mpp.AbstractKotlinNativeCompilation
+import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinSharedNativeCompilation
 import org.jetbrains.kotlin.gradle.plugin.mpp.resolvableMetadataConfiguration
 import org.jetbrains.kotlin.gradle.plugin.sources.internal
@@ -55,6 +56,9 @@ internal val SetupKotlinNativePlatformDependenciesAndStdlib = KotlinProjectSetup
 }
 
 internal suspend fun AbstractKotlinNativeCompilation.retrievePlatformDependenciesWithNativeDownloadTask(): FileCollection {
+    (target as? KotlinNativeTarget)?.customSdkPreset?.let { preset ->
+        return project.files(preset.sdk?.platformLibraries?.listLibraryFiles().orEmpty())
+    }
     val commonizerTarget = commonizerTarget.await() ?: return project.files()
     val nativeDependency = project.getNativeDistributionDependenciesWithNativeDownloadTask(
         commonizerTarget,

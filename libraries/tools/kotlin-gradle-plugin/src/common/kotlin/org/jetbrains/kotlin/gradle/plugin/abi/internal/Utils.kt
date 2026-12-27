@@ -22,7 +22,7 @@ internal const val ANDROID_RELEASE_BUILD_TYPE = "release"
  */
 internal fun KotlinTarget.toKlibTarget(): KlibTargetId {
     if (this is KotlinNativeTarget) {
-        val targetType = KlibTargetType.fromKonanTargetName(konanTarget.name)
+        val targetType = KlibTargetType.fromKonanTargetName(konanTarget.klibTarget)
         return KlibTargetId(targetType, targetName)
     }
     val targetType = when (platformType) {

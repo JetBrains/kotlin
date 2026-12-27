@@ -10,6 +10,7 @@ import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinGradleProjectChecker
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinGradleProjectCheckerContext
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnosticsCollector
+import org.jetbrains.kotlin.gradle.plugin.mpp.CustomSdkTargetPreset
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinAndroidTargetPreset
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinMetadataTarget
 import org.jetbrains.kotlin.gradle.plugin.mpp.internal
@@ -21,7 +22,9 @@ internal object KotlinTargetAlreadyDeclaredChecker : KotlinGradleProjectChecker 
         val duplicatedTargets = targets
             .filter { it !is KotlinMetadataTarget }
             .groupBy {
-                it.internal.targetPreset?.name
+                val preset = it.internal.targetPreset
+                // Different SDKs are different targets, unless their libraries have the same variant.
+                preset?.name to (preset as? CustomSdkTargetPreset)?.konanTarget?.klibTarget
             }
             .filterValues { it.size > 1 }
 

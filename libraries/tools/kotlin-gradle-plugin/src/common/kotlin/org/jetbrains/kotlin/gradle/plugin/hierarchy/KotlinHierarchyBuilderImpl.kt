@@ -25,6 +25,8 @@ internal suspend fun KotlinHierarchyTemplate.buildHierarchy(compilation: KotlinC
 
 private class KotlinHierarchyBuilderImplContext(private val compilation: KotlinCompilation<*>) {
     val root by lazy { KotlinHierarchyBuilderRootImpl(getOrCreateBuilder(KotlinHierarchy.Node.Root)) }
+    val isNamedSdk: Boolean
+        get() = (compilation.target as? KotlinNativeTarget)?.customSdkPreset != null && compilation.target.name != "customSdk"
 
     private val builders = hashMapOf<KotlinHierarchy.Node, KotlinHierarchyBuilderImpl>()
     private val builtValues = hashMapOf<KotlinHierarchy.Node, KotlinHierarchy?>()
@@ -120,7 +122,10 @@ private class KotlinHierarchyBuilderImpl(
         return childrenClosure.any { child -> child.contains(compilation) }
     }
 
-    private inline fun withTargets(crossinline predicate: (KotlinTarget) -> Boolean) = withCompilations { predicate(it.target) }
+    // An SDK can have the OS of a predefined target, but not its platform libraries, so it can't use the platform source sets.
+    private inline fun withTargets(crossinline predicate: (KotlinTarget) -> Boolean) = withCompilations {
+        (it.target as? KotlinNativeTarget)?.customSdkPreset == null && predicate(it.target)
+    }
 
     override fun group(name: String, build: KotlinHierarchyBuilder.() -> Unit) {
         val node = KotlinHierarchy.Node.Group(name)
@@ -129,7 +134,13 @@ private class KotlinHierarchyBuilderImpl(
         checkCyclicHierarchy()
     }
 
-    override fun withNative() = withTargets { it is KotlinNativeTarget }
+    override fun withNative() {
+        withCompilations { it.target is KotlinNativeTarget }
+        // A single unnamed SDK already owns customSdkMain and customSdkTest as its leaves.
+        if (context.isNamedSdk && node == KotlinHierarchy.Node.Group("native")) {
+            group("customSdk") { withCompilations { true } }
+        }
+    }
 
     override fun withApple() = withTargets { it is KotlinNativeTarget && it.konanTarget.family.isAppleFamily }
 

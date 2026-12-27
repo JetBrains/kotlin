@@ -23,6 +23,7 @@ import org.jetbrains.kotlin.gradle.targets.native.internal.createCInteropMetadat
 import org.jetbrains.kotlin.gradle.targets.native.internal.sharedCommonizerTarget
 import org.jetbrains.kotlin.gradle.tasks.locateOrRegisterTask
 import org.jetbrains.kotlin.gradle.utils.*
+import org.jetbrains.kotlin.konan.target.NativeCustomSdk
 import org.jetbrains.kotlin.tooling.core.extrasLazyProperty
 
 class KotlinMetadataTargetConfigurator :
@@ -278,18 +279,24 @@ internal suspend fun getCommonSourceSetsForMetadataCompilation(project: Project)
     val compilationsBySourceSet: Map<KotlinSourceSet, Set<KotlinCompilation<*>>> =
         project.kotlinExtension.awaitSourceSets().associateWith { it.internal.awaitPlatformCompilations() }
 
-    val sourceSetsUsedInMultipleTargets = compilationsBySourceSet.filterValues { compilations ->
-        compilations.map { it.target.platformType }.distinct().run {
-            size > 1 || singleOrNull() == KotlinPlatformType.native && compilations.map { it.target }.distinct().size > 1
-            // TODO: platform-shared source sets other than Kotlin/Native ones are not yet supported; support will be needed for JVM, JS
+    val sourceSetsRequiringMetadata = compilationsBySourceSet.filterValues { compilations ->
+        val targets = compilations.map { it.target }.toSet()
+        if (targets.size <= 1) {
+            // Several concrete SDKs can consume a single portable target. Their shared
+            // source sets need metadata for both the portable leaf and its parents.
+            return@filterValues (targets.singleOrNull() as? KotlinNativeTarget)?.konanTarget == NativeCustomSdk.portableTarget
         }
+
+        // TODO: platform-shared source sets other than Kotlin/Native ones are not yet supported; support will be needed for JVM, JS
+        val platforms = targets.map { it.platformType }.toSet()
+        platforms.size > 1 || platforms.single() == KotlinPlatformType.native
     }
 
     // We don't want to publish source set metadata from source sets that don't participate in any compilation that is published,
     // such as test or benchmark sources; find all published compilations:
     val publishedCompilations = getPublishedPlatformCompilations(project).values
 
-    return sourceSetsUsedInMultipleTargets
+    return sourceSetsRequiringMetadata
         .filterValues { compilations -> compilations.any { it in publishedCompilations } }
         .keys
 }

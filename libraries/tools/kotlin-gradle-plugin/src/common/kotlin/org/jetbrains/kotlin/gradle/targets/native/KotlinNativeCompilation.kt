@@ -19,6 +19,8 @@ import org.jetbrains.kotlin.gradle.targets.native.NativeCompilerOptions
 import org.jetbrains.kotlin.gradle.tasks.KotlinNativeCompile
 import org.jetbrains.kotlin.gradle.utils.lowerCamelCaseName
 import org.jetbrains.kotlin.konan.target.KonanTarget
+import org.jetbrains.kotlin.konan.target.NativeCustomSdk
+import org.jetbrains.kotlin.konan.target.isPredefined
 import javax.inject.Inject
 
 @Suppress("TYPEALIAS_EXPANSION_DEPRECATION", "TYPEALIAS_EXPANSION_DEPRECATION_ERROR", "DEPRECATION")
@@ -95,7 +97,10 @@ open class KotlinSharedNativeCompilation @Inject internal constructor(
     compilation: KotlinCompilationImpl,
 ) : AbstractKotlinNativeCompilation(
     compilation,
-    konanTargets.find { it.enabledOnCurrentHostForKlibCompilation(compilation.project.kotlinPropertiesProvider) } ?: konanTargets.first()
+    // The compiler can't use the target of an SDK without the SDK itself.
+    konanTargets.filter { it.isPredefined }.ifEmpty { listOf(NativeCustomSdk.portableTarget) }.let { targets ->
+        targets.find { it.enabledOnCurrentHostForKlibCompilation(compilation.project.kotlinPropertiesProvider) } ?: targets.first()
+    }
 ),
     KotlinMetadataCompilation<Any> {
     override val target: KotlinMetadataTarget = compilation.target as KotlinMetadataTarget

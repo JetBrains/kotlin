@@ -6,7 +6,10 @@
 package org.jetbrains.kotlin.gradle.targets.native.tasks
 
 import org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeLinkOutputs.Layout
+import org.jetbrains.kotlin.konan.target.Architecture
+import org.jetbrains.kotlin.konan.target.BinaryFormat
 import org.jetbrains.kotlin.konan.target.CompilerOutputKind
+import org.jetbrains.kotlin.konan.target.Family
 import org.jetbrains.kotlin.konan.target.KonanTarget
 import org.junit.jupiter.api.Test
 import java.io.File
@@ -76,8 +79,9 @@ class KotlinNativeLinkOutputsTest {
         val static = layout(CompilerOutputKind.STATIC, KonanTarget.LINUX_X64)
         assertEquals(listOf("libfoo.a", "libfoo_api.h"), names(static.files))
 
-        val mingw = layout(CompilerOutputKind.DYNAMIC, KonanTarget.MINGW_X64)
-        assertEquals(listOf("foo.dll", "foo_api.h", "foo.def"), names(mingw.files))
+        for (windows in listOf(KonanTarget.MINGW_X64, KonanTarget("msvc", Family("WINDOWS", BinaryFormat.PE_COFF), Architecture.X64))) {
+            assertEquals(listOf("foo.dll", "foo_api.h", "foo.def"), names(layout(CompilerOutputKind.DYNAMIC, windows).files))
+        }
 
         val appleShared = layout(CompilerOutputKind.DYNAMIC, KonanTarget.MACOS_ARM64)
         assertEquals(listOf("libfoo.dylib.dSYM"), names(appleShared.directories()))

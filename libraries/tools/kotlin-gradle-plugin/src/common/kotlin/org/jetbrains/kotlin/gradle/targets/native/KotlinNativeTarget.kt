@@ -24,6 +24,7 @@ import org.jetbrains.kotlin.gradle.targets.native.*
 import org.jetbrains.kotlin.gradle.utils.*
 import org.jetbrains.kotlin.konan.target.HostManager
 import org.jetbrains.kotlin.konan.target.KonanTarget
+import org.jetbrains.kotlin.konan.target.isPredefined
 import org.jetbrains.kotlin.konan.target.presetName
 import org.jetbrains.kotlin.util.capitalizeDecapitalize.toLowerCaseAsciiOnly
 import org.jetbrains.kotlin.utils.addIfNotNull
@@ -45,7 +46,10 @@ abstract class KotlinNativeTarget @Inject constructor(
 
     @InternalKotlinGradlePluginApi
     override val platformNameInKotlinArchive: String
-        get() = konanTarget.presetName
+        get() = if (konanTarget.isPredefined) konanTarget.presetName else konanTarget.klibTarget
+
+    internal val customSdkPreset: CustomSdkTargetPreset?
+        get() = targetPreset as? CustomSdkTargetPreset
 
     @InternalKotlinGradlePluginApi
     override val platformKlibFiles: FileCollection
@@ -60,7 +64,7 @@ abstract class KotlinNativeTarget @Inject constructor(
         get() = false
 
     init {
-        attributes.attribute(konanTargetAttribute, konanTarget.name)
+        attributes.attribute(konanTargetAttribute, konanTarget.klibTarget)
     }
 
     internal val hostSpecificMetadataElementsConfigurationName get() = disambiguateName("MetadataElements")
@@ -174,7 +178,7 @@ private val targetsEnabledOnAllHosts by lazy { hostManager.enabledByHost.values.
  * 'host specific'.
  */
 internal fun isHostSpecificKonanTargetsSet(konanTargets: Iterable<KonanTarget>): Boolean =
-    konanTargets.none { target -> target in targetsEnabledOnAllHosts }
+    konanTargets.none { target -> target in targetsEnabledOnAllHosts || !target.isPredefined }
 
 internal suspend fun getHostSpecificSourceSets(project: Project): Set<KotlinSourceSet> {
     return project.kotlinExtension.awaitSourceSets().filter {

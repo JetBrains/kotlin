@@ -141,7 +141,7 @@ internal object KotlinCompilationCompilerOptionsFromTargetConfigurator : KotlinC
         commonCompilerOptions: KotlinCommonCompilerOptions
     ) {
         KotlinCommonCompilerOptionsHelper.syncOptionsAsConvention(
-            target.targetCompilerOptions,
+            portableSdkOptionsForMetadata ?: target.targetCompilerOptions,
             commonCompilerOptions
         )
     }

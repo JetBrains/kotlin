@@ -64,6 +64,7 @@ import org.jetbrains.kotlin.internal.compilerRunner.native.UsesKotlinNativeToolP
 import org.jetbrains.kotlin.konan.target.CompilerOutputKind
 import org.jetbrains.kotlin.konan.target.CompilerOutputKind.*
 import org.jetbrains.kotlin.konan.target.KonanTarget
+import org.jetbrains.kotlin.konan.target.isPredefined
 import org.jetbrains.kotlin.konan.util.DefFile
 import org.jetbrains.kotlin.util.capitalizeDecapitalize.toLowerCaseAsciiOnly
 import java.io.File
@@ -272,6 +273,11 @@ internal constructor(
     @get:Input
     override val outputKind = LIBRARY
 
+    @get:InputDirectory
+    @get:Optional
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    internal val customSdkDirectory: File? = (compilation.tcs.compilation as? KotlinNativeCompilation)?.target?.customSdkPreset?.sdk?.root
+
     @get:Input
     override val optimized = false
 
@@ -382,7 +388,8 @@ internal constructor(
             args.optimization = optimized
             args.debug = debuggable
             args.enableAssertions = debuggable
-            args.target = konanTarget.name
+            args.target = target
+            args.customSdk = customSdkDirectory?.path
             args.produce = outputKind.name.toLowerCaseAsciiOnly()
             args.metadataKlib = sharedCompilationData != null
             args.nodefaultlibs = sharedCompilationData != null
@@ -463,6 +470,8 @@ internal constructor(
     internal fun originalPlatformLibraries() =
         if (isMetadataCompilation) {
             null
+        } else if (!konanTarget.isPredefined) {
+            objectFactory.fileCollection().from(customSdkDirectory?.resolve("platformLibs")?.listLibraryFiles().orEmpty())
         } else {
             objectFactory.fileCollection()
                 .from(kotlinNativeProvider.flatMap { it.bundleDirectory }
@@ -723,6 +732,11 @@ abstract class CInteropProcess @Inject internal constructor(params: Params) :
     @get:Input
     val konanTarget: KonanTarget = params.konanTarget
 
+    @get:InputDirectory
+    @get:Optional
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    internal abstract val customSdkDirectory: DirectoryProperty
+
     @Suppress("unused")
     @get:Internal
     @Deprecated("Unused property. Scheduled for removal in Kotlin 2.7.0.")
@@ -902,6 +916,7 @@ abstract class CInteropProcess @Inject internal constructor(params: Params) :
             addArg("-o", outputFileProvider.get().absolutePath)
 
             addArgIfNotNull("-target", konanTarget.visibleName)
+            addArgIfNotNull("-Xcustom-sdk", customSdkDirectory.asFile.orNull?.path)
             if (definitionFile.isPresent) {
                 addArgIfNotNull("-def", definitionFile.getFile().absolutePath)
             }

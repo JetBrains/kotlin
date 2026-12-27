@@ -92,7 +92,7 @@ internal fun <T : HasAttributes> T.setUsesPlatformOf(target: KotlinTarget): T {
     }
 
     if (target is KotlinNativeTarget) {
-        attributes.attribute(KotlinNativeTarget.konanTargetAttribute, target.konanTarget.name)
+        attributes.attribute(KotlinNativeTarget.konanTargetAttribute, target.konanTarget.klibTarget)
     }
     return this
 }

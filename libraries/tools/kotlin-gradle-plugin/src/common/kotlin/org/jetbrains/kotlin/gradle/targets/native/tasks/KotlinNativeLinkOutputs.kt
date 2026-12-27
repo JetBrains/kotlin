@@ -10,9 +10,10 @@ import org.gradle.api.tasks.Internal
 import org.gradle.api.tasks.OutputDirectories
 import org.gradle.api.tasks.OutputFiles
 import org.jetbrains.kotlin.gradle.tasks.asValidFrameworkName
+import org.jetbrains.kotlin.konan.target.BinaryFormat
 import org.jetbrains.kotlin.konan.target.CompilerOutputKind
-import org.jetbrains.kotlin.konan.target.Family
 import org.jetbrains.kotlin.konan.target.KonanTarget
+import org.jetbrains.kotlin.konan.target.binaryFormat
 import java.io.File
 
 /**
@@ -59,7 +60,7 @@ internal class KotlinNativeLinkOutputs(
         val files: List<File> = listOfNotNull(
             mainOutput.takeUnless { isFramework },
             File("${outputName.path}_api.h").takeIf { isLibrary },
-            File("${outputName.path}.def").takeIf { isLibrary && target.family == Family.MINGW },
+            File("${outputName.path}.def").takeIf { isLibrary && target.binaryFormat() == BinaryFormat.PE_COFF },
         )
 
         fun directories(freeCompilerArgs: List<String>): List<File> {

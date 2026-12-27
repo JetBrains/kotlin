@@ -37,6 +37,7 @@ import org.jetbrains.kotlin.io.unzipTo
 import org.jetbrains.kotlin.konan.properties.KonanPropertiesLoader
 import org.jetbrains.kotlin.konan.target.Distribution
 import org.jetbrains.kotlin.konan.target.KonanTarget
+import org.jetbrains.kotlin.konan.target.NativeCustomSdk
 import org.jetbrains.kotlin.konan.target.loadConfigurables
 import org.jetbrains.kotlin.konan.util.ArchiveExtractor
 import org.jetbrains.kotlin.konan.util.ArchiveType
@@ -112,11 +113,18 @@ internal abstract class KotlinNativeBundleBuildService : BuildService<KotlinNati
         bundleDir: File,
         konanDataDir: String?,
         konanTargets: Set<KonanTarget>,
+        customSdks: Set<File> = emptySet(),
     ): Set<String> {
         val requiredDependencies = mutableSetOf<String>()
-        val distribution = Distribution(bundleDir.absolutePath, konanDataDir = konanDataDir)
+        val sdkTargets = customSdks.map { NativeCustomSdk.read(it.path).description }
         konanTargets.forEach { konanTarget ->
             if (konanTarget.enabledOnCurrentHostForBinariesCompilation) {
+                // Two ABI versions of an SDK have the same name, so they can't share a distribution.
+                val distribution = Distribution(
+                    bundleDir.absolutePath,
+                    konanDataDir = konanDataDir,
+                    externalTargets = sdkTargets.filter { it.target == konanTarget },
+                )
                 val konanPropertiesLoader = loadConfigurables(
                     konanTarget,
                     distribution.properties,

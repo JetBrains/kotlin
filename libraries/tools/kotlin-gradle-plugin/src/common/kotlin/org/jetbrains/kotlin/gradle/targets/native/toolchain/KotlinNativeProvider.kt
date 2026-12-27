@@ -55,12 +55,14 @@ internal class KotlinNativeFromToolchainProvider(
     konanTargets: Set<KonanTarget>,
     kotlinNativeBundleBuildService: Provider<KotlinNativeBundleBuildService>,
     enableDependenciesDownloading: Boolean = true,
+    customSdks: Set<File> = emptySet(),
 ) : KotlinNativeProvider(project) {
     constructor(
         project: Project,
         konanTarget: KonanTarget,
         kotlinNativeBundleBuildService: Provider<KotlinNativeBundleBuildService>,
-    ) : this(project, setOf(konanTarget), kotlinNativeBundleBuildService)
+        customSdk: File?,
+    ) : this(project, setOf(konanTarget), kotlinNativeBundleBuildService, customSdks = setOfNotNull(customSdk))
 
     private val providerFactory = project.providers
 
@@ -133,6 +135,7 @@ internal class KotlinNativeFromToolchainProvider(
                             File(bundleDir),
                             konanDataDir.orNull,
                             konanTargets,
+                            customSdks,
                         )
                 } else {
                     emptySet()
@@ -175,9 +178,10 @@ internal fun UsesKotlinNativeBundleBuildService.chooseKotlinNativeProvider(
     enabledOnCurrenHost: Boolean,
     konanTarget: KonanTarget,
     project: Project,
+    customSdk: File? = null,
 ): KotlinNativeProvider {
     return if (enabledOnCurrenHost) {
-        KotlinNativeFromToolchainProvider(project, konanTarget, kotlinNativeBundleBuildService)
+        KotlinNativeFromToolchainProvider(project, konanTarget, kotlinNativeBundleBuildService, customSdk)
     } else {
         NoopKotlinNativeProvider(project)
     }
