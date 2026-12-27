@@ -279,6 +279,14 @@ enum class KonanTarget(
             deprecatedVersion = KotlinReleaseVersion.v1_8_20,
             removedVersion = KotlinReleaseVersion.v1_9_20,
         )
+    ),
+
+    @SerialName("custom_sdk")
+    CUSTOM_SDK(
+        targetName = "custom_sdk",
+        releaseVersionsMetadata = KotlinReleaseVersionLifecycle(
+            introducedVersion = KotlinReleaseVersion.v2_5_20,
+        )
     );
 
     override val stringRepresentation: String

@@ -33,12 +33,15 @@ import org.jetbrains.kotlin.ir.inline.diagnostics.IrInlinerErrors
 import org.jetbrains.kotlin.konan.config.*
 import org.jetbrains.kotlin.konan.target.CompilerOutputKind
 import org.jetbrains.kotlin.konan.target.KonanTarget
+import org.jetbrains.kotlin.konan.target.NativeCustomSdk
 import org.jetbrains.kotlin.konan.target.isCache
 import org.jetbrains.kotlin.metadata.deserialization.BinaryVersion
 import org.jetbrains.kotlin.metadata.deserialization.MetadataVersion
 import org.jetbrains.kotlin.platform.konan.NativePlatforms
+import org.jetbrains.kotlin.utils.KotlinNativePaths
 import org.jetbrains.kotlin.utils.addIfNotNull
 import java.io.File
+import java.io.IOException
 
 /**
  * Configuration phase for native klib compilation pipeline.
@@ -109,8 +112,9 @@ object NativeKlibConfigurationUpdater : ConfigurationUpdater<K2NativeCompilerArg
         arguments.moduleName?.let { moduleName = it }
         parseShortModuleName(arguments, outputKind)?.let { konanShortModuleName = it }
 
-        arguments.target?.let { konanTarget = it }
-        targetPlatform = konanTarget?.let { NativePlatforms.nativePlatformByTargetNames(listOf(it)) }
+        setupTarget(arguments, outputKind)
+        targetPlatform = customSdk?.let { NativePlatforms.nativePlatformBySingleTarget(it.target) }
+            ?: konanTarget?.let { NativePlatforms.nativePlatformByTargetNames(listOf(it)) }
             ?: NativePlatforms.unspecifiedNativePlatform
 
         arguments.manifestNativeTargets.takeIf { it.isNotEmpty() }?.let {
@@ -130,6 +134,50 @@ object NativeKlibConfigurationUpdater : ConfigurationUpdater<K2NativeCompilerArg
         konanRefinesModules = arguments.refinesPaths.filterNot(String::isEmpty)
 
         return outputKind
+    }
+
+    private fun CompilerConfiguration.setupTarget(arguments: K2NativeCompilerArguments, outputKind: CompilerOutputKind) {
+        val target = arguments.target
+        val path = arguments.customSdk
+        if (path == null && target != NativeCustomSdk.PORTABLE_TARGET) {
+            target?.let { konanTarget = it }
+            return
+        }
+
+        if (arguments.manifestNativeTargets.isNotEmpty()) {
+            report(KONAN_ARGUMENT_ERROR, "Cannot override the target list of a custom SDK library with '-Xmanifest-native-targets'.")
+        }
+        if (path == null) {
+            if (outputKind != CompilerOutputKind.LIBRARY) {
+                report(KONAN_ARGUMENT_ERROR, "Specify '-Xcustom-sdk' to produce a binary for 'custom_sdk'.")
+            }
+            if (arguments.nativeLibraries.isNotEmpty() || arguments.includeBinaries.isNotEmpty()) {
+                report(KONAN_ARGUMENT_ERROR, "A portable 'custom_sdk' library cannot include native binaries or bitcode.")
+            }
+            konanTarget = NativeCustomSdk.PORTABLE_TARGET
+            return
+        }
+
+        val sdk = try {
+            NativeCustomSdk.load(path, konanHome?.let(::File) ?: KotlinNativePaths.homePath)
+        } catch (e: IllegalArgumentException) {
+            report(KONAN_ARGUMENT_ERROR, e.message ?: "Invalid Kotlin/Native SDK '$path'.")
+            return
+        } catch (e: IOException) {
+            report(KONAN_ARGUMENT_ERROR, "Cannot read Kotlin/Native SDK '$path'. ${e.message}")
+            return
+        }
+        if (target != null && target != NativeCustomSdk.PORTABLE_TARGET && target != sdk.id) {
+            report(KONAN_ARGUMENT_ERROR, "The SDK is for the target '${sdk.id}', not '$target'.")
+        }
+        if (outputKind.isCache || arguments.runtimeFile != null) {
+            report(KONAN_ARGUMENT_ERROR, "Custom SDKs do not support cache generation or runtime overrides.")
+        }
+        if (arguments.overrideKonanProperties.isNotEmpty()) {
+            report(KONAN_ARGUMENT_ERROR, "Cannot use '-Xoverride-konan-properties' with a custom SDK.")
+        }
+        customSdk = sdk
+        konanTarget = sdk.id
     }
 
     private fun CompilerConfiguration.setupLibraries(arguments: K2NativeCompilerArguments, outputKind: CompilerOutputKind) {

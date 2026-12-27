@@ -62,6 +62,16 @@ public interface NativeCompilerArguments : CommonKlibBasedArguments {
 
   public companion object {
     /**
+     * Use an experimental Kotlin/Native SDK from the specified directory.
+     *
+     * WARNING: this option is EXPERIMENTAL and it may be changed in the future without notice or may be removed entirely.
+     */
+    @JvmField
+    @ExperimentalCompilerArgument
+    public val X_CUSTOM_SDK: NativeCompilerArgument<Path?> =
+        NativeCompilerArgument("X_CUSTOM_SDK", KotlinReleaseVersion(2, 5, 20))
+
+    /**
      * Export KDoc entries in the framework header.
      *
      * WARNING: this option is EXPERIMENTAL and it may be changed in the future without notice or may be removed entirely.

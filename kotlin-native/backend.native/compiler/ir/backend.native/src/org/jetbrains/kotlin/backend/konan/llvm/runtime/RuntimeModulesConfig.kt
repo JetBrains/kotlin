@@ -17,8 +17,10 @@ class RuntimeModulesConfig(private val config: NativeSecondStageCompilationConfi
     internal val containsDebuggingRuntime: Boolean
         get() = config.debug
 
+    private val runtimeDirectory = Path(config.distribution.defaultNatives(config.target))
+
     private val RuntimeModule.absolutePath: String
-        get() = Path(config.distribution.defaultNatives(config.target)).resolve(filename).absolutePathString()
+        get() = runtimeDirectory.resolve(filename).absolutePathString()
 
     private val compilerInterfaceAbsolutePath by lazy {
         config.configuration.runtimeFile

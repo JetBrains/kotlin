@@ -108,6 +108,9 @@ internal class NativeArgumentsImpl() : CommonKlibBasedArgumentsImpl(), NativeCom
   internal var compileFromBitcode: Path? =
       defaultArguments.compileFromBitcode?.let { kotlin.io.path.Path(it) }
 
+  @SerialName("X_CUSTOM_SDK")
+  internal var customSdk: Path? = defaultArguments.customSdk?.let { kotlin.io.path.Path(it) }
+
   @SerialName("X_DEBUG_INFO_VERSION")
   internal var debugInfoFormatVersion: Int =
       defaultArguments.debugInfoFormatVersion.let { it.toInt() }
@@ -372,6 +375,7 @@ internal class NativeArgumentsImpl() : CommonKlibBasedArgumentsImpl(), NativeCom
     "X_CHECK_DEPENDENCIES" -> checkDependencies
     "X_CHECK_STATE_AT_EXTERNAL_CALLS" -> checkExternalCalls
     "X_COMPILE_FROM_BITCODE" -> compileFromBitcode
+    "X_CUSTOM_SDK" -> customSdk
     "X_DEBUG_INFO_VERSION" -> debugInfoFormatVersion
     "X_DEBUG_PREFIX_MAP" -> debugPrefixMap
     "X_DUMP_BUILT_CACHES_TO" -> dumpBuiltCachesTo
@@ -466,6 +470,7 @@ internal class NativeArgumentsImpl() : CommonKlibBasedArgumentsImpl(), NativeCom
       "X_CHECK_DEPENDENCIES" -> checkDependencies = NativeArgumentValueAdapter.toImpl(value)
       "X_CHECK_STATE_AT_EXTERNAL_CALLS" -> checkExternalCalls = NativeArgumentValueAdapter.toImpl(value)
       "X_COMPILE_FROM_BITCODE" -> compileFromBitcode = NativeArgumentValueAdapter.toImpl(value)
+      "X_CUSTOM_SDK" -> customSdk = NativeArgumentValueAdapter.toImpl(value)
       "X_DEBUG_INFO_VERSION" -> debugInfoFormatVersion = NativeArgumentValueAdapter.toImpl(value)
       "X_DEBUG_PREFIX_MAP" -> debugPrefixMap = NativeArgumentValueAdapter.toImpl(value)
       "X_DUMP_BUILT_CACHES_TO" -> dumpBuiltCachesTo = NativeArgumentValueAdapter.toImpl(value)
@@ -556,6 +561,7 @@ internal class NativeArgumentsImpl() : CommonKlibBasedArgumentsImpl(), NativeCom
     "X_CHECK_DEPENDENCIES" -> checkDependencies
     "X_CHECK_STATE_AT_EXTERNAL_CALLS" -> checkExternalCalls
     "X_COMPILE_FROM_BITCODE" -> compileFromBitcode
+    "X_CUSTOM_SDK" -> customSdk
     "X_DEBUG_INFO_VERSION" -> debugInfoFormatVersion
     "X_DEBUG_PREFIX_MAP" -> debugPrefixMap
     "X_DUMP_BUILT_CACHES_TO" -> dumpBuiltCachesTo
@@ -650,6 +656,7 @@ internal class NativeArgumentsImpl() : CommonKlibBasedArgumentsImpl(), NativeCom
       "X_CHECK_DEPENDENCIES" -> checkDependencies = NativeArgumentValueAdapter.toImpl(value)
       "X_CHECK_STATE_AT_EXTERNAL_CALLS" -> checkExternalCalls = NativeArgumentValueAdapter.toImpl(value)
       "X_COMPILE_FROM_BITCODE" -> compileFromBitcode = NativeArgumentValueAdapter.toImpl(value)
+      "X_CUSTOM_SDK" -> customSdk = NativeArgumentValueAdapter.toImpl(value)
       "X_DEBUG_INFO_VERSION" -> debugInfoFormatVersion = NativeArgumentValueAdapter.toImpl(value)
       "X_DEBUG_PREFIX_MAP" -> debugPrefixMap = NativeArgumentValueAdapter.toImpl(value)
       "X_DUMP_BUILT_CACHES_TO" -> dumpBuiltCachesTo = NativeArgumentValueAdapter.toImpl(value)
@@ -749,6 +756,7 @@ internal class NativeArgumentsImpl() : CommonKlibBasedArgumentsImpl(), NativeCom
     arguments.checkDependencies = checkDependencies
     arguments.checkExternalCalls = checkExternalCalls
     arguments.compileFromBitcode = compileFromBitcode?.absolutePathStringOrThrow()
+    arguments.customSdk = customSdk?.absolutePathStringOrThrow()
     arguments.debugInfoFormatVersion = debugInfoFormatVersion.toString()
     arguments.debugPrefixMap = debugPrefixMap ?: emptyArray()
     arguments.dumpBuiltCachesTo = dumpBuiltCachesTo?.absolutePathStringOrThrow()
@@ -838,6 +846,7 @@ internal class NativeArgumentsImpl() : CommonKlibBasedArgumentsImpl(), NativeCom
     checkDependencies = arguments.checkDependencies
     checkExternalCalls = arguments.checkExternalCalls
     compileFromBitcode = arguments.compileFromBitcode?.let { kotlin.io.path.Path(it) }
+    customSdk = arguments.customSdk?.let { kotlin.io.path.Path(it) }
     debugInfoFormatVersion = arguments.debugInfoFormatVersion.let { it.toInt() }
     debugPrefixMap = arguments.debugPrefixMap
     dumpBuiltCachesTo = arguments.dumpBuiltCachesTo?.let { kotlin.io.path.Path(it) }
@@ -924,6 +933,7 @@ internal class NativeArgumentsImpl() : CommonKlibBasedArgumentsImpl(), NativeCom
     arguments.checkDependencies = checkDependencies
     arguments.checkExternalCalls = checkExternalCalls
     arguments.compileFromBitcode = compileFromBitcode?.absolutePathStringOrThrow()
+    arguments.customSdk = customSdk?.absolutePathStringOrThrow()
     arguments.debugInfoFormatVersion = debugInfoFormatVersion.toString()
     arguments.debugPrefixMap = debugPrefixMap ?: emptyArray()
     arguments.dumpBuiltCachesTo = dumpBuiltCachesTo?.absolutePathStringOrThrow()
@@ -1039,6 +1049,6 @@ internal class NativeArgumentsImpl() : CommonKlibBasedArgumentsImpl(), NativeCom
 
   public companion object {
     private val knownOptionIds: List<String> =
-        listOf("X_ADD_CACHE","X_ADD_LIGHT_DEBUG","X_ALLOCATOR","X_AUTO_CACHE_DIR","X_AUTO_CACHE_FROM","X_BACKEND_THREADS","X_BINARY","X_CACHE_DIRECTORY","X_CACHED_LIBRARY","X_CHECK_DEPENDENCIES","X_CHECK_STATE_AT_EXTERNAL_CALLS","X_COMPILE_FROM_BITCODE","X_DEBUG_INFO_VERSION","X_DEBUG_PREFIX_MAP","X_DUMP_BUILT_CACHES_TO","X_DUMP_TESTS_TO","X_EMIT_LAZY_OBJC_HEADER","X_EXPORT_KDOC","X_EXPORT_LIBRARY","X_EXTERNAL_DEPENDENCIES","X_FILE_TO_CACHE","X_FRAMEWORK_IMPORT_HEADER","X_G_GENERATE_DEBUG_TRAMPOLINE","X_GC","X_HEADER_KLIB_PATH","X_IC_CACHE_DIR","X_IN_PROCESS_OBJ_EMISSION","X_INCLUDE","X_IR_PROPERTY_LAZY_INITIALIZATION","X_KONAN_DATA_DIR","X_LLVM_ISEL","X_LLVM_LTO_PASSES","X_LLVM_MODULE_PASSES","X_LLVM_VARIANT","X_MAKE_PER_FILE_CACHE","X_MANIFEST_NATIVE_TARGETS","X_NO_OBJC_GENERICS","X_OMIT_FRAMEWORK_BINARY","X_OVERRIDE_CLANG_OPTIONS","X_OVERRIDE_KONAN_PROPERTIES","X_PRE_LINK_CACHES","X_PRINT_BITCODE","X_PRINT_FILES","X_PRINT_IR","X_READ_DEPENDENCIES_FROM","X_REFINES_PATHS","X_RUNTIME","X_RUNTIME_LOGS","X_SAVE_LLVM_IR_AFTER","X_SAVE_LLVM_IR_DIRECTORY","X_SHORT_MODULE_NAME","X_STATIC_FRAMEWORK","X_TEMPORARY_FILES_DIR","X_VERIFY_BITCODE","X_VERIFY_COMPILER","X_WRITE_DEPENDENCIES_OF_PRODUCED_KLIB_TO","X_WRITE_DEPENDENCIES_TO","ENABLE_ASSERTIONS","ENTRY","FRIEND_MODULES","G","GENERATE_NO_EXIT_TEST_RUNNER","GENERATE_TEST_RUNNER","GENERATE_WORKER_TEST_RUNNER","INCLUDE_BINARY","LIBRARY","LINKER_OPTION","LINKER_OPTIONS","LIST_TARGETS","MANIFEST","MEMORY_MODEL","MODULE_NAME","NATIVE_LIBRARY","NO_DEFAULT_LIBS","NOMAIN","NOPACK","NOSTDLIB","OPT","OUTPUT","PRODUCE","TARGET",)
+        listOf("X_ADD_CACHE","X_ADD_LIGHT_DEBUG","X_ALLOCATOR","X_AUTO_CACHE_DIR","X_AUTO_CACHE_FROM","X_BACKEND_THREADS","X_BINARY","X_CACHE_DIRECTORY","X_CACHED_LIBRARY","X_CHECK_DEPENDENCIES","X_CHECK_STATE_AT_EXTERNAL_CALLS","X_COMPILE_FROM_BITCODE","X_CUSTOM_SDK","X_DEBUG_INFO_VERSION","X_DEBUG_PREFIX_MAP","X_DUMP_BUILT_CACHES_TO","X_DUMP_TESTS_TO","X_EMIT_LAZY_OBJC_HEADER","X_EXPORT_KDOC","X_EXPORT_LIBRARY","X_EXTERNAL_DEPENDENCIES","X_FILE_TO_CACHE","X_FRAMEWORK_IMPORT_HEADER","X_G_GENERATE_DEBUG_TRAMPOLINE","X_GC","X_HEADER_KLIB_PATH","X_IC_CACHE_DIR","X_IN_PROCESS_OBJ_EMISSION","X_INCLUDE","X_IR_PROPERTY_LAZY_INITIALIZATION","X_KONAN_DATA_DIR","X_LLVM_ISEL","X_LLVM_LTO_PASSES","X_LLVM_MODULE_PASSES","X_LLVM_VARIANT","X_MAKE_PER_FILE_CACHE","X_MANIFEST_NATIVE_TARGETS","X_NO_OBJC_GENERICS","X_OMIT_FRAMEWORK_BINARY","X_OVERRIDE_CLANG_OPTIONS","X_OVERRIDE_KONAN_PROPERTIES","X_PRE_LINK_CACHES","X_PRINT_BITCODE","X_PRINT_FILES","X_PRINT_IR","X_READ_DEPENDENCIES_FROM","X_REFINES_PATHS","X_RUNTIME","X_RUNTIME_LOGS","X_SAVE_LLVM_IR_AFTER","X_SAVE_LLVM_IR_DIRECTORY","X_SHORT_MODULE_NAME","X_STATIC_FRAMEWORK","X_TEMPORARY_FILES_DIR","X_VERIFY_BITCODE","X_VERIFY_COMPILER","X_WRITE_DEPENDENCIES_OF_PRODUCED_KLIB_TO","X_WRITE_DEPENDENCIES_TO","ENABLE_ASSERTIONS","ENTRY","FRIEND_MODULES","G","GENERATE_NO_EXIT_TEST_RUNNER","GENERATE_TEST_RUNNER","GENERATE_WORKER_TEST_RUNNER","INCLUDE_BINARY","LIBRARY","LINKER_OPTION","LINKER_OPTIONS","LIST_TARGETS","MANIFEST","MEMORY_MODEL","MODULE_NAME","NATIVE_LIBRARY","NO_DEFAULT_LIBS","NOMAIN","NOPACK","NOSTDLIB","OPT","OUTPUT","PRODUCE","TARGET",)
   }
 }

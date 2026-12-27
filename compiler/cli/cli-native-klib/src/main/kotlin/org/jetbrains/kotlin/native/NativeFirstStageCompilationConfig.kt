@@ -20,9 +20,11 @@ import org.jetbrains.kotlin.io.readProperties
 import org.jetbrains.kotlin.ir.IrDiagnosticReporter
 import org.jetbrains.kotlin.ir.KtDiagnosticReporterWithImplicitIrBasedContext
 import org.jetbrains.kotlin.konan.config.konanManifestAddend
+import org.jetbrains.kotlin.konan.config.customSdk
 import org.jetbrains.kotlin.konan.config.konanTarget
 import org.jetbrains.kotlin.konan.target.HostManager
 import org.jetbrains.kotlin.konan.target.KonanTarget
+import org.jetbrains.kotlin.konan.target.NativeCustomSdk
 import org.jetbrains.kotlin.util.PerformanceManager
 import java.util.Properties
 import kotlin.io.path.Path
@@ -48,12 +50,10 @@ class NativeFirstStageCompilationConfig private constructor(
 
     companion object {
         operator fun invoke(configuration: CompilerConfiguration): NativeFirstStageCompilationConfig {
-            val targetName = configuration.konanTarget
-            val target = if (targetName != null) {
-                KonanTarget.predefinedTargets[targetName]
-                    ?: error("Unknown target: $targetName")
-            } else {
-                HostManager.host
+            val target = configuration.customSdk?.target ?: when (val targetName = configuration.konanTarget) {
+                null -> HostManager.host
+                NativeCustomSdk.PORTABLE_TARGET -> NativeCustomSdk.portableTarget
+                else -> KonanTarget.predefinedTargets[targetName] ?: error("Unknown target: $targetName")
             }
 
             return NativeFirstStageCompilationConfig(

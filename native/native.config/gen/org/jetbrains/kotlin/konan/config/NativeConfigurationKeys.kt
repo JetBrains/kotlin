@@ -22,6 +22,7 @@ import org.jetbrains.kotlin.config.CompilerConfigurationKey
 import org.jetbrains.kotlin.konan.library.SerializedKlibDAG
 import org.jetbrains.kotlin.konan.target.CompilerOutputKind
 import org.jetbrains.kotlin.konan.target.KonanTarget
+import org.jetbrains.kotlin.konan.target.NativeCustomSdk
 
 object NativeConfigurationKeys {
     // Check dependencies and download the missing ones.
@@ -107,6 +108,10 @@ object NativeConfigurationKeys {
 
     @JvmField
     val KONAN_HOME = CompilerConfigurationKey.create<String>("KONAN_HOME")
+
+    // Resolved external Kotlin/Native SDK.
+    @JvmField
+    val CUSTOM_SDK = CompilerConfigurationKey.create<NativeCustomSdk>("CUSTOM_SDK")
 
     @JvmField
     val KONAN_LIBRARIES = CompilerConfigurationKey.create<List<String>>("KONAN_LIBRARIES")
@@ -314,6 +319,7 @@ object NativeConfigurationKeys {
         GENERATE_TEST_RUNNER to CachePolicy.NOT_PROPAGATED,
         KONAN_INCLUDED_BINARIES to CachePolicy.NOT_PROPAGATED,
         KONAN_HOME to CachePolicy.NOT_PROPAGATED,
+        CUSTOM_SDK to CachePolicy.NOT_PROPAGATED,
         KONAN_LIBRARIES to CachePolicy.NOT_PROPAGATED,
         LIGHT_DEBUG to CachePolicy.AFFECTS_CODEGEN,
         GENERATE_DEBUG_TRAMPOLINE to CachePolicy.AFFECTS_CODEGEN,
@@ -463,6 +469,10 @@ var CompilerConfiguration.konanIncludedBinaries: List<String>
 var CompilerConfiguration.konanHome: String?
     get() = get(NativeConfigurationKeys.KONAN_HOME)
     set(value) { put(NativeConfigurationKeys.KONAN_HOME, requireNotNull(value) { "nullable values are not allowed" }) }
+
+var CompilerConfiguration.customSdk: NativeCustomSdk?
+    get() = get(NativeConfigurationKeys.CUSTOM_SDK)
+    set(value) { put(NativeConfigurationKeys.CUSTOM_SDK, requireNotNull(value) { "nullable values are not allowed" }) }
 
 var CompilerConfiguration.konanLibraries: List<String>
     get() = getList(NativeConfigurationKeys.KONAN_LIBRARIES)

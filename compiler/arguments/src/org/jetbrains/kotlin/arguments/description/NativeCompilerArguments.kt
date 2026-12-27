@@ -372,6 +372,20 @@ val actualNativeArguments by compilerArgumentsLevel(CompilerArgumentsLevelNames.
 
     @OptIn(ExperimentalArgumentApi::class)
     compilerArgument {
+        name = "Xcustom-sdk"
+        compilerName = "customSdk"
+        description = "Use an experimental Kotlin/Native SDK from the specified directory.".asReleaseDependent()
+        valueType = StringType.defaultNull
+        valueDescription = "<path>".asReleaseDependent()
+        argumentType = PathType.defaultNull
+
+        lifecycle(
+            introducedVersion = KotlinReleaseVersion.v2_5_20,
+        )
+    }
+
+    @OptIn(ExperimentalArgumentApi::class)
+    compilerArgument {
         name = "Xcache-directory"
         compilerName = "cacheDirectories"
         description = "Path to the directory containing caches.".asReleaseDependent()

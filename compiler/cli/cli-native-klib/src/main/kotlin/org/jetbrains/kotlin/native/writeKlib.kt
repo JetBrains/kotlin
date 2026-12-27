@@ -99,7 +99,7 @@ fun NativePhaseContext.writeKlib(input: KlibWriterInput) {
             }
 
             emptyList()
-        } else listOf(target.visibleName)
+        } else listOf(target.klibTarget)
 
     val klibPath = Path(klibOutputFileName)
 

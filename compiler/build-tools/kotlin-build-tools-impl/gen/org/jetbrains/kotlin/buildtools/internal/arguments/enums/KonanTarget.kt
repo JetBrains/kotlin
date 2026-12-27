@@ -31,5 +31,6 @@ public enum class KonanTarget(
   MACOS_ARM64("macos_arm64"),
   LINUX_ARM64("linux_arm64"),
   LINUX_ARM32_HFP("linux_arm32_hfp"),
+  CUSTOM_SDK("custom_sdk"),
   ;
 }

@@ -39,10 +39,10 @@ object NativePlatforms {
     val allNativePlatforms: List<TargetPlatform> = listOf(unspecifiedNativePlatform) + predefinedNativeTargetToNativePlatform.values
 
     fun nativePlatformBySingleTarget(target: KonanTarget): TargetPlatform =
-        predefinedNativeTargetToNativePlatform[target] ?: unspecifiedNativePlatform
+        predefinedNativeTargetToNativePlatform[target] ?: NativePlatformWithTarget(target).toTargetPlatform()
 
     fun nativePlatformByTargets(targets: Collection<KonanTarget>): TargetPlatform {
-        val simplePlatforms = targets.mapNotNullTo(HashSet()) { predefinedNativeTargetToSimpleNativePlatform[it] }
+        val simplePlatforms = targets.mapTo(HashSet()) { predefinedNativeTargetToSimpleNativePlatform[it] ?: NativePlatformWithTarget(it) }
         return when (simplePlatforms.size) {
             0 -> unspecifiedNativePlatform
             1 -> nativePlatformBySingleTarget(simplePlatforms.first().target)

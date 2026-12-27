@@ -64,5 +64,6 @@ public enum class KonanTarget(
    */
   @DeprecatedCompilerArgument
   LINUX_ARM32_HFP("linux_arm32_hfp"),
+  CUSTOM_SDK("custom_sdk"),
   ;
 }

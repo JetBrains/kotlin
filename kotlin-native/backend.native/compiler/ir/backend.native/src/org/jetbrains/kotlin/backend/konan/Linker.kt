@@ -8,6 +8,7 @@ import org.jetbrains.kotlin.config.nativeBinaryOptions.BinaryOptions
 import org.jetbrains.kotlin.konan.KonanExternalToolFailure
 import org.jetbrains.kotlin.konan.TempFiles
 import org.jetbrains.kotlin.konan.config.NativeConfigurationKeys
+import org.jetbrains.kotlin.konan.config.customSdk
 import org.jetbrains.kotlin.konan.exec.Command
 import org.jetbrains.kotlin.konan.library.components.nativeIncludedBinaries
 import org.jetbrains.kotlin.konan.library.linkerOpts
@@ -48,8 +49,7 @@ internal class Linker(
         private val tempFiles: TempFiles,
         private val cacheInfo: PartialCacheInfo?,
 ) {
-    private val platform = config.platform
-    private val linker = platform.linker
+    private val linker = config.linker
     private val target = config.target
     private val optimize = config.optimizationsEnabled
     private val debug = config.debug || config.lightDebug
@@ -134,7 +134,9 @@ internal class Linker(
 
         val driverLinkerFlags = config.configuration.getNotNull(NativeConfigurationKeys.LINKER_ARGS)
                 .asLinkerArgs(linker.useCompilerDriverAsLinker)
-        val linkerArgs = driverLinkerFlags + libraryProvidedLinkerFlags + produceKindFlags + extraLinkerFlags
+        val sdkLibraryPath = config.configuration.customSdk?.libraryDirectory?.takeIf { it.isDirectory }
+        val linkerArgs = listOfNotNull(sdkLibraryPath?.let { "-L${it.path}" }) +
+                driverLinkerFlags + libraryProvidedLinkerFlags + produceKindFlags + extraLinkerFlags
 
         return with(linker) {
             LinkerArguments(

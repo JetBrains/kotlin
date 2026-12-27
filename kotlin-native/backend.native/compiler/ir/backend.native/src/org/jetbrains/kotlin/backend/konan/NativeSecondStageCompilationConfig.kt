@@ -144,6 +144,7 @@ class NativeSecondStageCompilationConfig(override val configuration: CompilerCon
                 configuration.runtimeFile,
                 overridenProperties,
                 configuration.konanDataDir,
+                externalTargets = listOfNotNull(configuration.customSdk?.description),
         )
     }
 
@@ -471,6 +472,10 @@ class NativeSecondStageCompilationConfig(override val configuration: CompilerCon
         }
     }
 
+    private val sdkExtension: NativeSdkExtension? by lazy { configuration.customSdk?.createExtension() }
+
+    internal val linker: LinkerFlags by lazy { sdkExtension?.createLinker(configuration.customSdk!!, platform) ?: platform.linker }
+
     internal val clang by lazy { platform.clang }
 
     val compileCStubsWithTargetSysRoot: Boolean
@@ -707,6 +712,7 @@ class NativeSecondStageCompilationConfig(override val configuration: CompilerCon
     internal val dumpBuiltCachesTo = configuration.dumpBuiltCachesTo
 
     internal val ignoreCacheReason = when {
+        configuration.customSdk != null -> "with a custom SDK"
         optimizationsEnabled && !enableReleaseBinaryCache -> "with global optimizations"
         else -> configuration.findOptionIncompatibleWithCaches()?.let { "with $it" }
     }

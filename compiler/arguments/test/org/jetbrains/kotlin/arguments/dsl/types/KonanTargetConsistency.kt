@@ -5,8 +5,10 @@
 
 package org.jetbrains.kotlin.arguments.dsl.types
 
+import org.jetbrains.kotlin.konan.target.NativeCustomSdk
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import org.jetbrains.kotlin.konan.target.KonanTarget as CompilerKonanTarget
 
 class KonanTargetConsistency {
@@ -17,8 +19,11 @@ class KonanTargetConsistency {
 
     @Test
     fun supportedTargetsAreConsistent() {
+        // The portable KLIB target has no architecture. An SDK selects the concrete backend at link time.
+        val predefined = CompilerKonanTarget.predefinedTargets.keys
+        assertFalse(NativeCustomSdk.PORTABLE_TARGET in predefined)
         assertEquals(
-            expected = (CompilerKonanTarget.predefinedTargets.keys - removedCompilerTargets).sorted(),
+            expected = (predefined - removedCompilerTargets + NativeCustomSdk.PORTABLE_TARGET).sorted(),
             actual = KonanTarget.entries.filter { it.releaseVersionsMetadata.removedVersion == null }.map { it.targetName }.sorted(),
             message = "Targets supported by the compiler differ from the non-removed entries of the 'KonanTarget' DSL type. " +
                     "Please add the missing targets or set 'removedVersion' for the removed ones.",

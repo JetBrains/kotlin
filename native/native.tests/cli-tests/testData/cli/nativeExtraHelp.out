@@ -20,6 +20,7 @@ where advanced options include:
   -Xcheck-state-at-external-calls
                              Ensure that all calls of possibly long external functions are done in the native thread state.
   -Xcompile-from-bitcode=<path> Continue compilation from the given bitcode file.
+  -Xcustom-sdk=<path>        Use an experimental Kotlin/Native SDK from the specified directory.
   -Xdebug-info-version       Generate debug info of the given version (1, 2).
   -Xdebug-prefix-map=<old1=new1,old2=new2,...>
                              Remap file source directory paths in debug info.

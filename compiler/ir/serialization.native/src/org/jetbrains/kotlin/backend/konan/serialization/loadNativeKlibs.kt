@@ -19,8 +19,10 @@ import org.jetbrains.kotlin.konan.config.*
 import org.jetbrains.kotlin.konan.library.KLIB_INTEROP_IR_PROVIDER_IDENTIFIER
 import org.jetbrains.kotlin.konan.library.KlibNativeDistributionLibraryProvider
 import org.jetbrains.kotlin.konan.library.KlibNativeManifestTransformer
+import org.jetbrains.kotlin.konan.library.SdkKlibPlatformChecker
 import org.jetbrains.kotlin.konan.library.isFromKotlinNativeDistribution
 import org.jetbrains.kotlin.konan.target.KonanTarget
+import org.jetbrains.kotlin.konan.target.isPredefined
 import org.jetbrains.kotlin.library.KotlinAbiVersion
 import org.jetbrains.kotlin.library.KotlinAbiVersion.Companion.FIRST_SUPPORTED_COMPILER_VERSION
 import org.jetbrains.kotlin.library.KotlinLibrary
@@ -52,15 +54,19 @@ fun loadNativeKlibs(
     val loadPlatformLibs = !configuration.konanNoDefaultLibs
 
     val nativeHome = configuration.konanHome?.let(::File) ?: KotlinNativePaths.homePath
+    val sdk = configuration.customSdk
     val distributionLibrariesProvider = KlibNativeDistributionLibraryProvider(nativeHome) {
         runIf(loadStdlib) { withStdlib() }
-        runIf(loadPlatformLibs) { withPlatformLibs(nativeTarget) }
+        if (loadPlatformLibs) {
+            if (sdk != null) withPlatformLibs(sdk) else withPlatformLibs(nativeTarget)
+        }
     }
 
-    val platformChecker = if (configuration.metadataKlib)
-        KlibPlatformChecker.NativeMetadata(nativeTarget.name)
-    else
-        KlibPlatformChecker.Native(nativeTarget.name)
+    val platformChecker = when {
+        !nativeTarget.isPredefined -> SdkKlibPlatformChecker(nativeTarget, configuration.metadataKlib)
+        configuration.metadataKlib -> KlibPlatformChecker.NativeMetadata(nativeTarget.name)
+        else -> KlibPlatformChecker.Native(nativeTarget.name)
+    }
 
     val result = KlibLoader {
         libraryProviders(distributionLibrariesProvider)
@@ -72,7 +78,7 @@ fun loadNativeKlibs(
         manifestTransformer(KlibNativeManifestTransformer(nativeTarget))
     }.load()
         .checkForUnknownIrProviders()
-        .apply { reportLoadingProblemsIfAny(configuration) }
+        .apply { reportLoadingProblemsIfAny(configuration, allAsErrors = !nativeTarget.isPredefined || configuration.testEnvironment) }
         // TODO (KT-76785): Handling of duplicated names is a workaround that needs to be removed in the future.
         .eliminateLibrariesWithDuplicatedUniqueNames(configuration)
 

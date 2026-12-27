@@ -153,6 +153,17 @@ The default value is 1.""",
         }
 
     @Argument(
+        value = "-Xcustom-sdk",
+        valueDescription = "<path>",
+        description = "Use an experimental Kotlin/Native SDK from the specified directory.",
+    )
+    var customSdk: String? = null
+        set(value) {
+            checkFrozen()
+            field = if (value.isNullOrEmpty()) null else value
+        }
+
+    @Argument(
         value = "-Xdebug-info-version",
         description = "Generate debug info of the given version (1, 2).",
     )

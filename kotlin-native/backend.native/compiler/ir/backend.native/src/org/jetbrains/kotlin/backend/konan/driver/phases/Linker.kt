@@ -58,6 +58,6 @@ internal val PreLinkCachesPhase = createSimpleNamedCompilerPhase<NativeBackendPh
         name = "PreLinkCaches",
 ) { context, (objectFiles, caches, outputObjectFile) ->
     val inputFiles = objectFiles.map { it.absolute().normalize().pathString } + caches.static
-    val commands = context.config.platform.linker.preLinkCommands(inputFiles, outputObjectFile.absolute().normalize().pathString)
+    val commands = context.config.linker.preLinkCommands(inputFiles, outputObjectFile.absolute().normalize().pathString)
     runLinkerCommands(context, commands, cachingInvolved = true)
 }

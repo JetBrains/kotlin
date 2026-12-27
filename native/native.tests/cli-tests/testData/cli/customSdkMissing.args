@@ -1,0 +1,5 @@
+$TESTDATA_DIR$/simple.kt
+-target
+custom_sdk
+-o
+$TEMP_DIR$/application

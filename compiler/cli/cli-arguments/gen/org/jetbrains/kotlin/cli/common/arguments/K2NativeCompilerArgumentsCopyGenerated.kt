@@ -20,6 +20,7 @@ fun copyK2NativeCompilerArguments(from: K2NativeCompilerArguments, to: K2NativeC
     to.checkExternalCalls = from.checkExternalCalls
     to.clangOptions = from.clangOptions.copyOf()
     to.compileFromBitcode = from.compileFromBitcode
+    to.customSdk = from.customSdk
     to.debug = from.debug
     to.debugInfoFormatVersion = from.debugInfoFormatVersion
     to.debugPrefixMap = from.debugPrefixMap.copyOf()
