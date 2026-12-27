@@ -12,6 +12,7 @@ import org.jetbrains.kotlin.test.services.JUnit5Assertions.fail
 
 internal enum class ProcessLevelProperty(shortName: String) {
     KOTLIN_NATIVE_HOME("nativeHome"),
+    TEST_EXECUTOR("executor"),
     COMPILER_CLASSPATH("compilerClasspath"),
     TEAMCITY("teamcity"),
     CUSTOM_KOTLIN_NATIVE_HOME("customNativeHome"),

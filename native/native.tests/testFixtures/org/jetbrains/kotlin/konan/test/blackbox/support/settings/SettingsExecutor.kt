@@ -11,8 +11,10 @@ import org.jetbrains.kotlin.konan.target.KonanTarget
 import org.jetbrains.kotlin.konan.target.isMacabi
 import org.jetbrains.kotlin.konan.target.isSimulator
 import org.jetbrains.kotlin.konan.test.blackbox.support.ClassLevelProperty
+import org.jetbrains.kotlin.konan.test.blackbox.support.ProcessLevelProperty
 import org.jetbrains.kotlin.native.executors.*
 import org.jetbrains.kotlin.test.services.JUnit5Assertions
+import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 
 private val executorCache: ConcurrentHashMap<KonanTarget, Executor> = ConcurrentHashMap()
@@ -28,12 +30,13 @@ val toolsExecutor: Executor
  */
 val Settings.testProcessExecutor: Executor
     get() = with(get<KotlinNativeTargets>()) {
+        if (get<ForcedNoopTestRunner>().value) {
+            return NoOpExecutor("${ClassLevelProperty.COMPILE_ONLY.name} option was specified to skip execution")
+        }
+        ProcessLevelProperty.TEST_EXECUTOR.readValueOrNull()?.let { return WrapperExecutor(File(it)) }
         executorCache.computeIfAbsent(testTarget) {
             val configurables = configurables
             when {
-                get<ForcedNoopTestRunner>().value -> {
-                    NoOpExecutor("${ClassLevelProperty.COMPILE_ONLY.name} option was specified to skip execution")
-                }
                 configurables.targetTriple.isMacabi -> HostExecutor()
                 get<XCTestRunner>().isEnabled -> {
                     // Forcibly run tests with XCTest

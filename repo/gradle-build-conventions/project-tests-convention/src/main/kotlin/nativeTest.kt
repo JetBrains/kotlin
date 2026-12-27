@@ -35,6 +35,7 @@ private enum class TestProperty(shortName: String) {
     CUSTOM_KLIBS("customKlibs"),
     CUSTOM_KOTLIN_NATIVE_HOME("customNativeHome"),
     TEST_TARGET("target"),
+    TEST_EXECUTOR("executor"),
     TEST_MODE("mode"),
     TEST_KIND("testKind"),
     FORCE_STANDALONE("forceStandalone"), // This is not passed directly into the test infra but transformed into TEST_KIND.
@@ -78,6 +79,11 @@ private open class NativeArgsProvider @Inject constructor(
     @get:Input
     @get:Optional
     protected val testTarget = providers.testProperty(TEST_TARGET)
+
+    @get:InputFile
+    @get:Optional
+    @get:PathSensitive(PathSensitivity.ABSOLUTE)
+    protected val testExecutor = providers.nativeTestFile(project.rootDir, TEST_EXECUTOR)
 
     @get:Input
     @get:Optional
@@ -274,6 +280,11 @@ private open class NativeArgsProvider @Inject constructor(
 
     override fun asArguments(): Iterable<String> {
         val customKlibs = customTestDependencies.files + xcTestConfiguration.files
+        val executor = testExecutor.orNull
+        if (executor != null) {
+            require(executor.isFile && executor.canExecute()) { "Expected an executable file for -Pkn.executor: '$executor'." }
+            require(compileOnly.orNull != "true") { "Use either -Pkn.executor or -Pkn.compileOnly=true." }
+        }
         return listOfNotNull(
             "-D${KOTLIN_NATIVE_HOME.fullName}=${internalNativeHomeDir.get().absolutePath}",
             "-D${COMPILER_CLASSPATH.fullName}=${
@@ -285,6 +296,7 @@ private open class NativeArgsProvider @Inject constructor(
             "-D${USE_PROVISIONED_XCODE.fullName}=$useProvisionedXcode",
             customCompilerDist.orNull?.let { "-D${CUSTOM_KOTLIN_NATIVE_HOME.fullName}=${it.asFile.absolutePath}" },
             testTarget.orNull?.let { "-D${TEST_TARGET.fullName}=$it" },
+            executor?.let { "-D${TEST_EXECUTOR.fullName}=$it" },
             testMode.orNull?.let { "-D${TEST_MODE.fullName}=$it" },
             compileOnly.orNull?.let { "-D${COMPILE_ONLY.fullName}=$it" },
             optimizationMode.orNull?.let { "-D${OPTIMIZATION_MODE.fullName}=$it" },
@@ -340,6 +352,12 @@ private abstract class JdkVersionDependentFlagsProvider : CommandLineArgumentPro
 
 private fun ProviderFactory.testProperty(property: TestProperty) =
     gradleProperty(property.fullName).orElse(gradleProperty(property.shortName))
+
+private fun ProviderFactory.nativeTestFile(root: File, property: TestProperty): Provider<File> =
+    testProperty(property).map { path ->
+        require(path.isNotBlank()) { "Specify a path for -P${property.shortName}." }
+        root.resolve(path).normalize()
+    }
 
 private fun Project.useProvisionedXcode(): Boolean =
     HostManager.hostIsMac && kotlinBuildProperties.booleanProperty("kotlin.native.internalServer.wholeXcode", false).get()
