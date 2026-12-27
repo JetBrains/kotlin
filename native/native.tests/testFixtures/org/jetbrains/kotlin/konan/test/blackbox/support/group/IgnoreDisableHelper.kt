@@ -38,7 +38,13 @@ private val BOOLEAN_NAMES = listOf(true.toString(), false.toString())
 internal val List<TargetBackend>.containsNativeOrAny: Boolean
     get() = TargetBackend.NATIVE in this || TargetBackend.ANY in this
 
+internal fun Settings.skipSdkFileCheck(registeredDirectives: RegisteredDirectives): Boolean =
+    TestDirectives.FILECHECK_STAGE in registeredDirectives && get<KotlinNativeTargets>().customSdk != null
+
 fun Settings.isIgnoredTarget(registeredDirectives: RegisteredDirectives): Boolean {
+    // The expected failures in FileCheck cases apply to the IR comparison. When an SDK only
+    // runs the program, both compilation and execution must succeed unless listed by the port.
+    if (skipSdkFileCheck(registeredDirectives)) return false
     return isIgnoredWithIGNORE_NATIVE(registeredDirectives) || isIgnoredWithIGNORE_BACKEND(registeredDirectives)
 }
 
@@ -88,7 +94,8 @@ internal fun Settings.evaluate(registeredDirectives: RegisteredDirectives, direc
             } ?: (null to null)
             val valueFromTestDirective = matchResult.groups[2]?.value!!
             supportedValues?.let {
-                if (actualValue !in it)
+                // An SDK can have a target with any family and architecture. Its known failures are listed by the SDK.
+                if (actualValue !in it && get<KotlinNativeTargets>().customSdk == null)
                     throw AssertionError("Internal error: Test run value $propName=$actualValue is not in expected supported values: $it")
                 if (valueFromTestDirective !in it)
                     throw AssertionError("Test directive `IGNORE_NATIVE*: $propName=$valueFromTestDirective` has unsupported value. Supported are: $it")

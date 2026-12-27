@@ -32,6 +32,7 @@ import org.jetbrains.kotlin.test.directives.model.RegisteredDirectives
 import org.jetbrains.kotlin.test.services.JUnit5Assertions.assertEquals
 import org.jetbrains.kotlin.test.services.JUnit5Assertions.fail
 import org.jetbrains.kotlin.utils.addToStdlib.firstIsInstanceOrNull
+import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.extension.BeforeAllCallback
 import org.junit.jupiter.api.extension.BeforeEachCallback
 import org.junit.jupiter.api.extension.ExtensionContext
@@ -142,7 +143,10 @@ object NativeTestSupport {
     )
 
     private fun computeBaseDirs(): BaseDirs {
-        val testBuildDir = File(EnvironmentVariable.PROJECT_BUILD_DIR.readValue()).resolve("t")
+        val root = File(EnvironmentVariable.PROJECT_BUILD_DIR.readValue()).resolve("t")
+        // Separate SDK tasks can compile the same test concurrently with different flags.
+        val testBuildDir = if (ProcessLevelProperty.CUSTOM_SDK.readValueOrNull() == null) root
+        else root.resolve("sdk-" + EnvironmentVariable.GRADLE_TASK_NAME.readValue().substringAfterLast(':'))
         testBuildDir.mkdirs() // Make sure it exists. Don't clean up.
 
         return BaseDirs(testBuildDir)
@@ -227,11 +231,16 @@ object NativeTestSupport {
 
         val nativeHome = getOrCreateTestProcessSettings().get<KotlinNativeHome>()
 
-        val distribution = Distribution(nativeHome.dir.path)
-        val hostManager = HostManager()
-        val nativeTargets = computeNativeTargets(enforcedProperties, hostManager)
-
-        val cacheMode = computeCacheMode(enforcedProperties, distribution, nativeTargets, optimizationMode)
+        val sdk = nativeHome.customSdk
+        val nativeTargets = if (sdk == null) {
+            computeNativeTargets(enforcedProperties, HostManager())
+        } else {
+            assumeTrue(enforcedProperties[ClassLevelProperty.TEST_TARGET] == null, "This test requires a predefined target.")
+            assumeTrue(enforcedProperties[ClassLevelProperty.CACHE_MODE] in listOf(null, "NO"), "This test requires native caches.")
+            KotlinNativeTargets(sdk.target, HostManager.host, sdk)
+        }
+        val cacheMode = if (sdk != null) CacheMode.WithoutCache
+        else computeCacheMode(enforcedProperties, Distribution(nativeHome.dir.path), nativeTargets, optimizationMode)
 
         output += optimizationMode
         output += getOrCreateTestProcessSettings().get<ExpectedFailures>().forClass(enclosingTestClass, optimizationMode)

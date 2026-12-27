@@ -84,7 +84,9 @@ abstract class BasicCompilation<A : TestCompilationArtifact>(
 
     private fun ArgsBuilder.applyCommonArgs() {
         add("-kotlin-home", home.dir.absolutePath)
-        add("-target", targets.testTarget.name)
+        val sdk = targets.customSdk
+        if (sdk == null) add("-target", targets.testTarget.name)
+        else add("-Xcustom-sdk=${sdk.root}")
         optimizationMode.compilerFlag?.let { compilerFlag -> add(compilerFlag) }
         if (freeCompilerArgs.assertionsMode.assertionsEnabledWith(optimizationMode))
             add("-enable-assertions")
@@ -100,9 +102,7 @@ abstract class BasicCompilation<A : TestCompilationArtifact>(
         platformLibs.compilerFlag?.let { compilerFlag -> add(compilerFlag) }
         compressedRefs.compilerFlag?.let { compilerFlag -> add(compilerFlag) }
 
-        // We use dev distribution for tests as it provides a full set of testing utilities,
-        // which might not be available in user distribution.
-        add("-Xllvm-variant=dev")
+        add("-Xllvm-variant=${targets.llvmVariant}")
 
         add(provisionedXcodeCompilerArgs)
 
@@ -561,8 +561,9 @@ class CInteropCompilation(
         val args = buildList {
             add("-def")
             add(defFile.canonicalPath)
-            add("-target")
-            add(targets.testTarget.name)
+            val sdk = targets.customSdk
+            add(if (sdk == null) "-target" else "-Xcustom-sdk")
+            add(sdk?.root?.path ?: targets.testTarget.name)
             add("-o")
             add(expectedArtifact.klibFile.canonicalPath)
             if (noDefaultLibs) {

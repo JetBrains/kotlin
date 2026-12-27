@@ -62,7 +62,10 @@ class CInteropKlibDependenciesTest : AbstractNativeSimpleTest() {
         val librariesDir = testRunSettings.get<KotlinNativeHome>().librariesDir
 
         val stdlibPath = librariesDir.resolve("common/stdlib").assertExists().path
-        val posixPath = librariesDir.resolve("platform/${targets.testTarget}/org.jetbrains.kotlin.native.platform.posix").assertExists().path
+        val platform = targets.customSdk?.platformLibraries ?: librariesDir.resolve("platform/${targets.testTarget}")
+        val posix = platform.resolve("org.jetbrains.kotlin.native.platform.posix")
+        Assumptions.assumeTrue(targets.customSdk == null || posix.exists(), "The SDK has no platform.posix library.")
+        val posixPath = posix.assertExists().path
 
         fun doTest(vararg args: String) {
             val klib = cinterop(

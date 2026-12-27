@@ -34,6 +34,7 @@ val Settings.testProcessExecutor: Executor
             return NoOpExecutor("${ClassLevelProperty.COMPILE_ONLY.name} option was specified to skip execution")
         }
         ProcessLevelProperty.TEST_EXECUTOR.readValueOrNull()?.let { return WrapperExecutor(File(it)) }
+        check(customSdk == null) { "A custom SDK requires -Pkn.executor=<executable> or -Pkn.compileOnly=true." }
         executorCache.computeIfAbsent(testTarget) {
             val configurables = configurables
             when {

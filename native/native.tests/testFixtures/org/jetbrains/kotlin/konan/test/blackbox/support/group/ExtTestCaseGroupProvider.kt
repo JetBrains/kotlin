@@ -236,8 +236,12 @@ private class ExtTestDataFile(
 
         var testKind = settings.testKind(structure.directives)
         val definitelyStandaloneTest = testKind != TestKind.REGULAR
+        // An SDK can supply some platform libraries but omit others. A missing import in a
+        // WITH_PLATFORM_LIBS test must not break the compilation of unrelated files in this group.
+        val usesSdkPlatformLibs = structure.directives.contains(WITH_PLATFORM_LIBS) &&
+                settings.get<KotlinNativeTargets>().customSdk != null
         val isStandaloneTest = definitelyStandaloneTest ||
-                settings.get<ClassExpectations>()[testDataFile] != null || determineIfStandaloneTest()
+                usesSdkPlatformLibs || settings.get<ClassExpectations>()[testDataFile] != null || determineIfStandaloneTest()
         if (testKind == TestKind.REGULAR && isStandaloneTest) {
             testKind = TestKind.STANDALONE
         }
@@ -463,7 +467,9 @@ private class ExtTestDataFile(
         val executionTimeoutCheck = if (expectedTimeoutFailure != null) ExecutionTimeout.ShouldExceed(expectedTimeoutFailure)
         else ExecutionTimeout.ShouldNotExceed(settings.get<Timeouts>().executionTimeout)
 
-        val fileCheckStage = retrieveFileCheckStage()
+        // The patterns describe built-in target ABIs, and the user LLVM distribution omits FileCheck.
+        // Keep the program standalone and compile it with the original flags, including the inlining threshold.
+        val fileCheckStage = if (settings.skipSdkFileCheck(structure.directives)) null else retrieveFileCheckStage()
 
         val testCase = TestCase(
             id = TestCaseId.TestDataFile(testDataFile),

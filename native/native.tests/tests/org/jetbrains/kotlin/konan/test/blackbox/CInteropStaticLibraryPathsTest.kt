@@ -7,8 +7,10 @@ package org.jetbrains.kotlin.konan.test.blackbox
 
 import com.intellij.testFramework.TestDataPath
 import org.jetbrains.kotlin.codegen.forTestCompile.ForTestCompileRuntime
+import org.jetbrains.kotlin.konan.target.BinaryFormat
 import org.jetbrains.kotlin.konan.target.Family
 import org.jetbrains.kotlin.konan.target.HostManager
+import org.jetbrains.kotlin.konan.target.binaryFormat
 import org.jetbrains.kotlin.konan.test.blackbox.support.ClassLevelProperty
 import org.jetbrains.kotlin.konan.test.blackbox.support.EnforcedProperty
 import org.jetbrains.kotlin.konan.test.blackbox.support.PackageName
@@ -64,7 +66,8 @@ class CInteropStaticLibraryPathsTest : AbstractNativeSimpleTest() {
         // KT-92299: static cache build fails with "No such file or directory" when the cinterop klib path contains `\`
         Assumptions.assumeFalse(testRunSettings.get<CacheMode>().useIncrementalCompilation)
 
-        Assumptions.assumeTrue(targets.testTarget.family == Family.LINUX)
+        // The linker for Android doesn't pass the libraries in a response file.
+        Assumptions.assumeTrue(targets.testTarget.binaryFormat() == BinaryFormat.ELF && targets.testTarget.family != Family.ANDROID)
         Assumptions.assumeFalse(HostManager.hostIsMingw, "Backslashes and double quotes are not allowed in Windows file names")
         linkWithStaticLibraryIn(buildDir.resolve("a\\\"b c'd"))
     }

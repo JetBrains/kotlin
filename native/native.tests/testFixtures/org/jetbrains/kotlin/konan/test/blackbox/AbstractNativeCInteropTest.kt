@@ -128,9 +128,10 @@ abstract class AbstractNativeCInteropTest : AbstractNativeCInteropBaseTest() {
         val defHasHeaders = defContents.any { it.startsWith("headers") }
         Assumptions.assumeFalse(fmodules && defHasHeaders)
 
-        val goldenFile = if (testDataDir.name == "builtins")
+        val goldenFile = if (testDataDir.name == "builtins") {
+            Assumptions.assumeTrue(targets.customSdk == null, "The representation of va_list depends on the SDK.")
             getBuiltinsGoldenFile(testPathFull)
-        else
+        } else
             getGoldenFile(testPathFull)
         val fmodulesArgs = if (fmodules) TestCInteropArgs("-compiler-option", "-fmodules") else TestCompilerArgs.EMPTY
         val macroCollectionImplArgs = macroCollectionImpl?.let { TestCInteropArgs("-Xmacro-collection-impl", it) }

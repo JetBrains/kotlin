@@ -71,16 +71,16 @@ class SimpleTestRunSettings(parent: SimpleTestClassSettings, settings: Iterable<
 
 val Settings.configurables: Configurables
     get() {
+        val targets = get<KotlinNativeTargets>()
         val propertyOverrides = buildMap {
-            // Development variant of LLVM is used to have utilities like FileCheck
-            put("llvmHome.${HostManager.hostName}", "\$llvm.${HostManager.hostName}.dev")
+            put("llvmHome.${HostManager.hostName}", "\$llvm.${HostManager.hostName}.${targets.llvmVariant}")
 
             if (useProvisionedXcode) put("useProvisionedXcode", "true")
 
             val macabi = get<ExplicitBinaryOptions>().getOrNull(BinaryOptions.macabi) ?: false
             if (macabi) {
                 // The same as in KonanConfig. See the motivation there.
-                val target = get<KotlinNativeTargets>().testTarget
+                val target = targets.testTarget
                 val arch = when (target) {
                     KonanTarget.IOS_X64 -> "x86_64"
                     KonanTarget.IOS_SIMULATOR_ARM64 -> "arm64"
@@ -92,9 +92,10 @@ val Settings.configurables: Configurables
         }
         val distribution = Distribution(
             get<KotlinNativeHome>().dir.path,
-            propertyOverrides = propertyOverrides
+            propertyOverrides = propertyOverrides,
+            externalTargets = listOfNotNull(targets.customSdk?.description),
         )
-        return PlatformManager(distribution).platform(get<KotlinNativeTargets>().testTarget).configurables
+        return PlatformManager(distribution).platform(targets.testTarget).configurables
     }
 
 /**

@@ -13,6 +13,8 @@ import org.jetbrains.kotlin.config.CompilerConfigurationKey
 import org.jetbrains.kotlin.io.resolvablePropertyList
 import org.jetbrains.kotlin.konan.target.Distribution
 import org.jetbrains.kotlin.konan.target.KonanTarget
+import org.jetbrains.kotlin.konan.target.NativeCustomSdk
+import org.jetbrains.kotlin.konan.test.blackbox.support.ProcessLevelProperty
 import org.jetbrains.kotlin.konan.test.blackbox.support.runner.RunnerWithExecutor
 import org.jetbrains.kotlin.konan.test.blackbox.support.runner.NoopTestRunner
 import org.jetbrains.kotlin.konan.test.blackbox.support.runner.Runner
@@ -28,14 +30,28 @@ import kotlin.time.Duration.Companion.minutes
 /**
  * The tested and the host Kotlin/Native targets.
  */
-class KotlinNativeTargets(val testTarget: KonanTarget, val hostTarget: KonanTarget) {
-    fun areDifferentTargets() = testTarget != hostTarget
+class KotlinNativeTargets(
+    val testTarget: KonanTarget,
+    val hostTarget: KonanTarget,
+    val customSdk: NativeCustomSdk? = null,
+) {
+    fun areDifferentTargets() = customSdk != null || testTarget != hostTarget
+
+    /**
+     * The development variant of LLVM has utilities like FileCheck.
+     * Authors of an SDK can use the variant bundled with their distribution.
+     */
+    internal val llvmVariant: String get() = if (customSdk == null) "dev" else "user"
 }
 
 /**
  * The Kotlin/Native home.
  */
 class KotlinNativeHome(val dir: File) {
+    internal val customSdk: NativeCustomSdk? by lazy {
+        ProcessLevelProperty.CUSTOM_SDK.readValueOrNull()?.let { NativeCustomSdk.load(it, dir) }
+    }
+
     val librariesDir: File = dir.resolve("klib")
     val stdlibFile: File = librariesDir.resolve("common/stdlib")
     val properties: Properties by lazy {

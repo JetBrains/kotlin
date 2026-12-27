@@ -36,6 +36,7 @@ private enum class TestProperty(shortName: String) {
     CUSTOM_KOTLIN_NATIVE_HOME("customNativeHome"),
     TEST_TARGET("target"),
     TEST_EXECUTOR("executor"),
+    CUSTOM_SDK("customSdk"),
     EXPECTED_FAILURES("expectedFailures"),
     TEST_MODE("mode"),
     TEST_KIND("testKind"),
@@ -85,6 +86,11 @@ private open class NativeArgsProvider @Inject constructor(
     @get:Optional
     @get:PathSensitive(PathSensitivity.ABSOLUTE)
     protected val testExecutor = providers.nativeTestFile(project.rootDir, TEST_EXECUTOR)
+
+    @get:InputDirectory
+    @get:Optional
+    @get:PathSensitive(PathSensitivity.ABSOLUTE)
+    protected val customSdk = providers.nativeTestFile(project.rootDir, CUSTOM_SDK)
 
     @get:InputFile
     @get:Optional
@@ -167,7 +173,7 @@ private open class NativeArgsProvider @Inject constructor(
 
     // XCTest depends on platform libraries, so platform libraries must be available.
     @get:Input
-    protected val dependOnPlatformLibs = xcTestEnabled.map { it || requirePlatformLibs }
+    protected val dependOnPlatformLibs = xcTestEnabled.map { it || requirePlatformLibs || customSdk.isPresent }
 
     @get:Input
     protected val teamcity: Boolean = project.kotlinBuildProperties.isTeamcityBuild.get()
@@ -176,7 +182,15 @@ private open class NativeArgsProvider @Inject constructor(
     protected val useProvisionedXcode: Boolean = project.useProvisionedXcode()
 
     @get:Internal
-    protected val customNativeHome: Provider<String> = providers.testProperty(KOTLIN_NATIVE_HOME)
+    protected val customNativeHome: Provider<String> = if (customSdk.isPresent) {
+        val root = project.rootDir
+        providers.testProperty(KOTLIN_NATIVE_HOME).orElse(providers.gradleProperty("konan.home")).map { path ->
+            require(path.isNotBlank()) { "Specify a Kotlin/Native distribution directory." }
+            root.resolve(path).normalize().path
+        }
+    } else {
+        providers.testProperty(KOTLIN_NATIVE_HOME)
+    }
 
     // The Gradle dependency caches: the klibs resolved from there are external libraries for the compiler under test,
     // the same way KGP treats them (Gradle user home via `-Xauto-cache-from`).
@@ -210,6 +224,11 @@ private open class NativeArgsProvider @Inject constructor(
     protected val nativeHome: ConfigurableFileCollection = objects.fileCollection().apply {
         if (customNativeHome.isPresent) {
             from(customNativeHome)
+        } else if (customSdk.isPresent) {
+            // The SDK supplies the runtime and platform libraries. No host caches are usable.
+            val dist = project.project(":kotlin-native").isolated.projectDirectory.dir("dist")
+            from(dist.dir("bin"), dist.dir("konan"), dist.dir("tools"), dist.dir("klib/common"))
+            builtBy(":kotlin-native:distCompiler", ":kotlin-native:distStdlib")
         } else {
             val nativeHomeBuiltBy: Provider<List<String>> = testTarget.map {
                 listOfNotNull(
@@ -235,6 +254,13 @@ private open class NativeArgsProvider @Inject constructor(
             }
             builtBy(nativeHomeBuiltBy.get())
         }
+    }
+
+    // Ordinary test classpaths ignore the revision marker. Release SDK validation consumes it.
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.NONE)
+    protected val sdkCompilerRevision = objects.fileCollection().apply {
+        if (customSdk.isPresent) from(internalNativeHomeDir.map { it.resolve("konan/compiler.revision") })
     }
 
     @Classpath
@@ -287,6 +313,15 @@ private open class NativeArgsProvider @Inject constructor(
     override fun asArguments(): Iterable<String> {
         val customKlibs = customTestDependencies.files + xcTestConfiguration.files
         val executor = testExecutor.orNull
+        val sdk = customSdk.orNull
+        if (sdk != null) {
+            require(!testTarget.isPresent) { "Use either -Pkn.customSdk or -Pkn.target." }
+            require(executor != null || compileOnly.orNull == "true") {
+                "Specify -Pkn.executor=<executable> or -Pkn.compileOnly=true for a custom SDK."
+            }
+            require(cacheMode.orNull == null || cacheMode.get() == "NO") { "Custom SDK tests require -Pkn.cacheMode=NO." }
+            require(!xcTestEnabled.get()) { "Custom SDK tests do not support XCTest." }
+        }
         if (executor != null) {
             require(executor.isFile && executor.canExecute()) { "Expected an executable file for -Pkn.executor: '$executor'." }
             require(compileOnly.orNull != "true") { "Use either -Pkn.executor or -Pkn.compileOnly=true." }
@@ -303,6 +338,7 @@ private open class NativeArgsProvider @Inject constructor(
             customCompilerDist.orNull?.let { "-D${CUSTOM_KOTLIN_NATIVE_HOME.fullName}=${it.asFile.absolutePath}" },
             testTarget.orNull?.let { "-D${TEST_TARGET.fullName}=$it" },
             executor?.let { "-D${TEST_EXECUTOR.fullName}=$it" },
+            sdk?.let { "-D${CUSTOM_SDK.fullName}=$it" },
             expectedFailures.orNull?.let { "-D${EXPECTED_FAILURES.fullName}=$it" },
             testMode.orNull?.let { "-D${TEST_MODE.fullName}=$it" },
             compileOnly.orNull?.let { "-D${COMPILE_ONLY.fullName}=$it" },
