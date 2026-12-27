@@ -11,6 +11,7 @@ import org.jetbrains.kotlin.buildtools.api.abi.KlibTargetId
 import org.jetbrains.kotlin.buildtools.api.abi.KlibTargetType
 import org.jetbrains.kotlin.commonizer.LeafCommonizerTarget
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
+import org.jetbrains.kotlin.gradle.dsl.NativeCacheKind
 import org.jetbrains.kotlin.gradle.dsl.multiplatformExtension
 import org.jetbrains.kotlin.gradle.internal.properties.NativeProperties
 import org.jetbrains.kotlin.gradle.plugin.KotlinCompilerArgumentsProducer.CreateCompilerArgumentsContext.Companion.lenient
@@ -26,6 +27,7 @@ import org.jetbrains.kotlin.gradle.targets.native.internal.retrievePlatformDepen
 import org.jetbrains.kotlin.gradle.targets.native.tasks.GenerateSdkBindings
 import org.jetbrains.kotlin.gradle.targets.native.toolchain.KotlinNativeBundleBuildService
 import org.jetbrains.kotlin.gradle.tasks.KotlinNativeCompile
+import org.jetbrains.kotlin.gradle.tasks.KotlinNativeLink
 import org.jetbrains.kotlin.gradle.util.assertContainsDiagnostic
 import org.jetbrains.kotlin.gradle.util.assertNoDiagnostics
 import org.jetbrains.kotlin.gradle.util.buildProjectWithMPP
@@ -144,6 +146,18 @@ class CustomSdkTargetTest {
         assertEquals(sdk.path, link.createCompilerArguments(lenient).customSdk)
         assertEquals(setOf(platform), link.excludeDependencies.files)
         assertIs<GenerateSdkBindings>(project.tasks.getByName("generateDeviceBindings"))
+    }
+
+    @Test
+    fun `only concrete SDK targets use static caches by default`() {
+        val project = buildProjectWithMPP()
+        val target = project.multiplatformExtension.customSdk(project.createSdk("example")) { binaries.executable() }
+        project.evaluate()
+
+        val link = target.binaries.getExecutable("DEBUG").linkTaskProvider.get()
+        assertEquals(NativeCacheKind.STATIC, link.konanCacheKind.get())
+        assertEquals(KotlinNativeLink.CacheSettingsInput.Configured(NativeCacheKind.STATIC), link.effectiveCacheSettings.get())
+        assertFalse(link.konanPropertiesService.get().cacheWorksFor(NativeCustomSdk.portableTarget))
     }
 
     @Test

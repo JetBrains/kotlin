@@ -177,7 +177,7 @@ constructor(
         simpleKotlinNativeVersion
             .map { KotlinToolingVersion(it) }
             .zip(disableCacheSettings) { version, settings ->
-                customSdkDirectory != null || settings.any { it.appliesTo(version) }
+                settings.any { it.appliesTo(version) }
             }
     )
 

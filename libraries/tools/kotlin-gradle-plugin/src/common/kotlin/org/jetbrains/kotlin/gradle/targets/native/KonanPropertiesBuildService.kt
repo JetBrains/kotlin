@@ -23,6 +23,8 @@ import org.jetbrains.kotlin.io.resolvablePropertyList
 import org.jetbrains.kotlin.konan.target.Distribution
 import org.jetbrains.kotlin.konan.target.HostManager
 import org.jetbrains.kotlin.konan.target.KonanTarget
+import org.jetbrains.kotlin.konan.target.NativeCustomSdk
+import org.jetbrains.kotlin.konan.target.isPredefined
 import java.util.*
 
 internal interface UsesKonanPropertiesBuildService : Task {
@@ -58,14 +60,15 @@ abstract class KonanPropertiesBuildService : BuildService<KonanPropertiesBuildSe
     }
 
     internal fun defaultCacheKindForTarget(target: KonanTarget): NativeCacheKind =
-        if (target in cacheableTargets && target !in targetsWithOptInStaticCaches) {
+        if (cacheWorksFor(target) && (!target.isPredefined || target !in targetsWithOptInStaticCaches)) {
             NativeCacheKind.STATIC
         } else {
             NativeCacheKind.NONE
         }
 
+    // The distribution lists only its own targets. The compiler builds caches for a concrete SDK on demand.
     internal fun cacheWorksFor(target: KonanTarget): Boolean =
-        target in cacheableTargets
+        if (target.isPredefined) target in cacheableTargets else target != NativeCustomSdk.portableTarget
 
     internal fun additionalCacheFlags(target: KonanTarget): List<String> =
         properties.resolvablePropertyList("additionalCacheFlags", suffix = target.visibleName)
