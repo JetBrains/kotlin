@@ -16,7 +16,8 @@ val removedTargetNames = setOf("watchos_arm32")
 // todo: KT-78078
 internal val unsupportedTargetNames = removedTargetNames + "macos_x64"
 
+/** The targets of the distribution. */
 fun enabledTargets(platformManager: PlatformManager) = platformManager.enabled.filterNot {
-    it.name in unsupportedTargetNames
+    !it.isPredefined || it.name in unsupportedTargetNames
             || (it in KonanTarget.deprecatedTargets && it !in KonanTarget.toleratedDeprecatedTargets)
 }

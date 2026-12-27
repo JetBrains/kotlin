@@ -18,8 +18,10 @@ import org.gradle.kotlin.dsl.newInstance
 import org.jetbrains.kotlin.konan.target.Distribution
 import org.jetbrains.kotlin.konan.target.HostManager
 import org.jetbrains.kotlin.konan.target.PlatformManager
+import org.jetbrains.kotlin.konan.target.TargetDescription
 import org.jetbrains.kotlin.nativeDistribution.asNativeDistribution
 import org.jetbrains.kotlin.nativeDistribution.asProperties
+import org.jetbrains.kotlin.nativeDistribution.customSdkDescription
 import org.jetbrains.kotlin.nativeDistribution.llvmDistributionSource
 import org.jetbrains.kotlin.nativeDistribution.nativeProtoDistribution
 import java.util.Properties
@@ -46,7 +48,7 @@ open class PlatformManagerProvider @Inject constructor(
     protected val konanProperties = distributionRoot.asNativeDistribution().map { it.konanProperties }
 
     @get:Input
-    val konanPropertiesOverride = distributionRoot.map { root ->
+    val konanPropertiesOverride = objectFactory.mapProperty(String::class.java, String::class.java).value(distributionRoot.map { root ->
         val isNativeProtoDistribution = runCatching {
             root.asFile.canonicalPath == project.nativeProtoDistribution.root.asFile.canonicalPath
         }.getOrDefault(false)
@@ -74,7 +76,7 @@ open class PlatformManagerProvider @Inject constructor(
             // For any other distribution, we shouldn't change anything.
             emptyMap()
         }
-    }
+    })
 
     /**
      * [PlatformManager] may depend on the current host, so the current host must be an input
@@ -90,6 +92,10 @@ open class PlatformManagerProvider @Inject constructor(
     @get:Optional
     protected val konanDataDir = providerFactory.gradleProperty("konan.data.dir")
 
+    @get:Internal("only the tasks for these targets depend on them")
+    internal val externalTargets = objectFactory.listProperty(TargetDescription::class.java)
+            .value(listOfNotNull(project.customSdkDescription()?.target))
+
     @get:Internal("dependencies are: konanProperties and konanDataDir")
     val platformManager
         get() = distributionRoot.zip(konanPropertiesOverride) { root, konanPropertiesOverride ->
@@ -98,6 +104,7 @@ open class PlatformManagerProvider @Inject constructor(
                     onlyDefaultProfiles = true,
                     propertyOverrides = konanPropertiesOverride,
                     konanDataDir = konanDataDir.orNull,
+                    externalTargets = externalTargets.get(),
             ))
         }
 }

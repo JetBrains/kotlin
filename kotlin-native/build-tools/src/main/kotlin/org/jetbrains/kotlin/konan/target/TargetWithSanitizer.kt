@@ -49,10 +49,10 @@ class TargetWithSanitizer(
 fun KonanTarget.withSanitizer(sanitizer: SanitizerKind? = null) = TargetWithSanitizer(this, sanitizer)
 
 /**
- * All known targets with their sanitizers.
+ * All known targets with their sanitizers, including the target of an SDK if this build assembles one.
  */
 val PlatformManager.allTargetsWithSanitizers
-    get() = enabledTargets(this).flatMap { target ->
+    get() = (enabledTargets(this) + enabled.filterNot { it.isPredefined }).flatMap { target ->
         listOf(target.withSanitizer()) + target.supportedSanitizers().map {
             target.withSanitizer(it)
         }

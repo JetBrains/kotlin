@@ -12,6 +12,7 @@ import org.jetbrains.kotlin.gradle.plugin.konan.tasks.KonanCompileTask
 import org.jetbrains.kotlin.konan.target.*
 import org.jetbrains.kotlin.library.KOTLIN_NATIVE_STDLIB_NAME
 import org.jetbrains.kotlin.nativeDistribution.nativeDistribution
+import org.jetbrains.kotlin.nativeDistribution.configureCustomSdkRuntime
 import org.jetbrains.kotlin.nativeDistribution.registerNativeBootstrapDistribution
 import org.jetbrains.kotlin.platformManager
 
@@ -613,6 +614,8 @@ bitcode {
     }
 }
 
+configureCustomSdkRuntime()
+
 val objcExportApi = configurations.create("objcExportApi") {
     isCanBeConsumed = true
     isCanBeResolved = false
@@ -718,7 +721,7 @@ val stdlibBuildTask = tasks.register("stdlibBuildTask", KonanCompileTask::class)
             "-Xreturn-value-checker=full",
 
             "-Xfragment-refines=nativeMain:nativeWasm,nativeMain:nativeWasmWasi,nativeMain:common,nativeWasmWasi:nativeWasm,nativeWasm:common,nativeWasm:commonNonJvm,commonNonJvm:common",
-            "-Xmanifest-native-targets=${platformManager.targetValues.filterNot { it.name in removedTargetNames }.joinToString(separator = ",") { it.visibleName }}",
+            "-Xmanifest-native-targets=${KonanTarget.predefinedTargets.values.filterNot { it.name in removedTargetNames }.joinToString(separator = ",") { it.visibleName }}",
     ))
 
     val common = sourceSets.create("common") {

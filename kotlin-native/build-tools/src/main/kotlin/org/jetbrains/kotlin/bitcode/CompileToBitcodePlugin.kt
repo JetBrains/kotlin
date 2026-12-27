@@ -158,7 +158,7 @@ open class CompileToBitcodeExtension @Inject constructor(val project: Project) :
     private val allTestsTasks by lazy {
         val name = project.name.capitalized
         val platformManager = project.extensions.getByType<PlatformManager>()
-        enabledTargets(platformManager).associateBy(keySelector = { it.visibleName }, valueTransform = {
+        platformManager.allTargetsWithSanitizers.map { it.target }.distinct().associateBy(keySelector = { it.visibleName }, valueTransform = {
             project.tasks.register("${it}${name}Tests") {
                 description = "Runs all $name tests for $it"
                 group = VERIFICATION_TASK_GROUP
@@ -179,6 +179,7 @@ open class CompileToBitcodeExtension @Inject constructor(val project: Project) :
     ) : Named {
         val target by _target::target
         val sanitizer by _target::sanitizer
+        internal val moduleName: String get() = module.name
 
         override fun getName() = name
 
@@ -572,6 +573,9 @@ open class CompileToBitcodeExtension @Inject constructor(val project: Project) :
         }
 
         fun module(name: String): Provider<Module> = modules.named(name)
+
+        internal val mainSourceSets: List<SourceSet>
+            get() = modules.mapNotNull { it.sourceSets.findByName(MAIN_SOURCE_SET_NAME) }
 
         fun testsGroup(
                 testTaskName: String,

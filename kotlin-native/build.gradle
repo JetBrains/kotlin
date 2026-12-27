@@ -23,6 +23,7 @@ import org.jetbrains.kotlin.cpp.CompilationDatabasePlugin
 import org.jetbrains.kotlin.cpp.CppUsage
 import org.jetbrains.kotlin.cpp.GitClangFormatPlugin
 import org.jetbrains.kotlin.CompareDistributionSignatures
+import org.jetbrains.kotlin.nativeDistribution.AssembleCustomSdkKt
 import org.jetbrains.kotlin.nativeDistribution.InvalidateStaleCaches
 import org.jetbrains.kotlin.nativeDistribution.LLVMDistributionKind
 import org.jetbrains.kotlin.nativeDistribution.LLVMDistributionSourceKt
@@ -199,7 +200,7 @@ tasks.register("distDef", Sync) {
     into(nativeDistribution.map { it.platformLibsDefinitions })
     dependsOn ":kotlin-native:platformLibs:updateDefFileDependencies"
 
-    platformManager.targetValues.each { target ->
+    platformManager.targetValues.findAll { KonanTargetExtenstionsKt.isPredefined(it) }.each { target ->
         from(it.project.project(":kotlin-native:platformLibs").isolated.projectDirectory.dir("src/platform/${target.family.name().toLowerCase()}")) {
             into target.visibleName
             include '**/*.def'
@@ -229,6 +230,8 @@ tasks.register("distStdlib", Sync) {
     from(nativeStdlibConf)
     into(nativeDistribution.map { it.stdlib })
 }
+
+AssembleCustomSdkKt.registerCustomSdkAssembly(project)
 
 tasks.register("distNativeLibs", DeletingSync) {
     from(configurations.nativeLibs)
