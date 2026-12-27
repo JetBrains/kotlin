@@ -12,8 +12,14 @@ private const val DEPRECATION_LINK = "https://kotl.in/native-targets-tiers"
 const val DEPRECATED_TARGET_MESSAGE = "Target will be removed in a future release. See: $DEPRECATION_LINK"
 const val DEPRECATED_TARGET_AS_ERROR_MESSAGE = "Compilation for this target is no longer supported. See: $DEPRECATION_LINK"
 
+/**
+ * The platform a binary is compiled for.
+ *
+ * The nested objects are the targets that Kotlin/Native supports itself. A target of an SDK is an instance of this class
+ * with its own name, so don't assume that every target is one of the objects.
+ */
 @Suppress("ClassName")
-sealed class KonanTarget(override val name: String, val family: Family, val architecture: Architecture) : Named, Serializable {
+open class KonanTarget(override val name: String, val family: Family, val architecture: Architecture) : Named, Serializable {
     object ANDROID_X64 : KonanTarget("android_x64", Family.ANDROID, Architecture.X64)
     object ANDROID_X86 : KonanTarget("android_x86", Family.ANDROID, Architecture.X86)
     object ANDROID_ARM32 : KonanTarget("android_arm32", Family.ANDROID, Architecture.ARM32)

@@ -12,7 +12,7 @@ import org.jetbrains.kotlin.konan.target.Family
  * [AbstractSwiftExportTest.assumeTestTargetEnabled]; a test whose `testTarget` is not allowed is
  * skipped (JUnit "ignored"), not failed.
  *
- * A target is enabled when its [Family] is listed in [families] **or** its canonical name
+ * A target is enabled when the name of its [Family] (e.g. `"OSX"`) is listed in [families] **or** its canonical name
  * (e.g. `"macos_arm64"`) is listed in [targets]. Use [families] for family-wide constraints
  * (e.g. "any Apple mobile/desktop target") and [targets] to pin an exact target (e.g. suites that
  * consume prebuilt klibs that only exist for `macos_arm64` on the CI agents).
@@ -25,6 +25,6 @@ import org.jetbrains.kotlin.konan.target.Family
 @Target(AnnotationTarget.CLASS)
 @java.lang.annotation.Inherited
 annotation class EnabledOnNativeTargets(
-    val families: Array<Family> = [],
+    val families: Array<String> = [],
     val targets: Array<String> = [],
 )

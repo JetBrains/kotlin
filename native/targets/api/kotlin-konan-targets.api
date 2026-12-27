@@ -1,15 +1,36 @@
-public final class org/jetbrains/kotlin/konan/target/Architecture : java/lang/Enum {
+public final class org/jetbrains/kotlin/konan/target/Architecture : java/io/Serializable, java/lang/Comparable {
 	public static final field ARM32 Lorg/jetbrains/kotlin/konan/target/Architecture;
 	public static final field ARM64 Lorg/jetbrains/kotlin/konan/target/Architecture;
 	public static final field X64 Lorg/jetbrains/kotlin/konan/target/Architecture;
 	public static final field X86 Lorg/jetbrains/kotlin/konan/target/Architecture;
-	public final fun getBitness ()I
+	public static final field entries Ljava/util/List;
+	public fun <init> (Ljava/lang/String;I)V
+	public synthetic fun compareTo (Ljava/lang/Object;)I
+	public fun compareTo (Lorg/jetbrains/kotlin/konan/target/Architecture;)I
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getBitness ()I
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public fun getName ()Ljava/lang/String;
+	public fun getOrdinal ()I
+	public fun getVisibleName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun name ()Ljava/lang/String;
+	public fun ordinal ()I
+	public fun toString ()Ljava/lang/String;
 	public static fun valueOf (Ljava/lang/String;)Lorg/jetbrains/kotlin/konan/target/Architecture;
 	public static fun values ()[Lorg/jetbrains/kotlin/konan/target/Architecture;
 }
 
-public final class org/jetbrains/kotlin/konan/target/Family : java/lang/Enum {
+public final class org/jetbrains/kotlin/konan/target/BinaryFormat : java/lang/Enum {
+	public static final field ELF Lorg/jetbrains/kotlin/konan/target/BinaryFormat;
+	public static final field MACH_O Lorg/jetbrains/kotlin/konan/target/BinaryFormat;
+	public static final field PE_COFF Lorg/jetbrains/kotlin/konan/target/BinaryFormat;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lorg/jetbrains/kotlin/konan/target/BinaryFormat;
+	public static fun values ()[Lorg/jetbrains/kotlin/konan/target/BinaryFormat;
+}
+
+public final class org/jetbrains/kotlin/konan/target/Family : java/io/Serializable, java/lang/Comparable {
 	public static final field ANDROID Lorg/jetbrains/kotlin/konan/target/Family;
 	public static final field IOS Lorg/jetbrains/kotlin/konan/target/Family;
 	public static final field LINUX Lorg/jetbrains/kotlin/konan/target/Family;
@@ -17,20 +38,33 @@ public final class org/jetbrains/kotlin/konan/target/Family : java/lang/Enum {
 	public static final field OSX Lorg/jetbrains/kotlin/konan/target/Family;
 	public static final field TVOS Lorg/jetbrains/kotlin/konan/target/Family;
 	public static final field WATCHOS Lorg/jetbrains/kotlin/konan/target/Family;
-	public final fun getDynamicPrefix ()Ljava/lang/String;
-	public final fun getDynamicSuffix ()Ljava/lang/String;
+	public static final field entries Ljava/util/List;
+	public fun <init> (Ljava/lang/String;Lorg/jetbrains/kotlin/konan/target/BinaryFormat;)V
+	public synthetic fun compareTo (Ljava/lang/Object;)I
+	public fun compareTo (Lorg/jetbrains/kotlin/konan/target/Family;)I
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getBinaryFormat ()Lorg/jetbrains/kotlin/konan/target/BinaryFormat;
+	public fun getDynamicPrefix ()Ljava/lang/String;
+	public fun getDynamicSuffix ()Ljava/lang/String;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
-	public final fun getExeSuffix ()Ljava/lang/String;
-	public final fun getStaticPrefix ()Ljava/lang/String;
-	public final fun getStaticSuffix ()Ljava/lang/String;
-	public final fun isAppleFamily ()Z
+	public fun getExeSuffix ()Ljava/lang/String;
+	public fun getName ()Ljava/lang/String;
+	public fun getOrdinal ()I
+	public fun getStaticPrefix ()Ljava/lang/String;
+	public fun getStaticSuffix ()Ljava/lang/String;
+	public fun getVisibleName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun isAppleFamily ()Z
+	public fun name ()Ljava/lang/String;
+	public fun ordinal ()I
+	public fun toString ()Ljava/lang/String;
 	public static fun valueOf (Ljava/lang/String;)Lorg/jetbrains/kotlin/konan/target/Family;
 	public static fun values ()[Lorg/jetbrains/kotlin/konan/target/Family;
 }
 
-public abstract class org/jetbrains/kotlin/konan/target/KonanTarget : java/io/Serializable, org/jetbrains/kotlin/konan/util/Named {
+public class org/jetbrains/kotlin/konan/target/KonanTarget : java/io/Serializable, org/jetbrains/kotlin/konan/util/Named {
 	public static final field Companion Lorg/jetbrains/kotlin/konan/target/KonanTarget$Companion;
-	public synthetic fun <init> (Ljava/lang/String;Lorg/jetbrains/kotlin/konan/target/Family;Lorg/jetbrains/kotlin/konan/target/Architecture;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/lang/String;Lorg/jetbrains/kotlin/konan/target/Family;Lorg/jetbrains/kotlin/konan/target/Architecture;)V
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getArchitecture ()Lorg/jetbrains/kotlin/konan/target/Architecture;
 	public final fun getFamily ()Lorg/jetbrains/kotlin/konan/target/Family;

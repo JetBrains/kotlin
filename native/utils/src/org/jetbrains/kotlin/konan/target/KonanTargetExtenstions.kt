@@ -5,33 +5,12 @@
 
 package org.jetbrains.kotlin.konan.target
 
-enum class BinaryFormat {
-    ELF,
-    PE_COFF,
-    MACH_O
-}
+fun KonanTarget.binaryFormat() = family.binaryFormat
 
-fun KonanTarget.binaryFormat() = when (family) {
-    Family.WATCHOS -> BinaryFormat.MACH_O
-    Family.IOS -> BinaryFormat.MACH_O
-    Family.TVOS -> BinaryFormat.MACH_O
-    Family.OSX -> BinaryFormat.MACH_O
-    Family.ANDROID -> BinaryFormat.ELF
-    Family.LINUX -> BinaryFormat.ELF
-    Family.MINGW -> BinaryFormat.PE_COFF
-}
+@Suppress("DEPRECATION") // watchos_arm64 is the only target with smaller pointers than its architecture has.
+fun KonanTarget.pointerBits() = if (this == KonanTarget.WATCHOS_ARM64) 32 else architecture.bitness
 
-fun KonanTarget.pointerBits() = when (architecture) {
-    Architecture.X64 -> 64
-    Architecture.X86 -> 32
-    Architecture.ARM64 -> if (this == KonanTarget.WATCHOS_ARM64) 32 else 64
-    Architecture.ARM32 -> 32
-}
-
-fun KonanTarget.supportsLibBacktrace(): Boolean =
-        this.family.isAppleFamily ||
-                this.family == Family.LINUX ||
-                this.family == Family.ANDROID
+fun KonanTarget.supportsLibBacktrace(): Boolean = binaryFormat() != BinaryFormat.PE_COFF
 
 // TODO: Add explicit WATCHOS_DEVICE_ARM64 after compiler update.
 fun KonanTarget.supportsCoreSymbolication(): Boolean =
@@ -41,19 +20,14 @@ fun KonanTarget.supportsCoreSymbolication(): Boolean =
                 KonanTarget.WATCHOS_X64, KonanTarget.WATCHOS_SIMULATOR_ARM64
         )
 
-fun KonanTarget.supportsGccUnwind(): Boolean = family == Family.ANDROID || family == Family.LINUX
+fun KonanTarget.supportsGccUnwind(): Boolean = binaryFormat() == BinaryFormat.ELF
 // MINGW_X64 target does not support GCC unwind, since its sysroot contains libgcc version < 12 having misfeature, see KT-49240
-fun KonanTarget.supportsWinAPIUnwind(): Boolean = this is KonanTarget.MINGW_X64
+fun KonanTarget.supportsWinAPIUnwind(): Boolean = binaryFormat() == BinaryFormat.PE_COFF
 
 fun KonanTarget.supportsObjcInterop(): Boolean = family.isAppleFamily
 fun KonanTarget.hasFoundationFramework(): Boolean = family.isAppleFamily
 fun KonanTarget.hasUIKitFramework(): Boolean = family == Family.IOS || family == Family.TVOS
-fun KonanTarget.supports64BitMulOverflow(): Boolean = when (this) {
-    is KonanTarget.LINUX_ARM32_HFP -> false
-    is KonanTarget.ANDROID_ARM32 -> false
-    is KonanTarget.ANDROID_X86 -> false
-    else -> true
-}
+fun KonanTarget.supports64BitMulOverflow(): Boolean = pointerBits() == 64 || family.isAppleFamily
 
 // TODO: Add explicit WATCHOS_DEVICE_ARM64 after compiler update.
 fun KonanTarget.supportsIosCrashLog(): Boolean = when (this) {
@@ -69,26 +43,25 @@ fun KonanTarget.supportsIosCrashLog(): Boolean = when (this) {
  * https://developer.apple.com/library/archive/documentation/Xcode/Conceptual/iPhoneOSABIReference/Articles/ARMv6FunctionCallingConventions.html#//apple_ref/doc/uid/TP40009021-SW1
  * See https://github.com/ktorio/ktor/issues/941 for the context.
  */
-fun KonanTarget.supports64BitAtomics(): Boolean = when (architecture) {
-    Architecture.ARM32 -> false
-    Architecture.X86, Architecture.ARM64, Architecture.X64 -> true
-} && this != KonanTarget.WATCHOS_ARM64
+fun KonanTarget.supports64BitAtomics(): Boolean = pointerBits() == 64 || architecture == Architecture.X86
 
+/** Unaligned access is an optimization, so an architecture that isn't known to support it does without. */
 fun KonanTarget.supportsUnalignedAccess(): Boolean = when (architecture) {
-    Architecture.ARM32 -> false
-    Architecture.X86, Architecture.ARM64, Architecture.X64 -> true
-} && this != KonanTarget.WATCHOS_ARM64
+    Architecture.X86, Architecture.X64 -> true
+    Architecture.ARM64 -> this != KonanTarget.WATCHOS_ARM64
+    else -> false
+}
 
 /** The runtime can reserve address space and return parts of it to the OS. */
-fun KonanTarget.supportsMmap(): Boolean = family != Family.MINGW
+fun KonanTarget.supportsMmap(): Boolean = binaryFormat() != BinaryFormat.PE_COFF
 
-fun KonanTarget.supportsStackProtector(): Boolean = family != Family.MINGW
+fun KonanTarget.supportsStackProtector(): Boolean = binaryFormat() != BinaryFormat.PE_COFF
 
 /** Without this support, only the standard library can have a cache. */
-fun KonanTarget.supportsLibraryCaches(): Boolean = family != Family.MINGW
+fun KonanTarget.supportsLibraryCaches(): Boolean = binaryFormat() != BinaryFormat.PE_COFF
 
 /** Whether the parallel mark GC marks on a single thread by default. */
-fun KonanTarget.prefersSingleThreadedMark(): Boolean = family == Family.MINGW
+fun KonanTarget.prefersSingleThreadedMark(): Boolean = binaryFormat() == BinaryFormat.PE_COFF
 
 /** A program can be a dynamic library that Android loads as a `NativeActivity`. */
 fun KonanTarget.supportsNativeActivity(): Boolean = family == Family.ANDROID

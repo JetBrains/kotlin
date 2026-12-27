@@ -407,10 +407,7 @@ internal abstract class GenerateSyntheticLinkageImportProject : DefaultTask(), U
                     )
                     ".watchOS(\"${deploymentTarget}\")"
                 }
-                Family.LINUX,
-                Family.MINGW,
-                Family.ANDROID,
-                    -> error("Unexpected SwiftPM import family: $it")
+                else -> error("Unexpected SwiftPM import family: $it")
             }
         }
 

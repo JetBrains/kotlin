@@ -23,7 +23,7 @@ internal fun Type.isStret(target: KonanTarget): Boolean {
         Architecture.X64 -> DarwinX64AbiInfo()
 
         Architecture.X86 -> DarwinX86AbiInfo()
-        Architecture.ARM32 -> error("There is no support for Darwin ARM32 in Kotlin/Native")
+        else -> error("There is no support for Darwin ${target.architecture} in Kotlin/Native")
     }
     return abiInfo.shouldUseStret(unwrappedType)
 }

@@ -7,7 +7,10 @@ package org.jetbrains.kotlin.konan.test.blackbox
 
 import com.intellij.testFramework.TestDataFile
 import org.jetbrains.kotlin.konan.target.Family
+import org.jetbrains.kotlin.konan.target.Architecture
+import org.jetbrains.kotlin.konan.target.BinaryFormat
 import org.jetbrains.kotlin.konan.target.KonanTarget
+import org.jetbrains.kotlin.konan.target.binaryFormat
 import org.jetbrains.kotlin.konan.test.blackbox.support.TestCInteropArgs
 import org.jetbrains.kotlin.konan.test.blackbox.support.TestCompilerArgs
 import org.jetbrains.kotlin.konan.test.blackbox.support.compilation.TestCompilationResult
@@ -211,6 +214,12 @@ abstract class AbstractNativeCInteropTest : AbstractNativeCInteropBaseTest() {
             KonanTarget.WATCHOS_SIMULATOR_ARM64 -> "CPointerByteVar"
             KonanTarget.WATCHOS_X64 -> "X64"
             KonanTarget.WATCHOS_ARM32 -> "ARM32"
+            // The files differ in the representation of va_list.
+            else -> when (targets.testTarget.architecture) {
+                Architecture.ARM64 -> "ARM64"
+                Architecture.X64 if targets.testTarget.binaryFormat() != BinaryFormat.PE_COFF -> "X64"
+                else -> "CPointerByteVar"
+            }
         }
         return testPathFull.resolve("contents.gold.${goldenFilePart}.txt")
     }

@@ -744,16 +744,7 @@ internal fun KonanTarget.swiftPMPlatform(): SwiftPMDependency.Platform = when (t
     KonanTarget.WATCHOS_X64,
         -> SwiftPMDependency.Platform.watchOS
 
-    KonanTarget.ANDROID_ARM32,
-    KonanTarget.ANDROID_ARM64,
-    KonanTarget.ANDROID_X64,
-    KonanTarget.ANDROID_X86,
-    KonanTarget.LINUX_ARM32_HFP,
-    KonanTarget.LINUX_ARM64,
-    KonanTarget.LINUX_X64,
-    KonanTarget.MINGW_X64,
-    KonanTarget.WATCHOS_ARM32,
-        -> error("unsupported targets")
+    else -> error("unsupported targets")
 }
 
 internal fun Project.identifierSynchronizationOrNull(): PackageResolvedSynchronization.Identifier? {

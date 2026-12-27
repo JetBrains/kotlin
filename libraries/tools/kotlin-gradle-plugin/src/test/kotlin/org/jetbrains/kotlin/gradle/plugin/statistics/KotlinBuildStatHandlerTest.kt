@@ -18,11 +18,11 @@ class KotlinBuildStatHandlerTest {
     fun mppPlatformsShouldContainAllKonanTargetsTest() {
         val regex = Regex(StringListMetrics.MPP_PLATFORMS.anonymization.validationRegexp())
 
-        val konanTargetsMissedInMppPlatforms = KonanTarget::class.sealedSubclasses
-            .mapNotNull { sealedClass -> sealedClass.objectInstance }
+        val konanTargetsMissedInMppPlatforms = KonanTarget::class.nestedClasses
+            .mapNotNull { nestedClass -> nestedClass.objectInstance as? KonanTarget }
             // KT-87513. Deprecated with error, so it can't be declared and is never reported
             .filter { konanTarget -> konanTarget != KonanTarget.WATCHOS_ARM32 }
-            .filter { sealedClass -> !regex.matches(sealedClass.name) }
+            .filter { konanTarget -> !regex.matches(konanTarget.name) }
 
         assert(konanTargetsMissedInMppPlatforms.isEmpty()) {
             "There are platforms $konanTargetsMissedInMppPlatforms which are not presented in MPP_PLATFORMS regex"
@@ -52,8 +52,8 @@ class KotlinBuildStatHandlerTest {
         val kotlinPlatformTypesMissedInMppPlatforms = KotlinPlatformType.values()
             .map { platformType -> platformType.name }
 
-        val konanTargetsMissedInMppPlatforms = KonanTarget::class.sealedSubclasses
-            .mapNotNull { sealedClass -> sealedClass.objectInstance }
+        val konanTargetsMissedInMppPlatforms = KonanTarget::class.nestedClasses
+            .mapNotNull { nestedClass -> nestedClass.objectInstance as? KonanTarget }
             .map { koltinTarget -> koltinTarget.name }
 
 

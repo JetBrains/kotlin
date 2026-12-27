@@ -14,7 +14,6 @@ import org.jetbrains.kotlin.library.KOTLIN_NATIVE_STDLIB_NAME
 import org.jetbrains.kotlin.nativeDistribution.nativeDistribution
 import org.jetbrains.kotlin.nativeDistribution.registerNativeBootstrapDistribution
 import org.jetbrains.kotlin.platformManager
-import org.jetbrains.kotlin.konan.target.Architecture as TargetArchitecture
 
 plugins {
     id("common-configuration")
@@ -238,10 +237,6 @@ bitcode {
         }
 
         module("libbacktrace") {
-            val elfSize = when (target.architecture) {
-                TargetArchitecture.X64, TargetArchitecture.ARM64 -> 64
-                TargetArchitecture.X86, TargetArchitecture.ARM32 -> 32
-            }
             val useMachO = target.family.isAppleFamily
             val useElf = target.family in listOf(Family.LINUX, Family.ANDROID)
 
@@ -281,7 +276,7 @@ bitcode {
                     "-Wmissing-format-attribute",
                     "-Wcast-qual",
                     "-O2",
-                    "-DBACKTRACE_ELF_SIZE=$elfSize".takeIf { useElf },
+                    "-DBACKTRACE_ELF_SIZE=${target.pointerBits()}".takeIf { useElf },
                     "-Wno-atomic-alignment"
             ))
 

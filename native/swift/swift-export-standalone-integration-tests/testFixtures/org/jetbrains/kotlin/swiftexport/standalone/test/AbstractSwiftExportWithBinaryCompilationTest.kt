@@ -6,7 +6,6 @@
 package org.jetbrains.kotlin.swiftexport.standalone.test
 
 import com.intellij.testFramework.TestDataFile
-import org.jetbrains.kotlin.konan.target.Family
 import org.jetbrains.kotlin.konan.test.blackbox.support.TestCase
 import org.jetbrains.kotlin.konan.test.blackbox.support.compilation.TestCompilationArtifact
 import org.jetbrains.kotlin.konan.test.blackbox.support.compilation.TestCompilationFactory.ProduceStaticCache
@@ -28,7 +27,7 @@ import java.io.File
 @MustRunOnChangesInAnalysisApi
 @ExtendWith(UpdateTestDataSupport::class)
 // TODO: KT-75530 — extend beyond OSX/IOS once other Apple families can build these apps.
-@EnabledOnNativeTargets(families = [Family.OSX, Family.IOS])
+@EnabledOnNativeTargets(families = ["OSX", "IOS"])
 abstract class AbstractSwiftExportWithBinaryCompilationTest : AbstractSwiftExportTest() {
     protected open fun runCompiledTest(
         testPathFull: File,

@@ -36,12 +36,12 @@ fun loadConfigurables(
     progressCallback: ProgressCallback = { url, currentBytes, totalBytes ->
         print("\n(KonanProperties) Downloading dependency: $url (${currentBytes}/${totalBytes}). ")
     },
-): Configurables = when (target.family) {
-    Family.LINUX -> GccConfigurablesImpl(target, properties, dependenciesRoot, progressCallback)
+): Configurables = when (target.binaryFormat()) {
+    BinaryFormat.ELF ->
+        if (target.family == Family.ANDROID) AndroidConfigurablesImpl(target, properties, dependenciesRoot, progressCallback)
+        else GccConfigurablesImpl(target, properties, dependenciesRoot, progressCallback)
 
-    Family.TVOS, Family.WATCHOS, Family.IOS, Family.OSX -> AppleConfigurablesImpl(target, properties, dependenciesRoot, progressCallback)
+    BinaryFormat.MACH_O -> AppleConfigurablesImpl(target, properties, dependenciesRoot, progressCallback)
 
-    Family.ANDROID -> AndroidConfigurablesImpl(target, properties, dependenciesRoot, progressCallback)
-
-    Family.MINGW -> MingwConfigurablesImpl(target, properties, dependenciesRoot, progressCallback)
+    BinaryFormat.PE_COFF -> MingwConfigurablesImpl(target, properties, dependenciesRoot, progressCallback)
 }

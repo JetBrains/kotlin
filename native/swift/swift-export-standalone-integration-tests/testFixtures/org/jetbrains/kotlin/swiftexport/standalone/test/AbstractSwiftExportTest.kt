@@ -67,8 +67,13 @@ abstract class AbstractSwiftExportTest : ExternalSourceTransformersProvider {
             "Unknown native targets in ${annotation.annotationClass.simpleName}: $unknownTargets"
         }
 
+        val unknownFamilies = annotation.families.toSet() - Family.entries.map { it.name }
+        check(unknownFamilies.isEmpty()) {
+            "Unknown native target families in ${annotation.annotationClass.simpleName}: $unknownFamilies"
+        }
+
         val testTarget = targets.testTarget
-        val enabled = testTarget.family in annotation.families || testTarget.name in annotation.targets
+        val enabled = testTarget.family.name in annotation.families || testTarget.name in annotation.targets
         Assumptions.assumeTrue(enabled) {
             "Ignored: test target '${testTarget.name}' is not enabled by ${annotation.annotationClass.simpleName}"
         }

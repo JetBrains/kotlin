@@ -30,6 +30,7 @@ internal val Family.compressedName: Char
         Family.LINUX -> 'l'
         Family.MINGW -> 'm'
         Family.ANDROID -> 'a'
+        else -> 'x'
     }
 
 internal val Architecture.compressedName: String
@@ -38,6 +39,7 @@ internal val Architecture.compressedName: String
         Architecture.X86 -> "x86"
         Architecture.ARM64 -> "a64"
         Architecture.ARM32 -> "a32"
+        else -> visibleName
     }
 
 internal val Class<*>.compressedSimpleName: String
