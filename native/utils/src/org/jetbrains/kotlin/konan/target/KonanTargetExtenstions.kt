@@ -5,6 +5,17 @@
 
 package org.jetbrains.kotlin.konan.target
 
+/** Whether the Kotlin/Native distribution supports the target itself. */
+val KonanTarget.isPredefined: Boolean get() = KonanTarget.predefinedTargets[name] == this
+
+/** The name that `kotlin.native.Platform.familyId` returns. */
+val Family.id: String
+    get() = when (this) {
+        Family.OSX -> "macosx"
+        Family.MINGW -> "windows"
+        else -> visibleName
+    }
+
 fun KonanTarget.binaryFormat() = family.binaryFormat
 
 @Suppress("DEPRECATION") // watchos_arm64 is the only target with smaller pointers than its architecture has.

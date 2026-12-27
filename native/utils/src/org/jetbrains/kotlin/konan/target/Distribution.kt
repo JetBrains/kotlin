@@ -20,14 +20,32 @@ class Distribution private constructor(private val serialized: Serialized) : jav
         onlyDefaultProfiles: Boolean = false,
         runtimeFileOverride: String? = null,
         propertyOverrides: Map<String, String>? = null,
+        konanDataDir: String? = null,
+        externalTargets: List<TargetDescription> = emptyList(),
+    ) : this(Serialized(konanHome, onlyDefaultProfiles, runtimeFileOverride, propertyOverrides, konanDataDir, externalTargets))
+
+    @Deprecated(level = DeprecationLevel.HIDDEN, message = "Kept for binary compatibility of Gradle plugins")
+    constructor(
+        konanHome: String,
+        onlyDefaultProfiles: Boolean = false,
+        runtimeFileOverride: String? = null,
+        propertyOverrides: Map<String, String>? = null,
         konanDataDir: String? = null
-    ) : this(Serialized(konanHome, onlyDefaultProfiles, runtimeFileOverride, propertyOverrides, konanDataDir))
+    ) : this(Serialized(konanHome, onlyDefaultProfiles, runtimeFileOverride, propertyOverrides, konanDataDir, emptyList()))
 
     val konanHome by serialized::konanHome
     private val onlyDefaultProfiles by serialized::onlyDefaultProfiles
     private val runtimeFileOverride by serialized::runtimeFileOverride
     private val propertyOverrides by serialized::propertyOverrides
     private val konanDataDir by serialized::konanDataDir
+
+    /** Targets with their own files, which this distribution can compile for in addition to the ones it contains. */
+    val externalTargets by serialized::externalTargets
+
+    init {
+        val names = externalTargets.map { it.name }
+        require(names.distinct() == names) { "A distribution can't have several external targets with the same name: ${names.joinToString()}." }
+    }
 
     val localKonanDir = DependencyDirectories.getLocalKonanDir(konanDataDir)
 
@@ -67,6 +85,7 @@ class Distribution private constructor(private val serialized: Serialized) : jav
         if (onlyDefaultProfiles) {
             result.keepOnlyDefaultProfiles()
         }
+        externalTargets.forEach { result.putAll(it.konanProperties()) }
         propertyOverrides?.let(result::putAll)
         result
     }
@@ -85,7 +104,11 @@ class Distribution private constructor(private val serialized: Serialized) : jav
     val kotlinRuntimeForSwiftHome = "$konanHome/konan/swift_export/kotlin_runtime"
     val kotlinRuntimeForSwiftModuleMap = "$kotlinRuntimeForSwiftHome/module.modulemap"
 
-    fun defaultNatives(target: KonanTarget) = "$konanHome/konan/targets/${target.visibleName}/native"
+    private fun externalFile(target: KonanTarget, path: String): String? =
+        externalTargets.find { it.target == target }?.root?.resolve(path)?.path
+
+    fun defaultNatives(target: KonanTarget) =
+        externalFile(target, "runtime") ?: "$konanHome/konan/targets/${target.visibleName}/native"
 
     fun runtime(target: KonanTarget) = runtimeFileOverride ?: "${defaultNatives(target)}/runtime.bc"
 
@@ -94,7 +117,8 @@ class Distribution private constructor(private val serialized: Serialized) : jav
 
     fun platformDefs(target: KonanTarget) = "$konanHome/konan/platformDef/${target.visibleName}"
 
-    fun platformLibs(target: KonanTarget) = "$klib/platform/${target.visibleName}"
+    fun platformLibs(target: KonanTarget) =
+        externalFile(target, "platformLibs") ?: "$klib/platform/${target.visibleName}"
 
     val launcherFiles = listOf("launcher.bc")
 
@@ -124,6 +148,7 @@ class Distribution private constructor(private val serialized: Serialized) : jav
         val runtimeFileOverride: String?,
         val propertyOverrides: Map<String, String>?,
         val konanDataDir: String?,
+        val externalTargets: List<TargetDescription>,
     ) : java.io.Serializable {
         companion object {
             private const val serialVersionUID: Long = 0L

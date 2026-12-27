@@ -120,16 +120,18 @@ interface GccConfigurables : Configurables, ClangFlags {
     val gccToolchain get() = targetString("gccToolchain")
     val absoluteGccToolchain get() = absolute(gccToolchain)
 
-    val libGcc get() = targetString("libGcc")!!
-    val dynamicLinker get() = targetString("dynamicLinker")!!
+    val libGcc get() = requiredString("libGcc")
+    val dynamicLinker get() = requiredString("dynamicLinker")
     val abiSpecificLibraries get() = targetList("abiSpecificLibraries")
-    val crtFilesLocation get() = targetString("crtFilesLocation")!!
+    val crtFilesLocation get() = requiredString("crtFilesLocation")
 
     val linker get() = hostTargetString("linker")
     val linkerHostSpecificFlags get() = hostTargetList("linkerHostSpecificFlags")
     val absoluteLinker get() = absolute(linker)
 
     val linkerGccFlags get() = targetList("linkerGccFlags")
+
+    private fun requiredString(name: String): String = targetString(name) ?: error("The property '$name' of the target '$target' is not set.")
 }
 
 interface AndroidConfigurables : Configurables, ClangFlags

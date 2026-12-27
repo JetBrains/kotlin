@@ -9,15 +9,24 @@ import java.io.File
 
 internal object Android {
     const val API = "21"
-    private val architectureMap = mapOf(
-            KonanTarget.ANDROID_X86 to "x86",
-            KonanTarget.ANDROID_X64 to "x86_64",
-            KonanTarget.ANDROID_ARM32 to "arm",
-            KonanTarget.ANDROID_ARM64 to "arm64"
+
+    /** Names of directories in the NDK. They don't depend on the spelling of the target triple. */
+    private class NdkNames(val architecture: String, val triple: String)
+
+    private val ndkNames = mapOf(
+            Architecture.X86 to NdkNames("x86", "i686-linux-android"),
+            Architecture.X64 to NdkNames("x86_64", "x86_64-linux-android"),
+            Architecture.ARM32 to NdkNames("arm", "arm-linux-androideabi"),
+            Architecture.ARM64 to NdkNames("arm64", "aarch64-linux-android")
     )
 
-    fun architectureDirForTarget(target: KonanTarget) =
-            "android-${API}/arch-${architectureMap.getValue(target)}"
+    private fun ndkNames(target: KonanTarget): NdkNames = requireNotNull(ndkNames[target.architecture]) {
+        "Unsupported architecture ${target.architecture.name} of the Android target '$target'."
+    }
+
+    fun architectureDirForTarget(target: KonanTarget): String = "android-${API}/arch-${ndkNames(target).architecture}"
+
+    fun ndkTriple(target: KonanTarget): String = ndkNames(target).triple
 }
 
 sealed class ClangArgs(
@@ -137,17 +146,17 @@ sealed class ClangArgs(
             // See KT-43502.
             add(listOf("-fPIC"))
         }
+        if (!forJni && !forCStubs) add(configurables.sdkClangArgs())
     }.flatten()
 
-    private val specificClangArgs: List<String> = when (target) {
-        KonanTarget.LINUX_ARM32_HFP -> listOf(
+    private val specificClangArgs: List<String> = when {
+        target == KonanTarget.LINUX_ARM32_HFP -> listOf(
                 "-mfpu=vfp", "-mfloat-abi=hard"
         )
 
-        KonanTarget.ANDROID_ARM32, KonanTarget.ANDROID_ARM64,
-        KonanTarget.ANDROID_X86, KonanTarget.ANDROID_X64 -> {
+        target.family == Family.ANDROID -> {
             val sysRootArgs = if (forCStubs) emptyList() else {
-                val clangTarget = targetTriple.withoutVendor()
+                val clangTarget = Android.ndkTriple(target)
                 val architectureDir = Android.architectureDirForTarget(target)
                 val toolchainSysroot = "$absoluteTargetToolchain/sysroot"
                 listOf(
@@ -157,9 +166,9 @@ sealed class ClangArgs(
                         "-I$toolchainSysroot/usr/include/$clangTarget"
                 )
             }
-            listOf("-D__ANDROID_API__=${Android.API}") + sysRootArgs + when (target) {
+            listOf("-D__ANDROID_API__=${Android.API}") + sysRootArgs + when (target.architecture) {
                 // KT-73559
-                KonanTarget.ANDROID_ARM64 -> listOf("-mno-outline-atomics")
+                Architecture.ARM64 -> listOf("-mno-outline-atomics")
                 else -> emptyList()
             }
         }

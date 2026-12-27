@@ -8,8 +8,14 @@ package org.jetbrains.kotlin.konan.target
 import org.jetbrains.kotlin.konan.target.KonanTarget.*
 import java.lang.Exception
 
+/**
+ * Knows the [predefined targets][KonanTarget.predefinedTargets] and [externalTargets], which come with their own runtime
+ * and are available on any host.
+ */
 @Suppress("DEPRECATION") // Uses deprecated SubTargetProvider in other deprecated APIs
-open class HostManager() {
+open class HostManager(private val externalTargets: List<KonanTarget>) {
+    constructor() : this(emptyList())
+
     fun targetManager(userRequest: String? = null): TargetManager = TargetManagerImpl(userRequest, this)
 
     @Suppress("UNUSED_PARAMETER")
@@ -26,7 +32,7 @@ open class HostManager() {
         experimental: Boolean = false
     ) : this()
 
-    val targetValues: List<KonanTarget> by lazy { KonanTarget.predefinedTargets.values.toList() }
+    val targetValues: List<KonanTarget> by lazy { KonanTarget.predefinedTargets.values + externalTargets }
 
     val targets = targetValues.associateBy { it.visibleName }
 
@@ -80,9 +86,9 @@ open class HostManager() {
     )
 
     val enabled: List<KonanTarget>
-        get() = enabledByHost[host]?.toList() ?: throw TargetSupportException("Unknown host platform: $host")
+        get() = enabledByHost[host]?.let { it + externalTargets }?.toList() ?: throw TargetSupportException("Unknown host platform: $host")
 
-    fun isEnabled(target: KonanTarget) = enabled.contains(target)
+    fun isEnabled(target: KonanTarget) = !target.isPredefined || enabled.contains(target)
 
     companion object {
         @Deprecated("Use `hostOs` instead", ReplaceWith("HostManager.hostOs()"))
@@ -212,6 +218,10 @@ open class HostManager() {
             }
             result
         }
+
+        /** Names that can't belong to an external target. */
+        internal val reservedNames: Set<String>
+            get() = KonanTarget.predefinedTargets.keys + targetAliasResolutions.keys + "host"
 
         fun resolveAlias(request: String): String = targetAliasResolutions[request] ?: request
 

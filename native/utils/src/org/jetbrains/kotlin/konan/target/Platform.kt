@@ -38,7 +38,7 @@ class Platform(val configurables: Configurables) : Configurables by configurable
 }
 
 class PlatformManager private constructor(private val serialized: Serialized) :
-    HostManager(), java.io.Serializable {
+    HostManager(serialized.distribution.externalTargets.map { it.target }), java.io.Serializable {
 
     // TODO(KT-66500): elevate to an error after the bootstrap
     @Suppress("UNUSED_PARAMETER")

@@ -65,9 +65,12 @@ public final class org/jetbrains/kotlin/konan/target/Family : java/io/Serializab
 public class org/jetbrains/kotlin/konan/target/KonanTarget : java/io/Serializable, org/jetbrains/kotlin/konan/util/Named {
 	public static final field Companion Lorg/jetbrains/kotlin/konan/target/KonanTarget$Companion;
 	public fun <init> (Ljava/lang/String;Lorg/jetbrains/kotlin/konan/target/Family;Lorg/jetbrains/kotlin/konan/target/Architecture;)V
+	public fun <init> (Ljava/lang/String;Lorg/jetbrains/kotlin/konan/target/Family;Lorg/jetbrains/kotlin/konan/target/Architecture;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Lorg/jetbrains/kotlin/konan/target/Family;Lorg/jetbrains/kotlin/konan/target/Architecture;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getArchitecture ()Lorg/jetbrains/kotlin/konan/target/Architecture;
 	public final fun getFamily ()Lorg/jetbrains/kotlin/konan/target/Family;
+	public final fun getKlibTarget ()Ljava/lang/String;
 	public fun getName ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;

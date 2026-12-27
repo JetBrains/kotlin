@@ -19,7 +19,13 @@ const val DEPRECATED_TARGET_AS_ERROR_MESSAGE = "Compilation for this target is n
  * with its own name, so don't assume that every target is one of the objects.
  */
 @Suppress("ClassName")
-open class KonanTarget(override val name: String, val family: Family, val architecture: Architecture) : Named, Serializable {
+open class KonanTarget @JvmOverloads constructor(
+    override val name: String,
+    val family: Family,
+    val architecture: Architecture,
+    /** The name in the manifests of libraries. The one of an SDK contains its ABI version, because other versions aren't compatible. */
+    val klibTarget: String = name,
+) : Named, Serializable {
     object ANDROID_X64 : KonanTarget("android_x64", Family.ANDROID, Architecture.X64)
     object ANDROID_X86 : KonanTarget("android_x86", Family.ANDROID, Architecture.X86)
     object ANDROID_ARM32 : KonanTarget("android_arm32", Family.ANDROID, Architecture.ARM32)
@@ -81,7 +87,8 @@ open class KonanTarget(override val name: String, val family: Family, val archit
         return when {
             this === other -> true
             other !is KonanTarget -> false
-            else -> this.name == other.name && this.family == other.family && this.architecture == other.architecture
+            else -> this.klibTarget == other.klibTarget && this.name == other.name &&
+                    this.family == other.family && this.architecture == other.architecture
         }
     }
 

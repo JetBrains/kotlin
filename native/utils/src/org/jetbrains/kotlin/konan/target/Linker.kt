@@ -175,10 +175,7 @@ abstract class LinkerFlags(val configurables: Configurables) {
 class AndroidLinker(targetProperties: AndroidConfigurables)
     : LinkerFlags(targetProperties), AndroidConfigurables by targetProperties {
 
-    private val clangTarget = when (val targetString = targetProperties.targetTriple.toString()) {
-        "arm-unknown-linux-androideabi" -> "armv7a-linux-androideabi"
-        else -> targetProperties.targetTriple.withoutVendor()
-    }
+    private val clangTarget = if (target.architecture == Architecture.ARM32) "armv7a-linux-androideabi" else Android.ndkTriple(target)
     private val prefix = "$absoluteTargetToolchain/bin/${clangTarget}${Android.API}"
     private val clang = if (HostManager.hostIsMingw) "$prefix-clang.cmd" else "$prefix-clang"
     private val llvmAr = "$absoluteLlvmHome/bin/llvm-ar"
@@ -198,10 +195,10 @@ class AndroidLinker(targetProperties: AndroidConfigurables)
         val toolchainSysroot = "${absoluteTargetToolchain}/sysroot"
         val architectureDir = Android.architectureDirForTarget(target)
         val apiSysroot = "$absoluteTargetSysRoot/$architectureDir"
-        val clangTarget = targetTriple.withoutVendor()
+        val clangTarget = Android.ndkTriple(target)
         val libDirs = listOf(
                 "--sysroot=$apiSysroot",
-                if (target == KonanTarget.ANDROID_X64) "-L$apiSysroot/usr/lib64" else "-L$apiSysroot/usr/lib",
+                if (target.architecture == Architecture.X64) "-L$apiSysroot/usr/lib64" else "-L$apiSysroot/usr/lib",
                 "-L$toolchainSysroot/usr/lib/$clangTarget/${Android.API}",
                 "-L$toolchainSysroot/usr/lib/$clangTarget")
         return listOf(Command(clang).apply {
