@@ -115,7 +115,7 @@ private open class NativeArgsProvider @Inject constructor(
 
     @get:Input
     @get:Optional
-    protected val optimizationMode = providers.testProperty(OPTIMIZATION_MODE)
+    val optimizationMode = objects.property(String::class.java).convention(providers.testProperty(OPTIMIZATION_MODE))
 
     @get:Input
     @get:Optional
@@ -395,6 +395,14 @@ private abstract class JdkVersionDependentFlagsProvider : CommandLineArgumentPro
 
 private fun ProviderFactory.testProperty(property: TestProperty) =
     gradleProperty(property.fullName).orElse(gradleProperty(property.shortName))
+
+internal val Project.hasCustomSdkUnderTest: Boolean
+    get() = providers.testProperty(CUSTOM_SDK).isPresent
+
+internal fun Test.setNativeTestOptimizationMode(mode: String) {
+    val args = jvmArgumentProviders.filterIsInstance<NativeArgsProvider>().single()
+    args.optimizationMode.set(mode)
+}
 
 private fun ProviderFactory.nativeTestFile(root: File, property: TestProperty): Provider<File> =
     testProperty(property).map { path ->

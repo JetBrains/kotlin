@@ -1,3 +1,4 @@
+import org.jetbrains.kotlin.build.project.tests.registerCustomSdkTestGroups
 import org.jetbrains.kotlin.testFederation.testFederation
 
 plugins {
@@ -88,17 +89,15 @@ projectTests {
         }
     }
     // Tasks that run different sorts of tests. Most frequent use case: running specific tests at TeamCity.
+    val configureLibraryTest: Test.() -> Unit = {
+        testFederation {
+            smokeTests()
+        }
+    }
+    registerCustomSdkTestGroups(configureLibraryTest)
     nativeTestTask("infrastructureTest", "infrastructure")
-    nativeTestTask("stdlibTest", "stdlib") {
-        testFederation {
-            smokeTests()
-        }
-    }
-    nativeTestTask("kotlinTestLibraryTest", "kotlin-test") {
-        testFederation {
-            smokeTests()
-        }
-    }
+    nativeTestTask("stdlibTest", "stdlib", body = configureLibraryTest)
+    nativeTestTask("kotlinTestLibraryTest", "kotlin-test", body = configureLibraryTest)
     nativeTestTask("partialLinkageTest", "partial-linkage")
     nativeTestTask("cinteropTest", "cinterop")
     nativeTestTask("debuggerTest", "debugger")

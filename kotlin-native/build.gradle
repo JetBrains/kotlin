@@ -23,6 +23,7 @@ import org.jetbrains.kotlin.cpp.CompilationDatabasePlugin
 import org.jetbrains.kotlin.cpp.CppUsage
 import org.jetbrains.kotlin.cpp.GitClangFormatPlugin
 import org.jetbrains.kotlin.CompareDistributionSignatures
+import org.jetbrains.kotlin.build.project.tests.NativeCustomSdkTestsKt
 import org.jetbrains.kotlin.nativeDistribution.AssembleCustomSdkKt
 import org.jetbrains.kotlin.nativeDistribution.InvalidateStaleCaches
 import org.jetbrains.kotlin.nativeDistribution.LLVMDistributionKind
@@ -232,6 +233,7 @@ tasks.register("distStdlib", Sync) {
 }
 
 AssembleCustomSdkKt.registerCustomSdkAssembly(project)
+NativeCustomSdkTestsKt.registerCustomSdkTest(project)
 
 tasks.register("distNativeLibs", DeletingSync) {
     from(configurations.nativeLibs)

@@ -1,0 +1,10 @@
+{
+  "id": "test-sdk",
+  "targetTriple": "x86_64-test-linux-gnu",
+  "family": "test-os",
+  "dependencies": "$toolchainDependency.linux_x64",
+  "gccToolchain": "$gccToolchain.linux_x64",
+  "targetSysRoot": "$targetSysRoot.linux_x64",
+  "libGcc": "$libGcc.linux_x64",
+  "compilerExtension": "test.TestSdk"
+}

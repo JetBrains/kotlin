@@ -1,3 +1,5 @@
+import org.jetbrains.kotlin.build.project.tests.registerCustomSdkTestGroups
+
 plugins {
     id("common-configuration")
     id("com.autonomousapps.dependency-analysis")
@@ -24,6 +26,7 @@ sourceSets {
 projectTests {
     testData(project(":compiler").isolated, "testData/codegen")
 
+    registerCustomSdkTestGroups()
     nativeTestTask("test")
 
     testGenerator("org.jetbrains.kotlin.generators.tests.GenerateNativeCodegenBoxTestsKt", generateTestsInBuildDirectory = true) {

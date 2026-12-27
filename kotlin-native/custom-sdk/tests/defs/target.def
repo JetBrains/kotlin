@@ -1,0 +1,3 @@
+package = platform.target
+headers = test_target.h
+headerFilter = test_target.h
