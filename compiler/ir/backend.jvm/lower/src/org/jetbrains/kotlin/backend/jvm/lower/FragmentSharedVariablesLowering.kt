@@ -6,7 +6,6 @@
 package org.jetbrains.kotlin.backend.jvm.lower
 
 import org.jetbrains.kotlin.backend.common.FileLoweringPass
-import org.jetbrains.kotlin.backend.common.IrElementTransformerVoidWithContext
 import org.jetbrains.kotlin.backend.jvm.JvmBackendContext
 import org.jetbrains.kotlin.ir.IrStatement
 import org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin
@@ -42,7 +41,7 @@ import org.jetbrains.kotlin.ir.visitors.transformChildrenVoid
  */
 internal class FragmentSharedVariablesLowering(
     val context: JvmBackendContext
-) : IrElementTransformerVoidWithContext(), FileLoweringPass {
+) : IrElementTransformerVoid(), FileLoweringPass {
 
     companion object {
         // Echo of GENERATED_FUNCTION_NAME in the JVM Debugger plug-in.
@@ -54,9 +53,9 @@ internal class FragmentSharedVariablesLowering(
         irFile.transformChildrenVoid(this)
     }
 
-    override fun visitFunctionNew(declaration: IrFunction): IrStatement {
+    override fun visitFunction(declaration: IrFunction): IrStatement {
         if (declaration.name.asString() != GENERATED_FUNCTION_NAME) {
-            return super.visitFunctionNew(declaration)
+            return super.visitFunction(declaration)
         }
 
         val promotedParameters = promoteParametersForCapturesToRefs(declaration)
