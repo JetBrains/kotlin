@@ -53,6 +53,11 @@ class CustomSdkTest : AbstractNativeSimpleTest() {
         writeText("@file:OptIn(kotlin.experimental.ExperimentalNativeApi::class)\n" + text.trimIndent())
     }
 
+    private fun installProvider(provider: File) {
+        val module = sdk.resolve("platformLibs/org.jetbrains.kotlin.native.platform.example")
+        compile("-Xcustom-sdk=$sdk", "-p", "library", "-nopack", provider.path, "-o", module.path)
+    }
+
     private fun compileAndRun(main: File) {
         val executable = getExecutableArtifact()
         compile("-Xcustom-sdk=$sdk", "-l", library.path, main.path, "-o", executable.executableFile.path)
@@ -103,16 +108,24 @@ class CustomSdkTest : AbstractNativeSimpleTest() {
     fun createSdk() {
         assumeTrue(HostManager.hostIsLinux)
         createSdk("test")
-        val portable = source("portable", """
+        val contract = source("contract", """
             package sample
 
-            fun report(): String = "value" + 42
+            @kotlin.native.DefinedInSdk
+            external fun describe(name: String?, number: Int): String
+
+            fun report(): String = ::describe.invoke(null, 42)
         """)
-        compile("-target", "custom_sdk", "-p", "library", portable.path, "-o", library.path)
+        compile("-target", "custom_sdk", "-p", "library", contract.path, "-o", library.path)
     }
 
     @Test
-    fun portableLibrary() {
+    fun sdkProvider() {
+        val provider = source("provider", """
+            @kotlin.native.ProvidesSdkFunction("sample.describe")
+            fun describeNumber(name: String?, number: Int): String = (name ?: "value") + number
+        """)
+        installProvider(provider)
         val main = source("main", """
             fun main() {
                 check(sample.report() == "value42")
@@ -141,7 +154,7 @@ class CustomSdkTest : AbstractNativeSimpleTest() {
     }
 
     @Test
-    fun portableLibrariesCannotImportSdkBindings() {
+    fun portableLibrariesCannotImportSdkBindingsButProvidersCan() {
         val header = sdk.resolve("files/include/sdk_example.h").apply {
             parentFile.mkdirs()
             writeText("static inline int sdk_increment(int number) { return number + 1; }")
@@ -160,20 +173,50 @@ class CustomSdkTest : AbstractNativeSimpleTest() {
         val target = NativeCustomSdk.read(sdk.path).target.klibTarget
         assertEquals(target, manifest.getProperty(KLIB_PROPERTY_NATIVE_TARGETS))
 
-        val main = source("main", """
+        val provider = source("provider", """
             @OptIn(kotlinx.cinterop.ExperimentalForeignApi::class)
-            fun main() {
-                check(platform.arithmetic.sdk_increment(42) == 43)
-            }
+            @kotlin.native.ProvidesSdkFunction("sample.describe")
+            fun describeNumber(name: String?, number: Int): String =
+                (name ?: "value") + platform.arithmetic.sdk_increment(number)
         """)
         val rejected = compile(
-            "-target", "custom_sdk", "-p", "library", "-l", output.path, main.path,
+            "-target", "custom_sdk", "-p", "library", "-l", output.path, provider.path,
             "-o", buildDir.resolve("invalid").path, expected = ExitCode.COMPILATION_ERROR,
         )
         assertContains(rejected, target)
 
         val platform = sdk.resolve("platformLibs")
         output.copyRecursively(platform.resolve(output.name))
+        installProvider(provider)
+        val main = source("main", """
+            fun main() {
+                check(sample.report() == "value43")
+            }
+        """)
         compileAndRun(main)
+    }
+
+    @Test
+    fun rejectIncorrectProviders() {
+        fun link(implementations: String): String {
+            val main = source("main", """
+                fun main() = println(sample.report())
+                $implementations
+            """)
+            return compile(
+                "-Xcustom-sdk=$sdk", "-l", library.path, main.path, "-o", buildDir.resolve("app").path,
+                expected = ExitCode.COMPILATION_ERROR,
+            )
+        }
+
+        val annotation = """@kotlin.native.ProvidesSdkFunction("sample.describe")"""
+        val signature = "sample.describe(kotlin.String?,kotlin.Int):kotlin.String"
+        assertContains(link(""), "missing implementation of SDK function '$signature'")
+        val wrong = "$annotation fun wrong(name: String?, number: Int): Int = number"
+        assertContains(link(wrong), "sample.describe(kotlin.String?,kotlin.Int):kotlin.Int")
+        val duplicate = listOf("first", "second").joinToString("\n") { name ->
+            "$annotation fun $name(name: String?, number: Int): String = number.toString()"
+        }
+        assertContains(link(duplicate), "multiple implementations of SDK function '$signature'")
     }
 }

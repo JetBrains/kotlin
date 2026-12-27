@@ -51,6 +51,7 @@ fun NativePhaseContext.writeKlib(input: KlibWriterInput) {
     )
     val target = config.target
     val manifestProperties = config.manifestProperties ?: Properties()
+    manifestProperties.putAll(input.sdkFunctionManifest)
 
     if (input.produceHeaderKlib) {
         manifestProperties.setProperty(KLIB_PROPERTY_HEADER, "true")

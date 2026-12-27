@@ -11,4 +11,5 @@ data class KlibWriterInput(
     val serializerOutput: SerializerOutput,
     val outputPath: String,
     val produceHeaderKlib: Boolean,
+    val sdkFunctionManifest: Map<String, String>,
 )

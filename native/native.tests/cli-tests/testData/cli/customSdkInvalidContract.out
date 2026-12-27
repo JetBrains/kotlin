@@ -1,0 +1,2 @@
+testData/cli/customSdkInvalidContract.kt:4:1: error: a function annotated with '@DefinedInSdk' must be external.
+COMPILATION_ERROR

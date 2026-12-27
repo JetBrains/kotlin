@@ -37,6 +37,28 @@ internal annotation class SymbolNameIsInternal
 public annotation class SymbolName(val name: String)
 
 /**
+ * Marks an external top-level function that a custom Kotlin/Native SDK or the final application
+ * implements. The linker resolves it by fully qualified name, parameter types and return type.
+ *
+ * @see ProvidesSdkFunction
+ */
+@ExperimentalNativeApi
+@SinceKotlin("2.5")
+@Target(AnnotationTarget.FUNCTION)
+@Retention(AnnotationRetention.BINARY)
+public annotation class DefinedInSdk
+
+/**
+ * Provides the body of a [DefinedInSdk] function with the fully qualified [name].
+ * The implementation must be a top-level Kotlin function with matching parameter and return types.
+ */
+@ExperimentalNativeApi
+@SinceKotlin("2.5")
+@Target(AnnotationTarget.FUNCTION)
+@Retention(AnnotationRetention.BINARY)
+public annotation class ProvidesSdkFunction(val name: String)
+
+/**
  * Forces a thread state switch from Runnable to Native around a direct call to the
  * annotated `@SymbolName external fun`.
  *

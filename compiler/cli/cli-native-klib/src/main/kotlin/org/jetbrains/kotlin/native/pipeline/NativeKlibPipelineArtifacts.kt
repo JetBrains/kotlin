@@ -61,6 +61,7 @@ data class NativeSerializationArtifact(
     val serializerOutput: SerializerOutput,
     override val configuration: CompilerConfiguration,
     val phaseContext: NativeFirstStagePhaseContext,
+    val sdkFunctionManifest: Map<String, String> = emptyMap(),
 ) : PipelineArtifact() {
     @CliPipelineInternals(OPT_IN_MESSAGE)
     override fun withCompilerConfiguration(newConfiguration: CompilerConfiguration): NativeSerializationArtifact {

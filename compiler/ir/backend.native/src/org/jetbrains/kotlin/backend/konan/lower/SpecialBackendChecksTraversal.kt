@@ -107,6 +107,7 @@ private class BackendChecker(
     }
 
     override fun visitDeclaration(declaration: IrDeclarationBase) {
+        if (declaration is IrSimpleFunction) context.checkSdkFunction(declaration, irFile)
         outerDeclarations.push(declaration)
         try {
             super.visitDeclaration(declaration)

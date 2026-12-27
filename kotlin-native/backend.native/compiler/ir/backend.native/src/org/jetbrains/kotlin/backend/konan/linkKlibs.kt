@@ -28,6 +28,7 @@ import org.jetbrains.kotlin.ir.declarations.impl.IrModuleFragmentImpl
 import org.jetbrains.kotlin.ir.objcinterop.IrObjCOverridabilityCondition
 import org.jetbrains.kotlin.ir.util.ReferenceSymbolTable
 import org.jetbrains.kotlin.ir.util.SymbolTable
+import org.jetbrains.kotlin.konan.config.customSdk
 import org.jetbrains.kotlin.konan.library.isImplicitlyLoadedFromKotlinNativeDistribution
 import org.jetbrains.kotlin.library.KotlinLibrary
 import org.jetbrains.kotlin.library.isHeader
@@ -130,6 +131,10 @@ internal fun LinkKlibsContext.linkKlibs(
     val irModulesForLinkKlibsOutput: List<IrModuleFragment> = sortedUsefulModuleDependencies.allDependencies
             .filter { it.name != FORWARD_DECLARATIONS_MODULE_NAME }
 
+    if (config.configuration.customSdk != null) {
+        bindSdkFunctions(irModulesForLinkKlibsOutput, irBuiltIns)
+    }
+
     return if (config.librariesToCache.isEmpty()) {
         val mainModule = IrModuleFragmentImpl(moduleDescriptor)
         LinkKlibsOutput(
@@ -213,6 +218,8 @@ private fun LinkKlibsContext.scheduleDependenciesForDeserialization(
             isFullyCachedLibrary && library in librariesWithCExportsFromIr -> DeserializationStrategy.ALL_DECLARATION_HEADERS
             isFullyCachedLibrary -> DeserializationStrategy.ONLY_REFERENCED_DECLARATION_HEADERS
             library in exportedDependencies -> DeserializationStrategy.ALL
+            // Providers have no ordinary Kotlin references until bindSdkFunctions creates them.
+            config.configuration.customSdk != null && library.hasSdkFunctions -> DeserializationStrategy.ALL
             else -> DeserializationStrategy.EXPLICITLY_EXPORTED
         }
 

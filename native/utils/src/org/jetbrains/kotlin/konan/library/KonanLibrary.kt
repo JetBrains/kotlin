@@ -7,6 +7,8 @@ import org.jetbrains.kotlin.library.nativeTargets
 
 const val KLIB_PROPERTY_LINKED_OPTS = "linkerOpts"
 const val KLIB_PROPERTY_INCLUDED_HEADERS = "includedHeaders"
+const val KLIB_PROPERTY_SDK_REQUIREMENTS = "sdk_requirements"
+const val KLIB_PROPERTY_SDK_PROVIDERS = "sdk_providers"
 
 val KotlinLibrary.includedHeaders
     get() = manifestProperties.propertyList(KLIB_PROPERTY_INCLUDED_HEADERS, escapeInQuotes = true)

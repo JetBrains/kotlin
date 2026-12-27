@@ -5,6 +5,8 @@ import org.jetbrains.kotlin.name.NativeRuntimeNames
 
 object RuntimeNames {
     val symbolNameAnnotation = NativeRuntimeNames.Annotations.symbolNameClassId.asSingleFqName()
+    val definedInSdk = FqName("kotlin.native.DefinedInSdk")
+    val providesSdkFunction = FqName("kotlin.native.ProvidesSdkFunction")
     val forceNativeThreadStateAnnotation = FqName("kotlin.native.ForceNativeThreadState")
     val cnameAnnotation = NativeRuntimeNames.Annotations.cNameClassId.asSingleFqName()
     val exportForCppRuntime = NativeRuntimeNames.Annotations.exportForCppRuntimeClassId.asSingleFqName()

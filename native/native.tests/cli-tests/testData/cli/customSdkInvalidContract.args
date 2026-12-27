@@ -1,0 +1,7 @@
+$TESTDATA_DIR$/customSdkInvalidContract.kt
+-p
+library
+-target
+custom_sdk
+-o
+$TEMP_DIR$/invalid

@@ -6,12 +6,14 @@
 package org.jetbrains.kotlin.native.pipeline
 
 import org.jetbrains.kotlin.backend.common.serialization.SerializerOutput
+import org.jetbrains.kotlin.backend.konan.sdkFunctionManifest
 import org.jetbrains.kotlin.cli.pipeline.CheckCompilationErrors
 import org.jetbrains.kotlin.cli.pipeline.PerformanceNotifications
 import org.jetbrains.kotlin.cli.pipeline.PipelinePhase
 import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.io.canonicalPathString
 import org.jetbrains.kotlin.konan.config.konanGeneratedHeaderKlibPath
+import org.jetbrains.kotlin.konan.target.isPredefined
 import org.jetbrains.kotlin.native.FirSerializerInput
 import org.jetbrains.kotlin.native.KlibWriterInput
 import org.jetbrains.kotlin.native.NativeFirstStagePhaseContext
@@ -31,6 +33,9 @@ object NativeIrSerializationPipelinePhase : PipelinePhase<NativeFir2IrArtifact, 
 ) {
     override fun executePhase(input: NativeFir2IrArtifact): NativeSerializationArtifact? {
         val (fir2IrOutput, configuration, phaseContext) = input
+        val sdkFunctionManifest = if (!phaseContext.config.target.isPredefined) {
+            input.result.irModuleFragment.sdkFunctionManifest()
+        } else emptyMap()
         val headerKlibPath = configuration.konanGeneratedHeaderKlibPath?.removeSuffix(".klib")
         val outputKlibPath = phaseContext.config.outputPath
         if (!headerKlibPath.isNullOrEmpty()) {
@@ -38,7 +43,7 @@ object NativeIrSerializationPipelinePhase : PipelinePhase<NativeFir2IrArtifact, 
                 configuration,
                 FirSerializerInput(fir2IrOutput, produceHeaderKlib = true),
             )
-            val headerKlibInput = KlibWriterInput(headerKlib, headerKlibPath, produceHeaderKlib = true)
+            val headerKlibInput = KlibWriterInput(headerKlib, headerKlibPath, produceHeaderKlib = true, sdkFunctionManifest)
             phaseContext.writeKlib(headerKlibInput)
 
             // Don't overwrite the header klib with the full klib and stop compilation here.
@@ -55,6 +60,7 @@ object NativeIrSerializationPipelinePhase : PipelinePhase<NativeFir2IrArtifact, 
             serializerOutput = serializerOutput,
             configuration = configuration,
             phaseContext = phaseContext,
+            sdkFunctionManifest = sdkFunctionManifest,
         )
     }
 
@@ -77,7 +83,7 @@ object NativeKlibWritingPipelinePhase : PipelinePhase<NativeSerializationArtifac
         val (serializerOutput, configuration, phaseContext) = input
         val outputKlibPath = phaseContext.config.outputPath
         phaseContext.writeKlib(
-            KlibWriterInput(serializerOutput, outputKlibPath, produceHeaderKlib = false)
+            KlibWriterInput(serializerOutput, outputKlibPath, produceHeaderKlib = false, input.sdkFunctionManifest)
         )
         return NativeKlibSerializedArtifact(
             outputKlibPath = outputKlibPath,

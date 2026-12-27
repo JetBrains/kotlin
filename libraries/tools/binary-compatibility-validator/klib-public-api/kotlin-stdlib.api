@@ -10265,6 +10265,11 @@ open annotation class kotlin.native/CName : kotlin/Annotation { // kotlin.native
 }
 
 // Targets: [native]
+open annotation class kotlin.native/DefinedInSdk : kotlin/Annotation { // kotlin.native/DefinedInSdk|null[0]
+    constructor <init>() // kotlin.native/DefinedInSdk.<init>|<init>(){}[0]
+}
+
+// Targets: [native]
 open annotation class kotlin.native/EagerInitialization : kotlin/Annotation { // kotlin.native/EagerInitialization|null[0]
     constructor <init>() // kotlin.native/EagerInitialization.<init>|<init>(){}[0]
 }
@@ -10323,6 +10328,14 @@ open annotation class kotlin.native/ObjCName : kotlin/Annotation { // kotlin.nat
 // Targets: [native]
 open annotation class kotlin.native/ObsoleteNativeApi : kotlin/Annotation { // kotlin.native/ObsoleteNativeApi|null[0]
     constructor <init>() // kotlin.native/ObsoleteNativeApi.<init>|<init>(){}[0]
+}
+
+// Targets: [native]
+open annotation class kotlin.native/ProvidesSdkFunction : kotlin/Annotation { // kotlin.native/ProvidesSdkFunction|null[0]
+    constructor <init>(kotlin/String) // kotlin.native/ProvidesSdkFunction.<init>|<init>(kotlin.String){}[0]
+
+    final val name // kotlin.native/ProvidesSdkFunction.name|{}name[0]
+        final fun <get-name>(): kotlin/String // kotlin.native/ProvidesSdkFunction.name.<get-name>|<get-name>(){}[0]
 }
 
 // Targets: [native]

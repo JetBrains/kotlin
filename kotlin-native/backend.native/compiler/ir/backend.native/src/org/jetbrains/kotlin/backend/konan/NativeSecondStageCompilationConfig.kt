@@ -495,7 +495,10 @@ class NativeSecondStageCompilationConfig(override val configuration: CompilerCon
         ) ?: configuration.buildKlibDAG(
                 libraries = loadedKlibs.all,
                 createSignaturesExtractor = ::createSignatureExtractorForKotlinNative,
-                isRoot = KotlinLibrary::isExplicitlySpecifiedByUserInCLIArgument,
+                isRoot = {
+                    // SDK providers are referenced by their contract, not by a regular imported IR signature.
+                    it.isExplicitlySpecifiedByUserInCLIArgument || (configuration.customSdk != null && it.hasSdkFunctions)
+                },
         )
     }
 

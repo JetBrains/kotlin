@@ -6,8 +6,12 @@
 package org.jetbrains.kotlin.konan.target
 
 import org.jetbrains.kotlin.io.writeProperties
+import org.jetbrains.kotlin.konan.library.KLIB_PROPERTY_SDK_PROVIDERS
+import org.jetbrains.kotlin.konan.library.KLIB_PROPERTY_SDK_REQUIREMENTS
 import org.jetbrains.kotlin.konan.library.KlibNativeDistributionLibraryProvider
+import org.jetbrains.kotlin.konan.library.SdkFunctionSignature
 import org.jetbrains.kotlin.konan.library.SdkKlibPlatformChecker
+import org.jetbrains.kotlin.konan.library.generateSdkBindingsTemplate
 import org.jetbrains.kotlin.konan.properties.targetString
 import org.jetbrains.kotlin.library.KLIB_PROPERTY_NATIVE_TARGETS
 import org.jetbrains.kotlin.library.KlibMockDSL.Companion.mockKlib
@@ -180,7 +184,34 @@ class NativeCustomSdkTest {
         assertEquals(listOf(platform.toRealPath().pathString), provider.getLibraryPaths())
     }
 
-    private fun library(name: String, target: String): KotlinLibrary {
+    @Test
+    fun bindingTemplates() {
+        val getTime = "clock.time():kotlin.Long"
+        val format = "clock.format(kotlin.Long,kotlin.String?):kotlin.String"
+        val read = "telemetry.in.read(telemetry.in.Packet?):RootReport"
+        val first = library("first", NativeCustomSdk.PORTABLE_TARGET) { setProperty(KLIB_PROPERTY_SDK_REQUIREMENTS, "$format $getTime $read") }
+        val second = library("second", NativeCustomSdk.PORTABLE_TARGET) { setProperty(KLIB_PROPERTY_SDK_REQUIREMENTS, format) }
+        val provider = library("provider", load().target.klibTarget) { setProperty(KLIB_PROPERTY_SDK_PROVIDERS, getTime) }
+        val actual = generateSdkBindingsTemplate(listOf(first, second, provider))
+        assertEquals(
+            """
+                @file:OptIn(kotlin.experimental.ExperimentalNativeApi::class)
+
+                @kotlin.native.ProvidesSdkFunction("clock.format")
+                public fun provide_format(arg0: kotlin.Long, arg1: kotlin.String?): kotlin.String =
+                    TODO("Implement clock.format")
+
+                @kotlin.native.ProvidesSdkFunction("telemetry.in.read")
+                public fun provide_read(arg0: telemetry.`in`.Packet?): RootReport =
+                    TODO("Implement telemetry.in.read")
+            """.trimIndent() + "\n",
+            actual
+        )
+        assertEquals(actual, generateSdkBindingsTemplate(listOf(provider, second, first)))
+        assertThrows(IllegalArgumentException::class.java) { SdkFunctionSignature.parse("clock.f():kotlin.Int\nfun bad()") }
+    }
+
+    private fun library(name: String, target: String, configure: Properties.() -> Unit = {}): KotlinLibrary {
         val path = mockKlib(root.resolve(name)) {
             manifest(
                 uniqueName = name,
@@ -188,6 +219,7 @@ class NativeCustomSdkTest {
                 versioning = KotlinLibraryVersioning(null, KotlinAbiVersion.CURRENT, MetadataVersion.INSTANCE),
             ) {
                 setProperty(KLIB_PROPERTY_NATIVE_TARGETS, target)
+                configure()
             }
         }
         return KlibLoader { libraryPaths(path) }.load().librariesStdlibFirst.single().also { assertEquals(name, it.uniqueName) }
