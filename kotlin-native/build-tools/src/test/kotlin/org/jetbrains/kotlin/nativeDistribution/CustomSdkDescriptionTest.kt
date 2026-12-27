@@ -87,4 +87,27 @@ class CustomSdkDescriptionTest {
         check("Unknown property 'libGcc.linux_arm65' in 'libGcc' of the target 'my-device'", """ "libGcc": "${'$'}libGcc.linux_arm65/8.3.0" """)
         check("Unknown property 'flags' in 'linkerKonanFlags'", """ "linkerKonanFlags": "-lc ${'$'}flags" """)
     }
+
+    @Test
+    fun clangHasToUseTheSamePlatform() {
+        fun macros(pointerSize: Int = 8, byteOrder: String = "__ORDER_LITTLE_ENDIAN__", elf: Boolean = true) =
+                mapOf("__SIZEOF_POINTER__" to "$pointerSize", "__BYTE_ORDER__" to byteOrder) + if (elf) mapOf("__ELF__" to "1") else emptyMap()
+
+        fun check(triple: String, macros: Map<String, String>, defaults: Map<String, String> = macros) =
+                checkClangMacros(parse("""{ "id": "my-device", "targetTriple": "$triple" }""").target, macros, defaults)
+
+        fun checkFails(message: String, triple: String, macros: Map<String, String>, defaults: Map<String, String> = macros) {
+            val failure = assertThrows(IllegalArgumentException::class.java) { check(triple, macros, defaults) }
+            assertTrue(message in failure.message.orEmpty(), failure.message)
+        }
+
+        val bigEndian = macros(byteOrder = "__ORDER_BIG_ENDIAN__")
+        check("x86_64-unknown-linux-gnu", macros())
+        check("x86_64-pc-windows-msvc", macros(elf = false))
+        check("s390x-unknown-linux-gnu", bigEndian)
+        checkFails("pointer size for the target 'my-device': 32 and 64", "x86_64-unknown-linux-gnu", macros(pointerSize = 4))
+        checkFails("byte order", "aarch64-unknown-linux-gnu", bigEndian, defaults = macros())
+        checkFails("object file format", "powerpc64-ibm-aix", macros(elf = false))
+        checkFails("object file format", "x86_64-pc-windows-msvc", macros())
+    }
 }

@@ -12,10 +12,13 @@ import org.gradle.api.tasks.PathSensitivity
 import org.gradle.kotlin.dsl.getByType
 import org.gradle.kotlin.dsl.register
 import org.jetbrains.kotlin.bitcode.CompileToBitcodeExtension
+import org.jetbrains.kotlin.clangArgs
+import org.jetbrains.kotlin.dependencies.NativeDependenciesExtension
 import org.jetbrains.kotlin.konan.properties.KonanPropertiesLoader
 import org.jetbrains.kotlin.konan.target.TargetDescription
 import org.jetbrains.kotlin.konan.target.withSanitizer
 import org.jetbrains.kotlin.platformManager
+import org.jetbrains.kotlin.resolveLlvmUtility
 import java.io.File
 import java.util.Properties
 
@@ -114,9 +117,19 @@ fun Project.configureCustomSdkRuntime() {
     val port = sdk.directory.resolve("port")
     val compilerArgs = listOfNotNull("-I$include".takeIf { include.isDirectory }) +
             sdk.runtimeCompilerArgs.map { it.replace("@SDK@", sdk.directory.path) }
+    val platforms = platformManager
+    val llvm = extensions.getByType<NativeDependenciesExtension>().llvmDependency
+    val checkTarget = tasks.register<CheckCustomSdkTarget>("checkCustomSdkTarget") {
+        description = "Checks that Kotlin/Native and Clang agree about the target of -PcustomSdk.description=<path to target.json>."
+        dependsOn(llvm)
+        target.set(sdk.target)
+        clang.set(platforms.resolveLlvmUtility("clang"))
+        arguments.set(platforms.clangArgs(sdk.target.target, "clang") + compilerArgs)
+    }
     val runtime = extensions.getByType<CompileToBitcodeExtension>().target(sdk.target.target.withSanitizer())
     for (module in runtime.mainSourceSets) {
         module.compileTask.configure {
+            dependsOn(checkTarget)
             if (module.moduleName == "porting") {
                 // Each file implements one service. The SDK replaces a service with its own file of the same name.
                 inputFiles.setFrom(
