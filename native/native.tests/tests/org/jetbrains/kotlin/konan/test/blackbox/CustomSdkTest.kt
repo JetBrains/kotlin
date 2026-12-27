@@ -10,6 +10,7 @@ import org.jetbrains.kotlin.konan.target.HostManager
 import org.jetbrains.kotlin.konan.target.NativeCustomSdk
 import org.jetbrains.kotlin.konan.target.NativeSdkExtension
 import org.jetbrains.kotlin.konan.target.Platform
+import org.jetbrains.kotlin.konan.target.TargetAbi
 import org.jetbrains.kotlin.konan.target.TargetDescription
 import org.jetbrains.kotlin.konan.test.blackbox.support.EnforcedHostTarget
 import org.jetbrains.kotlin.konan.test.blackbox.support.LoggedData
@@ -35,6 +36,15 @@ import kotlin.test.assertEquals
 
 class TestSdkExtension : NativeSdkExtension() {
     override fun createLinker(sdk: NativeCustomSdk, platform: Platform) = platform.linker
+
+    override fun createTargetAbi(sdk: NativeCustomSdk) = object : TargetAbi() {
+        override fun integerExtension(type: IntegerType, default: Extension) = when (type) {
+            IntegerType.Int -> Extension.SIGNEXT
+            IntegerType.UInt -> Extension.ZEROEXT
+            IntegerType.Byte -> Extension.NONE
+            else -> default
+        }
+    }
 }
 
 @Tag("standalone")
@@ -58,9 +68,9 @@ class CustomSdkTest : AbstractNativeSimpleTest() {
         compile("-Xcustom-sdk=$sdk", "-p", "library", "-nopack", provider.path, "-o", module.path)
     }
 
-    private fun compileAndRun(main: File) {
+    private fun compileAndRun(main: File, vararg args: String) {
         val executable = getExecutableArtifact()
-        compile("-Xcustom-sdk=$sdk", "-l", library.path, main.path, "-o", executable.executableFile.path)
+        compile("-Xcustom-sdk=$sdk", "-l", library.path, main.path, "-o", executable.executableFile.path, *args)
         runExecutableAndVerify(
             generateTestCaseWithSingleFile(
                 main, testKind = TestKind.STANDALONE_NO_TR, extras = TestCase.NoTestRunnerExtras("main"),
@@ -120,18 +130,25 @@ class CustomSdkTest : AbstractNativeSimpleTest() {
     }
 
     @Test
-    fun sdkProvider() {
+    fun sdkProviderAndIntegerExtensions() {
         val provider = source("provider", """
             @kotlin.native.ProvidesSdkFunction("sample.describe")
             fun describeNumber(name: String?, number: Int): String = (name ?: "value") + number
         """)
         installProvider(provider)
         val main = source("main", """
+            fun sdkInteger(i: Int, u: UInt, b: Byte): Int = i + u.toInt() + b
             fun main() {
                 check(sample.report() == "value42")
+                check(sdkInteger(-10, 4u, 3) == -3)
             }
         """)
-        compileAndRun(main)
+        val ir = buildDir.resolve("ir").apply { mkdirs() }
+        compileAndRun(main, "-Xsave-llvm-ir-after=Codegen", "-Xsave-llvm-ir-directory=$ir")
+        val code = ir.resolve("out.Codegen.ll").useLines { lines -> lines.filter { "kfun:#sdkInteger(" in it }.toList() }
+        val signature = """signext i32 @"kfun:#sdkInteger(kotlin.Int;kotlin.UInt;kotlin.Byte){}kotlin.Int""""
+        assertContains(code.single { "define " in it }, "define $signature(i32 signext %0, i32 zeroext %1, i8 %2)")
+        assertContains(code.single { "call " in it }, "call $signature(i32 signext -10, i32 zeroext 4, i8 3)")
     }
 
     /** Shared source sets are compiled to metadata, which doesn't list targets. */

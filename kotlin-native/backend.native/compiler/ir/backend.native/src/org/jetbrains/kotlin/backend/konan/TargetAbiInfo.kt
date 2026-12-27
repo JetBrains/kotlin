@@ -12,6 +12,9 @@ import org.jetbrains.kotlin.ir.util.classId
 import org.jetbrains.kotlin.konan.target.Architecture
 import org.jetbrains.kotlin.konan.target.BinaryFormat
 import org.jetbrains.kotlin.konan.target.KonanTarget
+import org.jetbrains.kotlin.konan.target.TargetAbi
+import org.jetbrains.kotlin.konan.target.TargetAbi.Extension
+import org.jetbrains.kotlin.konan.target.TargetAbi.IntegerType
 import org.jetbrains.kotlin.konan.target.binaryFormat
 
 // TODO: We have [org.jetbrains.kotlin.native.interop.gen.ObjCAbiInfo] which does similar thing.
@@ -101,6 +104,52 @@ class WindowsX64TargetAbiInfo : ExtendOnCalleeSideTargetAbiInfo(shouldZeroExtBoo
  * In time will be replaced by more specific [TargetAbiInfo] inheritors.
  */
 typealias DefaultTargetAbiInfo = ExtendOnCallerSideTargetAbiInfo
+
+/**
+ * The rules of a custom SDK. By default, they are the usual ones for this architecture and object file format.
+ */
+class SdkTargetAbiInfo(private val abi: TargetAbi, private val defaultAbiInfo: TargetAbiInfo) : TargetAbiInfo {
+    private val typeAttributesCache = mutableMapOf<IrType, List<LlvmParameterAttribute>>()
+
+    override fun defaultParameterAttributesForIrType(irType: IrType): List<LlvmParameterAttribute> = typeAttributesCache.getOrPut(irType) {
+        val defaultAttributes = defaultAbiInfo.defaultParameterAttributesForIrType(irType)
+        val type = irType.integerType() ?: return@getOrPut defaultAttributes
+        val default = when {
+            LlvmParameterAttribute.SignExt in defaultAttributes -> Extension.SIGNEXT
+            LlvmParameterAttribute.ZeroExt in defaultAttributes -> Extension.ZEROEXT
+            else -> Extension.NONE
+        }
+        when (abi.integerExtension(type, default)) {
+            Extension.SIGNEXT -> listOf(LlvmParameterAttribute.SignExt)
+            Extension.ZEROEXT -> listOf(LlvmParameterAttribute.ZeroExt)
+            Extension.NONE -> emptyList()
+        }
+    }
+
+    private fun IrType.integerType(): IntegerType? = unwrapToPrimitiveOrReference(
+            eachInlinedClass = { inlinedClass, _ ->
+                when (inlinedClass.classId) {
+                    UnsignedType.UBYTE.classId -> return IntegerType.UByte
+                    UnsignedType.USHORT.classId -> return IntegerType.UShort
+                    UnsignedType.UINT.classId -> return IntegerType.UInt
+                    UnsignedType.ULONG.classId -> return IntegerType.ULong
+                }
+            },
+            ifPrimitive = { primitiveType, _ ->
+                when (primitiveType) {
+                    KonanPrimitiveType.BOOLEAN -> IntegerType.Boolean
+                    KonanPrimitiveType.CHAR -> IntegerType.Char
+                    KonanPrimitiveType.BYTE -> IntegerType.Byte
+                    KonanPrimitiveType.SHORT -> IntegerType.Short
+                    KonanPrimitiveType.INT -> IntegerType.Int
+                    KonanPrimitiveType.LONG -> IntegerType.Long
+                    KonanPrimitiveType.FLOAT, KonanPrimitiveType.DOUBLE,
+                    KonanPrimitiveType.NON_NULL_NATIVE_PTR, KonanPrimitiveType.VECTOR128 -> null
+                }
+            },
+            ifReference = { null },
+    )
+}
 
 /// Equivalent to TargetCodeGenInfo.markARCOptimizedReturnCallsAsNoTail in Clang.
 ///

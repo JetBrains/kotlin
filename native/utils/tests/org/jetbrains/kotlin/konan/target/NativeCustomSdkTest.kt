@@ -132,7 +132,11 @@ class NativeCustomSdkTest {
         load()
     }
 
-    class Extension : NativeSdkExtension()
+    class Extension : NativeSdkExtension() {
+        override fun createTargetAbi(sdk: NativeCustomSdk) = object : TargetAbi() {
+            override val vector128Representation = Vector128Representation.INT128
+        }
+    }
 
     @Test
     fun compilerExtension() {
@@ -140,7 +144,7 @@ class NativeCustomSdkTest {
         writeManifest("compilerExtension" to Extension::class.java.name)
         val sdk = load()
         val extension = checkNotNull(sdk.createExtension())
-        assertEquals(Extension::class.java.name, extension.javaClass.name)
+        assertEquals(TargetAbi.Vector128Representation.INT128, extension.createTargetAbi(sdk).vector128Representation)
         assertNotSame(extension, sdk.createExtension())
     }
 

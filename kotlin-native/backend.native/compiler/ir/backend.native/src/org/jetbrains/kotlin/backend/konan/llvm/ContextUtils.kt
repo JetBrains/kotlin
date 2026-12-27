@@ -15,6 +15,7 @@ import org.jetbrains.kotlin.ir.declarations.path
 import org.jetbrains.kotlin.ir.util.*
 import org.jetbrains.kotlin.ir.util.file
 import org.jetbrains.kotlin.konan.target.KonanTarget
+import org.jetbrains.kotlin.konan.target.TargetAbi.Vector128Representation
 import org.jetbrains.kotlin.library.KotlinLibrary
 
 internal sealed class SlotType {
@@ -540,7 +541,11 @@ internal class CodegenLlvmHelpers(private val generationState: NativeGenerationS
     val intptrType = LLVMIntPtrTypeInContext(llvmContext, runtime.targetData)!!
     val floatType = LLVMFloatTypeInContext(llvmContext)!!
     val doubleType = LLVMDoubleTypeInContext(llvmContext)!!
-    val vector128Type = LLVMVectorType(floatType, 4)!!
+    // Element access bitcasts the bits to the requested lane type in IntrinsicGenerator.emitExtractElement.
+    val vector128Type = when (context.config.sdkTargetAbi?.vector128Representation) {
+        null, Vector128Representation.FLOAT32X4 -> LLVMVectorType(floatType, 4)!!
+        Vector128Representation.INT128 -> LLVMIntTypeInContext(llvmContext, 128)!!
+    }
     val voidType = LLVMVoidTypeInContext(llvmContext)!!
     val pointerType = runtime.pointerType
     val heapRefSlotType = if (generationState.config.compressedRefs) int32Type else pointerType

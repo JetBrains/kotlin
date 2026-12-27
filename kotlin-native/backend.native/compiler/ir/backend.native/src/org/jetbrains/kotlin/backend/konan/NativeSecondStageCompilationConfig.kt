@@ -474,6 +474,8 @@ class NativeSecondStageCompilationConfig(override val configuration: CompilerCon
 
     private val sdkExtension: NativeSdkExtension? by lazy { configuration.customSdk?.createExtension() }
 
+    internal val sdkTargetAbi: TargetAbi? by lazy { sdkExtension?.createTargetAbi(configuration.customSdk!!) }
+
     internal val linker: LinkerFlags by lazy { sdkExtension?.createLinker(configuration.customSdk!!, platform) ?: platform.linker }
 
     internal val clang by lazy { platform.clang }

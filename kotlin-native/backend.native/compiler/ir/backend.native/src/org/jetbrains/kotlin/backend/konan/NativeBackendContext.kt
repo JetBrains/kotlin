@@ -155,7 +155,7 @@ internal class NativeBackendContext(
 
     val declaredLocalArrays: MutableMap<String, LLVMTypeRef> = HashMap()
 
-    val targetAbiInfo = config.target.abiInfo
+    val targetAbiInfo: TargetAbiInfo = config.sdkTargetAbi?.let { SdkTargetAbiInfo(it, config.target.abiInfo) } ?: config.target.abiInfo
 
     override fun dispose() {}
 

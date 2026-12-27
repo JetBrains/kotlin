@@ -13,4 +13,6 @@ package org.jetbrains.kotlin.konan.target
 abstract class NativeSdkExtension {
     /** Return the default linker of the [platform], wrap it or supply an independent implementation. */
     open fun createLinker(sdk: NativeCustomSdk, platform: Platform): LinkerFlags = platform.linker
+
+    open fun createTargetAbi(sdk: NativeCustomSdk): TargetAbi = TargetAbi()
 }
