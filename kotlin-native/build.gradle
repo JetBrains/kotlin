@@ -29,8 +29,10 @@ import org.jetbrains.kotlin.nativeDistribution.LLVMDistributionSourceKt
 import org.jetbrains.kotlin.nativeDistribution.NativeDistributionKt
 import org.jetbrains.kotlin.nativeDistribution.NativeDistribution
 import org.jetbrains.kotlin.nativeDistribution.NativeProtoDistributionKt
+import org.jetbrains.kotlin.nativeDistribution.NativeSourceRevisionKt
 import org.jetbrains.kotlin.nativeDistribution.PrepareDistributionFingerprint
 import org.jetbrains.kotlin.nativeDistribution.PrepareKonanProperties
+import org.jetbrains.kotlin.nativeDistribution.WriteNativeSourceRevision
 import org.jetbrains.kotlin.xcode.XcodeOverridePlugin
 import org.jetbrains.kotlin.UtilsKt
 import plugins.KotlinBuildPublishingPluginKt
@@ -189,6 +191,7 @@ tasks.register("distCompiler") {
         dependsOn 'distKonanPlatforms'
         dependsOn 'distKonanProperties'
         dependsOn 'distCompilerFingerprint'
+        dependsOn 'distCompilerRevision'
     }
 }
 
@@ -243,6 +246,11 @@ tasks.register("distCompilerJars", Sync) {
     }
 
     into(nativeDistribution.map { it.compilerJars })
+}
+
+tasks.register("distCompilerRevision", WriteNativeSourceRevision) {
+    revision = NativeSourceRevisionKt.nativeSourceRevision(project)
+    output = nativeDistribution.map { it.compilerRevision }
 }
 
 tasks.register("distCompilerFingerprint", PrepareDistributionFingerprint) {

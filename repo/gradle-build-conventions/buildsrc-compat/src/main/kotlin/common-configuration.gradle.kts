@@ -423,6 +423,10 @@ fun Project.configureArtifacts() {
         runtimeClasspath {
             ignore("META-INF/MANIFEST.MF")
             ignore("META-INF/compiler.version")
+            // Native tests fingerprint either the distribution or its konan/ directory.
+            // Only SDK consumers depend on the source revision, tracked separately from the classpath.
+            ignore("konan/compiler.revision")
+            ignore("compiler.revision")
             ignore("META-INF/plugin.xml")
             ignore("kotlin/KotlinVersionCurrentValue.class")
             ignore("**/build.txt")

@@ -172,6 +172,9 @@ class NativeDistribution(val root: Directory) {
     val compilerFingerprint: RegularFile
         get() = root.file("konan/compiler.fingerprint")
 
+    val compilerRevision: RegularFile
+        get() = root.file("konan/compiler.revision")
+
     /**
      * Fingerprint of the contents of the entire distribution.
      */
