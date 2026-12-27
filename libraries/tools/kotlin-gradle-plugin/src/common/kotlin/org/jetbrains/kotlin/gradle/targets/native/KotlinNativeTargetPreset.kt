@@ -21,6 +21,7 @@ import org.jetbrains.kotlin.gradle.plugin.internal.kotlinSecondaryVariantsDataSh
 import org.jetbrains.kotlin.gradle.targets.android.internal.InternalKotlinTargetPreset
 import org.jetbrains.kotlin.gradle.targets.native.internal.getOrRegisterDownloadKotlinNativeDistributionTask
 import org.jetbrains.kotlin.gradle.targets.native.internal.setupCInteropCommonizerDependencies
+import org.jetbrains.kotlin.gradle.targets.native.tasks.registerSdkBindingsTask
 import org.jetbrains.kotlin.gradle.utils.SingleActionPerProject
 import org.jetbrains.kotlin.gradle.utils.lenient
 import org.jetbrains.kotlin.gradle.utils.setupNativeCompiler
@@ -104,6 +105,9 @@ internal class CustomSdkTargetPreset(project: Project, val sdk: NativeCustomSdk?
         }
         return super.instantiateTarget(name)
     }
+
+    override fun createTargetInternal(name: String): KotlinNativeTarget =
+        super.createTargetInternal(name).apply { registerSdkBindingsTask() }
 
     // A concrete SDK can also consume portable KLIBs. Its attribute contains the ID and the ABI version.
     class CustomSdkCompatibility : AttributeCompatibilityRule<String> {

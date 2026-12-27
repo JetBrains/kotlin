@@ -23,6 +23,7 @@ import org.jetbrains.kotlin.gradle.plugin.mpp.getHostSpecificSourceSets
 import org.jetbrains.kotlin.gradle.targets.metadata.findMetadataCompilation
 import org.jetbrains.kotlin.gradle.targets.native.internal.commonizerTarget
 import org.jetbrains.kotlin.gradle.targets.native.internal.retrievePlatformDependenciesWithNativeDistribution
+import org.jetbrains.kotlin.gradle.targets.native.tasks.GenerateSdkBindings
 import org.jetbrains.kotlin.gradle.targets.native.toolchain.KotlinNativeBundleBuildService
 import org.jetbrains.kotlin.gradle.tasks.KotlinNativeCompile
 import org.jetbrains.kotlin.gradle.util.assertContainsDiagnostic
@@ -118,6 +119,7 @@ class CustomSdkTargetTest {
         assertEquals("custom_sdk", args.target)
         assertNull(args.customSdk)
         assertEquals(emptySet(), compile.originalPlatformLibraries()?.files)
+        assertIs<GenerateSdkBindings>(project.tasks.getByName("generateCustomSdkBindings"))
     }
 
     @Test
@@ -141,6 +143,7 @@ class CustomSdkTargetTest {
         val link = target.binaries.getExecutable("DEBUG").linkTaskProvider.get()
         assertEquals(sdk.path, link.createCompilerArguments(lenient).customSdk)
         assertEquals(setOf(platform), link.excludeDependencies.files)
+        assertIs<GenerateSdkBindings>(project.tasks.getByName("generateDeviceBindings"))
     }
 
     @Test
