@@ -79,6 +79,20 @@ fun KonanTarget.supportsUnalignedAccess(): Boolean = when (architecture) {
     Architecture.X86, Architecture.ARM64, Architecture.X64 -> true
 } && this != KonanTarget.WATCHOS_ARM64
 
+/** The runtime can reserve address space and return parts of it to the OS. */
+fun KonanTarget.supportsMmap(): Boolean = family != Family.MINGW
+
+fun KonanTarget.supportsStackProtector(): Boolean = family != Family.MINGW
+
+/** Without this support, only the standard library can have a cache. */
+fun KonanTarget.supportsLibraryCaches(): Boolean = family != Family.MINGW
+
+/** Whether the parallel mark GC marks on a single thread by default. */
+fun KonanTarget.prefersSingleThreadedMark(): Boolean = family == Family.MINGW
+
+/** A program can be a dynamic library that Android loads as a `NativeActivity`. */
+fun KonanTarget.supportsNativeActivity(): Boolean = family == Family.ANDROID
+
 fun KonanTarget.needSmallBinary() = when {
     family == Family.WATCHOS -> true
     family.isAppleFamily -> architecture == Architecture.ARM32

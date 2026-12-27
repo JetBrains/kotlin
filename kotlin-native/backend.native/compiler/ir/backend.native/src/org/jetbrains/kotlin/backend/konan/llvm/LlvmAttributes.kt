@@ -8,7 +8,6 @@ package org.jetbrains.kotlin.backend.konan.llvm
 import llvm.*
 import org.jetbrains.kotlin.backend.konan.NativeBackendContext
 import org.jetbrains.kotlin.konan.target.Architecture
-import org.jetbrains.kotlin.konan.target.Family
 
 
 /**
@@ -40,10 +39,7 @@ private fun shouldEnforceFramePointer(context: NativeBackendContext): Boolean {
         return true
     }
 
-    return when (context.config.target.family) {
-        Family.OSX, Family.IOS, Family.WATCHOS, Family.TVOS -> context.shouldContainLocationDebugInfo()
-        Family.LINUX, Family.MINGW, Family.ANDROID -> false
-    }
+    return context.config.target.family.isAppleFamily && context.shouldContainLocationDebugInfo()
 }
 
 private fun enforceFramePointer(llvmFunction: LLVMValueRef, context: NativeBackendContext) {

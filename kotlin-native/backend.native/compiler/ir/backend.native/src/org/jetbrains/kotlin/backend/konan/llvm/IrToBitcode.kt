@@ -36,9 +36,11 @@ import org.jetbrains.kotlin.ir.visitors.IrVisitorVoid
 import org.jetbrains.kotlin.ir.visitors.acceptChildrenVoid
 import org.jetbrains.kotlin.ir.visitors.acceptVoid
 import org.jetbrains.kotlin.konan.ForeignExceptionMode
+import org.jetbrains.kotlin.konan.target.BinaryFormat
 import org.jetbrains.kotlin.konan.target.CompilerOutputKind
-import org.jetbrains.kotlin.konan.target.Family
+import org.jetbrains.kotlin.konan.target.binaryFormat
 import org.jetbrains.kotlin.konan.target.isCache
+import org.jetbrains.kotlin.konan.target.supportsNativeActivity
 import org.jetbrains.kotlin.library.KotlinLibrary
 import org.jetbrains.kotlin.library.uniqueName
 import org.jetbrains.kotlin.name.Name
@@ -2722,7 +2724,7 @@ internal class CodeGeneratorVisitor(
 
             overrideRuntimeGlobal(NativeRuntimeOverridableConstants.CORE_SYMBOLICATION_USE_ONLY_KOTLIN_IMAGE, context.config.coreSymbolicationUseOnlyKotlinImage.toLlvmConstInt32())
 
-            if (context.config.target.family == Family.ANDROID && context.config.produce == CompilerOutputKind.PROGRAM) {
+            if (context.config.target.supportsNativeActivity() && context.config.produce == CompilerOutputKind.PROGRAM) {
                 val configuration = context.config.configuration
                 val programType = configuration[BinaryOptions.androidProgramType] ?: AndroidProgramType.Default
                 overrideRuntimeGlobal(NativeRuntimeOverridableConstants.PRINT_TO_ANDROID_LOGCAT, programType.consolePrintsToLogcat.toLlvmConstInt32())
@@ -2753,7 +2755,7 @@ internal class CodeGeneratorVisitor(
     // Create object { i32, void ()*, i8* } { i32 1, void ()* @ctorFunction, i8* null }
 
     fun createGlobalCtor(ctorFunction: LlvmCallable): ConstPointer {
-        val priority = if (context.config.target.family == Family.MINGW) {
+        val priority = if (context.config.target.binaryFormat() == BinaryFormat.PE_COFF) {
             // Workaround MinGW bug. Using this value makes the compiler generate
             // '.ctors' section instead of '.ctors.XXXXX', which can't be recognized by ld
             // when string table is too long.

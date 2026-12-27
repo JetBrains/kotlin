@@ -42,8 +42,9 @@ import org.jetbrains.kotlin.ir.util.hasAnnotation
 import org.jetbrains.kotlin.konan.TempFiles
 import org.jetbrains.kotlin.konan.config.nomain
 import org.jetbrains.kotlin.konan.config.verifyBitcode
+import org.jetbrains.kotlin.konan.target.BinaryFormat
 import org.jetbrains.kotlin.konan.target.CompilerOutputKind
-import org.jetbrains.kotlin.konan.target.Family
+import org.jetbrains.kotlin.konan.target.binaryFormat
 import org.jetbrains.kotlin.konan.target.isCache
 import org.jetbrains.kotlin.konan.target.isFullCache
 import org.jetbrains.kotlin.konan.target.isHeaderCache
@@ -205,7 +206,7 @@ internal fun <C : NativeBackendPhaseContext> PhaseEngine<C>.runBackend(backendCo
                                 cppAdapter = tempFiles.create("api", ".cpp").toFile(),
                                 bitcodeAdapter = tempFiles.createBitcodeFile("api").toFile(),
                                 header = outputFiles.cAdapterHeader.toFile(),
-                                def = if (config.target.family == Family.MINGW) outputFiles.cAdapterDef.toFile() else null,
+                                def = if (config.target.binaryFormat() == BinaryFormat.PE_COFF) outputFiles.cAdapterDef.toFile() else null,
                         )
                     } else null
                     // One LLVM backend context per fragment, so that fragments compiled in parallel never share a target machine.

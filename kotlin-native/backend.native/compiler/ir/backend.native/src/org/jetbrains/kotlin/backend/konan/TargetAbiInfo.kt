@@ -10,7 +10,9 @@ import org.jetbrains.kotlin.builtins.UnsignedType
 import org.jetbrains.kotlin.ir.types.IrType
 import org.jetbrains.kotlin.ir.util.classId
 import org.jetbrains.kotlin.konan.target.Architecture
+import org.jetbrains.kotlin.konan.target.BinaryFormat
 import org.jetbrains.kotlin.konan.target.KonanTarget
+import org.jetbrains.kotlin.konan.target.binaryFormat
 
 // TODO: We have [org.jetbrains.kotlin.native.interop.gen.ObjCAbiInfo] which does similar thing.
 //  Consider unifying these classes.
@@ -134,7 +136,7 @@ fun KonanTarget.getARCRetainAutoreleasedReturnValueMarker(): String? = when (thi
 
 val KonanTarget.abiInfo: TargetAbiInfo
     get() = when {
-        this == KonanTarget.MINGW_X64 -> {
+        binaryFormat() == BinaryFormat.PE_COFF && architecture == Architecture.X64 -> {
             WindowsX64TargetAbiInfo()
         }
         !family.isAppleFamily && architecture == Architecture.ARM64 -> {

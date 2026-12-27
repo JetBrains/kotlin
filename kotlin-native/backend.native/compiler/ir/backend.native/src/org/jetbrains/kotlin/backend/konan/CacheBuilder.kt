@@ -23,9 +23,9 @@ import org.jetbrains.kotlin.konan.config.*
 import org.jetbrains.kotlin.konan.library.isExplicitlySpecifiedByUserInCLIArgument
 import org.jetbrains.kotlin.konan.library.isImplicitlyLoadedFromKotlinNativeDistribution
 import org.jetbrains.kotlin.konan.target.CompilerOutputKind
-import org.jetbrains.kotlin.konan.target.KonanTarget
 import org.jetbrains.kotlin.ir.util.IdSignature
 import org.jetbrains.kotlin.konan.target.isFullCache
+import org.jetbrains.kotlin.konan.target.supportsLibraryCaches
 import org.jetbrains.kotlin.library.KotlinLibrary
 import org.jetbrains.kotlin.library.isNativeStdlib
 import org.jetbrains.kotlin.library.metadata.isCInteropLibrary
@@ -222,7 +222,7 @@ class CacheBuilder(
         // Note: The libraries should be in the reverse topo-order here!
         config.klibDag.librariesReverseTopoSorted.forEach { library ->
             // For MinGW target avoid compiling caches for anything except stdlib.
-            if (config.target == KonanTarget.MINGW_X64 && !library.isNativeStdlib) {
+            if (!config.target.supportsLibraryCaches() && !library.isNativeStdlib) {
                 return@forEach
             }
             val isSubjectOfIC = library.isSubjectOfIC

@@ -18,6 +18,7 @@ import org.jetbrains.kotlin.io.canonicalPathString
 import org.jetbrains.kotlin.io.listDirectoryEntriesIfDirectoryExists
 import org.jetbrains.kotlin.konan.target.CompilerOutputKind
 import org.jetbrains.kotlin.konan.target.KonanTarget
+import org.jetbrains.kotlin.konan.target.supportsLibraryCaches
 import org.jetbrains.kotlin.library.KotlinLibrary
 import org.jetbrains.kotlin.library.isNativeStdlib
 import org.jetbrains.kotlin.library.uniqueName
@@ -316,9 +317,9 @@ class CachedLibraries(
         cache?.let {
             // A safety measure. We don't expect the compiler to produce non-stdlib caches on MinGW.
             // However, if it does, we are going to be aware without breaking the compilation.
-            if (target == KonanTarget.MINGW_X64 && !library.isNativeStdlib) {
+            if (!target.supportsLibraryCaches() && !library.isNativeStdlib) {
                 configuration.report(CliDiagnostics.KONAN_ARGUMENT_WARNING,
-                        "MinGW target does not support caches for libraries except for stdlib. Found cache at ${cache.path}"
+                        "The target '$target' does not support caches for libraries except for stdlib. Found cache at ${cache.path}"
                 )
                 null
             } else {
