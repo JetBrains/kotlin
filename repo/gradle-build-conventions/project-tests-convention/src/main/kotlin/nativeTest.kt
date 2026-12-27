@@ -36,6 +36,7 @@ private enum class TestProperty(shortName: String) {
     CUSTOM_KOTLIN_NATIVE_HOME("customNativeHome"),
     TEST_TARGET("target"),
     TEST_EXECUTOR("executor"),
+    EXPECTED_FAILURES("expectedFailures"),
     TEST_MODE("mode"),
     TEST_KIND("testKind"),
     FORCE_STANDALONE("forceStandalone"), // This is not passed directly into the test infra but transformed into TEST_KIND.
@@ -84,6 +85,11 @@ private open class NativeArgsProvider @Inject constructor(
     @get:Optional
     @get:PathSensitive(PathSensitivity.ABSOLUTE)
     protected val testExecutor = providers.nativeTestFile(project.rootDir, TEST_EXECUTOR)
+
+    @get:InputFile
+    @get:Optional
+    @get:PathSensitive(PathSensitivity.ABSOLUTE)
+    protected val expectedFailures = providers.nativeTestFile(project.rootDir, EXPECTED_FAILURES)
 
     @get:Input
     @get:Optional
@@ -297,6 +303,7 @@ private open class NativeArgsProvider @Inject constructor(
             customCompilerDist.orNull?.let { "-D${CUSTOM_KOTLIN_NATIVE_HOME.fullName}=${it.asFile.absolutePath}" },
             testTarget.orNull?.let { "-D${TEST_TARGET.fullName}=$it" },
             executor?.let { "-D${TEST_EXECUTOR.fullName}=$it" },
+            expectedFailures.orNull?.let { "-D${EXPECTED_FAILURES.fullName}=$it" },
             testMode.orNull?.let { "-D${TEST_MODE.fullName}=$it" },
             compileOnly.orNull?.let { "-D${COMPILE_ONLY.fullName}=$it" },
             optimizationMode.orNull?.let { "-D${OPTIMIZATION_MODE.fullName}=$it" },

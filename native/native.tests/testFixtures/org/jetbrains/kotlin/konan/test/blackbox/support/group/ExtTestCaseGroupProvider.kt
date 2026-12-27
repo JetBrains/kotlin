@@ -81,9 +81,10 @@ internal open class ExtTestCaseGroupProvider : TestCaseGroupProvider, TestDispos
             if (testDataDir in excludes)
                 return@computeIfAbsent TestCaseGroup.AllDisabled
 
+            val expectations = settings.get<ClassExpectations>()
             val [excludedTestDataFiles, testDataFiles] = testDataDir.listFiles()
                 ?.filter { file -> file.isFile && file.extension == "kt" }
-                ?.partition { file -> file in excludes }
+                ?.partition { file -> file in excludes || expectations[file]?.action == ExpectedFailures.Action.SKIP }
                 ?: return@computeIfAbsent null
 
             val disabledTestCaseIds = hashSetOf<TestCaseId>()
@@ -235,7 +236,8 @@ private class ExtTestDataFile(
 
         var testKind = settings.testKind(structure.directives)
         val definitelyStandaloneTest = testKind != TestKind.REGULAR
-        val isStandaloneTest = definitelyStandaloneTest || determineIfStandaloneTest()
+        val isStandaloneTest = definitelyStandaloneTest ||
+                settings.get<ClassExpectations>()[testDataFile] != null || determineIfStandaloneTest()
         if (testKind == TestKind.REGULAR && isStandaloneTest) {
             testKind = TestKind.STANDALONE
         }

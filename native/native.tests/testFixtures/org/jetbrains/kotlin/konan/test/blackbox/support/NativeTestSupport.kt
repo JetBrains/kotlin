@@ -110,6 +110,7 @@ object NativeTestSupport {
 
             TestProcessSettings(
                 nativeHome,
+                ExpectedFailures.read(ProcessLevelProperty.EXPECTED_FAILURES.readValueOrNull()?.let(::File)),
                 RegularKotlinNativeClassLoader.kotlinNativeClassLoader,
                 computeBaseDirs(),
                 LLDB(nativeHome),
@@ -233,6 +234,7 @@ object NativeTestSupport {
         val cacheMode = computeCacheMode(enforcedProperties, distribution, nativeTargets, optimizationMode)
 
         output += optimizationMode
+        output += getOrCreateTestProcessSettings().get<ExpectedFailures>().forClass(enclosingTestClass, optimizationMode)
         output += threadStateChecker
         output += gcType
         output += gcScheduler
@@ -417,7 +419,8 @@ object NativeTestSupport {
 
     private fun computeSharedExecutionTestRunner(enforcedProperties: EnforcedProperties): SharedExecutionTestRunner =
         SharedExecutionTestRunner(
-            ClassLevelProperty.SHARED_TEST_EXECUTION.readValue(
+            // A test with an expected failure must not affect the other tests.
+            ProcessLevelProperty.EXPECTED_FAILURES.readValueOrNull() == null && ClassLevelProperty.SHARED_TEST_EXECUTION.readValue(
                 enforcedProperties,
                 String::toBooleanStrictOrNull,
                 default = false

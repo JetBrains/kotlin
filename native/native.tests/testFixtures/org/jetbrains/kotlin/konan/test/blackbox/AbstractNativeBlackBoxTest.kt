@@ -8,7 +8,9 @@ package org.jetbrains.kotlin.konan.test.blackbox
 import com.intellij.testFramework.TestDataFile
 import org.jetbrains.kotlin.cli.common.arguments.allowTestsOnlyLanguageFeatures
 import org.jetbrains.kotlin.codegen.forTestCompile.ForTestCompileRuntime
+import org.jetbrains.kotlin.konan.test.blackbox.support.ClassExpectations
 import org.jetbrains.kotlin.konan.test.blackbox.support.NativeBlackBoxTestSupport
+import org.jetbrains.kotlin.konan.test.blackbox.support.NativeTestExpectationExtension
 import org.jetbrains.kotlin.konan.test.blackbox.support.PackageName
 import org.jetbrains.kotlin.konan.test.blackbox.support.TestCaseId
 import org.jetbrains.kotlin.konan.test.blackbox.support.compilation.CompilationToolException
@@ -17,6 +19,7 @@ import org.jetbrains.kotlin.konan.test.blackbox.support.runner.TestRun
 import org.jetbrains.kotlin.konan.test.blackbox.support.runner.TestRunProvider
 import org.jetbrains.kotlin.konan.test.blackbox.support.runner.TestRunners.createProperTestRunner
 import org.jetbrains.kotlin.konan.test.blackbox.support.settings.ExternalSourceTransformersProvider
+import org.jetbrains.kotlin.konan.test.blackbox.support.settings.ForcedNoopTestRunner
 import org.jetbrains.kotlin.konan.test.blackbox.support.settings.TestRunSettings
 import org.jetbrains.kotlin.konan.test.blackbox.support.util.ExternalSourceTransformers
 import org.jetbrains.kotlin.konan.test.blackbox.support.util.TreeNode
@@ -29,7 +32,7 @@ import org.junit.jupiter.api.DynamicTest.dynamicTest
 import org.junit.jupiter.api.extension.ExtendWith
 import java.io.File
 
-@ExtendWith(NativeBlackBoxTestSupport::class)
+@ExtendWith(NativeBlackBoxTestSupport::class, NativeTestExpectationExtension::class)
 @MustRunOnChangesInNative
 abstract class AbstractNativeBlackBoxTest : ExternalSourceTransformersProvider {
     lateinit var testRunSettings: TestRunSettings
@@ -102,11 +105,16 @@ abstract class AbstractNativeBlackBoxTest : ExternalSourceTransformersProvider {
 //            }
 //        }
         buildList {
+            val expectations = testRunSettings.get<ClassExpectations>()
             fun TreeNode<TestRun>.processItems(parentPackageSegment: PackageName) {
                 val ownPackageSegment = joinPackageNames(parentPackageSegment, packageSegment)
                 items.mapTo(this@buildList) { testRun ->
                     val displayName = testRun.displayName.prependPackageName(ownPackageSegment)
-                    dynamicTest(displayName) { performTestRun(testRun) }
+                    val expected = expectations[this@AbstractNativeBlackBoxTest.javaClass, displayName]
+                    dynamicTest(displayName) {
+                        if (expected == null) performTestRun(testRun)
+                        else expected.run(testRunSettings.get<ForcedNoopTestRunner>().value) { performTestRun(testRun) }
+                    }
                 }
 
                 children.forEach { it.processItems(ownPackageSegment) }
