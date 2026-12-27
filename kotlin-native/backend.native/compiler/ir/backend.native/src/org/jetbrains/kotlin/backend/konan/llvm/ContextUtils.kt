@@ -622,19 +622,16 @@ internal class CodegenLlvmHelpers(private val generationState: NativeGenerationS
         global
     }
 
-    private val personalityFunctionName = when (target) {
-        KonanTarget.MINGW_X64 -> "__gxx_personality_seh0"
-        else -> "__gxx_personality_v0"
-    }
+    val exceptionModel = ExceptionModel.forTarget(target)
 
     val cxxStdTerminate = externalNativeRuntimeFunction(
-            "_ZSt9terminatev", // mangled C++ 'std::terminate'
+            exceptionModel.terminateFunctionName,
             returnType = LlvmRetType(voidType, isObjectType = false),
             functionAttributes = listOf(LlvmFunctionAttribute.NoUnwind)
     )
 
-    val gxxPersonalityFunction = externalNativeRuntimeFunction(
-            personalityFunctionName,
+    val personalityFunction = externalNativeRuntimeFunction(
+            exceptionModel.personalityFunctionName,
             returnType = LlvmRetType(int32Type, isObjectType = false),
             functionAttributes = listOf(LlvmFunctionAttribute.NoUnwind),
             isVararg = true

@@ -1041,7 +1041,7 @@ internal abstract class FunctionGenerationContext(
             LLVMBuildExtractValue(builder, aggregate, index, name)!!
 
     fun gxxLandingpad(numClauses: Int, name: String = "", switchThreadState: Boolean = false): LLVMValueRef {
-        val personalityFunction = llvm.gxxPersonalityFunction
+        val personalityFunction = llvm.personalityFunction
 
         // Type of `landingpad` instruction result (depends on personality function):
         val landingpadType = llvm.structType(llvm.pointerType, llvm.int32Type)
@@ -1071,52 +1071,7 @@ internal abstract class FunctionGenerationContext(
                 foreignExceptionMode == ForeignExceptionMode.Mode.OBJC_WRAP
 
         appendingTo(lpBlock) {
-            val landingpad = gxxLandingpad(2, switchThreadState = switchThreadState)
-            LLVMAddClause(landingpad, kotlinExceptionRtti.llvm)
-            if (wrapExceptionMode) {
-                LLVMAddClause(landingpad, objcNSExceptionRtti.llvm)
-            }
-            LLVMAddClause(landingpad, llvm.kNull)
-
-            val fatalForeignExceptionBlock = basicBlock("fatalForeignException", position()?.start)
-            val forwardKotlinExceptionBlock = basicBlock("forwardKotlinException", position()?.start)
-
-            val typeId = extractValue(landingpad, 1)
-            val isKotlinException = icmpEq(
-                    typeId,
-                    call(llvm.llvmEhTypeidFor, listOf(kotlinExceptionRtti.llvm))
-            )
-
-            if (wrapExceptionMode) {
-                val foreignExceptionBlock = basicBlock("foreignException", position()?.start)
-                val forwardNativeExceptionBlock = basicBlock("forwardNativeException", position()?.start)
-
-                condBr(isKotlinException, forwardKotlinExceptionBlock, foreignExceptionBlock)
-                appendingTo(foreignExceptionBlock) {
-                    val isObjCException = icmpEq(
-                            typeId,
-                            call(llvm.llvmEhTypeidFor, listOf(objcNSExceptionRtti.llvm))
-                    )
-                    condBr(isObjCException, forwardNativeExceptionBlock, fatalForeignExceptionBlock)
-
-                    appendingTo(forwardNativeExceptionBlock) {
-                        val exception = createForeignException(landingpad, outerHandler)
-                        outerHandler.genThrow(this, exception)
-                    }
-                }
-            } else {
-                condBr(isKotlinException, forwardKotlinExceptionBlock, fatalForeignExceptionBlock)
-            }
-
-            appendingTo(forwardKotlinExceptionBlock) {
-                // Rethrow Kotlin exception to real handler.
-                outerHandler.genThrow(this, extractKotlinException(landingpad))
-            }
-
-            appendingTo(fatalForeignExceptionBlock) {
-                terminateWithCurrentException(landingpad)
-            }
-
+            llvm.exceptionModel.filterExceptions(this, outerHandler, wrapExceptionMode, switchThreadState)
         }
 
         return object : ExceptionHandler.Local() {
@@ -1156,48 +1111,7 @@ internal abstract class FunctionGenerationContext(
         }
     }
 
-    fun catchKotlinException(): LLVMValueRef {
-        val landingpadResult = gxxLandingpad(numClauses = 1, name = "lp")
-
-        LLVMAddClause(landingpadResult, llvm.kNull)
-
-        // TODO: properly handle C++ exceptions: currently C++ exception can be thrown out from try-finally
-        // bypassing the finally block.
-
-        return extractKotlinException(landingpadResult)
-    }
-
-    private fun extractKotlinException(landingpadResult: LLVMValueRef): LLVMValueRef {
-        val exceptionRecord = extractValue(landingpadResult, 0, "er")
-
-        // __cxa_begin_catch returns pointer to C++ exception object.
-        val beginCatch = llvm.cxaBeginCatchFunction
-        val exceptionRawPtr = call(beginCatch, listOf(exceptionRecord))
-
-        // Pointer to Kotlin exception object:
-        val exceptionPtr = call(llvm.Kotlin_getExceptionObject, listOf(exceptionRawPtr), Lifetime.GLOBAL)
-
-        // __cxa_end_catch performs some C++ cleanup, including calling `ExceptionObjHolder` class destructor.
-        val endCatch = llvm.cxaEndCatchFunction
-        call(endCatch, listOf())
-
-        return exceptionPtr
-    }
-
-    private fun createForeignException(landingpadResult: LLVMValueRef, exceptionHandler: ExceptionHandler): LLVMValueRef {
-        val exceptionRecord = extractValue(landingpadResult, 0, "er")
-
-        // __cxa_begin_catch returns pointer to C++ exception object.
-        val exceptionRawPtr = call(llvm.cxaBeginCatchFunction, listOf(exceptionRecord))
-
-        // This will take care of ARC - need to be done in the catching scope, i.e. before __cxa_end_catch
-        val exception = call(context.symbols.createForeignException.owner.llvmFunction,
-                listOf(exceptionRawPtr),
-                Lifetime.GLOBAL, exceptionHandler)
-
-        call(llvm.cxaEndCatchFunction, listOf())
-        return exception
-    }
+    fun catchKotlinException(): LLVMValueRef = llvm.exceptionModel.catchKotlinException(this)
 
     fun generateFrameCheck() {
         if (!context.shouldOptimize())
@@ -1402,12 +1316,10 @@ internal abstract class FunctionGenerationContext(
         if (cleanupLandingpad != null) {
             if (cleanupLangdingpadIsUsed) {
                 appendingTo(cleanupLandingpad) {
-                    val landingpad = gxxLandingpad(numClauses = 0)
-                    LLVMSetCleanup(landingpad, 1)
-
-                    releaseVars()
-                    handleEpilogueExperimentalMM()
-                    LLVMBuildResume(builder, landingpad)
+                    llvm.exceptionModel.cleanup(this) {
+                        releaseVars()
+                        handleEpilogueExperimentalMM()
+                    }
                 }
             } else {
                 LLVMDeleteBasicBlock(cleanupLandingpad)
@@ -1481,13 +1393,10 @@ internal abstract class FunctionGenerationContext(
         }
     }
 
-    private val kotlinExceptionRtti: ConstPointer
-        get() = constPointer(importNativeRuntimeGlobal(
-                "_ZTI18ExceptionObjHolder", // typeinfo for ObjHolder
-                llvm.pointerType
-        ))
+    internal val kotlinExceptionRtti: LLVMValueRef
+        get() = importNativeRuntimeGlobal(llvm.exceptionModel.kotlinExceptionTypeName, llvm.pointerType)
 
-    private val objcNSExceptionRtti: ConstPointer by lazy {
+    internal val objcNSExceptionRtti: ConstPointer by lazy {
         constPointer(importNativeRuntimeGlobal(
                 "OBJC_EHTYPE_\$_NSException", // typeinfo for NSException*
                 llvm.pointerType
