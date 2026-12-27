@@ -187,6 +187,24 @@ with the last published SDK. It changes together with the headers in the `includ
 SDKs of different vendors need different IDs. For example, start the ID with the name of the vendor: `acme.router`.
 Libraries compiled with a local SDK only work with the compiler that built it.
 
+## Compiler caches
+
+To cache dependencies in a directory of KLIBs, pass the SDK when linking the program.
+
+```sh
+mkdir -p cache
+kotlin-native/dist/bin/konanc -Xcustom-sdk=/path/to/my-device.knsdk \
+    -Xauto-cache-from="$PWD/libs" -Xauto-cache-dir="$PWD/cache" \
+    -Xdump-built-caches-to=built.txt -library libs/example.klib main.kt -o main
+```
+
+Run the command twice. The compiler lists newly built archives in `built.txt`. On the second run it should be empty.
+For optimized builds, add `-opt -Xbinary=enableReleaseBinaryCache=true`.
+
+Automatic and incremental caches account for the SDK's manifest, runtime, compiler extension and platform libraries.
+For manual caches, use a separate `-Xcache-directory` for each SDK build and pass `-Xcustom-sdk` when producing and using the cache.
+Libraries that declare or provide SDK functions and their dependents are compiled at the final link, when all providers are known.
+
 ## Gradle
 
 ```kotlin
@@ -208,6 +226,10 @@ kotlin {
 The targets share the source sets `customSdkMain` and `customSdkTest`. If there is only one target,
 omit its name. The task `generateCustomSdkBindings` (`generatePhoneBindings` for a target named `phone`) finds the SDK functions that the
 dependencies require and writes templates of their implementations to `build/generated/`.
+
+The Kotlin Gradle plugin enables static compiler caches by default when linking debug binaries for a concrete SDK.
+The portable `customSdk()` target has no binary to link. On Linux targets, set `kotlin.incremental.native=true`
+in `gradle.properties` to also cache the project's own code between debug links.
 
 ## Publish an SDK
 
