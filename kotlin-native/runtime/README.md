@@ -7,7 +7,7 @@ This folder contains both the Kotlin/Native runtime and Kotlin/Native stdlib.
 The common code lives in [libraries/stdlib](../../libraries/stdlib). Native-specific sources are:
 - [src/main/kotlin](src/main/kotlin)
 - [../Interop/Runtime](../Interop/Runtime) for `kotlinx.cinterop` package
-- and some parts are written in C++ and considered part of the [runtime](#Runtime)
+- and some parts are written in C++ and considered part of the [runtime](#runtime)
 
 `:kotlin-native:runtime:stdlibBuildTask` builds the standard library. `:native:native.tests:stdlibTest` will run the standard library tests.
 
@@ -34,8 +34,8 @@ interactively accept or reject formatting patches).
 
 ### Project structure
 
-The runtime is split into multiple modules: the main [runtime](src/main) and a number of optional modules (e.g. [objc](src/objc) for ObjC
-interop support or [cms GC](src/gc/cms) with Concurrent Mark&Sweep GC implementation).
+The runtime includes the main [runtime](src/main), the required [Porting API](src/porting/README.md)
+and optional modules such as [ObjC interop](src/objc) and the [concurrent mark and sweep GC](src/gc/cms).
 
 The main module contains:
 * C++ parts of the [Native stdlib](#stdlib)
@@ -80,7 +80,8 @@ The main module contains:
   * [Adaptive](src/gcScheduler/adaptive): heuristics based on heap usage
   * [Aggressive](src/gcScheduler/aggressive): triggers GC on every newly encountered safepoint (used as a form of GC stress testing)
   * [Manual](src/gcScheduler/manual): GC is only triggered when explicitly requested
-* [Porting API](src/main/cpp/porting) and its [implementations](src/porting/cpp) in `porting.bc`
+* [Porting API](src/porting/README.md) in `porting.bc`
+  * [C++ contracts](src/main/cpp/porting) and [default implementations](src/porting/cpp)
   * One header per group of OS operations, with a matching implementation file.
   * The main runtime owns the Kotlin entry points and portable behavior such as formatting
     and time unit conversion. Platform code must work during runtime initialization and teardown.

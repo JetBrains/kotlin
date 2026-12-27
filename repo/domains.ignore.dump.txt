@@ -115,6 +115,7 @@ ignored:
  - kotlin-native/README.md
  - kotlin-native/backend.native/tests/samples/README.md
  - kotlin-native/backend.native/tests/samples/videoplayer/README.md
+ - kotlin-native/custom-sdk/README.md
  - kotlin-native/libllvmext/README.md
  - kotlin-native/llvmDebugInfoC/README.md
  - kotlin-native/performance/README.md
@@ -125,6 +126,7 @@ ignored:
  - kotlin-native/runtime/src/externalCallsChecker/README.md
  - kotlin-native/runtime/src/libbacktrace/README.md
  - kotlin-native/runtime/src/main/cpp/std_support/README.md
+ - kotlin-native/runtime/src/porting/README.md
  - kotlin-native/runtime/src/utfcpp/README.md
  - kotlin-native/samples/README.md
  - kotlin-native/tools/degrade/README.md
