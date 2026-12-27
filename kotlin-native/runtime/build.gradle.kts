@@ -119,11 +119,19 @@ bitcode {
                 if (target.family.isAppleFamily) listOf("-Wno-unknown-attributes") else emptyList()
 
         val clangArgsSpecificForKonanSources: List<String> = run {
+            val targetTriple = platformManager.platform(target).targetTriple
+            // The macros tell which system API the sources can use. The OS family of an external target can have another
+            // name. For example, OpenHarmony has the API of Linux.
+            val systemApi = when {
+                target.family.isAppleFamily -> target.family.name
+                targetTriple.environment?.startsWith("android") == true -> "ANDROID"
+                targetTriple.os.startsWith("windows") -> "WINDOWS"
+                else -> targetTriple.os.takeWhile { it.isLetter() }.uppercase()
+            }
             val konanOptions = listOfNotNull(
                     target.architecture.name.takeIf { target != KonanTarget.WATCHOS_ARM64 },
                     "ARM32".takeIf { target == KonanTarget.WATCHOS_ARM64 },
-                    target.family.name.takeIf { target.family != Family.MINGW },
-                    "WINDOWS".takeIf { target.family == Family.MINGW },
+                    systemApi,
                     "MACOSX".takeIf { target.family == Family.OSX },
                     "APPLE".takeIf { target.family.isAppleFamily },
 
@@ -142,9 +150,9 @@ bitcode {
                     "USE_ELF_SYMBOLS=1".takeIf { target.binaryFormat() == BinaryFormat.ELF },
                     "ELFSIZE=${target.pointerBits()}".takeIf { target.binaryFormat() == BinaryFormat.ELF },
                     "MACHSIZE=${target.pointerBits()}".takeIf { target.binaryFormat() == BinaryFormat.MACH_O },
-                    "__ANDROID__".takeIf { target.family == Family.ANDROID },
+                    "__ANDROID__".takeIf { systemApi == "ANDROID" },
                     "USE_PE_COFF_SYMBOLS=1".takeIf { target.binaryFormat() == BinaryFormat.PE_COFF },
-                    "UNICODE".takeIf { target.family == Family.MINGW },
+                    "UNICODE".takeIf { systemApi == "WINDOWS" },
                     "USE_WINAPI_UNWIND=1".takeIf { target.supportsWinAPIUnwind() },
                     "USE_GCC_UNWIND=1".takeIf { target.supportsGccUnwind() }
             )
@@ -238,7 +246,7 @@ bitcode {
 
         module("libbacktrace") {
             val useMachO = target.family.isAppleFamily
-            val useElf = target.family in listOf(Family.LINUX, Family.ANDROID)
+            val useElf = target.binaryFormat() == BinaryFormat.ELF
 
             sourceSets {
                 main {
