@@ -47,6 +47,7 @@ class CandidateFactory private constructor(
             callInfo.containingCandidateForCollectionLiteral?.let {
                 return buildBaseSystemForContainingCallAwareCases(context, it, callInfo)
             }
+            if (callInfo.argumentAtoms.isEmpty() && context.session.inferenceLogger == null) return ConstraintStorage.Empty
             val system = context.inferenceComponents.createConstraintSystem()
             callInfo.argumentAtoms.forEach {
                 system.addSubsystemFromAtom(it)
