@@ -12,6 +12,17 @@ import kotlin.test.assertNotEquals
 
 class KlibTargetNameTest {
     @Test
+    fun customSdkNamesDoNotExposeAbiVersionsInDumps() {
+        val concrete = "custom_sdk.phone.arm64.1"
+        val target = KlibTarget("customSdk")
+        assertEquals(target, KlibTarget.fromKonanTargetName("custom_sdk"))
+        assertEquals(target, KlibTarget.fromKonanTargetName(concrete))
+        assertEquals(target, KlibTarget.fromKonanTargetName("$concrete.local.${"b".repeat(64)}"))
+        assertEquals("customSdk.phone", target.configureName("phone").toString())
+        assertFailsWith<IllegalArgumentException> { KlibTarget.fromKonanTargetName("custom_sdk_other") }
+    }
+
+    @Test
     fun parse() {
         assertEquals("a.b", KlibTarget("a", "b").toString())
         assertEquals("a", KlibTarget("a").toString())

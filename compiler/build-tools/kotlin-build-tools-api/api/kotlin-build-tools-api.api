@@ -404,6 +404,7 @@ public final class org/jetbrains/kotlin/buildtools/api/abi/KlibTargetType : java
 	public static final field ANDROID_NATIVE_ARM64 Lorg/jetbrains/kotlin/buildtools/api/abi/KlibTargetType;
 	public static final field ANDROID_NATIVE_X64 Lorg/jetbrains/kotlin/buildtools/api/abi/KlibTargetType;
 	public static final field ANDROID_NATIVE_X86 Lorg/jetbrains/kotlin/buildtools/api/abi/KlibTargetType;
+	public static final field CUSTOM_SDK Lorg/jetbrains/kotlin/buildtools/api/abi/KlibTargetType;
 	public static final field Companion Lorg/jetbrains/kotlin/buildtools/api/abi/KlibTargetType$Companion;
 	public static final field IOS_ARM32 Lorg/jetbrains/kotlin/buildtools/api/abi/KlibTargetType;
 	public static final field IOS_ARM64 Lorg/jetbrains/kotlin/buildtools/api/abi/KlibTargetType;

@@ -31,6 +31,7 @@ internal object TargetHierarchy {
         Node("wasmWasi"),
         Node(
             "native",
+            Node("customSdk"),
             Node(
                 "mingw",
                 Node("mingwX64"),

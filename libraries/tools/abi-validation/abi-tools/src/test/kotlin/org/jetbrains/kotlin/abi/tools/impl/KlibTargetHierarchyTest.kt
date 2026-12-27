@@ -16,6 +16,9 @@ import kotlin.test.assertNotNull
 class KlibTargetHierarchyTest {
     @Test
     fun testHierarchy() {
+        assertContentEquals(listOf("customSdk", "native", "all"),
+            hierarchyFrom("customSdk"))
+
         assertContentEquals(listOf("linuxArm64", "linux", "native", "all"),
             hierarchyFrom("linuxArm64"))
 

@@ -64,7 +64,9 @@ public class KlibTarget(
          * Get KLib target by Konan target name.
          */
         public fun fromKonanTargetName(konanName: String): KlibTarget {
-            val targetName = konanTargetNameMapping[konanName] ?: throw IllegalArgumentException("Konan name '$konanName' not found")
+            // The ID and the ABI version of an SDK participate in dependency resolution, but must not appear in ABI dumps.
+            val name = if (konanName.startsWith("custom_sdk.")) "custom_sdk" else konanName
+            val targetName = konanTargetNameMapping[name] ?: throw IllegalArgumentException("Konan name '$konanName' not found")
             return KlibTarget(targetName, targetName)
         }
 
@@ -130,6 +132,7 @@ internal val konanTargetNameMapping = mapOf(
     "watchos_x86" to "watchosX86",
     "linux_arm32_hfp" to "linuxArm32Hfp",
     "mingw_x86" to "mingwX86",
+    "custom_sdk" to "customSdk",
     "wasm-wasi" to "wasmWasi",
     "wasm-js" to "wasmJs"
 )

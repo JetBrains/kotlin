@@ -236,7 +236,15 @@ public enum class KlibTargetType(public val canonicalName: String) {
     IOS_ARM32("iosArm32"),
     WATCHOS_X86("watchosX86"),
     LINUX_ARM32_HFP("linuxArm32Hfp"),
-    MINGW_X86("mingwX86");
+    MINGW_X86("mingwX86"),
+
+    /**
+     * A portable Kotlin/Native library or a concrete custom SDK target.
+     * [KlibTargetId.customizedName] distinguishes SDKs declared in the same project.
+     *
+     * @since 2.5.20
+     */
+    CUSTOM_SDK("customSdk");
 
     public companion object {
         /**
@@ -245,7 +253,9 @@ public enum class KlibTargetType(public val canonicalName: String) {
          * @since 2.4.0
          */
         public fun fromKonanTargetName(konanName: String): KlibTargetType {
-            return konanTargetMapping[konanName] ?: throw IllegalArgumentException("Konan name '$konanName' not found")
+            // A concrete SDK qualifies the portable name with its ID and ABI version.
+            val name = if (konanName.startsWith("custom_sdk.")) "custom_sdk" else konanName
+            return konanTargetMapping[name] ?: throw IllegalArgumentException("Konan name '$konanName' not found")
         }
 
         /**
@@ -287,6 +297,7 @@ private val konanTargetMapping = mapOf(
     "watchos_x86" to KlibTargetType.WATCHOS_X86,
     "linux_arm32_hfp" to KlibTargetType.LINUX_ARM32_HFP,
     "mingw_x86" to KlibTargetType.MINGW_X86,
+    "custom_sdk" to KlibTargetType.CUSTOM_SDK,
     "wasm-wasi" to KlibTargetType.WASM_WASI,
     "wasm-js" to KlibTargetType.WASM_JS
 )
