@@ -243,25 +243,16 @@ KInt Konan_Platform_isLittleEndian() {
 #endif
 }
 
+OBJ_GETTER0(Konan_Platform_getFamilyId) {
+    RETURN_RESULT_OF(CreateStringFromCString, KONAN_TARGET_FAMILY(STRINGIFY))
+}
+
+OBJ_GETTER0(Konan_Platform_getArchitectureId) {
+    RETURN_RESULT_OF(CreateStringFromCString, KONAN_TARGET_ARCHITECTURE(STRINGIFY))
+}
+
 KInt Konan_Platform_getOsFamily() {
-#if KONAN_MACOSX
-  return 1;
-#elif KONAN_IOS
-  return 2;
-#elif KONAN_LINUX
-  return 3;
-#elif KONAN_WINDOWS
-  return 4;
-#elif KONAN_ANDROID
-  return 5;
-#elif KONAN_TVOS
-  return 7;
-#elif KONAN_WATCHOS
-  return 8;
-#else
-#warning "Unknown platform"
-  return 0;
-#endif
+    return KONAN_OS_FAMILY;
 }
 
 KInt Konan_Platform_getCpuArchitecture() {
@@ -274,7 +265,7 @@ KInt Konan_Platform_getCpuArchitecture() {
 #elif KONAN_X64
   return 4;
 #else
-#warning "Unknown CPU"
+  // CpuArchitecture.UNKNOWN
   return 0;
 #endif
 }

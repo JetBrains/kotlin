@@ -73,6 +73,22 @@ internal enum class Allocator {
 @ExperimentalNativeApi
 public object Platform {
     /**
+     * The OS family identifier supplied by the SDK, or the lowercase [OsFamily] name.
+     * An SDK can define a family that has no corresponding [OsFamily] entry.
+     */
+    @SinceKotlin("2.5")
+    public val familyId: String
+        get() = Platform_getFamilyId()
+
+    /**
+     * The architecture component of the LLVM target triple, for example `x86_64` or `aarch64`.
+     * The spelling can differ between platforms that share a [CpuArchitecture].
+     */
+    @SinceKotlin("2.5")
+    public val architectureId: String
+        get() = Platform_getArchitectureId()
+
+    /**
      * Check if current architecture allows unaligned access to wider than byte locations.
      */
     public val canAccessUnaligned: Boolean
@@ -174,6 +190,14 @@ private external fun Platform_canAccessUnaligned(): Int
 
 @GCUnsafeCall("Konan_Platform_isLittleEndian")
 private external fun Platform_isLittleEndian(): Int
+
+@GCUnsafeCall("Konan_Platform_getFamilyId")
+@Escapes.Nothing
+private external fun Platform_getFamilyId(): String
+
+@GCUnsafeCall("Konan_Platform_getArchitectureId")
+@Escapes.Nothing
+private external fun Platform_getArchitectureId(): String
 
 @GCUnsafeCall("Konan_Platform_getOsFamily")
 private external fun Platform_getOsFamily(): Int

@@ -128,6 +128,17 @@ bitcode {
                 targetTriple.os.startsWith("windows") -> "WINDOWS"
                 else -> targetTriple.os.takeWhile { it.isLetter() }.uppercase()
             }
+            // The value of the entry of `kotlin.native.OsFamily`.
+            val osFamily = when (target.family.id) {
+                "macosx" -> 1
+                "ios" -> 2
+                "linux" -> 3
+                "windows" -> 4
+                "android" -> 5
+                "tvos" -> 7
+                "watchos" -> 8
+                else -> 0
+            }
             val konanOptions = listOfNotNull(
                     target.architecture.name.takeIf { target != KonanTarget.WATCHOS_ARM64 },
                     "ARM32".takeIf { target == KonanTarget.WATCHOS_ARM64 },
@@ -147,6 +158,11 @@ bitcode {
                     "SUPPORTS_SIGNPOSTS".takeIf { target.supportsSignposts },
             ).map { "KONAN_$it=1" }
             val otherOptions = listOfNotNull(
+                    // Let the preprocessor stringify the original tokens, including identifiers like linux
+                    // that may themselves be macros. This also avoids passing quotes through the driver.
+                    "KONAN_TARGET_ARCHITECTURE(STRING)=STRING(${targetTriple.architecture})",
+                    "KONAN_TARGET_FAMILY(STRING)=STRING(${target.family.id})",
+                    "KONAN_OS_FAMILY=$osFamily",
                     "USE_ELF_SYMBOLS=1".takeIf { target.binaryFormat() == BinaryFormat.ELF },
                     "ELFSIZE=${target.pointerBits()}".takeIf { target.binaryFormat() == BinaryFormat.ELF },
                     "MACHSIZE=${target.pointerBits()}".takeIf { target.binaryFormat() == BinaryFormat.MACH_O },
