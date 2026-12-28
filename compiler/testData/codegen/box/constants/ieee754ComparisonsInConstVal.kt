@@ -1,6 +1,3 @@
-// IGNORE_BACKEND: ANY
-// ^ KT-93139: constant evaluation compares Double and Float by total order instead of IEEE 754
-
 const val ZERO_EQ = -0.0 == 0.0
 const val ZERO_NE = -0.0 != 0.0
 const val ZERO_LT = -0.0 < 0.0

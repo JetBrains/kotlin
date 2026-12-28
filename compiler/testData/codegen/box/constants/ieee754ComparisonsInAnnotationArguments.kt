@@ -1,6 +1,4 @@
 // TARGET_BACKEND: JVM
-// IGNORE_BACKEND: JVM
-// ^ KT-93139: constant evaluation compares Double and Float by total order instead of IEEE 754
 
 @Retention(AnnotationRetention.RUNTIME)
 annotation class Flags(
