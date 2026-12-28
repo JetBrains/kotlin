@@ -289,6 +289,12 @@ public class SerializationFirLightTreeDiagnosticTestGenerated extends AbstractSe
     }
 
     @Test
+    @TestMetadata("serializerFunctionInCompanionBlock.kt")
+    public void testSerializerFunctionInCompanionBlock() {
+      run("serializerFunctionInCompanionBlock.kt");
+    }
+
+    @Test
     @TestMetadata("SerializerTypeCompatibleForSpecials.kt")
     public void testSerializerTypeCompatibleForSpecials() {
       run("SerializerTypeCompatibleForSpecials.kt");
