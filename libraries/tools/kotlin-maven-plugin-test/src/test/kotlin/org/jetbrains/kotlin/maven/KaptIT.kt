@@ -276,4 +276,19 @@ class KaptIT : KotlinMavenTestBase() {
             }
         }
     }
+
+    @MavenTest
+    @DisplayName("KT-37080: KAPT skips annotation processing in a module with only Java sources")
+    fun testKaptSkipsJavaOnlyModule(mavenVersion: TestVersions.Maven) {
+        testProject("test-kapt-java-only-sources", mavenVersion) {
+            build(
+                "package", "-X",
+                expectedToFail = false
+            ) {
+                assertBuildLogContains("No sources to compile")
+                assertBuildLogDoesNotContain("[INFO] [kapt] Kapt is enabled.")
+                assertFileDoesNotExist("app/target/generated-sources/kaptKotlin/compile/MyClass.kt")
+            }
+        }
+    }
 }
