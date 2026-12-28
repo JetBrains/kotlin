@@ -676,21 +676,6 @@ class CallAndReferenceGenerator(
         }
     }
 
-    // TODO: consider inlining this function to `dispatchReceiverType != null` after fix of KT-93077
-    private fun FirCallableSymbol<*>.hasDispatchReceiver(): Boolean {
-        // Normally, return dispatchReceiverType != null should be enough here.
-        // However, plugins may change isStatic to true or isInner to false without making dispatchReceiverType null,
-        // and that's why we have to perform additional checks.
-        if (isStatic || dispatchReceiverType == null) return false
-
-        if (this !is FirConstructorSymbol) return true
-
-        val containingClass = getContainingClassSymbol() as? FirClassSymbol<*> ?: return true
-
-        // Again, plugin-specific check actual for constructors of static nested classes.
-        return containingClass.isInner
-    }
-
     private fun convertToIrSetCallForDynamic(
         variableAssignment: FirVariableAssignment,
         explicitReceiverExpression: IrExpression?,

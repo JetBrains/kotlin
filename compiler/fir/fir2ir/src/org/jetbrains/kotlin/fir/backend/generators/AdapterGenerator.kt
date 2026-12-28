@@ -441,7 +441,7 @@ class AdapterGenerator(
         // and this way we don't need to distinguish between bound and unbound receivers.
         // The case with both receivers currently only exists with delegated member extensions.
 
-        val hasDispatchReceiver = firAdaptee.dispatchReceiverType != null
+        val hasDispatchReceiver = firAdaptee.symbol.hasDispatchReceiver()
         val hasExtensionReceiver = firAdaptee.isInstanceExtension
 
         repeat(firAdaptee.contextParameters.size) {

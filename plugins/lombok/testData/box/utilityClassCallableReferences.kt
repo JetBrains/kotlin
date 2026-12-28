@@ -1,8 +1,6 @@
 // ISSUE: KT-93266
 // FULL_JDK
 // WITH_STDLIB
-// IGNORE_BACKEND_K2: JVM_IR
-// Fails: FIR2IR crashes with IndexOutOfBoundsException on a callable reference to a member that becomes static
 // FILE: A.java
 
 import lombok.Builder;
