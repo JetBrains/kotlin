@@ -888,7 +888,7 @@ private fun ConeKotlinType.hasSubtypesAboveNothingAccordingToK1(session: FirSess
     }
 
     expandedType.typeArguments.forEachIndexed { idx, typeProjection ->
-        val typeParameterSymbol = classSymbol.typeParameterSymbols[idx]
+        val typeParameterSymbol = classSymbol.typeParameterSymbols.getOrNull(idx)
 
         if (typeProjection.isStarProjection) {
             return true
@@ -899,10 +899,10 @@ private fun ConeKotlinType.hasSubtypesAboveNothingAccordingToK1(session: FirSess
         val canHaveSubtypes = when (typeProjection.variance) {
             Variance.OUT_VARIANCE -> argument.hasSubtypesAboveNothingAccordingToK1(session)
             Variance.IN_VARIANCE -> argument.hasSupertypesBelowParameterBoundsAccordingToK1(typeParameterSymbol, session)
-            Variance.INVARIANT -> when (typeParameterSymbol.variance) {
+            Variance.INVARIANT -> when (typeParameterSymbol?.variance) {
                 Variance.OUT_VARIANCE -> argument.hasSubtypesAboveNothingAccordingToK1(session)
                 Variance.IN_VARIANCE -> argument.hasSupertypesBelowParameterBoundsAccordingToK1(typeParameterSymbol, session)
-                Variance.INVARIANT -> argument.hasSubtypesAboveNothingAccordingToK1(session)
+                Variance.INVARIANT, null -> argument.hasSubtypesAboveNothingAccordingToK1(session)
                         || argument.hasSupertypesBelowParameterBoundsAccordingToK1(typeParameterSymbol, session)
             }
         }
@@ -918,12 +918,15 @@ private fun ConeKotlinType.hasSubtypesAboveNothingAccordingToK1(session: FirSess
 /**
  * This function returns `true` if `argument` suits any bound rather than the
  * intersection of them all, and it expects there to be at least a single bound.
+ *
+ * [typeParameterSymbol] refers a corresponding type parameter; it equals to `null`
+ * if no parameter is found.
  */
 private fun ConeKotlinType.hasSupertypesBelowParameterBoundsAccordingToK1(
-    typeParameterSymbol: FirTypeParameterSymbol,
+    typeParameterSymbol: FirTypeParameterSymbol?,
     session: FirSession,
 ): Boolean {
-    typeParameterSymbol.resolvedBounds.forEach { boundTypeRef ->
+    typeParameterSymbol?.resolvedBounds?.forEach { boundTypeRef ->
         if (this != boundTypeRef.coneType && isSubtypeOf(session.typeContext, boundTypeRef.coneType)) {
             return true
         }
