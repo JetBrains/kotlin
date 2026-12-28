@@ -817,7 +817,11 @@ class ObjCExportTranslatorImpl(
 
     private val mustBeDocumentedAnnotationsStopList =
         setOf(
-            StandardNames.FqNames.deprecated, KonanFqNames.objCName, KonanFqNames.shouldRefineInSwift, KonanFqNames.objCEnum
+            StandardNames.FqNames.deprecated,
+            KonanFqNames.objCName,
+            KonanFqNames.shouldRefineInSwift,
+            KonanFqNames.objCEnum,
+            KonanFqNames.throws,
         )
 
     private fun mustBeDocumentedAnnotations(annotations: Annotations): List<String> {

@@ -44,4 +44,5 @@ private val mustBeDocumentedAnnotationsStopList = setOf(
     KonanFqNames.objCEnum,
     KonanFqNames.objCName,
     KonanFqNames.shouldRefineInSwift,
+    KonanFqNames.throws,
 )
