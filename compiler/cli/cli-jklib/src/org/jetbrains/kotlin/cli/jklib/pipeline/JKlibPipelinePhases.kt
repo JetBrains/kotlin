@@ -28,7 +28,7 @@ import org.jetbrains.kotlin.cli.jvm.config.*
 import org.jetbrains.kotlin.cli.jvm.configureJdkHomeFromSystemProperty
 import org.jetbrains.kotlin.cli.parseTreeKind
 import org.jetbrains.kotlin.cli.pipeline.*
-import org.jetbrains.kotlin.cli.pipeline.jvm.JvmFrontendPipelinePhase
+import org.jetbrains.kotlin.cli.pipeline.jvm.JvmCompilerEnvironmentFactory
 import org.jetbrains.kotlin.cli.report
 import org.jetbrains.kotlin.compiler.plugin.getCompilerExtensions
 import org.jetbrains.kotlin.config.*
@@ -207,13 +207,14 @@ object JKlibFrontendPipelinePhase : PipelinePhase<ConfigurationPipelineArtifact,
 ) {
     override fun executePhase(input: ConfigurationPipelineArtifact): JKlibFrontendPipelineArtifact? {
         val configuration = input.configuration
-        val rootDisposable = input.rootDisposable
 
-        val projectEnvironment = JvmFrontendPipelinePhase.createProjectEnvironment(
+        val environmentFactory = JvmCompilerEnvironmentFactory(configuration, input.rootDisposable)
+        val compilationEnvironment = environmentFactory.createCompilationEnvironment()
+        val groupedSources = collectSources(
             configuration,
-            rootDisposable,
+            additionalSourceFilesInput = environmentFactory::additionalSourceFilesInput,
+            projectEnvironment = { environmentFactory.projectEnvironment },
         )
-        val groupedSources = collectSources(configuration, projectEnvironment)
 
         if (groupedSources.isEmpty() && !configuration.allowNoSourceFiles) {
             configuration.report(COMPILER_ARGUMENTS_ERROR, "No source files")
@@ -248,7 +249,7 @@ object JKlibFrontendPipelinePhase : PipelinePhase<ConfigurationPipelineArtifact,
         val rootModuleName = Name.special("<$moduleName>")
 
         val sessionsWithSources = prepareJKlibSessions(
-            projectEnvironment,
+            compilationEnvironment,
             groupedSources,
             configuration,
             rootModuleName,
@@ -263,10 +264,7 @@ object JKlibFrontendPipelinePhase : PipelinePhase<ConfigurationPipelineArtifact,
 
         outputs.runPlatformCheckers(configuration.diagnosticsCollector)
 
-        return JKlibFrontendPipelineArtifact(
-            AllModulesFrontendOutput(outputs), configuration, resolvedLibraries, projectEnvironment,
-            rootDisposable,
-        )
+        return JKlibFrontendPipelineArtifact(AllModulesFrontendOutput(outputs), configuration, resolvedLibraries)
     }
 }
 
@@ -293,8 +291,6 @@ object JKlibFir2IrPipelinePhase : PipelinePhase<JKlibFrontendPipelineArtifact, J
             configuration,
             input.frontendOutput,
             input.resolvedLibraries,
-            input.projectEnvironment,
-            input.rootDisposable,
         )
     }
 }
@@ -399,12 +395,7 @@ object JKlibKlibSerializationPhase : PipelinePhase<JKlibFir2IrPipelineArtifact, 
         }.writeTo(destination)
 
 
-        return JKlibSerializationArtifact(
-            destination.pathString,
-            configuration,
-            input.projectEnvironment,
-            input.rootDisposable,
-        )
+        return JKlibSerializationArtifact(destination.pathString, configuration)
     }
 }
 
@@ -467,12 +458,7 @@ object JKlibMetadataSerializationPhase : PipelinePhase<JKlibFrontendPipelineArti
             includeIr(serializerOutput.serializedIr)
         }.writeTo(destination)
 
-        return JKlibSerializationArtifact(
-            destination.pathString,
-            configuration,
-            input.projectEnvironment,
-            input.rootDisposable,
-        )
+        return JKlibSerializationArtifact(destination.pathString, configuration)
     }
 }
 
