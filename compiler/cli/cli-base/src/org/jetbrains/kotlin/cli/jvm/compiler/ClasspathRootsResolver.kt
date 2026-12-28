@@ -17,7 +17,6 @@
 package org.jetbrains.kotlin.cli.jvm.compiler
 
 import com.intellij.ide.highlighter.JavaFileType
-import com.intellij.openapi.util.io.FileUtil
 import com.intellij.openapi.vfs.VfsUtilCore
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.PsiJavaModule
@@ -61,6 +60,7 @@ import org.jetbrains.kotlin.resolve.jvm.modules.JavaModule
 import org.jetbrains.kotlin.resolve.jvm.modules.JavaModuleInfo
 import org.jetbrains.kotlin.resolve.jvm.modules.KOTLIN_STDLIB_MODULE_NAME
 import org.jetbrains.kotlin.storage.LockBasedStorageManager
+import org.jetbrains.kotlin.utils.FileUtilKt
 import java.io.File
 import java.io.IOException
 import java.util.jar.Attributes
@@ -519,7 +519,7 @@ class ClasspathRootsResolver(
 
     /** [path] is spelled as a virtual file path. */
     private fun report(factory: KtSourcelessDiagnosticFactory, message: String, path: String?) {
-        val location = path?.let { CompilerMessageLocation.create(FileUtil.toSystemDependentName(it)) }
+        val location = path?.let { CompilerMessageLocation.create(FileUtilKt.toSystemDependentName(it)) }
         configuration.report(factory, message, location)
     }
 
