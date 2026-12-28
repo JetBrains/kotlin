@@ -18,8 +18,11 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
+import org.junit.jupiter.api.parallel.ResourceLock
+import org.junit.jupiter.api.parallel.Resources
 import java.io.File
 
+@ResourceLock(Resources.SYSTEM_ERR)
 class JKlibJavaInteropIntegrationTest {
 
     @Test

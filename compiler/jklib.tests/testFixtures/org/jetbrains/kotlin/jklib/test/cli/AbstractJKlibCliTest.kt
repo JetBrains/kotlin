@@ -9,8 +9,11 @@ import org.jetbrains.kotlin.cli.AbstractCliTest
 import org.jetbrains.kotlin.cli.jklib.K2JKlibCompiler
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.junit.jupiter.api.parallel.ResourceLock
+import org.junit.jupiter.api.parallel.Resources
 
 @Execution(ExecutionMode.SAME_THREAD)
+@ResourceLock(Resources.SYSTEM_ERR)
 abstract class AbstractJKlibCliTest : AbstractCliTest() {
     fun doJklibTest(fileName: String) {
         doTest(fileName, K2JKlibCompiler())
