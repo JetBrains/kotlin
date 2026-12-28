@@ -18,7 +18,7 @@ import org.jetbrains.kotlin.fir.extensions.FirScriptResolutionConfigurationExten
 import org.jetbrains.kotlin.fir.resolve.providers.firProvider
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.scripting.compiler.plugin.fir.scriptCompilationConfiguration
-import org.jetbrains.kotlin.scripting.resolve.toSourceCode
+import org.jetbrains.kotlin.scripting.resolve.toScriptSource
 import kotlin.script.experimental.api.ScriptCompilationConfiguration
 import kotlin.script.experimental.api.defaultImports
 import kotlin.script.experimental.host.ScriptingHostConfiguration
@@ -43,7 +43,7 @@ class FirScriptResolutionConfigurationExtensionImpl(
         getContainingFile: () -> FirFile?,
     ): List<FirImport>? {
         val compilationConfiguration = attachedConfiguration ?: run {
-            val sourceCode = getContainingFile()?.sourceFile?.toSourceCode() ?: return emptyList()
+            val sourceCode = getContainingFile()?.sourceFile?.toScriptSource() ?: return emptyList()
             @Suppress("DEPRECATION")
             session.getScriptCompilationConfiguration(sourceCode, getDefault = { null })
         } ?: return emptyList()

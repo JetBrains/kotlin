@@ -16,7 +16,6 @@ import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.PsiFile
 import com.intellij.psi.PsiManager
 import org.jetbrains.kotlin.idea.KotlinFileType
-import org.jetbrains.kotlin.parsing.KotlinParserDefinition
 import org.jetbrains.kotlin.psi.KtFile
 import org.jetbrains.kotlin.scripting.resolve.KtFileScriptSource
 import org.jetbrains.kotlin.scripting.resolve.VirtualFileScriptSource
@@ -36,7 +35,7 @@ fun PsiFile.isScript(): Boolean {
     }
 
     // Do not use psiFile.script, see comments in findScriptDefinition
-    if (this !is KtFile/* || this.script == null*/) return false
+    if (this !is KtFile) return false
 
     // Sometimes - i.e. when event system is disabled for a view provider - requesting
     // virtual file directly from the viewProvider is the only way of obtaining it
@@ -55,8 +54,7 @@ fun VirtualFile.findScriptDefinition(project: Project): ScriptDefinition? {
 
     // Do not use psiFile.script here because this method can be called during indexes access
     // and accessing stubs may cause deadlock
-    // TODO: measure performance effect and if necessary consider detecting indexing here or using separate logic for non-IDE operations to speed up filtering
-    if (runReadAction { PsiManager.getInstance(project).findFile(this) as? KtFile }/*?.script*/ == null) return null
+    if (runReadAction { PsiManager.getInstance(project).findFile(this) as? KtFile } == null) return null
 
     return findScriptDefinition(project, VirtualFileScriptSource(this))
 }
@@ -93,7 +91,7 @@ fun VirtualFile.isNonScript(): Boolean = when (this) {
 }
 
 private fun VirtualFile.isKotlinFileType(): Boolean {
-    if (nameSequence.endsWith(KotlinParserDefinition.STD_SCRIPT_EXT)) return true
+    if (nameSequence.endsWith(KotlinFileType.DOT_SCRIPT_EXTENSION)) return true
 
     val typeRegistry = FileTypeRegistry.getInstance()
     return typeRegistry.getFileTypeByFile(this) == KotlinFileType.INSTANCE ||

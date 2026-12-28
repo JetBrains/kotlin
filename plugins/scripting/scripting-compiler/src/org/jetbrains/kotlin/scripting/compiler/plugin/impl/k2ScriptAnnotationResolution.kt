@@ -54,7 +54,7 @@ import kotlin.script.experimental.jvm.util.toSourceCodePosition
  * see [refineAllWithFirAnnotationSession].
  */
 @OptIn(SessionConfiguration::class, DirectDeclarationsAccess::class)
-internal fun collectAndResolveScriptAnnotationsViaFir(
+fun collectAndResolveScriptAnnotationsViaFir(
     script: SourceCode,
     compilationConfiguration: ScriptCompilationConfiguration,
     baseHostConfiguration: ScriptingHostConfiguration,
@@ -147,7 +147,7 @@ internal fun collectAndResolveScriptAnnotationsViaFir(
  * Loads the annotation classes accepted by the `onAnnotations` refinement handlers of the [compilationConfiguration] according to the
  * [hostConfiguration].
  */
-internal fun loadAcceptedAnnotationClasses(
+fun loadAcceptedAnnotationClasses(
     compilationConfiguration: ScriptCompilationConfiguration,
     hostConfiguration: ScriptingHostConfiguration,
     onError: (KotlinType, Throwable) -> Unit,

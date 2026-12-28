@@ -405,6 +405,7 @@ object CompilerModules {
                     ":kotlin-scripting-jvm",
 
                     ":kotlin-scripting-compiler",
+                    ":kotlin-scripting-compiler-psi",
                     ":kotlin-gradle-statistics",
                     ":jps:jps-common",
                     ":compiler:build-tools:kotlin-build-tools-api",
@@ -531,6 +532,7 @@ object CompilerModules {
         ":kotlin-scripting-jvm",
         ":kotlin-scripting-compiler",
         ":kotlin-scripting-compiler-impl",
+        ":kotlin-scripting-compiler-psi",
         ":kotlin-power-assert-compiler-plugin",
         ":kotlin-tooling-core",
         ":plugins:parcelize:parcelize-runtime",

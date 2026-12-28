@@ -16,7 +16,7 @@ import org.jetbrains.kotlin.scripting.compiler.plugin.dependencies.uniqueLocatio
 import org.jetbrains.kotlin.scripting.compiler.plugin.fir.scriptCompilationConfiguration
 import org.jetbrains.kotlin.scripting.compiler.plugin.irLowerings.scriptCompilationConfiguration
 import org.jetbrains.kotlin.scripting.resolve.resolvedImportScripts
-import org.jetbrains.kotlin.scripting.resolve.toSourceCode
+import org.jetbrains.kotlin.scripting.resolve.toScriptSource
 import kotlin.script.experimental.api.ScriptCompilationConfiguration
 import kotlin.script.experimental.host.ScriptingHostConfiguration
 
@@ -26,7 +26,7 @@ class Fir2IrScriptConfiguratorExtensionImpl(
     override fun IrScript.configure(script: FirScript, getIrScriptByFirSymbol: (FirScriptSymbol) -> IrScriptSymbol?) {
         // processing only refined scripts here
         val scriptFile = session.firProvider.getFirScriptContainerFile(script.symbol) ?: return
-        val scriptSourceFile = scriptFile.sourceFile?.toSourceCode() ?: return
+        val scriptSourceFile = scriptFile.sourceFile?.toScriptSource() ?: return
 
         @Suppress("DEPRECATION")
         val compilationConfiguration = script.scriptCompilationConfiguration

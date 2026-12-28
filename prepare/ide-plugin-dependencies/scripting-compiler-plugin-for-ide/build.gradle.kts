@@ -6,6 +6,7 @@ plugins {
 
 publishJarsForIde(
     listOf(
-        ":kotlin-scripting-compiler"
+        ":kotlin-scripting-compiler",
+        ":kotlin-scripting-compiler-psi"
     )
 )

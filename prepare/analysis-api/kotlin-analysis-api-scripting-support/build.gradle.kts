@@ -15,6 +15,12 @@ dependencies {
         exclude(group = "org.jetbrains.kotlin", module = "kotlin-reflect")
     }
 
+    // Loaded with ServiceLoader to refine the scripts of PSI-based sessions
+    runtimeOnly(project(":kotlin-scripting-compiler-psi")) {
+        exclude(group = "org.jetbrains.kotlin", module = "kotlin-stdlib")
+        exclude(group = "org.jetbrains.kotlin", module = "kotlin-reflect")
+    }
+
     implementation(project(":kotlin-assignment-compiler-plugin")) { isTransitive = false }
 }
 

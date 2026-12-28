@@ -26,7 +26,7 @@ class ScriptRefinedCompilationConfigurationCacheImpl : ScriptRefinedCompilationC
     override fun clearRefinedCompilationConfiguration(sourceCode: SourceCode): ResultWithDiagnostics<ScriptCompilationConfiguration>? =
         refinedCache.remove(sourceCode.cacheKey())
 
-    // The configuration is looked up by the sources created from the compiled files (see `KtSourceFile.toSourceCode`), which keep only
+    // The configuration is looked up by the sources created from the compiled files (see `KtSourceFile.toScriptSource`), which keep only
     // the location of the original source, so the location is the key; the content-based id is used only for the sources without it
     private fun SourceCode.cacheKey(): String = locationId?.toSystemIndependentScriptPath() ?: uniqueLocationId()
 }

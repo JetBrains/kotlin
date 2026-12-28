@@ -26,7 +26,6 @@ import kotlin.script.experimental.jvm.util.toClassPathOrEmpty
 import kotlin.script.experimental.util.PropertiesCollection
 
 // The script source implementations and the (legacy) configuration wrapper, which do not depend on the FIR.
-// The refinement entry points, which do, are located in the scripting compiler plugin (see `refineCompilationConfiguration.kt` there).
 
 /**
  * The implementation of the SourceCode for a script located in a virtual file
