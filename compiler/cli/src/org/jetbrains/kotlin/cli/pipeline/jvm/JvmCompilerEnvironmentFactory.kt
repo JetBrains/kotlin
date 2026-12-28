@@ -104,7 +104,7 @@ class JvmCompilerEnvironmentFactory(
 
     private val coreProjectEnvironmentDelegate = lazy(LazyThreadSafetyMode.NONE) {
         val contentRootsOfClasspath = if (classpathEnvironmentDelegate.isInitialized()) configuration.contentRoots.toList() else null
-        KotlinCoreProjectEnvironment(disposable, applicationEnvironment, configuration, jarFileSystem)
+        KotlinCoreProjectEnvironment(disposable, applicationEnvironment, configuration) { jarFileSystem }
             .also { checkContentRootsUnchanged(contentRootsOfClasspath) }
     }
 

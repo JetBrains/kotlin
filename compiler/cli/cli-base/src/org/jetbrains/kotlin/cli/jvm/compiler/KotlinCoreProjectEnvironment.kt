@@ -67,18 +67,30 @@ abstract class KotlinCoreProjectEnvironmentBase(
     override fun createCoreFileManager(): KotlinCliJavaFileManager = KotlinCliJavaFileManagerImpl(PsiManager.getInstance(project))
 }
 
+/**
+ * [jarFileSystem] is requested on the first use, after the plugin configuration updates, which may disable the fast JAR file system.
+ */
 class KotlinCoreProjectEnvironment(
     disposable: Disposable,
     applicationEnvironment: KotlinCoreApplicationEnvironment,
     configuration: CompilerConfiguration,
-    val jarFileSystem: VirtualFileSystem,
+    jarFileSystem: () -> VirtualFileSystem,
 ) : KotlinCoreProjectEnvironmentBase(disposable, applicationEnvironment) {
+    constructor(
+        disposable: Disposable,
+        applicationEnvironment: KotlinCoreApplicationEnvironment,
+        configuration: CompilerConfiguration,
+        jarFileSystem: VirtualFileSystem,
+    ) : this(disposable, applicationEnvironment, configuration, { jarFileSystem })
+
     @Deprecated("Kept for the binary compatibility of the hosts compiled against it", level = DeprecationLevel.HIDDEN)
     constructor(
         disposable: Disposable,
         applicationEnvironment: KotlinCoreApplicationEnvironment,
         configuration: CompilerConfiguration,
-    ) : this(disposable, applicationEnvironment, configuration, applicationEnvironment.jarFileSystemFor(configuration))
+    ) : this(disposable, applicationEnvironment, configuration, { applicationEnvironment.jarFileSystemFor(configuration) })
+
+    val jarFileSystem: VirtualFileSystem by lazy(jarFileSystem)
 
     init {
         setIdeaIoUseFallback()

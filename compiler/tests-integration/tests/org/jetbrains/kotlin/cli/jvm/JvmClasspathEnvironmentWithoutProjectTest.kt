@@ -27,6 +27,7 @@ import org.jetbrains.kotlin.compiler.plugin.CompilerPluginRegistrar
 import org.jetbrains.kotlin.compiler.plugin.TEST_ONLY_PLUGIN_REGISTRATION_CALLBACK
 import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.config.JVMConfigurationKeys
+import org.jetbrains.kotlin.config.useFastJarFileSystem
 import org.jetbrains.kotlin.extensions.CompilerConfigurationExtension
 import org.jetbrains.kotlin.jvm.environment.JvmClasspath
 import org.jetbrains.kotlin.jvm.environment.JvmClasspathRootId
@@ -466,6 +467,26 @@ class JvmClasspathEnvironmentWithoutProjectTest {
         }
     }
 
+    @Test
+    fun jarFileSystemIsChosenAfterProjectDependentPluginUpdates() {
+        val configuration = KotlinTestUtils.newConfiguration().apply {
+            put(JVMConfigurationKeys.JDK_HOME, File(System.getProperty("java.home")))
+            addJvmClasspathRoot(ForTestCompileRuntime.runtimeJarForTests())
+            useFastJarFileSystem = true
+            if (extensionsStorage == null) extensionsStorage = CompilerPluginRegistrar.ExtensionStorage()
+            put(TEST_ONLY_PLUGIN_REGISTRATION_CALLBACK) { storage ->
+                with(storage) { CompilerConfigurationExtension.registerExtension(DisableFastJarConfigurationExtension) }
+            }
+        }
+
+        withFactory(configuration) { factory ->
+            val jarFileSystem = factory.coreProjectEnvironment.jarFileSystem
+            assertFalse(configuration.useFastJarFileSystem)
+            assertTrue(jarFileSystem is CoreJarFileSystem, "$jarFileSystem")
+            assertSame(jarFileSystem, factory.projectEnvironment.knownFileSystems.single { it is CoreJarFileSystem || it is FastJarFileSystem })
+        }
+    }
+
     private fun withFactory(configuration: CompilerConfiguration, block: (JvmCompilerEnvironmentFactory) -> Unit) {
         val disposable = Disposer.newDisposable("JvmClasspathEnvironmentWithoutProjectTest")
         try {
@@ -480,6 +501,13 @@ class JvmClasspathEnvironmentWithoutProjectTest {
         override fun updateConfiguration(project: Project, configuration: CompilerConfiguration) {
             val stdlib = ForTestCompileRuntime.runtimeJarForTests()
             if (configuration.contentRoots.none { it is JvmClasspathRoot && it.file == stdlib }) configuration.addJvmClasspathRoot(stdlib)
+        }
+    }
+
+    @OptIn(K1Deprecation::class)
+    private object DisableFastJarConfigurationExtension : CompilerConfigurationExtension {
+        override fun updateConfiguration(project: Project, configuration: CompilerConfiguration) {
+            configuration.useFastJarFileSystem = false
         }
     }
 }
