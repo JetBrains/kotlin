@@ -81,7 +81,7 @@ object JvmLoweringsPipelinePhase : PipelinePhase<JvmFir2IrPipelineArtifact, JvmL
                     moduleCopy.copyAttributes(wholeModule)
                     wholeModule.files.filterTo(moduleCopy.files) { file ->
                         val path = file.fileEntry.name.toNormalizedPathOrNull()
-                        path != null && moduleSourcePaths.any(path::startsWith)
+                        path != null && generateSequence(path, Path::getParent).any(moduleSourcePaths::contains)
                     }
                     baseBackendInput.copy(irModuleFragment = moduleCopy)
                 }
@@ -146,10 +146,11 @@ object JvmLoweringsPipelinePhase : PipelinePhase<JvmFir2IrPipelineArtifact, JvmL
         }
     }
 
-    /** The source files and directories of this module; a file belongs to the module if its path starts with one of them. */
-    private fun Module.getSourcePaths(buildFile: File?): List<Path> {
+    /** The source files and directories of this module; a file belongs to the module if it or one of its parents is among them. */
+    private fun Module.getSourcePaths(buildFile: File?): Set<Path> {
         assert(buildFile != null) { "Compiling multiple modules, but build file is null" }
-        return JvmConfigurationUpdater.getBuildFiles(buildFile, getSourceFiles()).map { it.toPath().toAbsolutePath().normalize() }
+        return JvmConfigurationUpdater.getBuildFiles(buildFile, getSourceFiles())
+            .mapTo(HashSet()) { it.toPath().toAbsolutePath().normalize() }
     }
 
     private fun String.toNormalizedPathOrNull(): Path? =

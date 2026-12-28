@@ -19,6 +19,7 @@ import org.jetbrains.kotlin.cli.jvm.config.*
 import org.jetbrains.kotlin.cli.jvm.plugins.PluginCliParser
 import org.jetbrains.kotlin.cli.pipeline.jvm.JvmCompilerEnvironmentFactory
 import org.jetbrains.kotlin.compiler.plugin.CompilerPluginRegistrar
+import org.jetbrains.kotlin.compiler.plugin.registerCompilerPluginExtensions
 import org.jetbrains.kotlin.config.*
 import org.jetbrains.kotlin.scripting.compiler.plugin.ScriptingK2CompilerPluginRegistrar
 import org.jetbrains.kotlin.scripting.compiler.plugin.requiresLegacyScriptRuntime
@@ -59,6 +60,7 @@ internal fun <S : AbstractScriptingCompilerState<*>> createIsolatedScriptingStat
                 disposable,
             )
         kotlinCompilerConfiguration.configureCompiler()
+        kotlinCompilerConfiguration.registerCompilerPluginExtensions(disposable)
         val environmentFactory = JvmCompilerEnvironmentFactory(kotlinCompilerConfiguration, disposable)
         // the project environment, if a plugin needs it, must exist before the classpath is built from the configuration
         environmentFactory.applyPluginConfigurationUpdates()

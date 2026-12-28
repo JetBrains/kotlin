@@ -15,6 +15,7 @@ import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.config.CompilerConfigurationKey
 import org.jetbrains.kotlin.extensions.CompilerConfigurationExtension
 import org.jetbrains.kotlin.extensions.ProjectIndependentCompilerConfigurationExtension
+import java.util.WeakHashMap
 
 @Suppress("TestOnlyProblems")
 fun CompilerPluginRegistrar.ExtensionStorage.registerInProject(
@@ -41,26 +42,28 @@ fun CompilerPluginRegistrar.ExtensionStorage.registerInProject(
     }
 }
 
-private class PluginRegistration(val storage: CompilerPluginRegistrar.ExtensionStorage) {
+private class PluginRegistration {
     var attempted: Boolean = false
     var succeeded: Boolean = false
 }
 
-private val PLUGIN_REGISTRATION: CompilerConfigurationKey<PluginRegistration> =
+private class StorageRegistration(val storage: CompilerPluginRegistrar.ExtensionStorage, val registration: PluginRegistration)
+
+private val PLUGIN_REGISTRATION: CompilerConfigurationKey<StorageRegistration> =
     CompilerConfigurationKey.create("registration of the compiler plugins")
 
 internal fun CompilerConfiguration.createPluginRegistration(storage: CompilerPluginRegistrar.ExtensionStorage) {
-    put(PLUGIN_REGISTRATION, PluginRegistration(storage))
+    put(PLUGIN_REGISTRATION, StorageRegistration(storage, sharedPluginRegistration(storage)))
 }
 
-private val pluginRegistrationCreationLock = Any()
+/** One registration per storage instance, so all configurations sharing a storage share its registration. */
+private val storageRegistrations = WeakHashMap<CompilerPluginRegistrar.ExtensionStorage, PluginRegistration>()
 
-private fun CompilerConfiguration.pluginRegistration(storage: CompilerPluginRegistrar.ExtensionStorage): PluginRegistration {
-    get(PLUGIN_REGISTRATION)?.takeIf { it.storage === storage }?.let { return it }
-    return synchronized(pluginRegistrationCreationLock) {
-        get(PLUGIN_REGISTRATION)?.takeIf { it.storage === storage } ?: PluginRegistration(storage).also { put(PLUGIN_REGISTRATION, it) }
-    }
-}
+private fun sharedPluginRegistration(storage: CompilerPluginRegistrar.ExtensionStorage): PluginRegistration =
+    synchronized(storageRegistrations) { storageRegistrations.getOrPut(storage, ::PluginRegistration) }
+
+private fun CompilerConfiguration.pluginRegistration(storage: CompilerPluginRegistrar.ExtensionStorage): PluginRegistration =
+    get(PLUGIN_REGISTRATION)?.takeIf { it.storage === storage }?.registration ?: sharedPluginRegistration(storage)
 
 private val PLUGIN_CONFIGURATION_UPDATES_APPLIED: CompilerConfigurationKey<Boolean> =
     CompilerConfigurationKey.create("configuration updates of the compiler plugins applied")

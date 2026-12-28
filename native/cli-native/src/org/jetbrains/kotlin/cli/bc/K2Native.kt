@@ -33,6 +33,8 @@ import org.jetbrains.kotlin.cli.jvm.plugins.PluginCliParser
 import org.jetbrains.kotlin.cli.jvm.plugins.PluginsLoader
 import org.jetbrains.kotlin.cli.pipeline.CheckCompilationErrors.CheckDiagnosticCollector
 import org.jetbrains.kotlin.cli.report
+import org.jetbrains.kotlin.compiler.plugin.ExperimentalCompilerApi
+import org.jetbrains.kotlin.compiler.plugin.registerCompilerPluginExtensions
 import org.jetbrains.kotlin.compiler.plugin.tryApplyPluginConfigurationUpdates
 import org.jetbrains.kotlin.config.*
 import org.jetbrains.kotlin.io.canonicalPathString
@@ -186,6 +188,8 @@ class K2Native : CLICompiler<K2NativeCompilerArguments>() {
                 services[PluginsLoader::class.java],
             )
             if (pluginLoadResult != ExitCode.OK) return pluginLoadResult
+            @OptIn(ExperimentalCompilerApi::class)
+            configuration.registerCompilerPluginExtensions(rootDisposable)
 
             val enoughArguments = arguments.freeArgs.isNotEmpty() || arguments.isUsefulWithoutFreeArgs
             if (!enoughArguments) {

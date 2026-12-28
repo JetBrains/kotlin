@@ -37,6 +37,7 @@ import java.io.File
 import java.nio.file.Files
 import java.util.concurrent.TimeUnit
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
@@ -100,6 +101,8 @@ class CompilerWithoutApplicationTest : TestCaseWithTmpdir() {
         val outputs = tmpdir.walkTopDown().joinToString("\n")
         assertTrue(outputA.resolve("a/AKt.class").isFile, outputs)
         assertTrue(root.resolve("outB/b/BKt.class").isFile, outputs)
+        assertFalse(outputA.resolve("b/BKt.class").exists(), outputs)
+        assertFalse(root.resolve("outB/a/AKt.class").exists(), outputs)
     }
 
     @Test

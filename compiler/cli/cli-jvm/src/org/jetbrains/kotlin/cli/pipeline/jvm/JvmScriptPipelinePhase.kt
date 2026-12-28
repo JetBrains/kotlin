@@ -15,7 +15,6 @@ import org.jetbrains.kotlin.cli.pipeline.ConfigurationPipelineArtifact
 import org.jetbrains.kotlin.cli.pipeline.PipelinePhase
 import org.jetbrains.kotlin.cli.report
 import org.jetbrains.kotlin.compiler.plugin.getCompilerExtensions
-import org.jetbrains.kotlin.compiler.plugin.registerCompilerPluginExtensions
 import org.jetbrains.kotlin.config.expressionToEvaluate
 
 object JvmScriptPipelinePhase : PipelinePhase<ConfigurationPipelineArtifact, JvmScriptPipelineArtifact>(
@@ -32,7 +31,6 @@ object JvmScriptPipelinePhase : PipelinePhase<ConfigurationPipelineArtifact, Jvm
             val argumentsStub = K2JVMCompilerArguments().apply {
                 script = true
             }
-            configuration.registerCompilerPluginExtensions(input.rootDisposable)
             val scriptingEvaluator = configuration.getCompilerExtensions(ScriptEvaluationExtension)
                 .find { it.isAccepted(argumentsStub) }
             if (scriptingEvaluator == null) {
