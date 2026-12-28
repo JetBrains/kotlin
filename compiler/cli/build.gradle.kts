@@ -30,6 +30,7 @@ dependencies {
     implementation(project(":wasm:wasm.config"))
     implementation(project(":wasm:wasm.frontend"))
     api(project(":compiler:incremental-compilation-klib:api"))
+    runtimeOnly(project(":compiler:cli:cli-psi"))
 
     compileOnly(toolsJarApi())
     compileOnly(intellijCore())

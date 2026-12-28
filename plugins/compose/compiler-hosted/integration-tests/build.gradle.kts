@@ -49,6 +49,7 @@ dependencies {
     testImplementation(kotlinTest("junit5"))
     testImplementation(project(":compiler:ir.backend.common"))
     testImplementation(project(":compiler:cli"))
+    testImplementation(project(":compiler:cli:cli-psi"))
     testImplementation(project(":compiler:cli-base"))
     testImplementation(project(":compiler:cli-jvm"))
     testImplementation(project(":compiler:frontend.common-psi"))

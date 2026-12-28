@@ -7,11 +7,8 @@ package org.jetbrains.kotlin.cli.common
 
 import org.jetbrains.kotlin.KtSourceFile
 import org.jetbrains.kotlin.backend.common.loadMetadataKlibs
-import org.jetbrains.kotlin.cli.common.messages.SyntaxErrorReporter
 import org.jetbrains.kotlin.cli.jvm.compiler.VfsBasedProjectEnvironment
-import org.jetbrains.kotlin.cli.jvm.compiler.countLinesOfCode
 import org.jetbrains.kotlin.cli.parseTreeKind
-import org.jetbrains.kotlin.cli.pipeline.jvm.asKtFilesList
 import org.jetbrains.kotlin.config.*
 import org.jetbrains.kotlin.fir.*
 import org.jetbrains.kotlin.fir.analysis.checkers.CliOnlyLanguageVersionSettingsCheckers
@@ -20,7 +17,6 @@ import org.jetbrains.kotlin.fir.checkers.registerExperimentalCheckers
 import org.jetbrains.kotlin.fir.checkers.registerExtraCommonCheckers
 import org.jetbrains.kotlin.fir.extensions.FirExtensionRegistrar
 import org.jetbrains.kotlin.fir.pipeline.SingleModuleFrontendOutput
-import org.jetbrains.kotlin.fir.pipeline.buildFirFromKtFiles
 import org.jetbrains.kotlin.fir.pipeline.buildFirViaNonPsiTree
 import org.jetbrains.kotlin.fir.pipeline.resolveAndCheckFir
 import org.jetbrains.kotlin.fir.resolve.providers.impl.FirBuiltinSyntheticFunctionInterfaceProvider
@@ -62,12 +58,7 @@ fun buildResolveAndCheckFir(
     val perfManager = configuration.perfManager
     val reportFilesAndLines = if (perfManager == null) null else perfManager::addSourcesStats
     val rawFirFiles = when (configuration.parseTreeKind.isPsi) {
-        true -> {
-            val ktFiles = files.asKtFilesList()
-            ktFiles.forEach { SyntaxErrorReporter.reportSyntaxErrors(it, diagnosticsCollector) }
-            reportFilesAndLines?.invoke(ktFiles.size, ktFiles.countLinesOfCode())
-            session.buildFirFromKtFiles(ktFiles)
-        }
+        true -> CliPsiSupport.instance.buildRawFir(session, files, diagnosticsCollector, reportFilesAndLines)
         false -> session.buildFirViaNonPsiTree(
             files, diagnosticsCollector, isKmpTree = configuration.parseTreeKind.isKmp, reportFilesAndLines,
         )

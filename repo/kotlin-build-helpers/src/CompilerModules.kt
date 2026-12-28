@@ -233,6 +233,7 @@ object CompilerModules {
         ":compiler:cli-arguments",
         ":compiler:cli-base",
         ":compiler:cli",
+        ":compiler:cli:cli-psi",
         ":compiler:cli-jvm",
         ":compiler:cli-js",
         ":compiler:cli-metadata",
