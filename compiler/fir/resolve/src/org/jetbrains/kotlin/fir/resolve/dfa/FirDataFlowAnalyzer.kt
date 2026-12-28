@@ -7,9 +7,11 @@ package org.jetbrains.kotlin.fir.resolve.dfa
 
 import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.collections.immutable.toPersistentSet
+import org.jetbrains.kotlin.KtRealSourceElementKind
 import org.jetbrains.kotlin.config.LanguageFeature
 import org.jetbrains.kotlin.contracts.description.LogicOperationKind
 import org.jetbrains.kotlin.contracts.description.canBeRevisited
+import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.descriptors.isObject
 import org.jetbrains.kotlin.fir.*
 import org.jetbrains.kotlin.fir.StandardTypes
@@ -17,8 +19,14 @@ import org.jetbrains.kotlin.fir.contracts.description.*
 import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.declarations.impl.FirDefaultPropertyAccessor
 import org.jetbrains.kotlin.fir.declarations.utils.equalityBoundType
+import org.jetbrains.kotlin.fir.declarations.utils.isDelegatedProperty
+import org.jetbrains.kotlin.fir.declarations.utils.isExpect
+import org.jetbrains.kotlin.fir.declarations.utils.isExternal
+import org.jetbrains.kotlin.fir.declarations.utils.isFinal
+import org.jetbrains.kotlin.fir.declarations.utils.isInline
 import org.jetbrains.kotlin.fir.declarations.utils.isReplSnippetDeclaration
 import org.jetbrains.kotlin.fir.declarations.utils.lambdaArgumentParent
+import org.jetbrains.kotlin.fir.declarations.utils.visibility
 import org.jetbrains.kotlin.fir.expressions.*
 import org.jetbrains.kotlin.fir.references.*
 import org.jetbrains.kotlin.fir.resolve.*
@@ -1637,17 +1645,205 @@ abstract class FirDataFlowAnalyzer(
 
     // ----------------------------------- Boolean operators -----------------------------------
 
-    fun enterBooleanOperatorExpression(booleanOperatorExpression: FirBooleanOperatorExpression) {
-        graphBuilder.enterBooleanOperatorExpression(booleanOperatorExpression).mergeIncomingFlow()
+    fun enterBooleanOperatorExpression(booleanOperatorExpression: FirBooleanOperatorExpression): BooleanOperatorExitNode? {
+        val node = graphBuilder.enterBooleanOperatorExpression(booleanOperatorExpression)
+        node.mergeIncomingFlow()
+        if (!LanguageFeature.SmartCastsFromAdjacentWhenConditions.isEnabled()) return null
+        if (booleanOperatorExpression.kind != LogicOperationKind.AND ||
+            (booleanOperatorExpression.leftOperand as? FirTypeOperatorCall)?.operation != FirOperation.IS
+        ) return null
+
+        val branchEnter = node.singleLiveNormalPredecessor() as? WhenBranchConditionEnterNode ?: return null
+        if (branchEnter.fir.condition !== booleanOperatorExpression) return null
+        val previousBranchExit = branchEnter.singleLiveNormalPredecessor() as? WhenBranchConditionExitNode ?: return null
+        val previousExit = previousBranchExit.singleLiveNormalPredecessor() as? BooleanOperatorExitNode ?: return null
+        if (previousBranchExit.fir.condition !== previousExit.fir || previousExit.fir.kind != LogicOperationKind.AND ||
+            (previousExit.fir.leftOperand as? FirTypeOperatorCall)?.operation != FirOperation.IS
+        ) return null
+        val equality = previousExit.fir.rightOperand as? FirEqualityOperatorCall ?: return null
+        if (equality.operation != FirOperation.EQ || equality.arguments.size != 2 ||
+            (equality.arguments[1] as? FirLiteralExpression)?.kind != ConstantValueKind.Null
+        ) return null
+        return previousExit
     }
 
-    fun exitLeftBooleanOperatorExpressionArgument(booleanOperatorExpression: FirBooleanOperatorExpression) {
+    private fun CFGNode<*>.singleLiveNormalPredecessor(): CFGNode<*>? {
+        val predecessor = previousNodes.singleOrNull() ?: return null
+        if (isDead || predecessor.isDead || predecessor.owner !== owner ||
+            alternateFlowPaths.isNotEmpty() || predecessor.alternateFlowPaths.isNotEmpty()
+        ) return null
+        val edge = edgeFrom(predecessor)
+        return predecessor.takeIf { edge.kind == EdgeKind.Forward && edge.label == NormalPath }
+    }
+
+    fun exitLeftBooleanOperatorExpressionArgument(
+        booleanOperatorExpression: FirBooleanOperatorExpression,
+        previousConditionExit: BooleanOperatorExitNode?,
+    ) {
         val [leftExitNode, rightEnterNode] = graphBuilder.exitLeftBooleanOperatorExpressionArgument(booleanOperatorExpression)
-        leftExitNode.mergeIncomingFlow()
+        if (previousConditionExit == null) {
+            leftExitNode.mergeIncomingFlow()
+        } else {
+            leftExitNode.mergeIncomingFlow { path, flow ->
+                if (path == FlowPath.Default &&
+                    previousConditionExit.owner === leftExitNode.owner &&
+                    rightEnterNode.singleLiveNormalPredecessor() === leftExitNode
+                ) {
+                    val typeNode = leftExitNode.singleLiveNormalPredecessor() as? TypeOperatorCallNode ?: return@mergeIncomingFlow
+                    val newTest = typeNode.fir
+                    if (booleanOperatorExpression.leftOperand === newTest &&
+                        flow.getKnownVariableIfUsed(newTest) == SyntheticVariable(newTest)
+                    ) {
+                        flow.addAdjacentWhenConditionImplication(previousConditionExit, newTest)
+                    }
+                }
+            }
+        }
         rightEnterNode.mergeIncomingFlow { _, flow ->
             val leftOperandVariable = flow.getKnownVariableIfUsed(booleanOperatorExpression.leftOperand) ?: return@mergeIncomingFlow
             val saturatingValue = booleanOperatorExpression.kind != LogicOperationKind.AND
             flow.commitOperationStatement(leftOperandVariable eq !saturatingValue)
+        }
+    }
+
+    /**
+     * The previous branch failed (A && B). If the new test establishes A again, B must
+     * have been false for the same stable subject and member. Record that implication
+     * before the fork so the usual Boolean commits and translations handle it.
+     */
+    private fun MutableFlow.addAdjacentWhenConditionImplication(previousExit: BooleanOperatorExitNode, newTest: FirTypeOperatorCall) {
+        val oldTest = previousExit.fir.leftOperand as? FirTypeOperatorCall ?: return
+        val equality = previousExit.fir.rightOperand as? FirEqualityOperatorCall ?: return
+        if (oldTest === newTest || oldTest.operation != FirOperation.IS || newTest.operation != FirOperation.IS ||
+            equality.operation != FirOperation.EQ ||
+            oldTest.nonFatalDiagnostics.isNotEmpty() || newTest.nonFatalDiagnostics.isNotEmpty() ||
+            !previousExit.fir.resolvedType.isBoolean || !oldTest.resolvedType.isBoolean ||
+            !newTest.resolvedType.isBoolean || !equality.resolvedType.isBoolean
+        ) return
+        if (equality.arguments.size != 2 || (equality.arguments[1] as? FirLiteralExpression)?.kind != ConstantValueKind.Null) return
+
+        val oldLeft = previousExit.leftOperandNode as? BooleanOperatorExitLeftOperandNode ?: return
+        val oldTypeNode = oldLeft.singleLiveNormalPredecessor() as? TypeOperatorCallNode ?: return
+        if (oldTypeNode.fir !== oldTest || oldLeft.fir !== previousExit.fir || oldLeft.owner !== previousExit.owner) return
+        val oldRight = previousExit.rightOperandNode as? EqualityOperatorCallNode ?: return
+        if (previousExit.previousNodes.size != 2 || oldLeft !in previousExit.previousNodes || oldRight !in previousExit.previousNodes) return
+        val leftEdge = previousExit.edgeFrom(oldLeft)
+        if (leftEdge.kind != EdgeKind.Forward || leftEdge.label != NormalPath) return
+        if (oldRight.fir !== equality || oldRight.owner !== previousExit.owner || oldRight.isDead ||
+            !oldRight.flowInitialized || oldRight.alternateFlowPaths.isNotEmpty()
+        ) return
+        val rightEdge = previousExit.edgeFrom(oldRight)
+        if (rightEdge.kind != EdgeKind.Forward || rightEdge.label != NormalPath) return
+        val oldFlow = oldRight.flow
+
+        val oldType = oldTest.conversionTypeRef.coneTypeSafe<ConeClassLikeType>() ?: return
+        val newType = newTest.conversionTypeRef.coneTypeSafe<ConeClassLikeType>() ?: return
+        if (oldType is ConeErrorType || newType is ConeErrorType ||
+            oldType.isMarkedNullable || newType.isMarkedNullable ||
+            oldType.typeArguments.isNotEmpty() || newType.typeArguments.isNotEmpty() ||
+            oldType.abbreviatedType != null || newType.abbreviatedType != null || oldType != newType
+        ) return
+        val testedClass = oldType.toSymbol() as? FirRegularClassSymbol ?: return
+        if (newType.toSymbol() !== testedClass || testedClass.classKind != ClassKind.CLASS ||
+            !testedClass.isFinal || testedClass.isExpect || testedClass.isExternal ||
+            testedClass.moduleData !== session.moduleData ||
+            (testedClass.origin != FirDeclarationOrigin.Source && testedClass.origin != FirDeclarationOrigin.Precompiled)
+        ) return
+
+        val memberAccess = equality.arguments[0].directPropertyAccess() ?: return
+        if (memberAccess is FirWhenSubjectExpression || memberAccess.extensionReceiver != null ||
+            memberAccess.contextArguments.isNotEmpty() || memberAccess.explicitReceiver == null
+        ) return
+        val dispatch = memberAccess.dispatchReceiver?.directPropertyAccess() ?: return
+        val parameter = dispatch.directParameterSymbol() ?: return
+        if (memberAccess.explicitReceiver?.directPropertyAccess()?.directParameterSymbol() !== parameter) return
+        val memberSymbol = memberAccess.calleeReference.toResolvedPropertySymbol(discardErrorReference = true) ?: return
+        val property = memberSymbol.fir
+        val getter = property.getter as? FirDefaultPropertyAccessor ?: return
+        if (property.moduleData !== session.moduleData || memberSymbol.getContainingClassSymbol() !== testedClass) return
+        // Class members loaded from the current module's incremental cache have Library origin.
+        // The declaring class has Precompiled origin. Current compiler-produced caches preserve
+        // interface delegation forwarding properties as OPEN, excluded by exact member finality below.
+        when (testedClass.origin) {
+            FirDeclarationOrigin.Source -> if (property.origin != FirDeclarationOrigin.Source) return
+            FirDeclarationOrigin.Precompiled -> if (property.origin != FirDeclarationOrigin.Library) return
+            else -> return
+        }
+        if (!property.isVal || !memberSymbol.isFinal || property.isExpect || property.isExternal ||
+            getter.isExternal || getter.isInline || getter.visibility != property.visibility ||
+            property.isDelegatedProperty || property.delegate != null || property.receiverParameter != null ||
+            property.contextParameters.isNotEmpty()
+        ) return
+        val memberType = memberSymbol.resolvedReturnType as? ConeClassLikeType ?: return
+        if (memberType is ConeErrorType || !memberType.isMarkedNullable ||
+            memberType.typeArguments.isNotEmpty() || memberType.abbreviatedType != null ||
+            memberType.toSymbol() !is FirRegularClassSymbol
+        ) return
+
+        val oldSubject = oldTest.argument.directPropertyAccess() ?: return
+        val newSubject = newTest.argument.directPropertyAccess() ?: return
+        if (oldSubject.dispatchReceiver != null || oldSubject.extensionReceiver != null ||
+            newSubject.dispatchReceiver != null || newSubject.extensionReceiver != null ||
+            oldSubject.explicitReceiver != null || newSubject.explicitReceiver != null ||
+            oldSubject.contextArguments.isNotEmpty() || newSubject.contextArguments.isNotEmpty()
+        ) return
+        if (oldSubject is FirWhenSubjectExpression || newSubject is FirWhenSubjectExpression) {
+            if (oldSubject !is FirWhenSubjectExpression || newSubject !is FirWhenSubjectExpression) return
+            val subject = oldSubject.whenSubjectVariable ?: return
+            if (newSubject.whenSubjectVariable !== subject || !subject.isImplicitWhenSubjectVariable || !subject.isVal ||
+                oldSubject.calleeReference.toResolvedPropertySymbol(discardErrorReference = true) !== subject.symbol ||
+                newSubject.calleeReference.toResolvedPropertySymbol(discardErrorReference = true) !== subject.symbol ||
+                subject.initializer?.directPropertyAccess()?.directParameterSymbol() !== parameter
+            ) return
+        } else if (oldSubject.directParameterSymbol() !== parameter || newSubject.directParameterSymbol() !== parameter) {
+            return
+        }
+
+        val oldParameter = oldFlow.getVariableIfKnown(dispatch) as? RealVariable ?: return
+        val currentParameter = getVariableIfKnown(dispatch) as? RealVariable ?: return
+        if (oldParameter.symbol !== parameter || oldParameter.isImplicit || oldParameter != currentParameter ||
+            oldFlow.unwrapVariable(oldParameter) != oldParameter || unwrapVariable(currentParameter) != currentParameter ||
+            oldFlow.getVariableIfKnown(oldSubject)?.let { oldFlow.unwrapVariable(it) } != oldParameter ||
+            getVariableIfKnown(newSubject)?.let { unwrapVariable(it) } != currentParameter
+        ) return
+
+        val equalityVariable = SyntheticVariable(equality)
+        val effect = oldFlow.getImplications(equalityVariable)?.singleOrNull {
+            it.condition == (equalityVariable eq false) && (it.effect as? OperationStatement)?.operation == Operation.NotEqNull
+        }?.effect ?: return
+        val oldMember = effect.variable as? RealVariable ?: return
+        if (oldFlow.getVariableIfKnown(memberAccess) != oldMember) return
+        val member = getVariableIfKnown(oldMember) ?: return
+        if (member.symbol !== memberSymbol || member.isImplicit ||
+            member.dispatchReceiver != currentParameter || member.extensionReceiver != null ||
+            oldFlow.unwrapVariable(oldMember) != oldMember || unwrapVariable(member) != member ||
+            !logicSystem.isSameValueIn(oldFlow, this, oldParameter) || !logicSystem.isSameValueIn(oldFlow, this, member)
+        ) return
+        if (oldParameter.getStability(oldFlow, targetTypes = null) != SmartcastStability.STABLE_VALUE ||
+            currentParameter.getStability(this, targetTypes = null) != SmartcastStability.STABLE_VALUE ||
+            oldMember.getStability(oldFlow, targetTypes = null) != SmartcastStability.STABLE_VALUE ||
+            member.getStability(this, targetTypes = null) != SmartcastStability.STABLE_VALUE
+        ) return
+
+        addImplication(SyntheticVariable(newTest) eq true implies (member typeEq StandardTypes.Any))
+    }
+
+    private fun FirExpression.directPropertyAccess(): FirPropertyAccessExpression? {
+        val expression = if (this is FirSmartCastExpression) {
+            if (!isStable) return null
+            originalExpression
+        } else this
+        return expression as? FirPropertyAccessExpression
+    }
+
+    private fun FirPropertyAccessExpression.directParameterSymbol(): FirValueParameterSymbol? {
+        if (this is FirWhenSubjectExpression || explicitReceiver != null || dispatchReceiver != null ||
+            extensionReceiver != null || contextArguments.isNotEmpty()
+        ) return null
+        val parameter = calleeReference.toResolvedValueParameterSymbol(discardErrorReference = true) ?: return null
+        return parameter.takeIf {
+            it.fir.valueParameterKind == FirValueParameterKind.Regular &&
+                    it.fir.origin == FirDeclarationOrigin.Source && it.fir.source?.kind is KtRealSourceElementKind
         }
     }
 

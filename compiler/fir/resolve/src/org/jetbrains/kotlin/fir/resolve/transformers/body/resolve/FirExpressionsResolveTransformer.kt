@@ -1632,9 +1632,9 @@ open class FirExpressionsResolveTransformer(transformer: FirAbstractBodyResolveT
         data: ResolutionMode,
     ): FirStatement = whileAnalysing(session, booleanOperatorExpression) {
         val booleanType = builtinTypes.booleanType.coneType.toFirResolvedTypeRef()
-        return booleanOperatorExpression.also(dataFlowAnalyzer::enterBooleanOperatorExpression)
-            .transformLeftOperand(this, ResolutionMode.WithExpectedType(booleanType))
-            .also(dataFlowAnalyzer::exitLeftBooleanOperatorExpressionArgument)
+        val previousConditionExit = dataFlowAnalyzer.enterBooleanOperatorExpression(booleanOperatorExpression)
+        return booleanOperatorExpression.transformLeftOperand(this, ResolutionMode.WithExpectedType(booleanType))
+            .also { dataFlowAnalyzer.exitLeftBooleanOperatorExpressionArgument(it, previousConditionExit) }
             .transformRightOperand(this, ResolutionMode.WithExpectedType(booleanType))
             .also(dataFlowAnalyzer::exitBooleanOperatorExpression)
             .transformOtherChildren(transformer, ResolutionMode.WithExpectedType(booleanType))
