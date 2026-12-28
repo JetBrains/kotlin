@@ -33,4 +33,5 @@ import kotlin.reflect.KClass
 @Suppress("ACTUAL_ANNOTATIONS_NOT_MATCH_EXPECT")
 @Target(FUNCTION, CONSTRUCTOR)
 @Retention(BINARY)
+@MustBeDocumented
 public actual annotation class Throws(actual vararg val exceptionClasses: KClass<out Throwable>)
