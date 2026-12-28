@@ -11,7 +11,7 @@ fun parentFunction(): Unit [sample/Child/parentFunction/#/PointingToDeclaration/
   {
     "kind": "tag",
     "name": "see",
-    "subject": "java.lang/String///PointingToDeclaration/",
+    "subject": "java.lang/String",
     "content": [
       {
         "kind": "html",
@@ -41,7 +41,7 @@ fun parentFunction(): Unit [sample/Parent/parentFunction/#/PointingToDeclaration
   {
     "kind": "tag",
     "name": "see",
-    "subject": "java.lang/String///PointingToDeclaration/",
+    "subject": "java.lang/String",
     "content": [
       {
         "kind": "html",

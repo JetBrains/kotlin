@@ -69,7 +69,7 @@ fun parentFun(): Unit [sample/ChildInJava/parentFun/#/PointingToDeclaration/].ta
   {
     "kind": "tag",
     "name": "throws",
-    "subject": "java.lang/RuntimeException///PointingToDeclaration/",
+    "subject": "java.lang/RuntimeException",
     "content": [
       {
         "kind": "html",

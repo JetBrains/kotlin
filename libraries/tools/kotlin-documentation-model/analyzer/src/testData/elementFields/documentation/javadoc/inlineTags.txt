@@ -9,7 +9,7 @@ constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
     "kind": "link",
     "target": {
       "kind": "element",
-      "elementId": "sample/Test///PointingToDeclaration/"
+      "elementId": "sample/Test"
     },
     "label": [
       {
@@ -26,7 +26,7 @@ constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
     "kind": "link",
     "target": {
       "kind": "element",
-      "elementId": "sample/Test/m/#int/PointingToDeclaration/"
+      "elementId": "sample/Test#m#SVcVFZmZdDo"
     },
     "label": [
       {
@@ -170,7 +170,7 @@ fun m(p: Int): R! [sample/Test/m/#int/PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "exception",
-    "subject": "java.lang/IllegalArgumentException///PointingToDeclaration/",
+    "subject": "java.lang/IllegalArgumentException",
     "content": [
       {
         "kind": "html",
@@ -220,7 +220,7 @@ class Test [sample/Test///PointingToDeclaration/].documentation:
     "kind": "link",
     "target": {
       "kind": "element",
-      "elementId": "sample/Test///PointingToDeclaration/"
+      "elementId": "sample/Test"
     },
     "label": [
       {
@@ -237,7 +237,7 @@ class Test [sample/Test///PointingToDeclaration/].documentation:
     "kind": "link",
     "target": {
       "kind": "element",
-      "elementId": "sample/Test/m/#int/PointingToDeclaration/"
+      "elementId": "sample/Test#m#SVcVFZmZdDo"
     },
     "label": [
       {

@@ -4,12 +4,12 @@ constructor() [sample/Date2/Date2/#/PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "see",
-    "subject": "java.text/DateFormat///PointingToDeclaration/"
+    "subject": "java.text/DateFormat"
   },
   {
     "kind": "tag",
     "name": "see",
-    "subject": "java.util/Calendar///PointingToDeclaration/"
+    "subject": "java.util/Calendar"
   }
 ]
 
@@ -18,11 +18,11 @@ class Date2 [sample/Date2///PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "see",
-    "subject": "java.text/DateFormat///PointingToDeclaration/"
+    "subject": "java.text/DateFormat"
   },
   {
     "kind": "tag",
     "name": "see",
-    "subject": "java.util/Calendar///PointingToDeclaration/"
+    "subject": "java.util/Calendar"
   }
 ]

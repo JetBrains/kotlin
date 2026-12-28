@@ -29,7 +29,7 @@ import com.intellij.psi.javadoc.PsiSnippetDocTag
 import org.jetbrains.kotlin.psi.psiUtil.allChildren
 import org.jetbrains.dokka.analysis.java.parsers.doctag.clearSnippetMarkupSpec
 import org.jetbrains.dokka.analysis.java.parsers.doctag.readSnippetBodyLines
-import org.jetbrains.dokka.analysis.java.util.from
+import org.jetbrains.dokka.analysis.java.util.toKaSymbol
 import org.jetbrains.dokka.analysis.java.util.referenceElementOrSelf
 import org.jetbrains.dokka.analysis.java.util.resolveToGetDri
 import org.jetbrains.kotlin.analysis.api.KaSession
@@ -39,12 +39,11 @@ import org.jetbrains.kotlin.analysis.api.symbols.KaClassSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaSymbolOrigin
 import org.jetbrains.kotlin.analysis.api.symbols.containingSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.directlyOverriddenSymbols
-import org.jetbrains.dokka.links.DRI
 import org.jetbrains.kotlin.analysis.api.symbols.KaDeclarationSymbol
+import org.jetbrains.kotlin.analysis.api.symbols.KaSymbol
 import org.jetbrains.kotlin.documentation.KdDocumentationNode
 import org.jetbrains.kotlin.documentation.KdDocumentationLinkTarget
 import org.jetbrains.kotlin.documentation.KdElementId
-import org.jetbrains.kotlin.documentation.analyzer.internal.toKdDocumentationLinkTarget
 
 /**
  * Builds the KDM documentation of a symbol from its JavaDoc. The description and block-tag contents
@@ -61,6 +60,7 @@ internal fun getKdJavaDocDocumentationFrom(symbol: KaDeclarationSymbol): KdParse
      */
     symbol.findJavaDocComment()?.toKdDocumentation(symbol.psi as? PsiNamedElement)
 
+context(_: KaSession)
 internal fun getKdPackageJavaDocDocumentationFrom(packageInfo: PsiJavaFile): KdParsedDocumentation? {
     return PsiTreeUtil.getChildOfType(packageInfo, PsiDocComment::class.java)
         ?.toKdDocumentation()
@@ -115,6 +115,7 @@ private fun KaCallableSymbol.findInheritedJavaDocComment(): PsiDocComment? =
  * nodes, and one block tag per JavaDoc block tag. For a value or type parameter, only the content
  * of the matching `@param` tag is exposed.
  */
+context(_: KaSession)
 internal fun PsiDocComment.toKdDocumentation(documentedElement: PsiNamedElement? = null): KdParsedDocumentation? {
     // JavaDoc documents parameters only through the matching `@param` block tag; unlike a method
     // or class, a parameter must not inherit the main description or other block tags.
@@ -135,6 +136,7 @@ internal fun PsiDocComment.toKdDocumentation(documentedElement: PsiNamedElement?
  * The content of the `@param` tags whose subject is [subject]: a value-parameter name, or
  * a type-parameter name in angle brackets (`<T>`), as the JavaDoc spec requires.
  */
+context(_: KaSession)
 private fun Array<PsiDocTag>.paramTagContent(subject: String, isMarkdownComment: Boolean): List<KdDocumentationNode> =
     buildList {
         this@paramTagContent.forEach { tag ->
@@ -196,8 +198,9 @@ private fun PsiElement?.isJavaDocReference(): Boolean =
     this?.node?.elementType == JavaDocElementType.DOC_REFERENCE_HOLDER ||
             this?.node?.elementType == JavaDocElementType.DOC_METHOD_OR_FIELD_REF
 
+context(_: KaSession)
 private fun PsiDocTag.toKdDocumentationTag(isMarkdownComment: Boolean): KdDocumentationNode.Tag {
-    val subject = kdSubjectElement()?.let(::resolveKdSubjectElementId)
+    val subject = kdSubjectElement()?.let { resolveKdSubjectElementId(it) }
     // a tag that takes a subject but has none, e.g. a bare `@throws`
         ?: if (hasKdSubject()) throwMissingDocumentationTagSubject("@$name") else null
     return KdDocumentationNode.Tag(
@@ -208,6 +211,7 @@ private fun PsiDocTag.toKdDocumentationTag(isMarkdownComment: Boolean): KdDocume
 }
 
 /** The content of this tag without its name and subject; the subject is not resolved. */
+context(_: KaSession)
 private fun PsiDocTag.toKdDocumentationContent(isMarkdownComment: Boolean): List<KdDocumentationNode> {
     val subjectElement = kdSubjectElement()
     return children
@@ -218,19 +222,21 @@ private fun PsiDocTag.toKdDocumentationContent(isMarkdownComment: Boolean): List
         .toKdDocumentationContent(isMarkdownComment, preserveSpacesBetweenDataElements = name == "serialField")
 }
 
-// TODO: do not use DRI
-private fun resolveKdElementDri(subjectElement: PsiElement): DRI? {
-    (subjectElement as? PsiMarkdownReferenceLink)?.let { return it.resolveKdElementDri() }
+/** The symbol of the declaration a JavaDoc reference (a tag subject or an inline link reference) points to. */
+context(_: KaSession)
+private fun resolveKdSymbol(subjectElement: PsiElement): KaSymbol? {
+    (subjectElement as? PsiMarkdownReferenceLink)?.let { return it.resolveKdSymbol() }
     val resolvedElement = (subjectElement as? PsiDocParamRef)?.resolveToGetDri()
         ?: subjectElement.firstChild?.referenceElementOrSelf()?.resolveToGetDri()
         ?: subjectElement.takeIf { it.node.elementType == JavaDocElementType.DOC_METHOD_OR_FIELD_REF }?.resolveToGetDri()
-    return resolvedElement?.let { DRI.from(it) }
+    return resolvedElement?.toKaSymbol()
 }
 
+context(_: KaSession)
 private fun resolveKdSubjectElementId(subjectElement: PsiElement): KdElementId {
     val linkText = subjectElement.kdUnresolvedLinkText()
-    val target = resolveKdElementDri(subjectElement)?.toKdDocumentationLinkTarget()
-        // TODO: KT-90413 KDM: Handling of unresolved references
+    val target = resolveKdSymbol(subjectElement)?.toKdDocumentationLinkTarget()
+    // TODO: KT-90413 KDM: Handling of unresolved references
         ?: UNRESOLVED_LINK_TARGET
     return target.toKdSubjectElementId(linkText)
 }
@@ -241,30 +247,30 @@ private fun PsiElement.kdUnresolvedLinkText(): String =
         else -> text
     }?.trim().orEmpty()
 
-// TODO: do not use DRI
-private fun PsiMarkdownReferenceLink.resolveKdElementDri(): DRI? {
+context(_: KaSession)
+private fun PsiMarkdownReferenceLink.resolveKdSymbol(): KaSymbol? {
     val linkElement = linkElement ?: return null
     val reference = linkElement.text
     return (linkElement.referenceElementOrSelf()?.resolveToGetDri()
         ?: JavaDocUtil.findReferenceTarget(manager, reference, this)
         ?: if (isShortLink) JavaDocUtil.findReferenceTarget(manager, "#$reference", this) else null)
-        ?.let { DRI.from(it) }
+        ?.toKaSymbol()
 }
 
-// TODO: do not use DRI
-private fun PsiInlineDocTag.resolveKdElementDri(): DRI? =
-    resolveKdElementDri(dataElements.firstOrNull() ?: return null)
+context(_: KaSession)
+private fun PsiInlineDocTag.resolveKdSymbol(): KaSymbol? =
+    resolveKdSymbol(dataElements.firstOrNull() ?: return null)
 
-// TODO: do not use DRI
+context(_: KaSession)
 private fun PsiMarkdownReferenceLink.resolveKdLinkTarget(): KdDocumentationLinkTarget =
-    resolveKdElementDri()?.toKdDocumentationLinkTarget()
-        // TODO: KT-90413 KDM: Handling of unresolved references
+    resolveKdSymbol()?.toKdDocumentationLinkTarget()
+    // TODO: KT-90413 KDM: Handling of unresolved references
         ?: UNRESOLVED_LINK_TARGET
 
-// TODO: do not use DRI
+context(_: KaSession)
 private fun PsiInlineDocTag.resolveKdLinkTarget(): KdDocumentationLinkTarget =
-    resolveKdElementDri()?.toKdDocumentationLinkTarget()
-        // TODO: KT-90413 KDM: Handling of unresolved references
+    resolveKdSymbol()?.toKdDocumentationLinkTarget()
+    // TODO: KT-90413 KDM: Handling of unresolved references
         ?: UNRESOLVED_LINK_TARGET
 
 private fun String.withoutMarkdownLinePrefixSpacing(): String =
@@ -278,6 +284,7 @@ private fun String.withoutMarkdownLinePrefixSpacing(): String =
  * reduced to their line breaks, and leading whitespace before the content is dropped, mirroring the
  * raw text extraction of KDoc ([org.jetbrains.kotlin.kdoc.psi.impl.KDocTag.getContent]).
  */
+context(_: KaSession)
 private fun List<PsiElement>.toKdDocumentationContent(
     isMarkdownComment: Boolean,
     preserveSpacesBetweenDataElements: Boolean = false,
@@ -358,6 +365,7 @@ private fun List<PsiElement>.toKdDocumentationContent(
     return nodes
 }
 
+context(_: KaSession)
 private fun PsiInlineDocTag.toKdDocumentationElement(isMarkdownComment: Boolean): KdDocumentationNode {
     fun PsiInlineDocTag.toKdGeneralTag() =
         KdDocumentationNode.Tag(

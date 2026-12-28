@@ -11,7 +11,7 @@ constructor() [sample/SubjectTags/SubjectTags/#/PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "see",
-    "subject": "sample/SubjectTags///PointingToDeclaration/",
+    "subject": "sample/SubjectTags",
     "content": [
       {
         "kind": "html",
@@ -22,7 +22,7 @@ constructor() [sample/SubjectTags/SubjectTags/#/PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "see",
-    "subject": "sample/SubjectTags/serialField/#/PointingToDeclaration/",
+    "subject": "sample/SubjectTags#serialField#ctE8McQtNZQ",
     "content": [
       {
         "kind": "html",
@@ -55,7 +55,7 @@ constructor() [sample/SubjectTags/SubjectTags/#/PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "provides",
-    "subject": "sample/Service///PointingToDeclaration/",
+    "subject": "sample/Service",
     "content": [
       {
         "kind": "html",
@@ -66,7 +66,7 @@ constructor() [sample/SubjectTags/SubjectTags/#/PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "uses",
-    "subject": "sample/Service///PointingToDeclaration/",
+    "subject": "sample/Service",
     "content": [
       {
         "kind": "html",
@@ -86,7 +86,7 @@ fun m(p: Int): Unit [sample/SubjectTags/m/#int/PointingToDeclaration/].valuePara
     "kind": "link",
     "target": {
       "kind": "element",
-      "elementId": "sample/SubjectTags///PointingToDeclaration/"
+      "elementId": "sample/SubjectTags"
     },
     "label": [
       {
@@ -112,7 +112,7 @@ fun m(p: Int): Unit [sample/SubjectTags/m/#int/PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "throws",
-    "subject": "java.lang/IllegalStateException///PointingToDeclaration/",
+    "subject": "java.lang/IllegalStateException",
     "content": [
       {
         "kind": "html",
@@ -122,7 +122,7 @@ fun m(p: Int): Unit [sample/SubjectTags/m/#int/PointingToDeclaration/].tags:
         "kind": "link",
         "target": {
           "kind": "element",
-          "elementId": "sample/SubjectTags/serialField/#/PointingToDeclaration/"
+          "elementId": "sample/SubjectTags#serialField#ctE8McQtNZQ"
         },
         "label": [
           {
@@ -136,7 +136,7 @@ fun m(p: Int): Unit [sample/SubjectTags/m/#int/PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "exception",
-    "subject": "java.lang/IllegalArgumentException///PointingToDeclaration/",
+    "subject": "java.lang/IllegalArgumentException",
     "content": [
       {
         "kind": "html",
@@ -206,7 +206,7 @@ class SubjectTags [sample/SubjectTags///PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "see",
-    "subject": "sample/SubjectTags///PointingToDeclaration/",
+    "subject": "sample/SubjectTags",
     "content": [
       {
         "kind": "html",
@@ -217,7 +217,7 @@ class SubjectTags [sample/SubjectTags///PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "see",
-    "subject": "sample/SubjectTags/serialField/#/PointingToDeclaration/",
+    "subject": "sample/SubjectTags#serialField#ctE8McQtNZQ",
     "content": [
       {
         "kind": "html",
@@ -250,7 +250,7 @@ class SubjectTags [sample/SubjectTags///PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "provides",
-    "subject": "sample/Service///PointingToDeclaration/",
+    "subject": "sample/Service",
     "content": [
       {
         "kind": "html",
@@ -261,7 +261,7 @@ class SubjectTags [sample/SubjectTags///PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "uses",
-    "subject": "sample/Service///PointingToDeclaration/",
+    "subject": "sample/Service",
     "content": [
       {
         "kind": "html",

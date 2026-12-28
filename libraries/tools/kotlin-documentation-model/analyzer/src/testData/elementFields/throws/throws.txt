@@ -85,7 +85,10 @@ fun declared(): Unit [sample/JavaDeclarations/declared/#/PointingToDeclaration/]
     "classLikeId": "sample/FirstException///PointingToDeclaration/"
   },
   {
-    "classLikeId": "sample/SecondException///PointingToDeclaration/"
+    "classLikeId": "sample/FirstException"
+  },
+  {
+    "classLikeId": "sample/SecondException"
   }
 ]
 
@@ -170,4 +173,3 @@ embeddedElements: constructor(cause: Throwable?) [kotlin/Throwable/Throwable/#ko
 
 embeddedElements: constructor() [kotlin/Throwable/Throwable/#/PointingToDeclaration/].throws:
 []
-

@@ -5,7 +5,7 @@ fun foo(): MutableList<I!>..List<I!>? [sample/Foo/foo/#/PointingToDeclaration/].
     "kind": "link",
     "target": {
       "kind": "element",
-      "elementId": "java.util/List///PointingToDeclaration/"
+      "elementId": "java.util/List"
     },
     "label": [
       {
@@ -20,7 +20,7 @@ fun foo(): MutableList<I!>..List<I!>? [sample/Foo/foo/#/PointingToDeclaration/].
   {
     "kind": "tag",
     "name": "see",
-    "subject": "java.util/List///PointingToDeclaration/",
+    "subject": "java.util/List",
     "content": [
       {
         "kind": "html",

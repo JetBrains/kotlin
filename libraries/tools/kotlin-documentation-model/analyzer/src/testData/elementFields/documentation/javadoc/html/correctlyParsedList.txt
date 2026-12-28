@@ -52,7 +52,7 @@ fun valueOf(value: String): AnEnumType [sample/AnEnumType/valueOf/#kotlin.String
   {
     "kind": "tag",
     "name": "throws",
-    "subject": "java.lang/IllegalArgumentException///PointingToDeclaration/",
+    "subject": "java.lang/IllegalArgumentException",
     "content": [
       {
         "kind": "html",

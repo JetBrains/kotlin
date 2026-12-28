@@ -1,0 +1,42 @@
+fragment main
+fun foo(): Unit [sample/Foo/foo/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample"
+    },
+    "label": [
+      {
+        "kind": "html",
+        "content": "UtilsKt#topLevelFun(int)"
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": "\n"
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample"
+    },
+    "label": [
+      {
+        "kind": "html",
+        "content": "UtilsKt#getTopLevelProperty()"
+      }
+    ]
+  }
+]
+fun foo(): Unit [sample/Foo/foo/#/PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "see",
+    "subject": "sample"
+  }
+]

@@ -4,71 +4,80 @@
 
 package org.jetbrains.dokka.analysis.java.util
 
-import com.intellij.lang.jvm.JvmModifier
 import com.intellij.psi.*
 import com.intellij.psi.util.PsiTreeUtil
+import org.jetbrains.dokka.analysis.kotlin.symbols.translators.getDRIFromSymbol
 import org.jetbrains.dokka.links.*
 import org.jetbrains.dokka.model.DocumentableSource
-import org.jetbrains.dokka.utilities.firstIsInstanceOrNull
-import org.jetbrains.kotlin.psi.psiUtil.parentsWithSelf
+import org.jetbrains.kotlin.analysis.api.KaSession
+import org.jetbrains.kotlin.analysis.api.javaInterop.callableSymbol
+import org.jetbrains.kotlin.analysis.api.symbols.*
+import org.jetbrains.kotlin.analysis.api.javaInterop.namedClassSymbol
+import org.jetbrains.kotlin.analysis.api.session.canBeAnalysed
+import org.jetbrains.kotlin.asJava.classes.KtLightClassForFacade
+import org.jetbrains.kotlin.asJava.elements.KtLightElement
+import org.jetbrains.kotlin.name.FqName
+import org.jetbrains.kotlin.psi.KtDeclaration
+import org.jetbrains.kotlin.psi.psiUtil.parents
 
-internal fun DRI.Companion.from(psi: PsiElement): DRI = psi.parentsWithSelf.run {
-    if (psi is PsiPackage) {
-        return@run DRI(
-            packageName = psi.qualifiedName,
-        )
-    }
-    val psiMethod = firstIsInstanceOrNull<PsiMethod>()
-    val psiField = firstIsInstanceOrNull<PsiField>()
-    val classes = filterIsInstance<PsiClass>().filterNot { it is PsiTypeParameter }
-        .toList() // We only want exact PsiClass types, not PsiTypeParameter subtype
-    val additionalClasses = if (psi is PsiEnumConstant) listOfNotNull(psiField?.name) else emptyList()
-    DRI(
-        packageName = classes.lastOrNull()?.qualifiedName?.substringBeforeLast('.', "") ?: "",
-        classNames = (additionalClasses + classes.mapNotNull { it.name }).takeIf { it.isNotEmpty() }
-            ?.asReversed()?.joinToString("."),
-        // The fallback strategy test whether psi is not `PsiEnumConstant`. The reason behind this is that
-        // we need unified DRI for both Java and Kotlin enums, so we can link them properly and treat them alike.
-        // To achieve that, we append enum name to classNames list and leave the callable part set to null. For Kotlin enums
-        // it is by default, while for Java enums we have to explicitly test for that in this `takeUnless` condition.
-        callable = psiMethod?.let { Callable.from(it) } ?: psiField?.takeUnless { psi is PsiEnumConstant }?.let { Callable.from(it) },
-        target = DriTarget.from(psi),
-        extra = if (psi is PsiEnumConstant)
-            DRIExtraContainer().also { it[EnumEntryDRIExtra] = EnumEntryDRIExtra }.encode()
-        else null
-    )
+/**
+ * Creates a [DRI] for the given resolved [psi] element using Analysis API symbols exclusively,
+ * or `null` if no symbol can be obtained for [psi].
+ *
+ * Requires an ambient [KaSession] which must see [psi] (for binary declarations,
+ * a session of a source module that has the declaration on its classpath). Elements outside
+ * the session's analysis scope (e.g. a source class of another module) have no symbol and
+ * yield `null`.
+ */
+context(_: KaSession)
+internal fun DRI.Companion.from(psi: PsiElement): DRI? {
+    val symbol = psi.toKaSymbol() ?: return null
+    return getDRIFromSymbol(symbol)
 }
 
-internal fun Callable.Companion.from(psi: PsiMethod) = with(psi) {
-    Callable(
-        name,
-        receiver = null,
-        params = parameterList.parameters.map { param -> JavaClassReference(param.type.canonicalText) },
-        isProperty = false,
-        isCompanion = hasModifier(JvmModifier.STATIC)
-    )
-}
+/**
+ * Returns a [KaSymbol] corresponding to the given [PsiElement].
+ *
+ * Kotlin light elements (Javadoc references on Kotlin declarations are resolved to those)
+ * are unwrapped to their original Kotlin PSI, so both Kotlin and Java declarations
+ * are represented by symbols.
+ */
+context(_: KaSession)
+internal fun PsiElement.toKaSymbol(): KaSymbol? {
+    fun containingDeclarationSymbol(): KaSymbol? =
+        parents.firstOrNull { it is PsiClass || it is PsiMethod }?.toKaSymbol()
 
-internal fun Callable.Companion.from(psi: PsiField): Callable {
-    return Callable(
-        name = psi.name,
-        receiver = null,
-        params = emptyList(),
-        isProperty = true,
-        isCompanion = psi.hasModifier(JvmModifier.STATIC)
-    )
-}
-
-internal fun DriTarget.Companion.from(psi: PsiElement): DriTarget = psi.parentsWithSelf.run {
-    return when (psi) {
-        is PsiTypeParameter -> PointingToGenericParameters(psi.index)
-        else -> firstIsInstanceOrNull<PsiParameter>()?.let {
-            val callable = firstIsInstanceOrNull<PsiMethod>()
-            val params = (callable?.parameterList?.parameters).orEmpty()
-            PointingToCallableParameters(params.indexOf(it))
-        } ?: PointingToDeclaration
+    ((this as? KtLightElement<*, *>)?.kotlinOrigin as? KtDeclaration)?.let { return it.symbol }
+    return when (this) {
+        // A JVM file facade (e.g. `example.TestKt`) has no class symbol: its declarations are
+        // top-level callables of the package, so the package symbol is the closest representation.
+        is KtLightClassForFacade -> findPackage(facadeClassFqName.parent())
+        is PsiPackage -> findPackage(FqName(qualifiedName))
+        is PsiTypeParameter -> (containingDeclarationSymbol() as? KaDeclarationSymbol)
+            ?.typeParameters?.firstOrNull { it.psi == this }
+        is PsiParameter -> (containingDeclarationSymbol() as? KaFunctionSymbol)
+            ?.valueParameters?.firstOrNull { it.psi == this }
+        is PsiClass -> classSymbol()
+        is PsiMember -> memberSymbol()
+        else -> null
     }
 }
+
+/**
+ * Returns a class symbol for the given [PsiClass], or `null` if it is outside the analysis scope of the current [KaSession].
+ */
+context(_: KaSession)
+private fun PsiClass.classSymbol(): KaNamedClassSymbol? =
+// Java resolution ignores module dependencies, so a Javadoc link can resolve to a source class of an unrelated module,
+// for which [namedClassSymbol] throws.
+    if (canBeAnalysed()) namedClassSymbol else null
+
+/**
+ * Returns a callable symbol for the given [PsiMember], or `null` if it is outside the analysis scope of the current [KaSession].
+ */
+context(_: KaSession)
+private fun PsiMember.memberSymbol(): KaCallableSymbol? =
+    if (canBeAnalysed()) callableSymbol else null
 
 internal class PsiDocumentableSource(
     val psi: PsiNamedElement

@@ -9,7 +9,7 @@ constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
     "kind": "link",
     "target": {
       "kind": "element",
-      "elementId": "sample/Test///PointingToDeclaration/"
+      "elementId": "sample/Test"
     },
     "label": [
       {
@@ -26,7 +26,7 @@ constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
     "kind": "link",
     "target": {
       "kind": "element",
-      "elementId": "sample/Test///PointingToDeclaration/"
+      "elementId": "sample/Test"
     },
     "label": [
       {
@@ -51,7 +51,7 @@ fun m(p: Int): Int [sample/Test/m/#int/PointingToDeclaration/].valueParameters[0
     "kind": "link",
     "target": {
       "kind": "element",
-      "elementId": "sample/Test///PointingToDeclaration/"
+      "elementId": "sample/Test"
     },
     "label": [
       {
@@ -71,7 +71,7 @@ fun m(p: Int): Int [sample/Test/m/#int/PointingToDeclaration/].documentation:
     "kind": "link",
     "target": {
       "kind": "element",
-      "elementId": "sample/Test///PointingToDeclaration/"
+      "elementId": "sample/Test"
     },
     "label": [
       {
@@ -115,7 +115,7 @@ fun m(p: Int): Int [sample/Test/m/#int/PointingToDeclaration/].tags:
         "kind": "link",
         "target": {
           "kind": "element",
-          "elementId": "sample/Test/field/#/PointingToDeclaration/"
+          "elementId": "sample/Test#field#ctE8McQtNZQ"
         },
         "label": [
           {
@@ -133,7 +133,7 @@ fun m(p: Int): Int [sample/Test/m/#int/PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "throws",
-    "subject": "java.lang/IllegalStateException///PointingToDeclaration/",
+    "subject": "java.lang/IllegalStateException",
     "content": [
       {
         "kind": "markdown",
@@ -144,7 +144,7 @@ fun m(p: Int): Int [sample/Test/m/#int/PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "see",
-    "subject": "sample/Test///PointingToDeclaration/"
+    "subject": "sample/Test"
   }
 ]
 
@@ -166,7 +166,7 @@ class Test [sample/Test///PointingToDeclaration/].documentation:
     "kind": "link",
     "target": {
       "kind": "element",
-      "elementId": "sample/Test///PointingToDeclaration/"
+      "elementId": "sample/Test"
     },
     "label": [
       {
@@ -183,7 +183,7 @@ class Test [sample/Test///PointingToDeclaration/].documentation:
     "kind": "link",
     "target": {
       "kind": "element",
-      "elementId": "sample/Test///PointingToDeclaration/"
+      "elementId": "sample/Test"
     },
     "label": [
       {

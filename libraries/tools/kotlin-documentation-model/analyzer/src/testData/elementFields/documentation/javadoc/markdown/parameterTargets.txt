@@ -10,7 +10,7 @@ fun m(p: Int): R! [sample/Test/m/#int/PointingToDeclaration/].documentation:
     "target": {
       "kind": "typeParameter",
       "index": 0,
-      "containerElementId": "sample/Test/m/#int/PointingToDeclaration/"
+      "containerElementId": "sample/Test#m#SVcVFZmZdDo"
     },
     "label": [
       {
@@ -28,7 +28,7 @@ fun m(p: Int): R! [sample/Test/m/#int/PointingToDeclaration/].documentation:
     "target": {
       "kind": "typeParameter",
       "index": 0,
-      "containerElementId": "sample/Test/m/#int/PointingToDeclaration/"
+      "containerElementId": "sample/Test#m#SVcVFZmZdDo"
     },
     "label": [
       {

@@ -9,7 +9,7 @@ package javasample [javasample////PointingToDeclaration/].documentation:
     "kind": "link",
     "target": {
       "kind": "element",
-      "elementId": "javasample/JavaTest///PointingToDeclaration/"
+      "elementId": "javasample/JavaTest"
     },
     "label": [
       {

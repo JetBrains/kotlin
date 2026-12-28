@@ -9,7 +9,7 @@ constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
     "kind": "link",
     "target": {
       "kind": "element",
-      "elementId": "java.util/HashMap///PointingToDeclaration/"
+      "elementId": "java.util/HashMap"
     },
     "label": [
       {
@@ -26,7 +26,7 @@ constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
     "kind": "link",
     "target": {
       "kind": "element",
-      "elementId": "java.lang/Object/equals/#java.lang.Object/PointingToDeclaration/"
+      "elementId": "java.lang/Object#equals#M6SLt1k650Y"
     },
     "label": [
       {
@@ -43,7 +43,7 @@ constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
     "kind": "link",
     "target": {
       "kind": "element",
-      "elementId": "java.lang/Object/equals/#java.lang.Object/PointingToDeclaration/"
+      "elementId": "java.lang/Object#equals#M6SLt1k650Y"
     },
     "label": [
       {
@@ -73,12 +73,12 @@ constructor() [sample/Test/Test/#/PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "see",
-    "subject": "java.lang/Object///PointingToDeclaration/"
+    "subject": "java.lang/Object"
   },
   {
     "kind": "tag",
     "name": "see",
-    "subject": "java.lang/System///PointingToDeclaration/"
+    "subject": "java.lang/System"
   }
 ]
 
@@ -92,7 +92,7 @@ class Test [sample/Test///PointingToDeclaration/].documentation:
     "kind": "link",
     "target": {
       "kind": "element",
-      "elementId": "java.util/HashMap///PointingToDeclaration/"
+      "elementId": "java.util/HashMap"
     },
     "label": [
       {
@@ -109,7 +109,7 @@ class Test [sample/Test///PointingToDeclaration/].documentation:
     "kind": "link",
     "target": {
       "kind": "element",
-      "elementId": "java.lang/Object/equals/#java.lang.Object/PointingToDeclaration/"
+      "elementId": "java.lang/Object#equals#M6SLt1k650Y"
     },
     "label": [
       {
@@ -126,7 +126,7 @@ class Test [sample/Test///PointingToDeclaration/].documentation:
     "kind": "link",
     "target": {
       "kind": "element",
-      "elementId": "java.lang/Object/equals/#java.lang.Object/PointingToDeclaration/"
+      "elementId": "java.lang/Object#equals#M6SLt1k650Y"
     },
     "label": [
       {
@@ -156,11 +156,11 @@ class Test [sample/Test///PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "see",
-    "subject": "java.lang/Object///PointingToDeclaration/"
+    "subject": "java.lang/Object"
   },
   {
     "kind": "tag",
     "name": "see",
-    "subject": "java.lang/System///PointingToDeclaration/"
+    "subject": "java.lang/System"
   }
 ]
