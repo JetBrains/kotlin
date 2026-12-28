@@ -19,8 +19,6 @@ import org.jetbrains.kotlin.ir.types.classifierOrFail
 import org.jetbrains.kotlin.ir.types.classifierOrNull
 import org.jetbrains.kotlin.ir.util.fqNameWhenAvailable
 import org.jetbrains.kotlin.ir.util.isFileClass
-import org.jetbrains.kotlin.lexer.KtSingleValueToken
-import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.types.expressions.OperatorConventions
 import org.jetbrains.kotlin.util.OperatorNameConventions
@@ -63,8 +61,8 @@ class IrIntrinsicMethods(val irBuiltIns: IrBuiltIns, val symbols: JvmSymbols) {
                 Key(kotlinEnumsFqn, null, "enumEntries", listOf()) to EnumEntries,
                 Key(kotlinFqn, stringFqn, "plus", listOf(anyFqn)) to StringPlus,
                 Key(kotlinReflectFqn, null, "typeOf", listOf()) to TypeOf,
-                irBuiltIns.eqeqSymbol.toKey()!! to Equals(KtTokens.EQEQ),
-                irBuiltIns.eqeqeqSymbol.toKey()!! to Equals(KtTokens.EQEQEQ),
+                irBuiltIns.eqeqSymbol.toKey()!! to Equals(),
+                irBuiltIns.eqeqeqSymbol.toKey()!! to Equals(),
                 irBuiltIns.ieee754equalsFunByOperandType[irBuiltIns.floatClass]!!.toKey()!! to Ieee754Equals(Type.FLOAT_TYPE),
                 irBuiltIns.ieee754equalsFunByOperandType[irBuiltIns.doubleClass]!!.toKey()!! to Ieee754Equals(Type.DOUBLE_TYPE),
                 irBuiltIns.booleanNotSymbol.toKey()!! to Not,
@@ -121,10 +119,10 @@ class IrIntrinsicMethods(val irBuiltIns: IrBuiltIns, val symbols: JvmSymbols) {
                         createKeyMapping(IteratorNext, iteratorClass, "next")
                     } +
                     arrayMethods() +
-                    primitiveComparisonIntrinsics(irBuiltIns.lessFunByOperandType, KtTokens.LT) +
-                    primitiveComparisonIntrinsics(irBuiltIns.lessOrEqualFunByOperandType, KtTokens.LTEQ) +
-                    primitiveComparisonIntrinsics(irBuiltIns.greaterFunByOperandType, KtTokens.GT) +
-                    primitiveComparisonIntrinsics(irBuiltIns.greaterOrEqualFunByOperandType, KtTokens.GTEQ) +
+                    primitiveComparisonIntrinsics(irBuiltIns.lessFunByOperandType, ComparisonOperator.LT) +
+                    primitiveComparisonIntrinsics(irBuiltIns.lessOrEqualFunByOperandType, ComparisonOperator.LTEQ) +
+                    primitiveComparisonIntrinsics(irBuiltIns.greaterFunByOperandType, ComparisonOperator.GT) +
+                    primitiveComparisonIntrinsics(irBuiltIns.greaterOrEqualFunByOperandType, ComparisonOperator.GTEQ) +
 
                     intrinsicsThatShouldHaveBeenLowered() +
                     atomicIntrinsicsForJdk8()
@@ -238,7 +236,7 @@ class IrIntrinsicMethods(val irBuiltIns: IrBuiltIns, val symbols: JvmSymbols) {
 
     private fun primitiveComparisonIntrinsics(
         typeToIrFun: Map<IrClassifierSymbol, IrSimpleFunctionSymbol>,
-        operator: KtSingleValueToken,
+        operator: ComparisonOperator,
     ): List<Pair<Key, PrimitiveComparison>> =
         PrimitiveType.entries.mapNotNull { primitiveType ->
             val irPrimitiveClassifier = irBuiltIns.primitiveTypeToIrType[primitiveType]!!.classifierOrFail
