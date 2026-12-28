@@ -14,6 +14,7 @@ import org.jetbrains.kotlin.fir.caches.getValue
 import org.jetbrains.kotlin.fir.declarations.primaryConstructorIfAny
 import org.jetbrains.kotlin.fir.declarations.utils.correspondingValueParameterFromPrimaryConstructor
 import org.jetbrains.kotlin.fir.declarations.utils.isEnumClass
+import org.jetbrains.kotlin.fir.declarations.utils.isStatic
 import org.jetbrains.kotlin.fir.declarations.utils.visibility
 import org.jetbrains.kotlin.fir.extensions.FirDeclarationPredicateRegistrar
 import org.jetbrains.kotlin.fir.extensions.FirExtensionSessionComponent
@@ -21,7 +22,6 @@ import org.jetbrains.kotlin.fir.scopes.impl.declaredMemberScope
 import org.jetbrains.kotlin.fir.scopes.processAllProperties
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
-import org.jetbrains.kotlin.utils.addIfNotNull
 import org.jetbrains.kotlinx.serialization.compiler.fir.*
 import org.jetbrains.kotlinx.serialization.compiler.fir.checkers.superClassNotAny
 import org.jetbrains.kotlinx.serialization.compiler.resolve.ISerializableProperty
@@ -43,7 +43,8 @@ class FirSerializablePropertiesProvider(session: FirSession) : FirExtensionSessi
             classSymbol
                 .declaredMemberScope(session, memberRequiredPhase = null)
                 .processAllProperties {
-                    addIfNotNull(it as? FirPropertySymbol)
+                    // Add properties, but only non-static ones
+                    if (it is FirPropertySymbol && !it.isStatic) add(it)
                 }
         }
 

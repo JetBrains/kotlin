@@ -15,6 +15,13 @@ data class CompaninonBlock(val a: Int = 0) {
 }
 
 @Serializable
+data class CompaninonBlockFieldBacked(val a: Int = 0) {
+    companion {
+        val a: String = "42"
+    }
+}
+
+@Serializable
 data class CompaninonObject(val a: Int = 0) {
     companion object {
         val a: String get() = "42"
@@ -58,6 +65,7 @@ fun <T> test(value: T, serializer: KSerializer<T>): String {
 
 fun box(): String {
     test(CompaninonBlock(), CompaninonBlock.serializer()).let { if (it != "OK") return it }
+    test(CompaninonBlockFieldBacked(), CompaninonBlockFieldBacked.serializer()).let { if (it != "OK") return it }
     test(CompanionBlockWithTransient(), CompanionBlockWithTransient.serializer()).let { if (it != "OK") return it }
     test(CompaninonExtension(), CompaninonExtension.serializer()).let { if (it != "OK") return it }
     test(CompaninonObject(), CompaninonObject.serializer()).let { if (it != "OK") return it }
