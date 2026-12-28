@@ -174,28 +174,28 @@ import lombok.experimental.UtilityClass
 // `B().C()` must be resolved, and `B.C()` must be rejected
 
 fun depth() {
-    A.B().<!UNRESOLVED_REFERENCE!>C<!>()
-    A.B.C()
-    A1.B().<!UNRESOLVED_REFERENCE!>C<!>()
-    A1.B.C()
-    A2.B.B1().<!UNRESOLVED_REFERENCE!>C<!>()
-    A2.B.B1.C()
-    A3.B().<!UNRESOLVED_REFERENCE!>C<!>().D()
-    A3.B.C.D()
-    A4.U.B().<!UNRESOLVED_REFERENCE!>C<!>()
-    A4.U.B.C()
-    A5.U.B().<!UNRESOLVED_REFERENCE!>C<!>()
-    A5.U.B.C()
+    A.B().C()
+    A.B.<!INNER_CLASS_CONSTRUCTOR_NO_RECEIVER!>C<!>()
+    A1.B().C()
+    A1.B.<!INNER_CLASS_CONSTRUCTOR_NO_RECEIVER!>C<!>()
+    A2.B.B1().C()
+    A2.B.B1.<!INNER_CLASS_CONSTRUCTOR_NO_RECEIVER!>C<!>()
+    A3.B().C().D()
+    A3.B.C.<!INNER_CLASS_CONSTRUCTOR_NO_RECEIVER!>D<!>()
+    A4.U.B().C()
+    A4.U.B.<!INNER_CLASS_CONSTRUCTOR_NO_RECEIVER!>C<!>()
+    A5.U.B().C()
+    A5.U.B.<!INNER_CLASS_CONSTRUCTOR_NO_RECEIVER!>C<!>()
 }
 
 fun containingClass() {
-    A6.B.X.<!UNRESOLVED_REFERENCE!>C<!>()
-    A6.B.C()
-    A7.B(1).<!UNRESOLVED_REFERENCE!>C<!>()
-    A7.B.C()
-    A8.I.B().<!UNRESOLVED_REFERENCE!>C<!>()
-    A8.I.B.C()
-    D().<!UNRESOLVED_REFERENCE!>C<!>()
+    A6.B.X.C()
+    A6.B.<!INNER_CLASS_CONSTRUCTOR_NO_RECEIVER!>C<!>()
+    A7.B(1).C()
+    A7.B.<!INNER_CLASS_CONSTRUCTOR_NO_RECEIVER!>C<!>()
+    A8.I.B().C()
+    A8.I.B.<!INNER_CLASS_CONSTRUCTOR_NO_RECEIVER!>C<!>()
+    D().C()
 }
 
 // C needs an instance of B
@@ -204,35 +204,35 @@ class K2 : A.B() { inner class E : A.B.C() }
 
 // A10.B.C(B) must not be taken for the outer instance of C()
 fun constructors() {
-    A10.B.C(A10.B()).s
-    A11.B().<!UNRESOLVED_REFERENCE!>C<!>(5)
-    A11.B.C(5)
-    A12.B().<!UNRESOLVED_REFERENCE!>C<!>(5)
-    A12.B.C(5)
-    A13.B().<!UNRESOLVED_REFERENCE!>C<!>(5)
-    A13.B.C(5)
+    A10.B.<!INNER_CLASS_CONSTRUCTOR_NO_RECEIVER!>C<!>(A10.B()).<!UNRESOLVED_REFERENCE!>s<!>
+    A11.B().C(5)
+    A11.B.<!INNER_CLASS_CONSTRUCTOR_NO_RECEIVER!>C<!>(5)
+    A12.B().C(5)
+    A12.B.<!INNER_CLASS_CONSTRUCTOR_NO_RECEIVER!>C<!>(5)
+    A13.B().C(5)
+    A13.B.<!INNER_CLASS_CONSTRUCTOR_NO_RECEIVER!>C<!>(5)
 }
 
 fun generics() {
-    A14.B<String>().<!UNRESOLVED_REFERENCE!>C<!>()
-    A14.B.C()
-    A15.B().<!UNRESOLVED_REFERENCE!>C<!>("s")
-    A15.B.C("s")
+    A14.B<String>().C()
+    A14.B.<!INNER_CLASS_CONSTRUCTOR_NO_RECEIVER!>C<!>()
+    A15.B().C("s")
+    A15.B.<!INNER_CLASS_CONSTRUCTOR_NO_RECEIVER!>C<!>("s")
 }
 
 // Type arguments of the outer class are required for an inner class
-fun f(c: A14.B<!TYPE_ARGUMENTS_FOR_OUTER_CLASS_WHEN_NESTED_REFERENCED!><String><!>.C) {}
+fun f(c: A14.B<String>.C) {}
 
 fun useSites(b: A.B?) {
-    <!CANNOT_INFER_PARAMETER_TYPE!>with<!>(A.B()) { <!UNRESOLVED_REFERENCE!>C<!>() }
-    b?.<!UNRESOLVED_REFERENCE!>C<!>()
-    object : A.B.C() {}
+    with(A.B()) { C() }
+    b?.C()
+    object : <!INNER_CLASS_CONSTRUCTOR_NO_RECEIVER!>A.B.C<!>() {}
 }
 
-val r1 = A.B()::<!UNRESOLVED_REFERENCE!>C<!>
+val r1 = A.B()::C
 val r2 = A.B::C
 
-class K5 : A.B.C()
+class K5 : <!INNER_CLASS_CONSTRUCTOR_NO_RECEIVER!>A.B.C<!>()
 
 fun boundaries() {
     // Must be rejected

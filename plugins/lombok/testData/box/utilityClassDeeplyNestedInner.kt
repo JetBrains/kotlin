@@ -1,7 +1,5 @@
 // ISSUE: KT-93260
 // FULL_JDK
-// IGNORE_BACKEND_K2: JVM_IR
-// Fails: C is treated as a static nested class of B, so `A.B().C()` is unresolved
 // FILE: A.java
 
 import lombok.experimental.UtilityClass;
