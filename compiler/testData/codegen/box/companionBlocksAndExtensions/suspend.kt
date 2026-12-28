@@ -1,6 +1,5 @@
 // LANGUAGE: +CompanionBlocks +CompanionExtensions
 // DUMP_KLIB_ABI: DEFAULT
-// KLIB_ABI_DUMP_EXCLUDED_PACKAGES: helpers
 // WITH_COROUTINES
 
 
