@@ -12,7 +12,7 @@ import com.intellij.psi.*
 import com.intellij.psi.util.childrenOfType
 import org.jetbrains.kotlin.AbstractAnalysisApiCodebaseTest.SourceDirectory
 import org.jetbrains.kotlin.cli.create
-import org.jetbrains.kotlin.cli.pipeline.jvm.JvmFrontendPipelinePhase
+import org.jetbrains.kotlin.cli.pipeline.jvm.JvmCompilerEnvironmentFactory
 import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.psi.*
@@ -33,10 +33,10 @@ import java.io.File
 @MustRunOnChangesInAnalysisApi
 abstract class AbstractAnalysisApiCodebaseTest<T : SourceDirectory> : TestWithDisposable() {
     protected fun doTest() {
-        val environment = JvmFrontendPipelinePhase.createProjectEnvironment(
+        val environment = JvmCompilerEnvironmentFactory(
             CompilerConfiguration.create(parseTreeKind = PsiParseTreeKind),
             disposable,
-        )
+        ).projectEnvironment
         val psiManager = PsiManager.getInstance(environment.project)
         val fileSystem = VirtualFileManager.getInstance().getFileSystem(StandardFileSystems.FILE_PROTOCOL)
 

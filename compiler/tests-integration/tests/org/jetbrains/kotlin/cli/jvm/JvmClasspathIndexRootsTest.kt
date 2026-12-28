@@ -24,7 +24,7 @@ import org.jetbrains.kotlin.cli.jvm.index.JavaFileExtensions
 import org.jetbrains.kotlin.cli.jvm.index.JavaRoot
 import org.jetbrains.kotlin.cli.jvm.index.JvmDependenciesIndex
 import org.jetbrains.kotlin.cli.jvm.index.VfsClassFileHandle
-import org.jetbrains.kotlin.cli.pipeline.jvm.JvmFrontendPipelinePhase
+import org.jetbrains.kotlin.cli.pipeline.jvm.JvmCompilerEnvironmentFactory
 import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.config.JVMConfigurationKeys
 import org.jetbrains.kotlin.config.useNioJvmDependenciesIndex
@@ -396,9 +396,9 @@ open class JvmClasspathIndexRootsTest {
 open class PipelineJvmClasspathIndexRootsTest : JvmClasspathIndexRootsTest() {
     override fun createIndexedEnvironment(configuration: CompilerConfiguration): IndexedEnvironment {
         val pipelineConfiguration = configuration.copy().apply { testEnvironment = true }.withBackend()
-        val projectEnvironment = JvmFrontendPipelinePhase.createProjectEnvironment(
+        val projectEnvironment = JvmCompilerEnvironmentFactory(
             pipelineConfiguration, testRootDisposable
-        )
+        ).projectEnvironment
         val project = projectEnvironment.project
         return IndexedEnvironment(
             (project.getService(VirtualFileFinderFactory::class.java) as CliVirtualFileFinderFactory).index,

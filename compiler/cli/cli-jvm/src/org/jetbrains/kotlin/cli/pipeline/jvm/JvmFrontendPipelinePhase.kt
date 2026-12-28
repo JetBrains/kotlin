@@ -7,7 +7,6 @@
 package org.jetbrains.kotlin.cli.pipeline.jvm
 
 import com.intellij.core.CoreJavaFileManager
-import com.intellij.openapi.Disposable
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.VirtualFileSystem
 import org.jetbrains.kotlin.CoreEnvironmentDeprecation
@@ -467,13 +466,6 @@ object JvmFrontendPipelinePhase : PipelinePhase<ConfigurationPipelineArtifact, J
             ?: return null
         return extensions.all { it.doAnalysis(configuration) }
     }
-
-    // ----------------------- Project environment utils -----------------------
-
-    fun createProjectEnvironment(
-        configuration: CompilerConfiguration,
-        parentDisposable: Disposable,
-    ): VfsBasedProjectEnvironment = JvmCompilerEnvironmentFactory(configuration, parentDisposable).projectEnvironment
 }
 
 // Pretty-printing helpers for StAX writer

@@ -17,7 +17,7 @@ import org.jetbrains.kotlin.cli.jvm.config.addJvmClasspathRoot
 import org.jetbrains.kotlin.cli.jvm.index.JavaFileExtension
 import org.jetbrains.kotlin.cli.jvm.index.JavaFileExtensions
 import org.jetbrains.kotlin.cli.jvm.index.nio.JarClassFileHandle
-import org.jetbrains.kotlin.cli.pipeline.jvm.JvmFrontendPipelinePhase
+import org.jetbrains.kotlin.cli.pipeline.jvm.JvmCompilerEnvironmentFactory
 import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.config.JVMConfigurationKeys
 import org.jetbrains.kotlin.config.useJavaDirect
@@ -109,7 +109,7 @@ class NioRootEntriesLifecycleTest {
         val disposable = Disposer.newDisposable()
         val archives = try {
             val configuration = configuration(jar).apply { testEnvironment = true }
-            val projectEnvironment = JvmFrontendPipelinePhase.createProjectEnvironment(configuration, disposable)
+            val projectEnvironment = JvmCompilerEnvironmentFactory(configuration, disposable).projectEnvironment
             readClass(jar, projectEnvironment.project)
             applicationArchives
         } finally {
@@ -125,11 +125,11 @@ class NioRootEntriesLifecycleTest {
         val otherDisposable = Disposer.newDisposable()
         try {
             val configuration = configuration(jar).apply { testEnvironment = true }
-            val projectEnvironment = JvmFrontendPipelinePhase.createProjectEnvironment(configuration, disposable)
-            val otherEnvironment = JvmFrontendPipelinePhase.createProjectEnvironment(
+            val projectEnvironment = JvmCompilerEnvironmentFactory(configuration, disposable).projectEnvironment
+            val otherEnvironment = JvmCompilerEnvironmentFactory(
                 configuration(jar).apply { testEnvironment = true },
                 otherDisposable,
-            )
+            ).projectEnvironment
 
             val classpathEnvironment = checkNotNull(projectEnvironment.classpathEnvironment)
             assertSame(
