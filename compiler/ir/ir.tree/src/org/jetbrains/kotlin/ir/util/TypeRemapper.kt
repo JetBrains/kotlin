@@ -67,17 +67,6 @@ abstract class AbstractTypeRemapper() : TypeRemapper {
 
             type.errorUnionElements.isNotEmpty() -> {
                 require(typeArguments.isNullOrEmpty())
-                val errorUnionElements = errorUnionElements
-                    ?.flatMapIndexedTo(LinkedHashSet()) { index, type ->
-                        if (type.errorUnionElements.isEmpty()) {
-                            sequenceOf(type)
-                        } else if (index == 0) {
-                            type.errorUnionElements.asSequence()
-                        } else {
-                            // When substituting for error variant, the primary type must be Nothing, skip it
-                            type.errorUnionElements.asSequence().drop(1)
-                        }
-                    }?.toList()
                 irRichErrorType(
                     anyClassifier = newClassifier ?: type.classifier,
                     errorUnionElements = errorUnionElements ?: type.errorUnionElements,
@@ -107,12 +96,23 @@ abstract class AbstractTypeRemapper() : TypeRemapper {
     private fun remapErrorUnionElements(elements: List<IrSimpleType>): List<IrSimpleType>? {
         if (elements.isEmpty()) return null
         var anyChanged = false
-        val result = elements.memoryOptimizedMap {
+        val result = elements.map {
             val remappedArgument = remapTypeOrNull(it)
             if (remappedArgument != null) anyChanged = true
             remappedArgument as IrSimpleType? ?: it
         }
-        return if (anyChanged) result else null
+        if (!anyChanged) return null
+
+        return result.flatMapIndexedTo(LinkedHashSet()) { index, type ->
+            if (type.errorUnionElements.isEmpty()) {
+                sequenceOf(type)
+            } else if (index == 0) {
+                type.errorUnionElements.asSequence()
+            } else {
+                // When substituting for error variant, the primary type must be Nothing, skip it
+                type.errorUnionElements.asSequence().drop(1)
+            }
+        }.toList()
     }
 
 }
