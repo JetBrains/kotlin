@@ -10,3 +10,6 @@ Central, Gradle Plugin Portal Validate, Maven Artifacts to kotlin dev,
 and Prepare to publish Kotlin/Native artifacts are excluded.
 
 Close the pull request after verification.
+
+Verification attempt 2: infrastructure revision 2f5d304ae is now applied.
+This push checks publication filtering with the updated VCS trigger.
