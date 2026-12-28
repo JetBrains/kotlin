@@ -25,7 +25,7 @@ import java.util.Properties;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import static org.jetbrains.kotlin.maven.MavenToolingDiagnostic.ReportingFrequency.ONCE_PER_PROJECT;
+import static org.jetbrains.kotlin.maven.ToolingDiagnostic.ReportingFrequency.ONCE_PER_PROJECT;
 
 public class KotlinLifecycleParticipant extends AbstractMavenLifecycleParticipant implements LogEnabled {
     private static final String KOTLIN_MAVEN_PLUGIN_GROUP_ID = "org.jetbrains.kotlin";
@@ -77,7 +77,7 @@ public class KotlinLifecycleParticipant extends AbstractMavenLifecycleParticipan
                 .map(dependency -> dependency.getGroupId() + ":" + dependency.getArtifactId() + ":" + dependency.getVersion())
                 .collect(Collectors.toList());
         if (!legacyWrapperDependencies.isEmpty()) {
-            MavenToolingDiagnostics.redundantKotlinMavenPluginDependencies(legacyWrapperDependencies).reportFromLifecycleParticipant(
+            ToolingDiagnostics.redundantKotlinMavenPluginDependencies(legacyWrapperDependencies).reportFromLifecycleParticipant(
                     ONCE_PER_PROJECT,
                     session,
                     project,

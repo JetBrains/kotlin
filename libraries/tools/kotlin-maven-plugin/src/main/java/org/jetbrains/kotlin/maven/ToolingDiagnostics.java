@@ -10,13 +10,13 @@ import org.jetbrains.annotations.NotNull;
 import java.util.ArrayList;
 import java.util.List;
 
-import static org.jetbrains.kotlin.maven.MavenToolingDiagnostic.Severity.WARNING;
+import static org.jetbrains.kotlin.maven.ToolingDiagnostic.Severity.WARNING;
 
 /**
  * The diagnostics kotlin-maven-plugin reports about the build configuration.
  */
-final class MavenToolingDiagnostics {
-    private MavenToolingDiagnostics() {
+final class ToolingDiagnostics {
+    private ToolingDiagnostics() {
     }
 
     /**
@@ -24,7 +24,7 @@ final class MavenToolingDiagnostics {
      * @see LegacyCompilerPluginsConfiguration
      */
     @NotNull
-    static MavenToolingDiagnostic legacyCompilerPluginsConfiguration(@NotNull List<String> pluginNames) {
+    static ToolingDiagnostic legacyCompilerPluginsConfiguration(@NotNull List<String> pluginNames) {
         return LegacyCompilerPluginsConfiguration.INSTANCE.create(pluginNames);
     }
 
@@ -32,7 +32,7 @@ final class MavenToolingDiagnostics {
      * @see CompilerPluginsSettingsDslMigration
      */
     @NotNull
-    static MavenToolingDiagnostic compilerPluginsSettingsDslMigration(@NotNull LegacyCompilerPluginsMigration migration) {
+    static ToolingDiagnostic compilerPluginsSettingsDslMigration(@NotNull LegacyCompilerPluginsMigration migration) {
         return CompilerPluginsSettingsDslMigration.INSTANCE.create(migration);
     }
 
@@ -41,7 +41,7 @@ final class MavenToolingDiagnostics {
      * @see RedundantKotlinMavenPluginDependencies
      */
     @NotNull
-    static MavenToolingDiagnostic redundantKotlinMavenPluginDependencies(@NotNull List<String> dependencies) {
+    static ToolingDiagnostic redundantKotlinMavenPluginDependencies(@NotNull List<String> dependencies) {
         return RedundantKotlinMavenPluginDependencies.INSTANCE.create(dependencies);
     }
 
@@ -50,7 +50,7 @@ final class MavenToolingDiagnostics {
      * instead of the settings DSL, see {@link CompilerPluginSettings}.
      * {@link CompilerPluginsSettingsDslMigration} accompanies it with the replacement configuration.
      */
-    private static final class LegacyCompilerPluginsConfiguration extends MavenToolingDiagnosticFactory {
+    private static final class LegacyCompilerPluginsConfiguration extends ToolingDiagnosticFactory {
         private static final LegacyCompilerPluginsConfiguration INSTANCE = new LegacyCompilerPluginsConfiguration();
 
         private LegacyCompilerPluginsConfiguration() {
@@ -58,13 +58,12 @@ final class MavenToolingDiagnostics {
         }
 
         @NotNull
-        MavenToolingDiagnostic create(@NotNull List<String> pluginNames) {
+        ToolingDiagnostic create(@NotNull List<String> pluginNames) {
             String description = "The Kotlin compiler plugins " + quoted(pluginNames) +
                                  " are configured with the <compilerPlugins> and <pluginOptions> parameters of kotlin-maven-plugin.\n" +
                                  "IDEs cannot validate or complete these parameters, " +
                                  "unlike the dedicated tags for these plugins in the <configuration> of kotlin-maven-plugin.";
             return build(
-                    null,
                     "Legacy Kotlin Compiler Plugins Configuration",
                     description,
                     "Configure these plugins with the dedicated tags, as the " + CompilerPluginsSettingsDslMigration.ID + " diagnostic suggests."
@@ -76,7 +75,7 @@ final class MavenToolingDiagnostics {
      * Suggests the settings DSL tags (see {@link CompilerPluginSettings}) that replace the {@code <compilerPlugins>}
      * and {@code <pluginOptions>} entries of the bundled compiler plugins, see {@link LegacyCompilerPluginsMigration}.
      */
-    private static final class CompilerPluginsSettingsDslMigration extends MavenToolingDiagnosticFactory {
+    private static final class CompilerPluginsSettingsDslMigration extends ToolingDiagnosticFactory {
         private static final String ID = "CompilerPluginsSettingsDslMigration";
         private static final CompilerPluginsSettingsDslMigration INSTANCE = new CompilerPluginsSettingsDslMigration();
 
@@ -85,23 +84,23 @@ final class MavenToolingDiagnostics {
         }
 
         @NotNull
-        MavenToolingDiagnostic create(@NotNull LegacyCompilerPluginsMigration migration) {
+        ToolingDiagnostic create(@NotNull LegacyCompilerPluginsMigration migration) {
             StringBuilder description = new StringBuilder();
             description.append("To configure the Kotlin compiler plugins ")
                     .append(quoted(migration.migratedPluginNames()))
                     .append(" with the dedicated tags, add the following to the <configuration> of kotlin-maven-plugin:\n\n")
-                    .append(migration.renderDsl());
+                    .append(indent(migration.renderDsl()));
 
             boolean hasRemainingEntries = migration.hasRemainingEntries();
             if (hasRemainingEntries) {
                 description.append("\nThe following entries have no dedicated tags, keep them as they are:\n\n")
-                        .append(migration.renderRemainingEntries());
+                        .append(indent(migration.renderRemainingEntries()));
             }
 
             String solution = hasRemainingEntries
                               ? "Replace the listed <compilerPlugins> and <pluginOptions> entries with the tags above."
                               : "Replace the <compilerPlugins> and <pluginOptions> parameters with the tags above.";
-            return build(null, "Migration to the Kotlin Compiler Plugins Settings DSL", description.toString(), solution);
+            return build("Migration to the Kotlin Compiler Plugins Settings DSL", description.toString(), solution);
         }
     }
 
@@ -109,7 +108,7 @@ final class MavenToolingDiagnostics {
      * kotlin-maven-plugin depends on legacy kotlin-maven-* artifacts, which are no-ops since the plugin resolves the
      * bundled compiler plugins itself. They only split the compiler classpath in the classloader cache.
      */
-    private static final class RedundantKotlinMavenPluginDependencies extends MavenToolingDiagnosticFactory {
+    private static final class RedundantKotlinMavenPluginDependencies extends ToolingDiagnosticFactory {
         private static final RedundantKotlinMavenPluginDependencies INSTANCE = new RedundantKotlinMavenPluginDependencies();
 
         private RedundantKotlinMavenPluginDependencies() {
@@ -117,7 +116,7 @@ final class MavenToolingDiagnostics {
         }
 
         @NotNull
-        MavenToolingDiagnostic create(@NotNull List<String> dependencies) {
+        ToolingDiagnostic create(@NotNull List<String> dependencies) {
             StringBuilder description = new StringBuilder();
             description.append("kotlin-maven-plugin resolves the Kotlin compiler plugins itself, ")
                     .append("so the following dependencies of kotlin-maven-plugin are not needed:\n");
@@ -128,7 +127,6 @@ final class MavenToolingDiagnostics {
                     .append("which slows down the compilation.");
 
             return build(
-                    null,
                     "Redundant kotlin-maven-* Dependencies",
                     description.toString(),
                     "Remove these dependencies from the <dependencies> of kotlin-maven-plugin."
@@ -143,5 +141,14 @@ final class MavenToolingDiagnostics {
             quoted.add("'" + value + "'");
         }
         return String.join(", ", quoted);
+    }
+
+    @NotNull
+    private static String indent(@NotNull String text) {
+        StringBuilder builder = new StringBuilder();
+        for (String line : text.split("\n")) {
+            builder.append("    ").append(line).append('\n');
+        }
+        return builder.toString();
     }
 }

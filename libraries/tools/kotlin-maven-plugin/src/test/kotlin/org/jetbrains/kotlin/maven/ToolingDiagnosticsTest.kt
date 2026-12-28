@@ -11,14 +11,14 @@ import org.apache.maven.plugin.logging.SystemStreamLog
 import org.apache.maven.project.MavenProject
 import org.eclipse.aether.DefaultRepositorySystemSession
 import org.eclipse.aether.RepositorySystemSession
-import org.jetbrains.kotlin.maven.MavenToolingDiagnostic.ReportingFrequency.ALWAYS
-import org.jetbrains.kotlin.maven.MavenToolingDiagnostic.ReportingFrequency.ONCE_PER_BUILD
-import org.jetbrains.kotlin.maven.MavenToolingDiagnostic.ReportingFrequency.ONCE_PER_PROJECT
+import org.jetbrains.kotlin.maven.ToolingDiagnostic.ReportingFrequency.ALWAYS
+import org.jetbrains.kotlin.maven.ToolingDiagnostic.ReportingFrequency.ONCE_PER_BUILD
+import org.jetbrains.kotlin.maven.ToolingDiagnostic.ReportingFrequency.ONCE_PER_PROJECT
 import java.io.File
 import java.nio.file.Files
 import kotlin.test.*
 
-class MavenToolingDiagnosticsTest {
+class ToolingDiagnosticsTest {
 
     private class RecordingLog : SystemStreamLog() {
         val warnings = mutableListOf<String>()
@@ -32,31 +32,32 @@ class MavenToolingDiagnosticsTest {
      * Reports through the static method with the repository session, which holds the per-build state:
      * MavenSession can't be created here since the transitive dependencies of maven-core are not on the test classpath.
      */
-    private fun MavenToolingDiagnostic.reportToLog(
-        frequency: MavenToolingDiagnostic.ReportingFrequency,
+    private fun ToolingDiagnostic.reportToLog(
+        frequency: ToolingDiagnostic.ReportingFrequency,
         buildSession: RepositorySystemSession?,
         project: MavenProject?,
         log: RecordingLog,
-    ) = MavenToolingDiagnostic.report(frequency, buildSession, project, { log.warn(it) }, this)
+    ) = ToolingDiagnostic.report(frequency, buildSession, project, { log.warn(it) }, this)
 
-    private class TestDiagnosticFactory(severity: MavenToolingDiagnostic.Severity) : MavenToolingDiagnosticFactory("TestDiagnostic", severity) {
-        fun invoke(severity: MavenToolingDiagnostic.Severity? = null) =
-            build(severity, "Test Title", "Test description.", "First solution.", "Second solution.")
+    private class TestDiagnosticFactory(severity: ToolingDiagnostic.Severity) : ToolingDiagnosticFactory("TestDiagnostic", severity) {
+        fun invoke(severity: ToolingDiagnostic.Severity? = null, description: String = "Test description.") =
+            if (severity == null) build("Test Title", description, "First solution.", "Second solution.")
+            else build(severity, "Test Title", description, "First solution.", "Second solution.")
     }
 
     @Test
     fun `diagnostic - the factory defines the ID and the predefined severity is the default`() {
-        val diagnostic = TestDiagnosticFactory(MavenToolingDiagnostic.Severity.WARNING).invoke()
+        val diagnostic = TestDiagnosticFactory(ToolingDiagnostic.Severity.WARNING).invoke()
 
         assertEquals("TestDiagnostic", diagnostic.id)
-        assertEquals(MavenToolingDiagnostic.Severity.WARNING, diagnostic.severity)
+        assertEquals(ToolingDiagnostic.Severity.WARNING, diagnostic.severity)
     }
 
     @Test
     fun `diagnostic - the call site overrides the predefined severity`() {
-        val diagnostic = TestDiagnosticFactory(MavenToolingDiagnostic.Severity.WARNING).invoke(MavenToolingDiagnostic.Severity.ERROR)
+        val diagnostic = TestDiagnosticFactory(ToolingDiagnostic.Severity.WARNING).invoke(ToolingDiagnostic.Severity.ERROR)
 
-        assertEquals(MavenToolingDiagnostic.Severity.ERROR, diagnostic.severity)
+        assertEquals(ToolingDiagnostic.Severity.ERROR, diagnostic.severity)
     }
 
     @Test
@@ -69,14 +70,20 @@ class MavenToolingDiagnosticsTest {
              * First solution.
              * Second solution.
             """.trimIndent(),
-            TestDiagnosticFactory(MavenToolingDiagnostic.Severity.WARNING).invoke().render()
+            TestDiagnosticFactory(ToolingDiagnostic.Severity.WARNING).invoke().render()
         )
     }
 
     @Test
     fun `diagnostic - multi-line solution is rejected`() {
         assertFailsWith<IllegalArgumentException> {
-            MavenToolingDiagnostic("Id", MavenToolingDiagnostic.Severity.WARNING, "Title", "Description.", listOf("first\nsecond"))
+            ToolingDiagnostic(
+                "Id",
+                ToolingDiagnostic.Severity.WARNING,
+                "Title",
+                "Description.",
+                listOf("first\nsecond")
+            )
         }
     }
 
@@ -85,7 +92,7 @@ class MavenToolingDiagnosticsTest {
         val log = RecordingLog()
         val session = DefaultRepositorySystemSession()
         val project = MavenProject()
-        val diagnostic = TestDiagnosticFactory(MavenToolingDiagnostic.Severity.WARNING).invoke()
+        val diagnostic = TestDiagnosticFactory(ToolingDiagnostic.Severity.WARNING).invoke()
 
         diagnostic.reportToLog(ONCE_PER_PROJECT, session, project, log)
         diagnostic.reportToLog(ONCE_PER_PROJECT, session, project, log)
@@ -98,7 +105,7 @@ class MavenToolingDiagnosticsTest {
     fun `diagnostic - warning is logged once per build`() {
         val log = RecordingLog()
         val session = DefaultRepositorySystemSession()
-        val diagnostic = TestDiagnosticFactory(MavenToolingDiagnostic.Severity.WARNING).invoke()
+        val diagnostic = TestDiagnosticFactory(ToolingDiagnostic.Severity.WARNING).invoke()
 
         diagnostic.reportToLog(ONCE_PER_BUILD, session, MavenProject(), log)
         diagnostic.reportToLog(ONCE_PER_BUILD, session, MavenProject(), log)
@@ -112,7 +119,7 @@ class MavenToolingDiagnosticsTest {
         val log = RecordingLog()
         val session = DefaultRepositorySystemSession()
         val project = MavenProject()
-        val diagnostic = TestDiagnosticFactory(MavenToolingDiagnostic.Severity.WARNING).invoke()
+        val diagnostic = TestDiagnosticFactory(ToolingDiagnostic.Severity.WARNING).invoke()
 
         diagnostic.reportToLog(ALWAYS, session, project, log)
         diagnostic.reportToLog(ALWAYS, session, project, log)
@@ -123,7 +130,7 @@ class MavenToolingDiagnosticsTest {
     @Test
     fun `diagnostic - warning is logged on every report without the scope of the frequency`() {
         val log = RecordingLog()
-        val diagnostic = TestDiagnosticFactory(MavenToolingDiagnostic.Severity.WARNING).invoke()
+        val diagnostic = TestDiagnosticFactory(ToolingDiagnostic.Severity.WARNING).invoke()
 
         diagnostic.reportToLog(ONCE_PER_PROJECT, DefaultRepositorySystemSession(), null, log)
         diagnostic.reportToLog(ONCE_PER_PROJECT, DefaultRepositorySystemSession(), null, log)
@@ -134,11 +141,12 @@ class MavenToolingDiagnosticsTest {
     }
 
     @Test
-    fun `diagnostic - different messages are reported separately`() {
+    fun `diagnostic - diagnostics with different IDs are reported separately`() {
         val log = RecordingLog()
         val session = DefaultRepositorySystemSession()
-        val first = TestDiagnosticFactory(MavenToolingDiagnostic.Severity.WARNING).invoke()
-        val second = MavenToolingDiagnostic("Other", MavenToolingDiagnostic.Severity.WARNING, "Title", "Description.", emptyList())
+        val first = TestDiagnosticFactory(ToolingDiagnostic.Severity.WARNING).invoke()
+        val second =
+            ToolingDiagnostic("Other", ToolingDiagnostic.Severity.WARNING, "Title", "Description.", emptyList())
 
         first.reportToLog(ONCE_PER_BUILD, session, null, log)
         second.reportToLog(ONCE_PER_BUILD, session, null, log)
@@ -146,13 +154,41 @@ class MavenToolingDiagnosticsTest {
         assertEquals(listOf(first.render(), second.render()), log.warnings)
     }
 
+    /**
+     * Diagnostics are deduplicated by ID, so a diagnostic with a parameterized message, e.g. with a project name,
+     * is reported only once in the scope of the frequency.
+     */
+    @Test
+    fun `diagnostic - diagnostics with the same ID and different messages are reported once`() {
+        val factory = TestDiagnosticFactory(ToolingDiagnostic.Severity.WARNING)
+        val first = factory.invoke(description = "Description of project 'a'.")
+        val second = factory.invoke(description = "Description of project 'b'.")
+
+        val buildLog = RecordingLog()
+        val session = DefaultRepositorySystemSession()
+        first.reportToLog(ONCE_PER_BUILD, session, MavenProject(), buildLog)
+        second.reportToLog(ONCE_PER_BUILD, session, MavenProject(), buildLog)
+        assertEquals(listOf(first.render()), buildLog.warnings)
+
+        val projectLog = RecordingLog()
+        val project = MavenProject()
+        first.reportToLog(ONCE_PER_PROJECT, null, project, projectLog)
+        second.reportToLog(ONCE_PER_PROJECT, null, project, projectLog)
+        assertEquals(listOf(first.render()), projectLog.warnings)
+
+        val alwaysLog = RecordingLog()
+        first.reportToLog(ALWAYS, session, project, alwaysLog)
+        second.reportToLog(ALWAYS, session, project, alwaysLog)
+        assertEquals(listOf(first.render(), second.render()), alwaysLog.warnings)
+    }
+
     @Test
     fun `diagnostic - error fails the build`() {
-        for (frequency in MavenToolingDiagnostic.ReportingFrequency.entries) {
+        for (frequency in ToolingDiagnostic.ReportingFrequency.entries) {
             val log = RecordingLog()
             val session = DefaultRepositorySystemSession()
             val project = MavenProject()
-            val diagnostic = TestDiagnosticFactory(MavenToolingDiagnostic.Severity.ERROR).invoke()
+            val diagnostic = TestDiagnosticFactory(ToolingDiagnostic.Severity.ERROR).invoke()
 
             repeat(2) {
                 val exception = assertFailsWith<MojoExecutionException> { diagnostic.reportToLog(frequency, session, project, log) }
@@ -166,10 +202,10 @@ class MavenToolingDiagnosticsTest {
     fun `diagnostic - static report passes a warning to the consumer once per project`() {
         val warnings = mutableListOf<String>()
         val project = MavenProject()
-        val diagnostic = TestDiagnosticFactory(MavenToolingDiagnostic.Severity.WARNING).invoke()
+        val diagnostic = TestDiagnosticFactory(ToolingDiagnostic.Severity.WARNING).invoke()
 
-        MavenToolingDiagnostic.report(ONCE_PER_PROJECT, null, project, { warnings += it }, diagnostic)
-        MavenToolingDiagnostic.report(ONCE_PER_PROJECT, null, project, { warnings += it }, diagnostic)
+        ToolingDiagnostic.report(ONCE_PER_PROJECT, null, project, { warnings += it }, diagnostic)
+        ToolingDiagnostic.report(ONCE_PER_PROJECT, null, project, { warnings += it }, diagnostic)
 
         assertEquals(listOf(diagnostic.render()), warnings)
     }
@@ -180,12 +216,12 @@ class MavenToolingDiagnosticsTest {
         val warnings = mutableListOf<String>()
         val session = DefaultRepositorySystemSession()
         val project = MavenProject()
-        val diagnostic = TestDiagnosticFactory(MavenToolingDiagnostic.Severity.WARNING).invoke()
+        val diagnostic = TestDiagnosticFactory(ToolingDiagnostic.Severity.WARNING).invoke()
 
         diagnostic.reportToLog(ONCE_PER_PROJECT, session, project, log)
-        MavenToolingDiagnostic.report(ONCE_PER_PROJECT, session, project, { warnings += it }, diagnostic)
+        ToolingDiagnostic.report(ONCE_PER_PROJECT, session, project, { warnings += it }, diagnostic)
         diagnostic.reportToLog(ONCE_PER_BUILD, session, project, log)
-        MavenToolingDiagnostic.report(ONCE_PER_BUILD, session, project, { warnings += it }, diagnostic)
+        ToolingDiagnostic.report(ONCE_PER_BUILD, session, project, { warnings += it }, diagnostic)
 
         assertEquals(listOf(diagnostic.render(), diagnostic.render()), log.warnings)
         assertEquals(emptyList(), warnings)
@@ -194,15 +230,16 @@ class MavenToolingDiagnosticsTest {
     @Test
     fun `diagnostic - static report of an error fails the build`() {
         val warnings = mutableListOf<String>()
-        val diagnostic = TestDiagnosticFactory(MavenToolingDiagnostic.Severity.ERROR).invoke()
+        val diagnostic = TestDiagnosticFactory(ToolingDiagnostic.Severity.ERROR).invoke()
 
         val exception = assertFailsWith<MojoExecutionException> {
-            MavenToolingDiagnostic.report(ONCE_PER_PROJECT, DefaultRepositorySystemSession(), MavenProject(), { warnings += it }, diagnostic)
+            ToolingDiagnostic.report(ONCE_PER_PROJECT, DefaultRepositorySystemSession(), MavenProject(), { warnings += it }, diagnostic)
         }
 
         assertEquals(diagnostic.render(), exception.message)
         assertEquals(emptyList(), warnings)
     }
+
     @Test
     fun `legacy compiler plugins - bundled plugins and their options migrate to the DSL, the rest stays`() {
         val migration = LegacyCompilerPluginsMigration.create(
@@ -211,10 +248,10 @@ class MavenToolingDiagnosticsTest {
             null,
         )
 
-        val warning = MavenToolingDiagnostics.legacyCompilerPluginsConfiguration(migration.migratedPluginNames())
-        val diagnostic = MavenToolingDiagnostics.compilerPluginsSettingsDslMigration(migration)
+        val warning = ToolingDiagnostics.legacyCompilerPluginsConfiguration(migration.migratedPluginNames())
+        val diagnostic = ToolingDiagnostics.compilerPluginsSettingsDslMigration(migration)
 
-        assertEquals(MavenToolingDiagnostic.Severity.WARNING, warning.severity)
+        assertEquals(ToolingDiagnostic.Severity.WARNING, warning.severity)
         assertEquals(
             """
             [LegacyCompilerPluginsConfiguration] Legacy Kotlin Compiler Plugins Configuration
@@ -225,7 +262,7 @@ class MavenToolingDiagnosticsTest {
             warning.render()
         )
 
-        assertEquals(MavenToolingDiagnostic.Severity.WARNING, diagnostic.severity)
+        assertEquals(ToolingDiagnostic.Severity.WARNING, diagnostic.severity)
         assertEquals(
             """
             [CompilerPluginsSettingsDslMigration] Migration to the Kotlin Compiler Plugins Settings DSL
@@ -371,11 +408,11 @@ class MavenToolingDiagnosticsTest {
 
     @Test
     fun `redundant kotlin-maven dependencies - rendered with the dependency coordinates`() {
-        val diagnostic = MavenToolingDiagnostics.redundantKotlinMavenPluginDependencies(
+        val diagnostic = ToolingDiagnostics.redundantKotlinMavenPluginDependencies(
             listOf("org.jetbrains.kotlin:kotlin-maven-allopen:2.5.0", "org.jetbrains.kotlin:kotlin-maven-noarg:2.5.0")
         )
 
-        assertEquals(MavenToolingDiagnostic.Severity.WARNING, diagnostic.severity)
+        assertEquals(ToolingDiagnostic.Severity.WARNING, diagnostic.severity)
         assertEquals(
             """
             [RedundantKotlinMavenPluginDependencies] Redundant kotlin-maven-* Dependencies

@@ -21,11 +21,11 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 
 /**
- * A diagnostic about the build configuration reported by kotlin-maven-plugin, the Maven counterpart of the
- * {@code ToolingDiagnostic} of the Kotlin Gradle plugin. Create diagnostics with a {@link MavenToolingDiagnosticFactory}
- * from {@link MavenToolingDiagnostics}.
+ * A diagnostic about the build configuration reported by kotlin-maven-plugin, the counterpart of the
+ * {@code ToolingDiagnostic} of the Kotlin Gradle plugin. Create diagnostics with a {@link ToolingDiagnosticFactory}
+ * from {@link ToolingDiagnostics}.
  */
-final class MavenToolingDiagnostic {
+final class ToolingDiagnostic {
     enum Severity {
         /** Logged as a warning; the build continues. */
         WARNING,
@@ -35,8 +35,9 @@ final class MavenToolingDiagnostic {
     }
 
     /**
-     * How often the same diagnostic is reported. Diagnostics are the same when their rendered messages are equal,
-     * so a diagnostic that mentions project-specific details is reported again for each distinct message.
+     * How often the same diagnostic is reported. Diagnostics are the same when their IDs are equal,
+     * so only the first of the diagnostics with the same ID and different messages, e.g. with project-specific details,
+     * is reported in the scope of the frequency.
      * Errors fail the build on the first report regardless of the frequency.
      */
     enum ReportingFrequency {
@@ -50,7 +51,7 @@ final class MavenToolingDiagnostic {
         ONCE_PER_BUILD,
     }
 
-    private static final String REPORTED_DIAGNOSTICS_KEY = MavenToolingDiagnostic.class.getName() + ".reported";
+    private static final String REPORTED_DIAGNOSTICS_KEY = ToolingDiagnostic.class.getName() + ".reported";
     private static final Object REPORTED_DIAGNOSTICS_LOCK = new Object();
 
     @NotNull final String id;
@@ -59,7 +60,7 @@ final class MavenToolingDiagnostic {
     @NotNull final String description;
     @NotNull final List<String> solutions;
 
-    MavenToolingDiagnostic(
+    ToolingDiagnostic(
             @NotNull String id,
             @NotNull Severity severity,
             @NotNull String title,
@@ -161,7 +162,7 @@ final class MavenToolingDiagnostic {
 
 
     /**
-     * Reports the diagnostic like {@link #report(ReportingFrequency, RepositorySystemSession, MavenProject, Consumer, Function, MavenToolingDiagnostic)}
+     * Reports the diagnostic like {@link #report(ReportingFrequency, RepositorySystemSession, MavenProject, Consumer, Function, ToolingDiagnostic)}
      * and fails the build with a {@link MojoExecutionException}.
      */
     static void report(
@@ -169,7 +170,7 @@ final class MavenToolingDiagnostic {
             @Nullable RepositorySystemSession buildSession,
             @Nullable MavenProject project,
             @NotNull Consumer<String> warn,
-            @NotNull MavenToolingDiagnostic diagnostic
+            @NotNull ToolingDiagnostic diagnostic
     ) throws MojoExecutionException {
         report(frequency, buildSession, project, warn, MojoExecutionException::new, diagnostic);
     }
@@ -193,14 +194,14 @@ final class MavenToolingDiagnostic {
             @Nullable MavenProject project,
             @NotNull Consumer<String> warn,
             @NotNull Function<String, E> error,
-            @NotNull MavenToolingDiagnostic diagnostic
+            @NotNull ToolingDiagnostic diagnostic
     ) throws E {
         String message = diagnostic.render();
         switch (diagnostic.severity) {
             case ERROR:
                 throw error.apply(message);
             case WARNING:
-                if (markReported(frequency, buildSession, project, message)) {
+                if (markReported(frequency, buildSession, project, diagnostic.id)) {
                     warn.accept(message);
                 }
                 break;
@@ -214,25 +215,25 @@ final class MavenToolingDiagnostic {
             @NotNull ReportingFrequency frequency,
             @Nullable RepositorySystemSession buildSession,
             @Nullable MavenProject project,
-            @NotNull String message
+            @NotNull String id
     ) {
-        Set<String> reportedMessages;
+        Set<String> reportedIds;
         switch (frequency) {
             case ALWAYS:
                 return true;
             case ONCE_PER_PROJECT:
                 if (project == null) return true;
-                reportedMessages = reportedInProject(project);
+                reportedIds = reportedInProject(project);
                 break;
             case ONCE_PER_BUILD:
                 if (buildSession == null) return true;
-                reportedMessages = reportedInBuild(buildSession.getData());
+                reportedIds = reportedInBuild(buildSession.getData());
                 break;
             default:
                 throw new IllegalStateException("Unknown reporting frequency " + frequency);
         }
-        // Set.add is atomic for a concurrent set and returns false if the message is already there.
-        return reportedMessages.add(message);
+        // Set.add is atomic for a concurrent set and returns false if the ID is already there.
+        return reportedIds.add(id);
     }
 
     @NotNull
@@ -248,7 +249,7 @@ final class MavenToolingDiagnostic {
                 }
             }
         }
-        return asReportedMessages(reported);
+        return asReportedIds(reported);
     }
 
     /**
@@ -263,17 +264,17 @@ final class MavenToolingDiagnostic {
             data.set(REPORTED_DIAGNOSTICS_KEY, null, ConcurrentHashMap.newKeySet());
             reported = data.get(REPORTED_DIAGNOSTICS_KEY);
         }
-        return asReportedMessages(reported);
+        return asReportedIds(reported);
     }
 
     @NotNull
-    private static Set<String> asReportedMessages(@NotNull Object reported) {
+    private static Set<String> asReportedIds(@NotNull Object reported) {
         if (!(reported instanceof Set)) {
-            throw new IllegalStateException("Unexpected value of the key " + REPORTED_DIAGNOSTICS_KEY + ": " + reported);
+            throw new IllegalStateException("Unexpected value type of the key " + REPORTED_DIAGNOSTICS_KEY + ": " + reported.getClass().getName());
         }
         @SuppressWarnings("unchecked")
-        Set<String> reportedMessages = (Set<String>) reported;
-        return reportedMessages;
+        Set<String> reportedIds = (Set<String>) reported;
+        return reportedIds;
     }
 
     @Override

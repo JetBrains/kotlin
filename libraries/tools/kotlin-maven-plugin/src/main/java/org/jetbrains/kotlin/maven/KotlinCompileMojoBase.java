@@ -43,7 +43,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import static org.jetbrains.kotlin.maven.MavenToolingDiagnostic.ReportingFrequency.ONCE_PER_PROJECT;
+import static org.jetbrains.kotlin.maven.ToolingDiagnostic.ReportingFrequency.ONCE_PER_PROJECT;
 import static org.jetbrains.kotlin.maven.Util.joinArrays;
 
 public abstract class KotlinCompileMojoBase<A extends CommonCompilerArguments> extends AbstractMojo {
@@ -272,7 +272,7 @@ public abstract class KotlinCompileMojoBase<A extends CommonCompilerArguments> e
                 .map(dependency -> dependency.getGroupId() + ":" + dependency.getArtifactId() + ":" + dependency.getVersion())
                 .collect(Collectors.toList());
         if (!legacyWrapperDependencies.isEmpty()) {
-            MavenToolingDiagnostics.redundantKotlinMavenPluginDependencies(legacyWrapperDependencies)
+            ToolingDiagnostics.redundantKotlinMavenPluginDependencies(legacyWrapperDependencies)
                     .report(ONCE_PER_PROJECT, session, project, getLog());
         }
 
@@ -280,9 +280,9 @@ public abstract class KotlinCompileMojoBase<A extends CommonCompilerArguments> e
                 compilerPlugins, pluginOptions, project != null ? project.getBasedir() : null
         );
         if (migration.hasMigratablePlugins()) {
-            MavenToolingDiagnostics.legacyCompilerPluginsConfiguration(migration.migratedPluginNames())
+            ToolingDiagnostics.legacyCompilerPluginsConfiguration(migration.migratedPluginNames())
                     .report(ONCE_PER_PROJECT, session, project, getLog());
-            MavenToolingDiagnostics.compilerPluginsSettingsDslMigration(migration).report(ONCE_PER_PROJECT, session, project, getLog());
+            ToolingDiagnostics.compilerPluginsSettingsDslMigration(migration).report(ONCE_PER_PROJECT, session, project, getLog());
         }
     }
 
