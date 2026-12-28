@@ -4,20 +4,11 @@ constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
   {
     "kind": "tag",
     "name": "value",
-    "subject": "sample/Test/CONST/#/companion/PointingToDeclaration/"
-  },
-  {
-    "kind": "html",
-    "content": ", "
-  },
-  {
-    "kind": "tag",
-    "name": "value",
     "subject": "sample/Test/CONST/#/companion/PointingToDeclaration/",
     "content": [
       {
         "kind": "text",
-        "content": "%08x"
+        "content": "42"
       }
     ]
   },
@@ -32,7 +23,97 @@ constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
     "content": [
       {
         "kind": "text",
-        "content": "%d"
+        "content": "0000002a"
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": ", "
+  },
+  {
+    "kind": "tag",
+    "name": "value",
+    "subject": "sample/Test/CONST/#/companion/PointingToDeclaration/",
+    "content": [
+      {
+        "kind": "text",
+        "content": "42"
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": ".\n"
+  },
+  {
+    "kind": "tag",
+    "name": "value",
+    "subject": "sample/Test/STRING/#/companion/PointingToDeclaration/",
+    "content": [
+      {
+        "kind": "text",
+        "content": "\"string\""
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": ", "
+  },
+  {
+    "kind": "tag",
+    "name": "value",
+    "subject": "sample/Test/CHAR/#/companion/PointingToDeclaration/",
+    "content": [
+      {
+        "kind": "text",
+        "content": "':'"
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": ", "
+  },
+  {
+    "kind": "tag",
+    "name": "value",
+    "subject": "sample/Test/BOOLEAN/#/companion/PointingToDeclaration/",
+    "content": [
+      {
+        "kind": "text",
+        "content": "true"
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": ", "
+  },
+  {
+    "kind": "tag",
+    "name": "value",
+    "subject": "sample/Test/EXPRESSION/#/companion/PointingToDeclaration/",
+    "content": [
+      {
+        "kind": "text",
+        "content": "44"
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": ", "
+  },
+  {
+    "kind": "tag",
+    "name": "value",
+    "subject": "sample/Other/EXTERNAL/#/companion/PointingToDeclaration/",
+    "content": [
+      {
+        "kind": "text",
+        "content": "\"<ext>\""
       }
     ]
   },
@@ -51,7 +132,13 @@ val CONST: Int [sample/Test/CONST/#/companion/PointingToDeclaration/].documentat
   {
     "kind": "tag",
     "name": "value",
-    "subject": null
+    "subject": null,
+    "content": [
+      {
+        "kind": "text",
+        "content": "42"
+      }
+    ]
   },
   {
     "kind": "html",
@@ -64,7 +151,37 @@ val CONST: Int [sample/Test/CONST/#/companion/PointingToDeclaration/].documentat
     "content": [
       {
         "kind": "text",
-        "content": "%x"
+        "content": "2a"
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": ", quoted: "
+  },
+  {
+    "kind": "tag",
+    "name": "value",
+    "subject": null,
+    "content": [
+      {
+        "kind": "text",
+        "content": "0x002a"
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": ", "
+  },
+  {
+    "kind": "tag",
+    "name": "value",
+    "subject": null,
+    "content": [
+      {
+        "kind": "text",
+        "content": "42 items"
       }
     ]
   },
@@ -79,20 +196,11 @@ class Test [sample/Test///PointingToDeclaration/].documentation:
   {
     "kind": "tag",
     "name": "value",
-    "subject": "sample/Test/CONST/#/companion/PointingToDeclaration/"
-  },
-  {
-    "kind": "html",
-    "content": ", "
-  },
-  {
-    "kind": "tag",
-    "name": "value",
     "subject": "sample/Test/CONST/#/companion/PointingToDeclaration/",
     "content": [
       {
         "kind": "text",
-        "content": "%08x"
+        "content": "42"
       }
     ]
   },
@@ -107,7 +215,97 @@ class Test [sample/Test///PointingToDeclaration/].documentation:
     "content": [
       {
         "kind": "text",
-        "content": "%d"
+        "content": "0000002a"
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": ", "
+  },
+  {
+    "kind": "tag",
+    "name": "value",
+    "subject": "sample/Test/CONST/#/companion/PointingToDeclaration/",
+    "content": [
+      {
+        "kind": "text",
+        "content": "42"
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": ".\n"
+  },
+  {
+    "kind": "tag",
+    "name": "value",
+    "subject": "sample/Test/STRING/#/companion/PointingToDeclaration/",
+    "content": [
+      {
+        "kind": "text",
+        "content": "\"string\""
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": ", "
+  },
+  {
+    "kind": "tag",
+    "name": "value",
+    "subject": "sample/Test/CHAR/#/companion/PointingToDeclaration/",
+    "content": [
+      {
+        "kind": "text",
+        "content": "':'"
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": ", "
+  },
+  {
+    "kind": "tag",
+    "name": "value",
+    "subject": "sample/Test/BOOLEAN/#/companion/PointingToDeclaration/",
+    "content": [
+      {
+        "kind": "text",
+        "content": "true"
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": ", "
+  },
+  {
+    "kind": "tag",
+    "name": "value",
+    "subject": "sample/Test/EXPRESSION/#/companion/PointingToDeclaration/",
+    "content": [
+      {
+        "kind": "text",
+        "content": "44"
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": ", "
+  },
+  {
+    "kind": "tag",
+    "name": "value",
+    "subject": "sample/Other/EXTERNAL/#/companion/PointingToDeclaration/",
+    "content": [
+      {
+        "kind": "text",
+        "content": "\"<ext>\""
       }
     ]
   },

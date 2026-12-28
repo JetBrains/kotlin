@@ -42,7 +42,13 @@ constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
   {
     "kind": "tag",
     "name": "value",
-    "subject": "sample/Test/CONST/#/companion/PointingToDeclaration/"
+    "subject": "sample/Test/CONST/#/companion/PointingToDeclaration/",
+    "content": [
+      {
+        "kind": "text",
+        "content": "42"
+      }
+    ]
   },
   {
     "kind": "html",
@@ -262,7 +268,13 @@ class Test [sample/Test///PointingToDeclaration/].documentation:
   {
     "kind": "tag",
     "name": "value",
-    "subject": "sample/Test/CONST/#/companion/PointingToDeclaration/"
+    "subject": "sample/Test/CONST/#/companion/PointingToDeclaration/",
+    "content": [
+      {
+        "kind": "text",
+        "content": "42"
+      }
+    ]
   },
   {
     "kind": "html",
@@ -354,4 +366,3 @@ class Test [sample/Test///PointingToDeclaration/].tags:
     ]
   }
 ]
-
