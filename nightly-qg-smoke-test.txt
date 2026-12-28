@@ -1,0 +1,12 @@
+Temporary RRR Nightly (Monitored) smoke test for KTR-1035.
+
+This file exists only to trigger the release pre-merge CI checks.
+No compiler, library, or build behavior is changed. Do not merge this PR.
+
+Check that Nightly (Monitored) starts automatically for this RRR branch
+and reports its result to the pull request for the same commit.
+After the infrastructure backport is deployed, verify that Relay to
+Central, Gradle Plugin Portal Validate, Maven Artifacts to kotlin dev,
+and Prepare to publish Kotlin/Native artifacts are excluded.
+
+Close the pull request after verification.
