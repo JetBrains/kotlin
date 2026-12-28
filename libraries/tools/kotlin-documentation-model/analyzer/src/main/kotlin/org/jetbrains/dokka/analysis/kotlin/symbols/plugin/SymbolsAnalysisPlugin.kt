@@ -11,10 +11,6 @@ import org.jetbrains.dokka.analysis.java.BreakingAbstractionKotlinLightMethodChe
 import org.jetbrains.dokka.analysis.java.JavaAnalysisPlugin
 import org.jetbrains.dokka.analysis.kotlin.KotlinAnalysisPlugin
 import org.jetbrains.dokka.analysis.kotlin.internal.InternalKotlinAnalysisPlugin
-import org.jetbrains.dokka.analysis.kotlin.symbols.kdoc.java.KotlinInheritDocTagContentProvider
-import org.jetbrains.dokka.analysis.kotlin.symbols.kdoc.java.DescriptorKotlinDocCommentCreator
-import org.jetbrains.dokka.analysis.kotlin.symbols.kdoc.java.KotlinDocCommentParser
-import org.jetbrains.dokka.analysis.kotlin.symbols.kdoc.moduledocs.ModuleAndPackageDocumentationReader
 import org.jetbrains.dokka.analysis.kotlin.symbols.services.KotlinAnalysisSourceRootsExtractor
 import org.jetbrains.dokka.analysis.kotlin.symbols.services.*
 import org.jetbrains.dokka.analysis.kotlin.symbols.services.KotlinDocumentableSourceLanguageParser
@@ -73,22 +69,6 @@ internal class SymbolsAnalysisPlugin : DokkaPlugin() {
         javaAnalysisPlugin.sourceRootsExtractor providing { KotlinAnalysisSourceRootsExtractor() }
     }
 
-    internal val kotlinDocCommentCreator by extending {
-        javaAnalysisPlugin.docCommentCreators providing {
-            DescriptorKotlinDocCommentCreator()
-        }
-    }
-
-    internal val kotlinDocCommentParser by extending {
-        javaAnalysisPlugin.docCommentParsers providing { context ->
-            KotlinDocCommentParser(
-                context
-            )
-        }
-    }
-    internal val inheritDocTagProvider by extending {
-        javaAnalysisPlugin.inheritDocTagContentProviders providing ::KotlinInheritDocTagContentProvider
-    }
     internal val kotlinLightMethodChecker by extending {
         javaAnalysisPlugin.kotlinLightMethodChecker providing {
             object : BreakingAbstractionKotlinLightMethodChecker {
@@ -110,10 +90,6 @@ internal class SymbolsAnalysisPlugin : DokkaPlugin() {
 
     internal val symbolSyntheticDocumentableDetector by extending {
         plugin<InternalKotlinAnalysisPlugin>().syntheticDocumentableDetector providing { SymbolSyntheticDocumentableDetector() }
-    }
-
-    internal val moduleAndPackageDocumentationReader by extending {
-        plugin<InternalKotlinAnalysisPlugin>().moduleAndPackageDocumentationReader providing ::ModuleAndPackageDocumentationReader
     }
 
     internal val kotlinToJavaMapper by extending {

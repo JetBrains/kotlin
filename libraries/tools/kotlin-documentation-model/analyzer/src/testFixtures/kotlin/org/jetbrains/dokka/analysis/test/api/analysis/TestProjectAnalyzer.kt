@@ -7,7 +7,6 @@ package org.jetbrains.dokka.analysis.test.api.analysis
 import org.jetbrains.dokka.CoreExtensions
 import org.jetbrains.dokka.DokkaConfiguration
 import org.jetbrains.dokka.analysis.kotlin.KotlinAnalysisPlugin
-import org.jetbrains.dokka.analysis.kotlin.internal.InternalKotlinAnalysisPlugin
 import org.jetbrains.dokka.analysis.test.api.TestDataFile
 import org.jetbrains.dokka.analysis.test.api.TestProject
 import org.jetbrains.dokka.analysis.test.api.configuration.toDokkaConfiguration
@@ -230,13 +229,9 @@ internal object TestProjectAnalyzer {
     ): TestAnalysisServices {
         logger.progress("Creating analysis services")
         val publicAnalysisPlugin = context.plugin<KotlinAnalysisPlugin>()
-        val internalAnalysisPlugin = context.plugin<InternalKotlinAnalysisPlugin>()
         return TestAnalysisServices(
             sampleAnalysisEnvironmentCreator = publicAnalysisPlugin.querySingle { sampleAnalysisEnvironmentCreator },
             externalDocumentableProvider = publicAnalysisPlugin.querySingle { externalDocumentableProvider },
-            moduleAndPackageDocumentationReader = internalAnalysisPlugin.querySingle {
-                moduleAndPackageDocumentationReader
-            }
         )
     }
 

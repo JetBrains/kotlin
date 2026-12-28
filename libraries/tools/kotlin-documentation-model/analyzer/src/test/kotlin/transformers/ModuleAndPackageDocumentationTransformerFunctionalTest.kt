@@ -5,9 +5,11 @@
 package transformers
 
 import org.jetbrains.dokka.DokkaSourceSetID
+import org.jetbrains.dokka.analysis.kotlin.symbols.kdoc.KdParsedDocumentation
 import org.jetbrains.dokka.base.testApi.testRunner.BaseAbstractTest
 import org.junit.jupiter.api.io.TempDir
-import transformers.AbstractContextModuleAndPackageDocumentationReaderTest.Companion.texts
+import org.jetbrains.dokka.model.SourceSetDependent
+import utils.text
 import java.nio.file.Path
 import kotlin.test.Ignore
 import kotlin.test.Test
@@ -135,3 +137,6 @@ class ModuleAndPackageDocumentationTransformerFunctionalTest : BaseAbstractTest(
         }
     }
 }
+
+private val SourceSetDependent<KdParsedDocumentation>.texts: List<String>
+    get() = values.map { doc -> doc.content.joinToString("") { it.text() }.trim() }

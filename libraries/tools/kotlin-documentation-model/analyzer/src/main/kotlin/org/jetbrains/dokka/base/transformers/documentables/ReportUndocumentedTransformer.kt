@@ -108,7 +108,8 @@ internal class ReportUndocumentedTransformer : DocumentableTransformer {
 
 
         return withAllDependentSourceSets(sourceSet).all { sourceSetOrDependentSourceSet ->
-            documentable.documentation[sourceSetOrDependentSourceSet]?.children?.isEmpty() ?: true
+            documentable.documentation[sourceSetOrDependentSourceSet]
+                ?.let { it.content.isEmpty() && it.tags.isEmpty() } ?: true
         }
     }
 

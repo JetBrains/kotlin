@@ -192,7 +192,7 @@
           "deprecated": null,
           "throws": [
             {
-              "classLikeId": "kotlin/IllegalArgumentException///PointingToDeclaration/"
+              "classLikeId": "kotlin/IllegalArgumentException"
             }
           ],
           "annotations": [],
@@ -1115,11 +1115,7 @@
           "visibility": "PACKAGE_PROTECTED",
           "modality": "FINAL",
           "since": null,
-          "deprecated": {
-            "since": null,
-            "level": "WARNING",
-            "replaceWith": null
-          },
+          "deprecated": null,
           "throws": [],
           "annotations": []
         },

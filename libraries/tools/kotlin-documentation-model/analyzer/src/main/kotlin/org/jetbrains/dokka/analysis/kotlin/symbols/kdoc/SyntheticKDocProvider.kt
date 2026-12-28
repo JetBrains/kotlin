@@ -4,11 +4,7 @@
 
 package org.jetbrains.dokka.analysis.kotlin.symbols.kdoc
 
-import org.jetbrains.dokka.DokkaConfiguration
-import org.jetbrains.dokka.analysis.java.SyntheticElementDocumentationProvider
 import org.jetbrains.dokka.analysis.kotlin.symbols.plugin.SymbolsAnalysisPlugin
-import org.jetbrains.dokka.analysis.markdown.jb.MarkdownParser
-import org.jetbrains.dokka.model.doc.DocumentationNode
 import org.jetbrains.kotlin.analysis.api.KaSession
 import org.jetbrains.kotlin.analysis.api.symbols.*
 import org.jetbrains.kotlin.builtins.StandardNames
@@ -53,12 +49,6 @@ context(_: KaSession)
 internal fun isEnumValueOfMethod(symbol: KaNamedFunctionSymbol): Boolean =
     symbol.name == StandardNames.ENUM_VALUE_OF && isEnumSpecialMember(symbol)
 
-context(_: KaSession)
-internal fun getGeneratedKDocDocumentationFrom(symbol: KaSymbol): DocumentationNode? {
-    val templatePath = getDocumentationTemplatePath(symbol) ?: return null
-    return loadTemplate(templatePath)
-}
-
 /**
  * The raw Markdown text of the KDoc template for a generated declaration (e.g. `values`,
  * `valueOf` or `entries` of an enum), for building the KDM documentation model.
@@ -66,30 +56,6 @@ internal fun getGeneratedKDocDocumentationFrom(symbol: KaSymbol): DocumentationN
 context(_: KaSession)
 internal fun getGeneratedKDocRawTextFrom(symbol: KaSymbol): String? =
     getDocumentationTemplatePath(symbol)?.let { loadContent(it) }
-context(_: KaSession)
-internal fun getGenerateJavaDocDocumentationFrom(symbol: KaSymbol, syntheticJavaDocProvider: SyntheticElementDocumentationProvider, sourceSet: DokkaConfiguration.DokkaSourceSet): DocumentationNode? {
-    return when (symbol) {
-        is KaNamedFunctionSymbol -> {
-            when {
-                isEnumValuesMethod(symbol) -> syntheticJavaDocProvider.getDocumentationForEnumValuesMethod(sourceSet)
-                isEnumValueOfMethod(symbol) -> syntheticJavaDocProvider.getDocumentationForEnumValueOfMethod(sourceSet)
-                else -> null
-            }
-        }
-        else -> null
-    }
-}
-
-context(_: KaSession)
-private fun loadTemplate(filePath: String): DocumentationNode {
-    val kdoc = loadContent(filePath) ?: throw IllegalArgumentException("Template file not found: $filePath")
-    val externalDriProvider = { link: String ->
-        resolveKDocTextLinkToDRI(link)
-    }
-
-    val parser = MarkdownParser(externalDriProvider, filePath)
-    return parser.parse(kdoc)
-}
 
 private fun loadContent(filePath: String): String? =
     SymbolsAnalysisPlugin::class.java.getResource(filePath)?.readText()

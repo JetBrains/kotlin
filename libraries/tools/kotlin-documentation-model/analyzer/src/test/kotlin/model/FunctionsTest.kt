@@ -129,14 +129,14 @@ class FunctionTest : AbstractModelTest("/src/main/kotlin/function/Test.kt", "fun
         """
         ) {
             with((this / "function" / "function").cast<DFunction>()) {
-                comments() equals "Multiline\nFunction Documentation\n"
+                comments() equals "Multiline\n\nFunction\nDocumentation"
 
                 name equals "function"
                 parameters counts 1
                 parameters.firstOrNull().assertNotNull("Parameter: ").also {
                     it.name equals "x"
                     it.type.name equals "Int"
-                    it.comments() equals "parameter\n"
+                    it.comments() equals "parameter"
                 }
 
                 type.assertNotNull("Return type: ").name equals "Unit"
@@ -489,7 +489,7 @@ class FunctionTest : AbstractModelTest("/src/main/kotlin/function/Test.kt", "fun
                         )
                     )
                     dri.toString() equals "sample//f/kotlin.String#kotlin.Int#kotlin.Int#kotlin.Boolean/PointingToDeclaration/"
-                    documentation.values.single().children.single().text() equals "Some doc\n"
+                    comments() equals "Some doc"
                     contextParameters counts 2
                     contextParameters[0].name equals "s"
                     contextParameters[1].name equals "_"
