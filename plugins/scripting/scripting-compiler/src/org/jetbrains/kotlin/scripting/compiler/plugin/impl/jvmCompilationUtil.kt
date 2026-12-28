@@ -11,7 +11,7 @@ import org.jetbrains.kotlin.cli.common.messages.MessageCollector
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.scripting.compiler.plugin.dependencies.ScriptsCompilationDependencies
 import org.jetbrains.kotlin.scripting.compiler.plugin.irLowerings.ScriptResultFieldData
-import org.jetbrains.kotlin.scripting.resolve.KtFileScriptSource
+import org.jetbrains.kotlin.scripting.resolve.ScriptSourceWithKtSourceFile
 import org.jetbrains.kotlin.scripting.resolve.VirtualFileScriptSource
 import java.util.*
 import java.util.concurrent.atomic.AtomicReference
@@ -121,7 +121,7 @@ internal fun makeCompiledScript(
 }
 
 fun SourceCode.toKtSourceFile(): KtSourceFile = when (this) {
-    is KtFileScriptSource -> KtPsiSourceFile(ktFile)
+    is ScriptSourceWithKtSourceFile -> toKtSourceFile()
     is VirtualFileScriptSource -> KtVirtualFileSourceFile(virtualFile)
     is FileScriptSource -> KtIoFileSourceFile(file)
     else -> KtInMemoryTextSourceFile(name ?: "", locationId, text)

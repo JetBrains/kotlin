@@ -12,6 +12,7 @@ dependencies {
     compileOnly(project(":core:descriptors"))
     compileOnly(project(":compiler:psi:parser"))
     compileOnly(project(":compiler:psi:psi-api"))
+    compileOnly(project(":compiler:frontend.common-psi"))
     compileOnly(project(":compiler:plugin-api"))
     compileOnly(project(":compiler:cli"))
     compileOnly(project(":compiler:ir.serialization.js"))

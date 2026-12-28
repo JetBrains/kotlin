@@ -9,6 +9,7 @@ package org.jetbrains.kotlin.scripting.resolve
 
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.testFramework.LightVirtualFile
+import org.jetbrains.kotlin.KtPsiSourceFile
 import org.jetbrains.kotlin.KtSourceFile
 import org.jetbrains.kotlin.idea.KotlinLanguage
 import org.jetbrains.kotlin.psi.KtFile
@@ -44,14 +45,21 @@ open class VirtualFileScriptSource(val virtualFile: VirtualFile, private val pre
     override fun hashCode(): Int = virtualFile.hashCode()
 }
 
+interface ScriptSourceWithKtSourceFile {
+    fun toKtSourceFile(): KtSourceFile
+}
+
 /**
  * The implementation of the SourceCode for a script located in a KtFile
  */
 open class KtFileScriptSource(val ktFile: KtFile, preloadedText: String? = null) :
-    VirtualFileScriptSource(ktFile.virtualFile ?: ktFile.originalFile.virtualFile ?: ktFile.viewProvider.virtualFile, preloadedText) {
+    VirtualFileScriptSource(ktFile.virtualFile ?: ktFile.originalFile.virtualFile ?: ktFile.viewProvider.virtualFile, preloadedText),
+    ScriptSourceWithKtSourceFile {
 
     override val text: String by lazy { preloadedText ?: ktFile.text }
     override val name: String? get() = ktFile.name
+
+    override fun toKtSourceFile(): KtSourceFile = KtPsiSourceFile(ktFile)
 
     override fun equals(other: Any?): Boolean =
         this === other || (other as? KtFileScriptSource)?.let { ktFile == it.ktFile } == true
