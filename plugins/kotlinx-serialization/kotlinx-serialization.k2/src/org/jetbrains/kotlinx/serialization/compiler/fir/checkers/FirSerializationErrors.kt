@@ -27,6 +27,7 @@ object FirSerializationErrors : KtDiagnosticsContainer() {
 
     val COMPANION_OBJECT_IS_SERIALIZABLE_INSIDE_SERIALIZABLE_CLASS by error1<FirRegularClassSymbol>()
     val SERIALIZER_FUNCTION_CLASH_IN_COMPANION by error1<String>()
+    val COMPANION_BLOCK_SERIALIZER_PROVIDER_UNSUPPORTED by warning0()
     val PRIVATE_COMPANION_OF_SERIALIZABLE by warning2<FirClassSymbol<*>, FirClassSymbol<*>>()
 
     val SERIALIZABLE_ANNOTATION_IGNORED by error0()

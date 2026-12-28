@@ -310,6 +310,7 @@ object FirSerializationPluginClassChecker : FirClassChecker(MppCheckerKind.Commo
                 checkCompanionSerializerClash(classSymbol, reporter)
                 checkPrivateCompanion(classSymbol, reporter)
             }
+            checkCompanionBlockSerializerProvider(classSymbol, reporter)
         }
 
         if (classSymbol.isAnonymousObjectOrInsideIt(this)) {
