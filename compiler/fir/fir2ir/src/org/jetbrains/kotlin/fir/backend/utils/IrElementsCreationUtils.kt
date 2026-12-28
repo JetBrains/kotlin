@@ -6,7 +6,7 @@
 package org.jetbrains.kotlin.fir.backend.utils
 
 import org.jetbrains.kotlin.config.AnalysisFlags
-import org.jetbrains.kotlin.descriptors.ValueClassRepresentation
+import org.jetbrains.kotlin.descriptors.InlineClassRepresentation
 import org.jetbrains.kotlin.fir.*
 import org.jetbrains.kotlin.fir.backend.Fir2IrComponents
 import org.jetbrains.kotlin.fir.backend.Fir2IrConversionScope
@@ -16,7 +16,6 @@ import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.declarations.builder.FirFileBuilder
 import org.jetbrains.kotlin.fir.declarations.builder.buildFile
 import org.jetbrains.kotlin.fir.declarations.utils.isExpect
-import org.jetbrains.kotlin.fir.declarations.utils.isValue
 import org.jetbrains.kotlin.fir.resolve.providers.impl.syntheticFunctionInterfacesSymbolProvider
 import org.jetbrains.kotlin.fir.symbols.impl.FirFileSymbol
 import org.jetbrains.kotlin.fir.symbols.lazyResolveToPhase
@@ -24,6 +23,7 @@ import org.jetbrains.kotlin.ir.declarations.IrClass
 import org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin
 import org.jetbrains.kotlin.ir.declarations.IrDeclarationParent
 import org.jetbrains.kotlin.ir.declarations.IrParameterKind
+import org.jetbrains.kotlin.ir.declarations.IrValueClassKind
 import org.jetbrains.kotlin.ir.declarations.IrValueParameter
 import org.jetbrains.kotlin.ir.declarations.IrVariable
 import org.jetbrains.kotlin.ir.declarations.impl.IrFactoryImpl
@@ -179,22 +179,35 @@ fun Fir2IrConversionScope.createTemporaryVariableForSafeCallConstruction(
 ): Pair<IrVariable, IrValueSymbol> =
     createTemporaryVariable(receiverExpression, "safe_receiver")
 
-fun Fir2IrComponents.computeValueClassRepresentation(klass: FirRegularClass): ValueClassRepresentation<IrSimpleType>? {
-    val valueClassRepresentation = klass.valueClassRepresentation
-    if (valueClassRepresentation == null) {
-        require(!klass.isValue || klass.isExpect) {
-            "Value class has no representation: ${klass.render()}"
+/**
+ * @param computeRepresentation is called when the representation of an inline class is first accessed.
+ *   It isn't needed to tell the kind itself.
+ */
+internal fun FirRegularClass.irValueClassKind(computeRepresentation: () -> InlineClassRepresentation<IrSimpleType>?): IrValueClassKind {
+    val status = symbol.resolvedStatus
+    return when {
+        !status.isValue -> IrValueClassKind.NonValue
+        status.isInline -> IrValueClassKind.Inline(lazy(LazyThreadSafetyMode.PUBLICATION, computeRepresentation))
+        else -> IrValueClassKind.Full
+    }
+}
+
+fun Fir2IrComponents.computeInlineClassRepresentation(klass: FirRegularClass): InlineClassRepresentation<IrSimpleType>? {
+    val representation = klass.valueClassRepresentation as? InlineClassRepresentation
+    if (representation == null) {
+        require(!klass.isInlineClass || klass.isExpect) {
+            "Inline class has no representation: ${klass.render()}"
         }
         return null
     }
     /*
-     * In debugger annotations on the primary constructor (or parameters/their types in it) of a value class might be not resolved yet,
-     * so it's required to call lazy resolve to resolve them (and so underlying type in the valueClassRepresentation).
+     * In debugger annotations on the primary constructor (or parameters/their types in it) of an inline class might be not resolved yet,
+     * so it's required to call lazy resolve to resolve them (and so underlying type in the representation).
      */
     klass.primaryConstructorIfAny(session)?.lazyResolveToPhase(FirResolvePhase.ANNOTATION_ARGUMENTS)
-    return valueClassRepresentation.mapUnderlyingType {
-        it.toIrType() as? IrSimpleType ?: error("Value class underlying type is not a simple type: ${klass.render()}")
-    }
+    val underlyingType = representation.underlyingType.toIrType() as? IrSimpleType
+        ?: error("Inline class underlying type is not a simple type: ${klass.render()}")
+    return InlineClassRepresentation(representation.underlyingPropertyName, underlyingType)
 }
 
 const val generatedBuiltinsDeclarationsFileName: String = "__GENERATED BUILTINS DECLARATIONS__.kt"

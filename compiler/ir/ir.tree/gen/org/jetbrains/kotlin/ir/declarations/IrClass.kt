@@ -11,9 +11,7 @@ package org.jetbrains.kotlin.ir.declarations
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.descriptors.SourceElement
-import org.jetbrains.kotlin.descriptors.ValueClassRepresentation
 import org.jetbrains.kotlin.ir.symbols.IrClassSymbol
-import org.jetbrains.kotlin.ir.types.IrSimpleType
 import org.jetbrains.kotlin.ir.types.IrType
 import org.jetbrains.kotlin.ir.util.transformIfNeeded
 import org.jetbrains.kotlin.ir.util.transformInPlace
@@ -36,7 +34,13 @@ abstract class IrClass : IrDeclarationBase(), IrPossiblyExternalDeclaration, IrD
 
     abstract var isData: Boolean
 
-    abstract var isValue: Boolean
+    /**
+     * Tells whether this class is a regular class, an inline value class, or a full value class.
+     *
+     * The kind of an inline class also stores its underlying property, see [IrValueClassKind.Inline.representation].
+     * Only an `expect` inline class may have none.
+     */
+    abstract var valueClassKind: IrValueClassKind
 
     abstract var isExpect: Boolean
 
@@ -57,8 +61,6 @@ abstract class IrClass : IrDeclarationBase(), IrPossiblyExternalDeclaration, IrD
     abstract var superTypes: List<IrType>
 
     abstract var thisReceiver: IrValueParameter?
-
-    abstract var valueClassRepresentation: ValueClassRepresentation<IrSimpleType>?
 
     /**
      * If this is a sealed class or interface, this list contains symbols of all its immediate subclasses.

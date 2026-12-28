@@ -5,9 +5,12 @@
 
 package org.jetbrains.kotlin.ir.builders.declarations
 
+import org.jetbrains.kotlin.CompilerVersionOfApiDeprecation
+import org.jetbrains.kotlin.DeprecatedCompilerApi
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.ir.declarations.IrClass
+import org.jetbrains.kotlin.ir.declarations.IrValueClassKind
 
 class IrClassBuilder : IrDeclarationBuilder() {
     var kind: ClassKind = ClassKind.CLASS
@@ -17,7 +20,7 @@ class IrClassBuilder : IrDeclarationBuilder() {
     var isInner: Boolean = false
     var isData: Boolean = false
     var isExternal: Boolean = false
-    var isValue: Boolean = false
+    var valueClassKind: IrValueClassKind = IrValueClassKind.NonValue
     var isExpect: Boolean = false
     var isFun: Boolean = false
     var hasEnumEntries: Boolean = false
@@ -31,9 +34,17 @@ class IrClassBuilder : IrDeclarationBuilder() {
         isInner = from.isInner
         isData = from.isData
         isExternal = from.isExternal
-        isValue = from.isValue
+        valueClassKind = from.valueClassKind
         isExpect = from.isExpect
         isFun = from.isFun
         hasEnumEntries = from.hasEnumEntries
     }
 }
+
+@DeprecatedCompilerApi(
+    CompilerVersionOfApiDeprecation._2_5_20,
+    message = "Use `valueClassKind` instead. To build a value class, set it to `IrValueClassKind.Inline(...)` or `IrValueClassKind.Full`",
+    replaceWith = "valueClassKind != IrValueClassKind.NonValue",
+)
+val IrClassBuilder.isValue: Boolean
+    get() = valueClassKind != IrValueClassKind.NonValue

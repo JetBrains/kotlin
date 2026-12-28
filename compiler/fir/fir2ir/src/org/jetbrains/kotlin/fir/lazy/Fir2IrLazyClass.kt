@@ -9,8 +9,9 @@ import org.jetbrains.kotlin.descriptors.*
 import org.jetbrains.kotlin.fir.backend.Fir2IrComponents
 import org.jetbrains.kotlin.fir.backend.generators.isFakeOverride
 import org.jetbrains.kotlin.fir.backend.toIrType
-import org.jetbrains.kotlin.fir.backend.utils.computeValueClassRepresentation
+import org.jetbrains.kotlin.fir.backend.utils.computeInlineClassRepresentation
 import org.jetbrains.kotlin.fir.backend.utils.getIrSymbolsForSealedSubclasses
+import org.jetbrains.kotlin.fir.backend.utils.irValueClassKind
 import org.jetbrains.kotlin.fir.backend.utils.setThisReceiver
 import org.jetbrains.kotlin.fir.backend.utils.unsubstitutedScope
 import org.jetbrains.kotlin.fir.declarations.*
@@ -33,7 +34,6 @@ import org.jetbrains.kotlin.ir.declarations.lazy.lazyVar
 import org.jetbrains.kotlin.ir.expressions.IrAnnotation
 import org.jetbrains.kotlin.ir.symbols.IrClassSymbol
 import org.jetbrains.kotlin.ir.symbols.UnsafeDuringIrConstructionAPI
-import org.jetbrains.kotlin.ir.types.IrSimpleType
 import org.jetbrains.kotlin.ir.types.IrType
 import org.jetbrains.kotlin.ir.util.isEnumClass
 import org.jetbrains.kotlin.ir.util.isObject
@@ -102,8 +102,12 @@ class Fir2IrLazyClass(
         get() = fir.isExternal
         set(_) = mutationNotSupported()
 
-    override var isValue: Boolean
-        get() = fir.isValue
+    private val _valueClassKind: IrValueClassKind by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        fir.irValueClassKind { computeInlineClassRepresentation(fir) }
+    }
+
+    override var valueClassKind: IrValueClassKind
+        get() = _valueClassKind
         set(_) = mutationNotSupported()
 
     override var isExpect: Boolean
@@ -138,10 +142,6 @@ class Fir2IrLazyClass(
         setThisReceiver(fir.typeParameters)
         thisReceiver
     }
-
-    override var valueClassRepresentation: ValueClassRepresentation<IrSimpleType>?
-        get() = computeValueClassRepresentation(fir)
-        set(_) = mutationNotSupported()
 
     @UnsafeDuringIrConstructionAPI
     override val declarations: MutableList<IrDeclaration> by lazyVar(lock) {

@@ -91,14 +91,13 @@ class JvmSymbols(
         fqName: FqName,
         classKind: ClassKind = ClassKind.CLASS,
         classModality: Modality = Modality.FINAL,
-        classIsValue: Boolean = false,
+        inlineClassRepresentation: InlineClassRepresentation<IrSimpleType>? = null,
         block: (IrClass) -> Unit = {},
     ): IrClassSymbol =
         irFactory.buildClass {
             name = fqName.shortName()
             kind = classKind
             modality = classModality
-            isValue = classIsValue
         }.apply {
             parent = when (fqName.parent().asString()) {
                 "kotlin" -> kotlinPackage
@@ -117,6 +116,7 @@ class JvmSymbols(
                 else -> error("Other packages are not supported yet: $fqName")
             }
             createThisReceiverParameter()
+            inlineClassRepresentation?.let { valueClassKind = IrValueClassKind.Inline(it) }
             block(this)
         }.symbol
 
@@ -328,9 +328,11 @@ class JvmSymbols(
         }
 
     private val resultClassStub: IrClassSymbol =
-        createClass(StandardNames.RESULT_FQ_NAME, classIsValue = true) { klass ->
+        createClass(
+            StandardNames.RESULT_FQ_NAME,
+            inlineClassRepresentation = InlineClassRepresentation(Name.identifier("value"), irBuiltIns.anyNType as IrSimpleType),
+        ) { klass ->
             klass.addTypeParameter("T", irBuiltIns.anyNType, Variance.OUT_VARIANCE)
-            klass.valueClassRepresentation = InlineClassRepresentation(Name.identifier("value"), irBuiltIns.anyNType as IrSimpleType)
         }
 
     val resultOfAnyType: IrType = resultClassStub.typeWith(irBuiltIns.anyNType)

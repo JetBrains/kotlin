@@ -1,0 +1,11 @@
+--- a/valueClassKindsFromDependency.ir.txt
++++ b/valueClassKindsFromDependency.ir.jvm.txt
+@@ -133,6 +133,8 @@
+               receiver: GET_VAR '<this>: <root>.InlineValue declared in <root>.InlineValue.toString' type=<root>.InlineValue origin=null
+             CONST String type=kotlin.String value=")"
+   CLASS CLASS name:OptionalJvmInlineValue modality:FINAL visibility:public [inline,value] superTypes:[kotlin.Any]
++    annotations:
++      JvmInline
+     thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.OptionalJvmInlineValue
+     PROPERTY name:x visibility:public modality:FINAL [val]
+       FIELD PROPERTY_BACKING_FIELD name:x type:kotlin.Int visibility:private [final]

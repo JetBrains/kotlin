@@ -7,7 +7,7 @@ package org.jetbrains.kotlin.backend.jvm.codegen
 
 import org.jetbrains.kotlin.backend.jvm.inlineClassField
 import org.jetbrains.kotlin.codegen.state.unboxInlineClassOrNull
-import org.jetbrains.kotlin.ir.declarations.isInlineClass
+import org.jetbrains.kotlin.ir.declarations.IrValueClassKind
 import org.jetbrains.kotlin.ir.util.eraseIfTypeParameter
 import org.jetbrains.kotlin.backend.jvm.mapping.IrTypeMapper
 import org.jetbrains.kotlin.codegen.AsmUtil
@@ -55,7 +55,9 @@ abstract class PromisedValue(val codegen: ExpressionCodegen, val type: Type, val
         if (!isFromTypeUnboxed && isToTypeUnboxed) {
             val boxed = typeMapper.mapType(erasedTargetType, TypeMappingMode.CLASS_DECLARATION)
             val irClass = codegen.irFunction.parent
-            if (irClass is IrClass && irClass.isInlineClass && irClass.symbol == irType.classifierOrNull && !irType.isNullable()) {
+            if (irClass is IrClass && irClass.valueClassKind is IrValueClassKind.Inline &&
+                irClass.symbol == irType.classifierOrNull && !irType.isNullable()
+            ) {
                 // Use getfield instead of unbox-impl inside inline classes
                 codegen.mv.getfield(boxed.internalName, irClass.inlineClassField.name.asString(), target.descriptor)
             } else {

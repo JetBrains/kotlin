@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.plugin.sandbox.ir
 
 import org.jetbrains.kotlin.backend.common.extensions.IrPluginContext
+import org.jetbrains.kotlin.config.LanguageFeature
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
 import org.jetbrains.kotlin.descriptors.Modality
@@ -256,6 +257,17 @@ class GeneratedTopLevelClassIrGenerator(val context: IrPluginContext) : IrVisito
         deepOuter.declarations += deepInner
         file.declarations += deepOuter
         context.metadataDeclarationRegistrar.registerClassAsMetadataVisible(deepOuter)
+
+        // (15) A full value class.
+        if (context.languageVersionSettings.supportsFeature(LanguageFeature.FullValueClasses)) {
+            val fullValue = buildGeneratedClass(
+                file, "GeneratedFullValue", isGeneric = false, superClass = null,
+                includeXAndFoo = true, modality = Modality.FINAL,
+            )
+            fullValue.valueClassKind = IrValueClassKind.Full
+            file.declarations += fullValue
+            context.metadataDeclarationRegistrar.registerClassAsMetadataVisible(fullValue)
+        }
 
         generateInnerBoxFamily(file)
     }

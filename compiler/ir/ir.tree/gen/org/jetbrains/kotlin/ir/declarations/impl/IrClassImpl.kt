@@ -10,14 +10,16 @@
 
 package org.jetbrains.kotlin.ir.declarations.impl
 
-import org.jetbrains.kotlin.descriptors.*
+import org.jetbrains.kotlin.descriptors.ClassKind
+import org.jetbrains.kotlin.descriptors.DescriptorVisibility
+import org.jetbrains.kotlin.descriptors.Modality
+import org.jetbrains.kotlin.descriptors.SourceElement
 import org.jetbrains.kotlin.ir.IrElement
 import org.jetbrains.kotlin.ir.IrImplementationDetail
 import org.jetbrains.kotlin.ir.declarations.*
 import org.jetbrains.kotlin.ir.expressions.IrAnnotation
 import org.jetbrains.kotlin.ir.symbols.IrClassSymbol
 import org.jetbrains.kotlin.ir.symbols.UnsafeDuringIrConstructionAPI
-import org.jetbrains.kotlin.ir.types.IrSimpleType
 import org.jetbrains.kotlin.ir.types.IrType
 import org.jetbrains.kotlin.name.Name
 
@@ -52,7 +54,7 @@ class IrClassImpl @IrImplementationDetail constructor(
 
     override var isData: Boolean = false
 
-    override var isValue: Boolean = false
+    override var valueClassKind: IrValueClassKind = IrValueClassKind.NonValue
 
     override var isExpect: Boolean = false
 
@@ -69,8 +71,6 @@ class IrClassImpl @IrImplementationDetail constructor(
             field = value
             value?.kind = IrParameterKind.DispatchReceiver
         }
-
-    override var valueClassRepresentation: ValueClassRepresentation<IrSimpleType>? = null
 
     override var sealedSubclasses: List<IrClassSymbol> = emptyList()
 

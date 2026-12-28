@@ -54,7 +54,7 @@ abstract class IrTypeTransformerVoid : IrTypeTransformer<Unit, Nothing?>() {
     }
 
     open fun visitClass(declaration: IrClass) {
-        declaration.valueClassRepresentation = declaration.valueClassRepresentation?.mapUnderlyingType {
+        declaration.valueClassKind = declaration.valueClassKind.mapUnderlyingType {
             transformTypeRecursively(declaration, it)
         }
         declaration.superTypes = declaration.superTypes.memoryOptimizedMap {

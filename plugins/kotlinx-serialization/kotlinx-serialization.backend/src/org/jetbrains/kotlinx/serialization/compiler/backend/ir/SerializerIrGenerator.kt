@@ -639,7 +639,7 @@ open class SerializerIrGenerator(
             }
             val generator = when {
                 serializableDesc.isEnumWithLegacyGeneratedSerializer() -> SerializerForEnumsGenerator(irClass, context)
-                serializableDesc.isInlineClass -> SerializerForInlineClassGenerator(irClass, context)
+                serializableDesc.valueClassKind is IrValueClassKind.Inline -> SerializerForInlineClassGenerator(irClass, context)
                 else -> SerializerIrGenerator(irClass, context)
             }
             generator.generate()

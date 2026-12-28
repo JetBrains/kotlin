@@ -112,7 +112,7 @@ abstract class DataClassLikeMembersBodyGenerator(
 
         private fun IrSimpleFunction.isTypedEqualsInValueClass() =
             name == OperatorNameConventions.EQUALS
-                    && irClass.isInlineClass
+                    && irClass.valueClassKind is IrValueClassKind.Inline
                     && hasShape(dispatchReceiver = true, regularParameters = 1)
                     && parameters[1].type.classifierOrNull == irClass.symbol
 
@@ -120,7 +120,7 @@ abstract class DataClassLikeMembersBodyGenerator(
             val irType = irClass.defaultType
 
             val typedEqualsFunction = irClass.functions.singleOrNull { it.isTypedEqualsInValueClass() }
-            if (irClass.isValue && typedEqualsFunction != null) {
+            if (irClass.valueClassKind != IrValueClassKind.NonValue && typedEqualsFunction != null) {
                 +irIfThenReturnFalse(irNotIs(irOther(), irType))
                 val otherCasted = irImplicitCast(irOther(), irType)
                 +irReturn(irCall(typedEqualsFunction).apply {
@@ -130,7 +130,7 @@ abstract class DataClassLikeMembersBodyGenerator(
                 return
             }
 
-            if (!irClass.isValue) {
+            if (irClass.valueClassKind == IrValueClassKind.NonValue) {
                 +irIfThenReturnTrue(irEqeqeq(irThis(), irOther()))
             }
             +irIfThenReturnFalse(irNotIs(irOther(), irType))
@@ -323,7 +323,10 @@ abstract class DataClassLikeMembersBodyGenerator(
         buildMember(irFunction) {
             generateHashCodeMethodBody(
                 properties,
-                if (irClass.kind == ClassKind.OBJECT && (irClass.isData || irClass.isValue)) fqName.hashCode() else 0
+                if (irClass.kind == ClassKind.OBJECT && (irClass.isData || irClass.valueClassKind != IrValueClassKind.NonValue))
+                    fqName.hashCode()
+                else
+                    0
             )
         }
     }

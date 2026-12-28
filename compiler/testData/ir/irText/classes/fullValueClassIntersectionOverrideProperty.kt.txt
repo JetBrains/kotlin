@@ -30,7 +30,7 @@ value class Full : Value<List<Int>> {
 
 }
 
-value class Inline : Value<List<Int>> {
+inline value class Inline : Value<List<Int>> {
   override val value: List<Int>
     field = value
     override get

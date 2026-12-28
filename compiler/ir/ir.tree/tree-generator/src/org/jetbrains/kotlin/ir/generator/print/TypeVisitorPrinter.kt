@@ -250,9 +250,10 @@ internal open class TypeVisitorPrinter(
             }
             IrTree.`class` -> {
                 if (transformTypes) {
-                    print(visitorParam, ".valueClassRepresentation = ")
+                    print(visitorParam, ".valueClassKind = ")
                 }
-                println(visitorParam, ".valueClassRepresentation?.mapUnderlyingType {")
+                addImport(ArbitraryImportable(Packages.declarations, "mapUnderlyingType"))
+                println(visitorParam, ".valueClassKind.mapUnderlyingType {")
                 withIndent {
                     print(visitTypeMethodName, "(", visitorParam, ", it")
                     if (hasDataParameter) {

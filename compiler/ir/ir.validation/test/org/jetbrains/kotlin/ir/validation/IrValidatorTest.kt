@@ -17,6 +17,7 @@ import org.jetbrains.kotlin.config.LanguageVersion
 import org.jetbrains.kotlin.config.LanguageVersionSettingsImpl
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
+import org.jetbrains.kotlin.descriptors.InlineClassRepresentation
 import org.jetbrains.kotlin.descriptors.impl.ModuleDescriptorImpl
 import org.jetbrains.kotlin.diagnostics.KtDiagnosticWithoutSource
 import org.jetbrains.kotlin.diagnostics.impl.BaseDiagnosticsCollector
@@ -36,6 +37,7 @@ import org.jetbrains.kotlin.ir.expressions.IrTypeOperator
 import org.jetbrains.kotlin.ir.expressions.impl.*
 import org.jetbrains.kotlin.ir.symbols.impl.*
 import org.jetbrains.kotlin.ir.types.IrDynamicType
+import org.jetbrains.kotlin.ir.types.IrSimpleType
 import org.jetbrains.kotlin.ir.types.IrType
 import org.jetbrains.kotlin.ir.types.SimpleTypeNullability
 import org.jetbrains.kotlin.ir.types.createType
@@ -3333,6 +3335,53 @@ class IrValidatorTest {
                     """.trimIndent(),
                     CompilerMessageLocation.create("test.kt", 0, 0, null),
                 )
+            ),
+        )
+    }
+
+    @Test
+    fun `inline class without representation is reported`() {
+        val file = createIrFile("test.kt")
+
+        fun addClass(name: String, kind: IrValueClassKind, isExpect: Boolean = false) {
+            val klass = IrFactoryImpl.buildClass {
+                this.name = Name.identifier(name)
+                this.valueClassKind = kind
+                this.isExpect = isExpect
+            }
+            klass.superTypes = listOf(TestIrBuiltins.anyType)
+            file.addChild(klass)
+        }
+
+        val inlineRepresentation = InlineClassRepresentation(Name.identifier("value"), TestIrBuiltins.intType as IrSimpleType)
+
+        addClass("Regular", IrValueClassKind.NonValue)
+        addClass("Inline", IrValueClassKind.Inline(inlineRepresentation))
+        addClass("Full", IrValueClassKind.Full)
+        addClass("ExpectInline", IrValueClassKind.Inline(null), isExpect = true)
+        addClass("ExpectFull", IrValueClassKind.Full, isExpect = true)
+        addClass("ExpectInlineWithRepresentation", IrValueClassKind.Inline(inlineRepresentation), isExpect = true)
+
+        addClass("InlineWithoutRepresentation", IrValueClassKind.Inline(null))
+
+        fun message(text: String, renderedClass: String) = Message(
+            WARNING,
+            """
+            [IR VALIDATION] IrValidatorTest: $text
+            $renderedClass
+              inside FILE fqName:org.sample fileName:test.kt
+            """.trimIndent(),
+            CompilerMessageLocation.create("test.kt", 0, 0, null),
+        )
+
+        testValidation(
+            IrVerificationMode.WARNING,
+            file,
+            listOf(
+                message(
+                    "IrClass with valueClassKind=Inline has no representation",
+                    "CLASS CLASS name:InlineWithoutRepresentation modality:FINAL visibility:public [inline,value] superTypes:[kotlin.Any]",
+                ),
             ),
         )
     }
