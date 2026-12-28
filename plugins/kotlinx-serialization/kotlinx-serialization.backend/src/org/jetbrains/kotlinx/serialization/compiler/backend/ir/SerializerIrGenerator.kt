@@ -527,7 +527,7 @@ open class SerializerIrGenerator(
             val ctor: IrConstructorSymbol = ctorDeclaration.symbol
 
             val variableByParamReplacer: (IrValueParameterSymbol) -> IrExpression? = { vpd ->
-                val propertyDescriptor = serializableIrClass.properties.find { it.name == vpd.owner.name }
+                val propertyDescriptor = serializableIrClass.nonStaticFieldBackedProperties.find { it.name == vpd.owner.name }
                 if (propertyDescriptor != null) {
                     val serializable = serialPropertiesMap[propertyDescriptor]
                     (serializable ?: transientsPropertiesMap[propertyDescriptor])?.get()
@@ -540,7 +540,7 @@ open class SerializerIrGenerator(
 
             // constructor args:
             val ctorArgs = ctor.owner.parameters.map { parameter ->
-                val propertyDescriptor = serializableIrClass.properties.find { it.name == parameter.name }!!
+                val propertyDescriptor = serializableIrClass.nonStaticFieldBackedProperties.first { it.name == parameter.name }
                 val serialProperty = serialPropertiesMap[propertyDescriptor]
 
                 // null if transient

@@ -130,7 +130,7 @@ class SerializableIrGenerator(
         val serialDescs = properties.serializableProperties.map { it.ir }.toSet()
         var current: IrProperty? = null
         val statementsAfterSerializableProperty: MutableMap<IrProperty?, MutableList<IrStatement>> = mutableMapOf()
-        irClass.declarations.asSequence().forEach {
+        irClass.declarations.forEach {
             when {
                 // only properties with backing field
                 it is IrProperty && it.isNonStaticWithField -> {
@@ -188,7 +188,7 @@ class SerializableIrGenerator(
         val serializableProperties = properties.serializableProperties
         // No branch may follow an assignment of a strict field before super(): ASM doesn't track unset strict fields in frames.
         val fieldAssignments = mutableListOf<IrExpression>()
-        for (property in irClass.properties.filter { it.isNonStaticWithField }) {
+        for (property in irClass.nonStaticFieldBackedProperties) {
             val index = serializableProperties.indexOfFirst { it.ir == property }
             val prop = serializableProperties.getOrNull(index)
             val value = when {
