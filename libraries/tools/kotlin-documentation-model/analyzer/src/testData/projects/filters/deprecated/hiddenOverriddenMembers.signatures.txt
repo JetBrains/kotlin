@@ -1,0 +1,11 @@
+main:
+  class Child : Base (declared)
+    constructor() (declared)
+    open fun hiddenFun(): Unit (declared)
+    open override fun errorFun(): Unit (declared)
+    open override fun visibleFun(): Unit (declared)
+    open val hiddenProperty: Int (declared)
+  open class Base (declared)
+    constructor() (declared)
+    open fun errorFun(): Unit (declared)
+    open fun visibleFun(): Unit (declared)

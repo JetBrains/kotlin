@@ -151,6 +151,8 @@ private val KaSymbolOrigin.isSource: Boolean
 context(_: KaSession)
 private val KaDeclarationSymbol.isDeprecatedHidden: Boolean
     get() {
+        if (containingDeclaration?.isDeprecatedHidden == true) return true
+
         val deprecatedAnnotation = annotations.firstOrNull { it.classId == StandardClassIds.Annotations.Deprecated }
 
         val level = deprecatedAnnotation?.arguments

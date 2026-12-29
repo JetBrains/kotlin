@@ -1,0 +1,11 @@
+main:
+  class Child : ErrorInterface, VisibleInterface (declared)
+    constructor() (declared)
+    open fun baseFun(): Unit (declared)
+    open fun interfaceFun(): Unit (declared)
+    open override fun errorInterfaceFun(): Unit (declared)
+    open override fun visibleInterfaceFun(): Unit (declared)
+  interface ErrorInterface (declared)
+    abstract fun errorInterfaceFun(): Unit (declared)
+  interface VisibleInterface (declared)
+    abstract fun visibleInterfaceFun(): Unit (declared)
