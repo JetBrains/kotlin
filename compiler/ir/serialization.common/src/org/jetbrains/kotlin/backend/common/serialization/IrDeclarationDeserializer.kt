@@ -258,7 +258,7 @@ class IrDeclarationDeserializer(
         setParent: Boolean = true,
         block: (IrSymbol, IdSignature, Int, Int, IrDeclarationOrigin, Long) -> T,
     ): T where T : IrDeclaration, T : IrSymbolOwner {
-        val [s, uid] = symbolDeserializer.deserializeSymbolToDeclareInCurrentFile(proto.symbol)
+        val [s, uid] = symbolDeserializer.deserializeDeclaredSymbol(proto.symbol)
         val coords = deserializeCoordinates(
             proto.hasGlobalCoordinates(), proto.globalCoordinates, proto.localCoordinates, parentStart
         )
@@ -878,8 +878,8 @@ class IrDeclarationDeserializer(
         if (needToDeserializeFakeOverrides(parent)) return false
 
         val symbol = when (fakeOverrideProto.declaratorCase!!) {
-            IR_FUNCTION -> symbolDeserializer.deserializeSymbolToDeclareInCurrentFile(fakeOverrideProto.irFunction.base.base.symbol).first
-            IR_PROPERTY -> symbolDeserializer.deserializeSymbolToDeclareInCurrentFile(fakeOverrideProto.irProperty.base.symbol).first
+            IR_FUNCTION -> symbolDeserializer.deserializeDeclaredSymbol(fakeOverrideProto.irFunction.base.base.symbol).first
+            IR_PROPERTY -> symbolDeserializer.deserializeDeclaredSymbol(fakeOverrideProto.irProperty.base.symbol).first
             // Don't consider IR_FIELDS here.
             else -> return false
         }

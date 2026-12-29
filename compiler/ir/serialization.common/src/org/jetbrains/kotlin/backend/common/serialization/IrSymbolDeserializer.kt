@@ -52,10 +52,13 @@ class IrSymbolDeserializer(
     }
 
     /**
-     * This function helps [IrDeclarationDeserializer] to deserialize symbols of deserialized declarations.
-     * So, it is always called for the symbols belonging to the current file, [libraryFile].
+     * Deserializes the symbol of a declaration that [IrDeclarationDeserializer] is deserializing right now, and the signature
+     * of this declaration. [code] is the symbol as it is written in the declaration, see [BinarySymbolData].
+     *
+     * Such a declaration always belongs to the current file, [libraryFile]. And it does not need to be put into the deserialization
+     * queue, which this function does not do, the same as the overload that accepts [SignatureAndKind].
      */
-    internal fun deserializeSymbolToDeclareInCurrentFile(code: Long): Pair<IrSymbol, IdSignature> {
+    internal fun deserializeDeclaredSymbol(code: Long): Pair<IrSymbol, IdSignature> {
         val signatureAndKind = loadSignatureAndKind(code)
         val symbol = deserializeDeclaredSymbol(signatureAndKind)
 
