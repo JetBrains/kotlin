@@ -166,20 +166,46 @@ abstract class KotlinIrLinker(
     fun drainDeserializationQueue() {
         state.checkInitializationCompleted()
 
-        // Deserializing a reference may lead to new unbound references, so we loop until none are left.
-        var unbound: Set<IrSymbol> = emptySet()
-        do {
-            val prevUnbound: Set<IrSymbol> = unbound
-            unbound = symbolTable.descriptorExtension.allUnboundSymbols
-            for (symbol: IrSymbol in unbound) {
-                // Symbol could get bound as a side effect of deserializing other symbols.
-                if (!symbol.isBound && triedToDeserializeDeclarationForSymbol.add(symbol)) {
-                    findAndEnqueueSymbolOrNull(symbol.signatureAndKindOrNull ?: continue)
+        val unbound1 = symbolTable.descriptorExtension.allUnboundSymbols
+        for (symbol: IrSymbol in unbound1) {
+            // Symbol could get bound as a side effect of deserializing other symbols.
+            if (!symbol.isBound && triedToDeserializeDeclarationForSymbol.add(symbol)) {
+                findAndEnqueueSymbolOrNull(symbol.signatureAndKindOrNull ?: continue)
+            }
+        }
+        deserializationQueue.drain()
+
+        val unbound2 = symbolTable.descriptorExtension.allUnboundSymbols
+        if (unbound2 != unbound1) {
+            val addedSymbols = (unbound2 - unbound1).map { it.toString() }.sorted()
+            val removedSymbols = (unbound1 - unbound2).map { it.toString() }.sorted()
+
+            buildString {
+                appendLine("${addedSymbols.size} added symbols")
+                for (symbol in addedSymbols) {
+                    appendLine("- $symbol")
+                }
+                appendLine("${removedSymbols.size} removed symbols")
+                for (symbol in removedSymbols) {
+                    appendLine("- $symbol")
                 }
             }
-            deserializationQueue.drain()
-            // We wait for the unbound to stabilize on fake overrides.
-        } while (unbound != prevUnbound)
+        }
+
+//        // Deserializing a reference may lead to new unbound references, so we loop until none are left.
+//        var unbound: Set<IrSymbol> = emptySet()
+//        do {
+//            val prevUnbound: Set<IrSymbol> = unbound
+//            unbound = symbolTable.descriptorExtension.allUnboundSymbols
+//            for (symbol: IrSymbol in unbound) {
+//                // Symbol could get bound as a side effect of deserializing other symbols.
+//                if (!symbol.isBound && triedToDeserializeDeclarationForSymbol.add(symbol)) {
+//                    findAndEnqueueSymbolOrNull(symbol.signatureAndKindOrNull ?: continue)
+//                }
+//            }
+//            deserializationQueue.drain()
+//            // We wait for the unbound to stabilize on fake overrides.
+//        } while (unbound != prevUnbound)
     }
 
     protected open fun createTypeSystemContext(irBuiltIns: IrBuiltIns): IrTypeSystemContext = IrTypeSystemContextImpl(irBuiltIns)
