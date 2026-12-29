@@ -49,6 +49,8 @@ val generateGradleOptions by generator(
     outputs.dir(kgpApiDir.dir("org/jetbrains/kotlin/gradle/dsl"))
     outputs.dir(kgpDir.dir("org/jetbrains/kotlin/gradle/dsl"))
     outputs.file(kgpDir.file("org/jetbrains/kotlin/gradle/internal/UnsupportedKotlinLanguageVersionsMetadata.kt"))
+    // The test verifies that the committed files are up to date, so it must see them before they are regenerated
+    mustRunAfter(tasks.test)
 }
 
 projectTests {
