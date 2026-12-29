@@ -30,7 +30,7 @@ abstract class EchoServerBaseTest : AbstractNativeSimpleTest() {
 
     @Test
     fun test() {
-        Assumptions.assumeFalse(targets.testTarget.family == Family.MINGW)
+        Assumptions.assumeFalse(targets.testTarget.family.isWindowsFamily)
         Assumptions.assumeFalse(targets.areDifferentTargets(), "The test uses localhost networking")
         val rootDir = ForTestCompileRuntime.transformTestDataPath("native/native.tests/testData/echoServer")
 

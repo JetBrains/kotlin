@@ -348,9 +348,9 @@ object NativeTestSupport {
             default = if (optimizationMode != OptimizationMode.OPT) defaultCache
             else CacheMode.Alias.NO,
         )
-        if (kotlinNativeTargets.testTarget == KonanTarget.MINGW_X64) {
+        if (kotlinNativeTargets.testTarget.family.isWindowsFamily) {
             if (!(cacheMode == CacheMode.Alias.NO || cacheMode == CacheMode.Alias.STATIC_ONLY_DIST)) {
-                fail { "Cache mode $cacheMode is not supported for MinGW x64 target." }
+                fail { "Cache mode $cacheMode is not supported for Windows targets." }
             }
         }
         val useStaticCacheForUserLibraries = when (cacheMode) {

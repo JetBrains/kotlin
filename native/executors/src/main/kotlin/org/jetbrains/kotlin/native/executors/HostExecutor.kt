@@ -133,7 +133,7 @@ private class SleeperWithBackoff {
 }
 
 private fun Process.waitFor(timeout: Duration): Boolean {
-    if (!HostManager.hostIsMingw) return waitFor(timeout.inWholeMilliseconds, TimeUnit.MILLISECONDS)
+    if (!HostManager.hostIsWindows) return waitFor(timeout.inWholeMilliseconds, TimeUnit.MILLISECONDS)
     // KT-65113: Looks like there's a race in waitFor implementation for Windows. It can wait for the entire `timeout` but the process'
     // exitValue would be 0.
     if (!isAlive) return true
@@ -154,7 +154,7 @@ class HostExecutor : Executor {
     private val logger = Logger.getLogger(HostExecutor::class.java.name)
 
     override fun execute(request: ExecuteRequest): ExecuteResponse {
-        val args = if (HostManager.hostIsMingw) request.args.map { arg ->
+        val args = if (HostManager.hostIsWindows) request.args.map { arg ->
             require('\"' !in arg) { "Unexpected double quote in argument: $arg" }
             if (listOf("=", " ", ";", ",").any { it in arg }) "\"$arg\"" else arg
         } else request.args
@@ -202,7 +202,7 @@ class HostExecutor : Executor {
                 logger.info("Finished executing $commandLine in $duration exit code $exitCode")
                 // KT-65113: Looks like read() from stdout/stderr of a child process may hang on Windows
                 // even when the child process is already terminated.
-                val waitStreamsDuration = if (HostManager.hostIsMingw) 10.seconds else Duration.INFINITE
+                val waitStreamsDuration = if (HostManager.hostIsWindows) 10.seconds else Duration.INFINITE
                 try {
                     withTimeout(waitStreamsDuration) {
                         streams.drain()

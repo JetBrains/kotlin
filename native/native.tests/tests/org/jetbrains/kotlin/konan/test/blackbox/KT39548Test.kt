@@ -20,7 +20,7 @@ class ClassicKT39548Test : KT39548TestBase()
 abstract class KT39548TestBase : AbstractNativeSimpleTest() {
     @Test
     fun test() {
-        Assumptions.assumeTrue(targets.testTarget.family == Family.MINGW)
+        Assumptions.assumeTrue(targets.testTarget.family.isWindowsFamily)
 
         val longName = StringBuilder().apply {
             repeat(10_000_000) {

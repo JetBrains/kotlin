@@ -40,7 +40,7 @@ import kotlin.time.Duration.Companion.minutes
 class KonanDriverTest : AbstractNativeSimpleTest() {
     private val konanHome get() = testRunSettings.get<KotlinNativeHome>().dir
     private val buildDir get() = testRunSettings.get<Binaries>().testBinariesDir
-    private val konanc get() = konanHome.resolve("bin").resolve(if (HostManager.hostIsMingw) "konanc.bat" else "konanc")
+    private val konanc get() = konanHome.resolve("bin").resolve(if (HostManager.hostIsWindows) "konanc.bat" else "konanc")
     private val konancTimeout = 15.minutes
 
     private val testSuiteDir = File("testData")
@@ -149,7 +149,7 @@ class KonanDriverTest : AbstractNativeSimpleTest() {
 
     @Test
     fun testDriverProducesRunnableBinaries() {
-        Assumptions.assumeFalse(HostManager.hostIsMingw &&
+        Assumptions.assumeFalse(HostManager.hostIsWindows &&
             testRunSettings.get<OptimizationMode>() == OptimizationMode.DEBUG
         ) // KT-65963
 
@@ -176,7 +176,7 @@ class KonanDriverTest : AbstractNativeSimpleTest() {
 
     @Test
     fun testDriverVersion() {
-        Assumptions.assumeFalse(HostManager.hostIsMingw &&
+        Assumptions.assumeFalse(HostManager.hostIsWindows &&
                                         testRunSettings.get<OptimizationMode>() == OptimizationMode.DEBUG
         ) // KT-65963
         // No need to test with different GC schedulers
@@ -238,7 +238,7 @@ class KonanDriverTest : AbstractNativeSimpleTest() {
                 "KT-49279: TODO: Try re-enable test after LLVM update >=13.0.0 where llvm-windres was added")
     @Test
     fun testKT50983() {
-        Assumptions.assumeTrue(HostManager.hostIsMingw)
+        Assumptions.assumeTrue(HostManager.hostIsWindows)
 
         val windres = File(testRunSettings.configurables.absoluteTargetToolchain).resolve("bin").resolve("windres")
         val fileRes = buildDir.resolve("File.res")
@@ -312,7 +312,7 @@ class KonanDriverTest : AbstractNativeSimpleTest() {
 
     @Test
     fun testSplitCompilationPipelineWithKlibLoaderFlags() {
-        Assumptions.assumeFalse(HostManager.hostIsMingw &&
+        Assumptions.assumeFalse(HostManager.hostIsWindows &&
                                         testRunSettings.get<OptimizationMode>() == OptimizationMode.DEBUG
         ) // KT-65963
 

@@ -78,7 +78,8 @@ private fun run(args: Args): Nothing {
     val target = args.target?.let { platformManager.targetByName(it) } ?: hostTarget
     val configurables = platformManager.platform(target).configurables
     val executor = when {
-        target == hostTarget -> HostExecutor()
+        target == hostTarget ||
+            (target.family.isWindowsFamily && hostTarget.family.isWindowsFamily && target.architecture == hostTarget.architecture) -> HostExecutor()
         configurables is AppleConfigurables && configurables.targetTriple.isSimulator -> XcodeSimulatorExecutor(configurables)
         configurables is AppleConfigurables && RosettaExecutor.availableFor(configurables) -> RosettaExecutor(configurables)
         else -> error("Cannot run for target $target")

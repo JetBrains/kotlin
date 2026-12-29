@@ -225,8 +225,8 @@ abstract class CompilerOutputTestBase : AbstractNativeSimpleTest() {
         Assumptions.assumeFalse(testRunSettings.get<CacheMode>() == CacheMode.WithoutCache)
         // testIncrementalBuildErrorMessage test covers incremental compilation mode
         Assumptions.assumeFalse(testRunSettings.get<CacheMode>().useIncrementalCompilation)
-        // MinGW support for caches is limited to stdlib, so these tests won't work as expected.
-        Assumptions.assumeFalse(targets.testTarget == KonanTarget.MINGW_X64)
+        // Windows support for caches is limited to stdlib, so these tests won't work as expected.
+        Assumptions.assumeFalse(targets.testTarget.family.isWindowsFamily)
 
         val rootDir = ForTestCompileRuntime.transformTestDataPath("native/native.tests/testData/compilerOutput/cacheBuildErrorMessage")
 
@@ -260,8 +260,8 @@ abstract class CompilerOutputTestBase : AbstractNativeSimpleTest() {
     fun testIncrementalBuildErrorMessage() {
         // Disable when not using cache:
         Assumptions.assumeFalse(testRunSettings.get<CacheMode>() == CacheMode.WithoutCache)
-        // MinGW support for caches is limited to stdlib, so these tests won't work as expected.
-        Assumptions.assumeFalse(targets.testTarget == KonanTarget.MINGW_X64)
+        // Windows support for caches is limited to stdlib, so these tests won't work as expected.
+        Assumptions.assumeFalse(targets.testTarget.family.isWindowsFamily)
 
         val rootDir = ForTestCompileRuntime.transformTestDataPath("native/native.tests/testData/compilerOutput/incrementalBuildErrorMessage")
 
