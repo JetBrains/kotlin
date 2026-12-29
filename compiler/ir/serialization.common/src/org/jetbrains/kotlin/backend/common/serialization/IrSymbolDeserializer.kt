@@ -24,7 +24,6 @@ class IrSymbolDeserializer(
     private val fileSymbol: IrFileSymbol,
     irInterner: IrInterningService,
     private val deserializedSymbolPostProcessor: (IrSymbol, IdSignature, IrFileSymbol) -> IrSymbol = { s, _, _ -> s },
-    fileSignature: IdSignature.FileSignature = IdSignature.FileSignature(fileSymbol),
     private val deserializePublicSymbolWithOwnerInUnknownFile: (SignatureAndKind) -> IrSymbol
 ) {
     /** The deserialized symbols of declarations belonging only to the current file, [libraryFile]. */
@@ -83,7 +82,7 @@ class IrSymbolDeserializer(
         return postProcessedSymbol
     }
 
-    val signatureDeserializer = IdSignatureDeserializer(libraryFile, fileSignature, irInterner)
+    val signatureDeserializer = IdSignatureDeserializer(libraryFile, IdSignature.FileSignature(fileSymbol), irInterner)
 
     fun deserializeIdSignature(index: Int): IdSignature {
         return signatureDeserializer.deserializeIdSignature(index)
