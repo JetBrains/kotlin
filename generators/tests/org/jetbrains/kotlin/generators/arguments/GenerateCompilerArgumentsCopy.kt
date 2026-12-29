@@ -242,3 +242,9 @@ fun main() {
     generateCompilerArgumentsCopy(::getPrinterToFile)
     generateConfigureLanguageFeatures(::getPrinterToFile)
 }
+
+private inline fun Printer.withIndent(fn: Printer.() -> Unit) {
+    pushIndent()
+    fn()
+    popIndent()
+}
