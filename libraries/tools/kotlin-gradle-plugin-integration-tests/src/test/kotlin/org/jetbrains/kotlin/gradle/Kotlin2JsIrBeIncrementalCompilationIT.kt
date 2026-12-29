@@ -30,6 +30,7 @@ class Kotlin2JsIrBeIncrementalCompilationIT : KGPBaseTest() {
         ),
     ).disableIsolatedProjectsBecauseOfJsAndWasmKT75899()
 
+    // TODO KT-92241: install from MockNpmRegistry instead of the real npm registry, once the mock can publish files in a tarball, such as source-map-support/register.js.
     @TestMetadata("kotlin2JsIrICProject")
     @DisplayName("Test cache invalidation after modifying compiler args")
     @GradleTest
@@ -170,6 +171,7 @@ class Kotlin2JsIrBeIncrementalCompilationIT : KGPBaseTest() {
     }
 
 
+    // TODO KT-92241: install from MockNpmRegistry instead of the real npm registry, once the mock can publish files in a tarball, such as source-map-support/register.js.
     @TestMetadata("kotlin2JsIrICProject")
     @DisplayName("Test cache invalidation after detecting guard file")
     @GradleTest

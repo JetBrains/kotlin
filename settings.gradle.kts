@@ -459,6 +459,7 @@ include(
     ":gradle:android-test-fixes",
     ":gradle:documentation",
     ":gradle:gradle-warnings-detector",
+    ":build-tools:utils:mock-npm-registry",
     ":gradle:kotlin-compiler-args-properties",
     ":gradle:fus-statistics-gradle-plugin",
     ":kotlin-tooling-metadata",

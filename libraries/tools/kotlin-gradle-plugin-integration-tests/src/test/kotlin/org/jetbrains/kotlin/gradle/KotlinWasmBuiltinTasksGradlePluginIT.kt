@@ -26,6 +26,7 @@ class KotlinWasmBuiltinTasksGradlePluginIT : KGPBaseTest() {
         // KT-75899 Support Gradle Project Isolation in KGP JS & Wasm
         get() = super.defaultBuildOptions.disableIsolatedProjectsBecauseOfJsAndWasmKT75899()
 
+    // TODO KT-92241: install from MockNpmRegistry instead of the real npm registry. Needs its own Wasm tooling directory, because tooling installed under the shared kotlinUserHome is reused by other tests.
     @OptIn(ExperimentalWasmDsl::class)
     @DisplayName("Build succeeds without sources — distribution task is skipped")
     @GradleTest
@@ -58,6 +59,7 @@ class KotlinWasmBuiltinTasksGradlePluginIT : KGPBaseTest() {
         }
     }
 
+    // TODO KT-92241: install from MockNpmRegistry instead of the real npm registry, once the mock can publish files in a tarball. The import map needs decamelize's index.js.
     @OptIn(ExperimentalWasmDsl::class)
     @DisplayName("Check js target dist")
     @GradleTest
@@ -106,6 +108,7 @@ class KotlinWasmBuiltinTasksGradlePluginIT : KGPBaseTest() {
         }
     }
 
+    // TODO KT-92241: install from MockNpmRegistry instead of the real npm registry, once the mock can publish files in a tarball. The test checks decamelize's index.js.
     @OptIn(ExperimentalWasmDsl::class)
     @DisplayName("Check js target dist with npm dependency")
     @GradleTest

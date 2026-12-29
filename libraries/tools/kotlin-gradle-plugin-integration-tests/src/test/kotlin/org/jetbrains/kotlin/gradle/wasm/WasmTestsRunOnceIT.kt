@@ -32,6 +32,7 @@ class WasmTestsRunOnceIT : KGPBaseTest() {
         // KT-75899 Support Gradle Project Isolation in KGP JS & Wasm
         get() = super.defaultBuildOptions.disableIsolatedProjectsBecauseOfJsAndWasmKT75899()
 
+    // TODO KT-92241: install from MockNpmRegistry instead of the real npm registry. Needs its own Wasm tooling directory, because tooling installed under the shared kotlinUserHome is reused by other tests.
     @TestMetadata("base-kotlin-multiplatform-library")
     @DisplayName("wasmJs Node.js tests are executed exactly once")
     @GradleTest

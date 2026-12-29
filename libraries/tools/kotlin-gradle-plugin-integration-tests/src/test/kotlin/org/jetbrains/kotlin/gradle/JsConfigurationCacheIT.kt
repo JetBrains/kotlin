@@ -10,6 +10,8 @@ import org.jetbrains.kotlin.gradle.testbase.*
 import org.jetbrains.kotlin.gradle.util.replaceText
 import org.jetbrains.kotlin.test.TestMetadata
 import org.jetbrains.kotlin.testFederation.MustRunOnChangesInGradle
+import org.jetbrains.kotlin.gradle.testing.npm.MockNpmRegistry
+import org.jetbrains.kotlin.gradle.testing.npm.UseMockNpmRegistry
 import org.junit.jupiter.api.DisplayName
 
 @JsGradlePluginTests
@@ -178,8 +180,12 @@ class JsIrConfigurationCacheIT : KGPBaseTest() {
     @TestMetadata("kotlin-js-project-with-test-dependencies")
     @DisplayName("KT-48241: configuration cache works with test dependencies")
     @GradleTest
-    fun testTestDependencies(gradleVersion: GradleVersion) {
+    @UseMockNpmRegistry
+    fun testTestDependencies(gradleVersion: GradleVersion, registry: MockNpmRegistry) {
+        registry.publishKgpToolingStubs()
+        registry.publish("xmlhttprequest", "1.8.0")
         project("kotlin-js-project-with-test-dependencies", gradleVersion) {
+            useMockNpmRegistry(registry)
             assertSimpleConfigurationCacheScenarioWorks(
                 "assemble", "kotlinStorePackageLock",
                 buildOptions = defaultBuildOptions.copy(
@@ -195,8 +201,12 @@ class JsIrConfigurationCacheIT : KGPBaseTest() {
     @TestMetadata("kotlin-js-project-with-test-dependencies")
     @DisplayName("KT-48241: configuration cache works with test dependencies for yarn.lock")
     @GradleTest
-    fun testTestDependenciesYarnLock(gradleVersion: GradleVersion) {
+    @UseMockNpmRegistry
+    fun testTestDependenciesYarnLock(gradleVersion: GradleVersion, registry: MockNpmRegistry) {
+        registry.publishKgpToolingStubs()
+        registry.publish("xmlhttprequest", "1.8.0")
         project("kotlin-js-project-with-test-dependencies", gradleVersion) {
+            useMockNpmRegistry(registry)
             assertSimpleConfigurationCacheScenarioWorks(
                 "assemble", "kotlinStoreYarnLock",
                 buildOptions = defaultBuildOptions.copy(
@@ -209,6 +219,7 @@ class JsIrConfigurationCacheIT : KGPBaseTest() {
         }
     }
 
+    // TODO KT-92241: install from MockNpmRegistry instead of the real npm registry, once the mock can publish files in a tarball, such as source-map-support/register.js.
     @TestMetadata("kotlin-js-nodejs-project")
     @DisplayName("Node.js run correctly works with configuration cache")
     @GradleTest

@@ -17,6 +17,7 @@ enum class TestSubset {
     ContractTestsForAnalysisApi,
     ContractTestsForBuildToolsApi,
     ContractTestsForBuildToolsLibraries,
+    ContractTestsForBuildToolsUtils,
     ContractTestsForSwiftExport,
     ContractTestsForCompilerPlugins,
     ContractTestsForDocumentationModel,
@@ -40,6 +41,7 @@ fun contractTestsSubsetOf(domain: Domain): TestSubset = when (domain) {
     Domain.AnalysisApi -> TestSubset.ContractTestsForAnalysisApi
     Domain.BuildToolsApi -> TestSubset.ContractTestsForBuildToolsApi
     Domain.BuildToolsLibraries -> TestSubset.ContractTestsForBuildToolsLibraries
+    Domain.BuildToolsUtils -> TestSubset.ContractTestsForBuildToolsUtils
     Domain.SwiftExport -> TestSubset.ContractTestsForSwiftExport
     Domain.CompilerPlugins -> TestSubset.ContractTestsForCompilerPlugins
     Domain.DocumentationModel -> TestSubset.ContractTestsForDocumentationModel
@@ -64,6 +66,7 @@ fun contractTagOf(subset: TestSubset): String? = when (subset) {
     TestSubset.ContractTestsForAnalysisApi -> "contract:AnalysisApi"
     TestSubset.ContractTestsForBuildToolsApi -> "contract:BuildToolsApi"
     TestSubset.ContractTestsForBuildToolsLibraries -> "contract:BuildToolsLibraries"
+    TestSubset.ContractTestsForBuildToolsUtils -> "contract:BuildToolsUtils"
     TestSubset.ContractTestsForSwiftExport -> "contract:SwiftExport"
     TestSubset.ContractTestsForCompilerPlugins -> "contract:CompilerPlugins"
     TestSubset.ContractTestsForDocumentationModel -> "contract:DocumentationModel"
@@ -87,6 +90,7 @@ fun contractSubsetFromTag(tag: String): TestSubset? =
         "contract:AnalysisApi" -> TestSubset.ContractTestsForAnalysisApi
         "contract:BuildToolsApi" -> TestSubset.ContractTestsForBuildToolsApi
         "contract:BuildToolsLibraries" -> TestSubset.ContractTestsForBuildToolsLibraries
+        "contract:BuildToolsUtils" -> TestSubset.ContractTestsForBuildToolsUtils
         "contract:SwiftExport" -> TestSubset.ContractTestsForSwiftExport
         "contract:CompilerPlugins" -> TestSubset.ContractTestsForCompilerPlugins
         "contract:DocumentationModel" -> TestSubset.ContractTestsForDocumentationModel
