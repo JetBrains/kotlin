@@ -813,7 +813,8 @@ archTestCompilation.associateWith(kotlin.target.compilations.getByName("common")
  * the version required by the Gradle API.
  */
 configurations.matching {
-    it.name.startsWith("functionalTest") || it.name.startsWith("lincheckTest") || it.name.startsWith("archTest")
+    it.name.startsWith("functionalTest") || it.name.startsWith("lincheckTest") || it.name.startsWith("archTest") ||
+            it.name == "testCompileClasspath"
 }.configureEach {
     resolutionStrategy.force("org.jspecify:jspecify:1.0.0")
 }

@@ -10,6 +10,7 @@ dependencies {
     api(project(":compiler:ir.backend.common"))
     api(project(":compiler:backend.jvm"))
     implementation(project(":compiler:backend.common.jvm"))
+    implementation(project(":core:names.jvm"))
     implementation(project(":core:descriptors"))
     implementation(project(":core:descriptors.jvm"))
     implementation(project(":compiler:util"))

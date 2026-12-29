@@ -26,7 +26,6 @@ import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
 import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.fileClasses.JvmFileClassInfo
-import org.jetbrains.kotlin.fileClasses.JvmFileClassUtil
 import org.jetbrains.kotlin.fileClasses.JvmMultifileClassPartInfo
 import org.jetbrains.kotlin.fileClasses.JvmSimpleFileClassInfo
 import org.jetbrains.kotlin.ir.UNDEFINED_OFFSET
@@ -34,8 +33,8 @@ import org.jetbrains.kotlin.ir.declarations.*
 import org.jetbrains.kotlin.ir.symbols.impl.IrClassSymbolImpl
 import org.jetbrains.kotlin.ir.util.*
 import org.jetbrains.kotlin.load.java.JavaDescriptorVisibilities
-import org.jetbrains.kotlin.load.kotlin.PackagePartClassUtils
 import org.jetbrains.kotlin.name.FqName
+import org.jetbrains.kotlin.name.JvmFileClassNaming
 import org.jetbrains.kotlin.name.JvmStandardClassIds
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.StandardClassIds
@@ -114,7 +113,7 @@ internal class FileClassLowering(val context: JvmBackendContext) : FileLoweringP
 
             annotations =
                 if (isMultifilePart) irFile.annotations.filterNot {
-                    it.isAnnotationWithEqualFqName(JvmFileClassUtil.JVM_NAME)
+                    it.isAnnotationWithEqualFqName(JvmStandardClassIds.JVM_NAME)
                 }
                 else irFile.annotations
 
@@ -146,17 +145,17 @@ fun getFileClassInfoFromIrFile(file: IrFile, fileName: String): JvmFileClassInfo
     val packageFqName = parsedAnnotations?.jvmPackageName ?: file.packageFqName
     return when {
         parsedAnnotations != null -> {
-            val simpleName = parsedAnnotations.jvmName ?: PackagePartClassUtils.getFilePartShortName(fileName)
+            val simpleName = parsedAnnotations.jvmName ?: JvmFileClassNaming.fileClassName(fileName)
             val facadeClassFqName = packageFqName.child(Name.identifier(simpleName))
             when {
                 parsedAnnotations.isMultifileClass -> JvmMultifileClassPartInfo(
-                    fileClassFqName = packageFqName.child(Name.identifier(JvmFileClassUtil.manglePartName(simpleName, fileName))),
+                    fileClassFqName = packageFqName.child(Name.identifier(JvmFileClassNaming.multifileClassPartName(simpleName, fileName))),
                     facadeClassFqName = facadeClassFqName
                 )
                 else -> JvmSimpleFileClassInfo(facadeClassFqName, true)
             }
         }
-        else -> JvmSimpleFileClassInfo(PackagePartClassUtils.getPackagePartFqName(packageFqName, fileName), false)
+        else -> JvmSimpleFileClassInfo(JvmFileClassNaming.fileClassFqName(packageFqName, fileName), false)
     }
 }
 
