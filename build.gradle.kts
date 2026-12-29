@@ -279,6 +279,9 @@ tasks {
         gradlePluginProjects.forEach {
             dependsOn("$it:check")
         }
+        dependsOn(":kotlin-gradle-plugin-dsl-codegen:test")
+        dependsOn(":gradle:generators:gradle-compiler-types:test")
+        dependsOn(":gradle:generators:gradle-compiler-options-dsl:test")
     }
 
     testLifecycleTask("gradlePluginIntegrationSmokeTest", QualityGate.None) {
@@ -730,7 +733,6 @@ tasks {
         dependsOn(":compiler:ir.validation:test")
         dependsOn(":compiler:ir.serialization.common:test")
         dependsOn(":generators:test")
-        dependsOn(":kotlin-gradle-plugin-dsl-codegen:test")
     }
 
     testLifecycleTask("buildToolsApiTest", QualityGate.Master) {

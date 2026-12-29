@@ -16,13 +16,11 @@ tasks.compileKotlin {
     compilerOptions.jvmDefault = JvmDefaultMode.ENABLE
 }
 
-tasks.compileKotlin {
-    dependsOn(":gradle:generators:gradle-compiler-types:generateGradleCompilerTypes")
-}
-
 kotlin.sourceSets.main {
     @OptIn(ExperimentalKotlinGradlePluginApi::class)
-    generatedKotlin.srcDir("src/generated/kotlin")
+    generatedKotlin.srcDir(
+        files("src/generated/kotlin").builtBy(":gradle:generators:gradle-compiler-types:generateGradleCompilerTypes")
+    )
 }
 
 dependencies {
