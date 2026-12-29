@@ -71,7 +71,7 @@ abstract class TransformationMethodVisitor(
 
             delegate.visitEnd()
         } catch (t: Throwable) {
-            throw CompilationException("Couldn't transform method node:\n" + methodNode.nodeText, t, null)
+            throw CompilationException("Couldn't transform method node:\n" + methodNode.nodeText, t)
         }
     }
 

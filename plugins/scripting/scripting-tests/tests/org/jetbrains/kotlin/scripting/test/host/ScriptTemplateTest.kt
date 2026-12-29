@@ -411,10 +411,7 @@ class ScriptTemplateTest {
                 )
                 res.first?.java
             } catch (e: CompilationException) {
-                messageCollector.report(
-                    CompilerMessageSeverity.EXCEPTION, OutputMessageUtil.renderException(e),
-                    MessageUtil.psiElementToMessageLocation(e.element)
-                )
+                messageCollector.report(CompilerMessageSeverity.EXCEPTION, OutputMessageUtil.renderException(e))
                 null
             } catch (e: IllegalStateException) {
                 messageCollector.report(CompilerMessageSeverity.EXCEPTION, OutputMessageUtil.renderException(e))

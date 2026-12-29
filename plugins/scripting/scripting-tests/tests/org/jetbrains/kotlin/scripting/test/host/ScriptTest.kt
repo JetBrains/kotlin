@@ -272,10 +272,7 @@ class ScriptTest {
                 compiledScript.getClass(isolatedEvaluationConfiguration).valueOrNull()?.java
             }
         } catch (e: CompilationException) {
-            messageCollector.report(
-                CompilerMessageSeverity.EXCEPTION, OutputMessageUtil.renderException(e),
-                MessageUtil.psiElementToMessageLocation(e.element)
-            )
+            messageCollector.report(CompilerMessageSeverity.EXCEPTION, OutputMessageUtil.renderException(e))
             null
         } catch (t: Throwable) {
             MessageCollectorUtil.reportException(messageCollector, t)

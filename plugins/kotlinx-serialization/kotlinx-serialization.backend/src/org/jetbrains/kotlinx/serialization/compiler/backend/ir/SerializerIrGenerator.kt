@@ -516,7 +516,6 @@ open class SerializerIrGenerator(
                 // if the serializer is local, then the serializable class too, since they must be in the same scope
                 throw CompilationException(
                     "External serializer class `${irClass.fqNameWhenAvailable}` is local. Local external serializers are not supported yet.",
-                    null,
                     null
                 )
             }
