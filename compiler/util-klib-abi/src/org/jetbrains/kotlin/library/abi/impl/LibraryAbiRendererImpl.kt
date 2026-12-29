@@ -214,15 +214,24 @@ internal class AbiRendererImpl(
                         }
                     }
                     is AbiType.Union -> {
-                        type.types.forEachIndexed { index, type ->
-                            if (index != 0) append(" | ")
-                            appendType(type)
+                        appendType(type.types.first())
+                        if (type.types.size == 2) {
+                            append(" | ")
+                            appendType(type.types[1])
+                        } else if (type.types.size > 2) {
+                            type.types.asSequence().drop(1).map(::typeToString).sorted().forEach { element ->
+                                append(" | ")
+                                append(element)
+                            }
                         }
                     }
                     is AbiType.Dynamic -> append("dynamic")
                     is AbiType.Error -> append("error")
                 }
             }
+
+            private fun typeToString(type: AbiType): String =
+                buildString { appendType(type) }
 
             private fun StringBuilder.appendTypeArgument(typeArgument: AbiTypeArgument): String {
                 when (typeArgument) {

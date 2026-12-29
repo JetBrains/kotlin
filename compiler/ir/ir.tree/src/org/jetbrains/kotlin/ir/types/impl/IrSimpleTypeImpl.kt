@@ -239,7 +239,7 @@ fun IrSimpleTypeBuilder.buildSimpleType(): IrSimpleType =
             "There must be more than one error union element"
         }
         val newErrorUnionElements =
-            if (nullability != NOT_SPECIFIED && nullability != errorUnionElements.first().deriveUnionTypeNullabilityFromPrimary()) {
+            if (nullability != errorUnionElements.first().deriveUnionTypeNullabilityFromPrimary()) {
                 errorUnionElements.memoryOptimizedMapIndexed { i, it -> if (i == 0) it.withNullability(nullability == MARKED_NULLABLE) else it }
             } else {
                 errorUnionElements.compactIfPossible()

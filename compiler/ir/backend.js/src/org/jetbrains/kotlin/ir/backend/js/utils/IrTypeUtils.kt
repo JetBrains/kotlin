@@ -15,9 +15,7 @@ import org.jetbrains.kotlin.ir.symbols.IrClassifierSymbol
 import org.jetbrains.kotlin.ir.symbols.IrScriptSymbol
 import org.jetbrains.kotlin.ir.symbols.IrTypeParameterSymbol
 import org.jetbrains.kotlin.ir.types.*
-import org.jetbrains.kotlin.ir.util.fqNameWhenAvailable
-import org.jetbrains.kotlin.ir.util.isEffectivelyExternal
-import org.jetbrains.kotlin.ir.util.unexpectedSymbolKind
+import org.jetbrains.kotlin.ir.util.*
 import org.jetbrains.kotlin.js.backend.ast.JsExpression
 import org.jetbrains.kotlin.js.backend.ast.JsInvocation
 import org.jetbrains.kotlin.types.Variance
@@ -29,6 +27,8 @@ fun IrType.asString(): String = when (this) {
     is IrErrorType -> "\$ErrorType\$"
     // TODO: should we prohibit user classes called dynamic?
     is IrDynamicType -> "dynamic"
+    is IrSimpleType if isUnion ->
+        errorUnionElements.joinToString(prefix = "(", separator = "|", postfix = ")", transform = IrType::asString)
     is IrSimpleType ->
         classifier.asString() +
                 when (nullability) {

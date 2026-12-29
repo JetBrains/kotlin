@@ -1,6 +1,7 @@
 // LANGUAGE: +RichErrors
 // ISSUE: KT-93056
-// IGNORE_BACKEND: JVM, JS_IR, JS_IR_ES6, WASM_JS, WASM_WASI, NATIVE
+// IGNORE_BACKEND: WASM_JS, WASM_WASI
+//    ^^^ KT-93105 Support union types is WASM signatures
 
 open class A {
     open fun f(x: Int | RichError) = "fail"

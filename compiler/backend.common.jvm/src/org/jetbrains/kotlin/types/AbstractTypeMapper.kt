@@ -129,6 +129,15 @@ object AbstractTypeMapper {
                     it
                 }
 
+            typeConstructor.isUnion() ->
+                mapType(
+                    context,
+                    nullableAnyType(),
+                    mode,
+                    sw,
+                    materialized
+                )
+
             else ->
                 throw UnsupportedOperationException("Unknown type $type")
         }
