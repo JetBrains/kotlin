@@ -34,7 +34,7 @@ class IrSymbolDeserializer(
         field = HashMap<BinarySymbolData, IrSymbol>()
 
     /** Deserializes a symbol known to belong to the current file, [libraryFile]. */
-    fun deserializeSymbolWithOwnerInCurrentFile(signatureAndKind: SignatureAndKind): IrSymbol {
+    internal fun deserializeSymbolWithOwnerInCurrentFile(signatureAndKind: SignatureAndKind): IrSymbol {
         return deserializedSymbolsWithOwnersInCurrentFile.getOrPut(signatureAndKind) {
             referenceDeserializedSymbol(signatureAndKind)
         }
@@ -44,7 +44,7 @@ class IrSymbolDeserializer(
      * This function helps [IrDeclarationDeserializer] to deserialize symbols of deserialized declarations.
      * So, it is always called for the symbols belonging to the current file, [libraryFile].
      */
-    fun deserializeSymbolToDeclareInCurrentFile(code: Long): Pair<IrSymbol, IdSignature> {
+    internal fun deserializeSymbolToDeclareInCurrentFile(code: Long): Pair<IrSymbol, IdSignature> {
         val symbolData = BinarySymbolData.decode(code)
         val signature = deserializeIdSignature(symbolData.signatureId)
         val symbol = deserializeSymbolWithOwnerInCurrentFile(signature and symbolData.kind)
@@ -58,7 +58,7 @@ class IrSymbolDeserializer(
      * Deserializes a symbol that may belong to the current file (typically that's a symbol of a declaration being deserialized right now),
      * or belongs to another file (e.g., a symbol in a [IrMemberAccessExpression] being deserialized right now).
      */
-    fun deserializeSymbolWithOwnerMaybeInOtherFile(code: Long): IrSymbol {
+    internal fun deserializeSymbolWithOwnerMaybeInOtherFile(code: Long): IrSymbol {
         val symbolData = BinarySymbolData.decode(code)
         return symbolCache.getOrPut(symbolData) {
             val signature = deserializeIdSignature(symbolData.signatureId)
