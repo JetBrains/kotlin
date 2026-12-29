@@ -40,11 +40,15 @@ internal object KaAnnotationValueRenderer {
     }
 
     private fun StringBuilder.renderKClassAnnotationValue(value: KaAnnotationValue.ClassLiteralValue) {
-        renderType(value.type)
+        renderType(value.type, omitStarProjections = true)
         append("::class")
     }
 
-    private fun StringBuilder.renderType(type: KaType) {
+    /**
+     * With [omitStarProjections], type arguments which are all star projections aren't rendered, as `Box::class` has the type
+     * `Box<*>`, and `Box<*>::class` doesn't compile.
+     */
+    private fun StringBuilder.renderType(type: KaType, omitStarProjections: Boolean = false) {
         if (type.annotations.isNotEmpty()) {
             for (annotation in type.annotations) {
                 append('@')
@@ -63,9 +67,10 @@ internal object KaAnnotationValueRenderer {
                     append(classId.asSingleFqName().render())
                 }
 
-                if (type.typeArguments.isNotEmpty()) {
+                val typeArguments = type.typeArguments
+                if (typeArguments.isNotEmpty() && !(omitStarProjections && typeArguments.all { it is KaStarTypeProjection })) {
                     append('<')
-                    renderWithSeparator(type.typeArguments, ", ") { typeProjection ->
+                    renderWithSeparator(typeArguments, ", ") { typeProjection ->
                         when (typeProjection) {
                             is KaStarTypeProjection -> append('*')
                             is KaTypeArgumentWithVariance -> renderType(typeProjection.type)

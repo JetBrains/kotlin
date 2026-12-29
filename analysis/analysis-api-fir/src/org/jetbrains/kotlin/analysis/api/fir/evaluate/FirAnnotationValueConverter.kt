@@ -13,6 +13,7 @@ import org.jetbrains.kotlin.analysis.api.fir.*
 import org.jetbrains.kotlin.analysis.api.fir.KaFirSession
 import org.jetbrains.kotlin.analysis.api.fir.annotations.*
 import org.jetbrains.kotlin.analysis.api.fir.components.firSymbolBuilder
+import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.declarations.getTargetType
 import org.jetbrains.kotlin.fir.diagnostics.ConeSimpleDiagnostic
 import org.jetbrains.kotlin.fir.expressions.*
@@ -32,6 +33,7 @@ import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqNameUnsafe
 import org.jetbrains.kotlin.name.Name
+import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.psi.KtCallElement
 import org.jetbrains.kotlin.psi.KtDotQualifiedExpression
 import org.jetbrains.kotlin.psi.KtElement
@@ -178,7 +180,7 @@ internal object FirAnnotationValueConverter {
             }
 
             is FirGetClassCall -> {
-                val coneType = getTargetType()?.fullyExpandedType(session)?.lowerBoundIfFlexible()
+                val coneType = classLiteralTargetType(session)?.fullyExpandedType(session)?.lowerBoundIfFlexible()
 
                 if (coneType is ConeClassLikeType && coneType !is ConeErrorType) {
                     val classId = coneType.lookupTag.classId
@@ -195,6 +197,41 @@ internal object FirAnnotationValueConverter {
             else -> null
         } ?: FirCompileTimeConstantEvaluator.evaluate(this, analysisSession.firSession)
             ?.convertConstantExpression()
+    }
+
+    /**
+     * The type of the class referenced by the class literal.
+     *
+     * A deserialized class literal is described by its class reference. The type of the call can't be used instead, as a deserialized
+     * property initializer gets the declared type of its property: `String::class` in `val value: KClass<*> = String::class` is typed
+     * as `KClass<*>`.
+     *
+     * Binaries store a class literal as a class and a number of array dimensions, so the type arguments of a generic class are lost, and
+     * its class reference has none. They are restored as star projections, which is what `Box::class` has in the source code, both for
+     * the class itself and for the element type of arrays: `Array<Box>` becomes `Array<Box<*>>`. Other types, such as a type from a Java
+     * annotation, are used as is.
+     */
+    private fun FirGetClassCall.classLiteralTargetType(session: FirSession): ConeKotlinType? {
+        val referencedType = (argument as? FirClassReferenceExpression)?.classTypeRef?.coneTypeOrNull ?: return getTargetType()
+        return referencedType.withStarProjectedClass(session)
+    }
+
+    private fun ConeKotlinType.withStarProjectedClass(session: FirSession): ConeKotlinType {
+        if (this !is ConeClassLikeType) return this
+
+        if (typeArguments.isEmpty()) {
+            val classSymbol = toRegularClassSymbol(session) ?: return this
+            return if (classSymbol.typeParameterSymbols.isEmpty()) this else classSymbol.constructStarProjectedType()
+        }
+
+        if (lookupTag.classId != StandardClassIds.Array) return this
+
+        val elementTypeArgument = typeArguments.single()
+        val elementType = elementTypeArgument.type ?: return this
+        val starProjectedElementType = elementType.withStarProjectedClass(session)
+        if (starProjectedElementType === elementType) return this
+
+        return withArguments(arrayOf(elementTypeArgument.replaceType(starProjectedElementType)))
     }
 
     context(analysisSession: KaFirSession)

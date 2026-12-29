@@ -118,6 +118,12 @@ public class FirIdeDependentAnalysisSourceLikeModuleAnalysisApiAnnotationsOnDecl
     }
 
     @Test
+    @TestMetadata("genericClassLiteral.kt")
+    public void testGenericClassLiteral() {
+      run("genericClassLiteral.kt");
+    }
+
+    @Test
     @TestMetadata("listType.kt")
     public void testListType() {
       run("listType.kt");

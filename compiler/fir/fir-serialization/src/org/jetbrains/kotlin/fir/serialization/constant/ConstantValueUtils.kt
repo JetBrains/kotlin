@@ -17,9 +17,13 @@ internal fun create(argumentType: ConeKotlinType, session: FirSession): KClassVa
     if (argumentType !is ConeClassLikeType) return null
     var type: ConeKotlinType = argumentType.fullyExpandedType(session)
     var arrayDimensions = 0
+    // Primitive and unsigned arrays are classes of their own, so they aren't counted as dimensions
     while (true) {
-        if (type.isPrimitiveArray) break
-        type = type.arrayElementType() ?: break
+        if (type.isPrimitiveArray) {
+            break
+        }
+
+        type = type.arrayElementType(checkUnsignedArrays = false) ?: break
         arrayDimensions++
     }
     val classSymbol = type.toClassLikeSymbol(session) ?: return null
