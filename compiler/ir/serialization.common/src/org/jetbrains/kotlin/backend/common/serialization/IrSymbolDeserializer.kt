@@ -38,8 +38,14 @@ class IrSymbolDeserializer(
     val referencedSignaturesWithOwnersInOtherFiles: Set<SignatureAndKind>
         field = hashSetOf()
 
-    /** Deserializes a symbol known to belong to the current file, [libraryFile]. */
-    internal fun deserializeSymbolWithOwnerInCurrentFile(signatureAndKind: SignatureAndKind): IrSymbol {
+    /**
+     * Returns the symbol of the declaration that has the given [signatureAndKind] and belongs to the current file, [libraryFile].
+     * The symbol is created on the first request and remembered in [deserializedSymbolsWithOwnersInCurrentFile].
+     *
+     * Note: This function does not put the declaration into the deserialization queue. So, it is supposed to be called
+     * either while the declaration itself is being deserialized, or by a caller that takes care of the queue on its own.
+     */
+    internal fun deserializeDeclaredSymbol(signatureAndKind: SignatureAndKind): IrSymbol {
         return deserializedSymbolsWithOwnersInCurrentFile.getOrPut(signatureAndKind) {
             referenceDeserializedSymbol(signatureAndKind)
         }
@@ -51,7 +57,7 @@ class IrSymbolDeserializer(
      */
     internal fun deserializeSymbolToDeclareInCurrentFile(code: Long): Pair<IrSymbol, IdSignature> {
         val signatureAndKind = loadSignatureAndKind(code)
-        val symbol = deserializeSymbolWithOwnerInCurrentFile(signatureAndKind)
+        val symbol = deserializeDeclaredSymbol(signatureAndKind)
 
         return symbol to signatureAndKind.signature
     }

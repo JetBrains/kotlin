@@ -101,7 +101,7 @@ abstract class KotlinIrLinker(
                 moduleDeserializer.fileDeserializers[file]
             } ?: error("No file deserializer found for file: ${file.render()}")
 
-            return moduleDeserializer.symbolDeserializer.deserializeSymbolWithOwnerInCurrentFile(signatureAndKind)
+            return moduleDeserializer.symbolDeserializer.deserializeDeclaredSymbol(signatureAndKind)
         }
     }
 

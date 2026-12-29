@@ -295,7 +295,7 @@ class IrDeclarationDeserializer(
         )
 
         val symbolFactory: () -> IrTypeParameterSymbol = {
-            symbolDeserializer.deserializeSymbolWithOwnerInCurrentFile(signature and TYPE_PARAMETER_SYMBOL)
+            symbolDeserializer.deserializeDeclaredSymbol(signature and TYPE_PARAMETER_SYMBOL)
                 .checkSymbolType(TYPE_PARAMETER_SYMBOL)
         }
 
