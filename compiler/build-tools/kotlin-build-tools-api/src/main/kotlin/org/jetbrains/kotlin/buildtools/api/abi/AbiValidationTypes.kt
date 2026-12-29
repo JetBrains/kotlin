@@ -236,7 +236,8 @@ public enum class KlibTargetType(public val canonicalName: String) {
     IOS_ARM32("iosArm32"),
     WATCHOS_X86("watchosX86"),
     LINUX_ARM32_HFP("linuxArm32Hfp"),
-    MINGW_X86("mingwX86");
+    MINGW_X86("mingwX86"),
+    MSVC_X64("msvcX64");
 
     public companion object {
         /**
@@ -280,6 +281,7 @@ private val konanTargetMapping = mapOf(
     "tvos_simulator_arm64" to KlibTargetType.TVOS_SIMULATOR_ARM64,
     "linux_x64" to KlibTargetType.LINUX_X64,
     "mingw_x64" to KlibTargetType.MINGW_X64,
+    "msvc_x64" to KlibTargetType.MSVC_X64,
     "macos_x64" to KlibTargetType.MACOS_X64,
     "macos_arm64" to KlibTargetType.MACOS_ARM64,
     "linux_arm64" to KlibTargetType.LINUX_ARM64,

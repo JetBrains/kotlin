@@ -177,6 +177,15 @@ enum class KonanTarget(
         )
     ),
 
+    @SerialName("msvc_x64")
+    MSVC_X64(
+        targetName = "msvc_x64",
+        releaseVersionsMetadata = KotlinReleaseVersionLifecycle(
+            introducedVersion = KotlinReleaseVersion.v2_5_0,
+            stabilizedVersion = KotlinReleaseVersion.v2_5_0,
+        )
+    ),
+
     @SerialName("macos_x64")
     MACOS_X64(
         targetName = "macos_x64",
