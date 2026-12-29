@@ -53,8 +53,15 @@ object PsiSyntaxErrorReporter {
             private fun PsiElement.isAtEof(): Boolean {
                 var element = this
                 while (true) {
-                    element = element.nextSibling ?: return true
-                    if (element !is PsiWhiteSpace || element !is PsiComment) return false
+                    val next = element.nextSibling
+                    if (next != null) {
+                        if (next !is PsiWhiteSpace && next !is PsiComment) return false
+                        element = next
+                    } else {
+                        val parent = element.parent
+                        if (parent == null || parent === file) return true
+                        element = parent
+                    }
                 }
             }
 
