@@ -249,6 +249,7 @@ abstract class FirDataFlowAnalyzer(
                                 is ConeIntersectionType -> intersectedTypes.all { it.isAcceptableForSmartcast() }
                                 is ConeUnionType -> this.components.all { it.isAcceptableForSmartcast() }
                                 is ConeDefinitelyNotNullType -> original.isAcceptableForSmartcast()
+                                is ConeErrornessDimensionType -> original.isAcceptableForSmartcast()
 
                                 is ConeCapturedType -> constructor.supertypes?.all { it.isAcceptableForSmartcast() } == true
                                 is ConeIntegerLiteralType -> true

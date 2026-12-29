@@ -270,6 +270,9 @@ class Fir2IrTypeConverter(
                 )
             }
             is ConeStubType, is ConeIntegerLiteralType, is ConeTypeVariableType -> createErrorType()
+            // TODO: review
+            // There's no IR counterpart for a part of a type, so the whole type is used
+            is ConeErrornessDimensionType -> type.original.toIrType(typeOrigin)
         }
     }
 

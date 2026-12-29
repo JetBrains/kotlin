@@ -64,6 +64,7 @@ fun collectSymbolsForType(type: ConeKotlinType, useSiteSession: FirSession): Lis
             is ConeIntersectionType -> unwrappedType.intersectedTypes.forEach { it.collectClassIds() }
             is ConeUnionType -> unwrappedType.components.forEach { it.collectClassIds() }
 
+            is ConeErrornessDimensionType -> unwrappedType.supertypes(useSiteSession.typeContext).forEach { it.collectClassIds() }
             is ConeCapturedType -> unwrappedType.constructor.supertypes?.forEach { it.collectClassIds() }
             is ConeIntegerLiteralType -> {}
             is ConeTypeParameterType -> unwrappedType.toTypeParameterSymbol(useSiteSession)?.resolvedBounds?.forEach { it.coneType.collectClassIds() }
@@ -384,7 +385,7 @@ fun ConeKotlinType.richErrorDimensionKind(session: FirSession): RichErrorDimensi
         supertypesPolicy = {
             when ((it as ConeRigidType).unwrapToSimpleTypeUsingLowerBound()) {
                 is ConeTypeParameterType, is ConeCapturedType, is ConeIntersectionType -> SupertypesWithNullabilityOfSubtype(it, session)
-                is ConeClassLikeType, is ConeUnionType, is ConeIntegerLiteralType, is ConeStubType,
+                is ConeClassLikeType, is ConeUnionType, is ConeErrornessDimensionType, is ConeIntegerLiteralType, is ConeStubType,
                 is ConeTypeVariableType,
                     -> None
             }
@@ -399,6 +400,9 @@ fun ConeKotlinType.richErrorDimensionKind(session: FirSession): RichErrorDimensi
  */
 private fun ConeRigidType.richErrorDimensionKindUnlessDefinedBySupertypes(session: FirSession): RichErrorDimensionKind? {
     val kind: RichErrorDimensionKind = when (val simpleType = unwrapToSimpleTypeUsingLowerBound()) {
+        // TODO: review
+        // `X & RichError` holds only rich errors, and `X & NonError?` holds none of them
+        is ConeErrornessDimensionType -> if (simpleType.isError) ERROR else NON_ERROR
         // TODO: review
         // A union holds only rich errors when it has no non-error component. Otherwise, it holds both, as it has error components.
         is ConeUnionType -> {

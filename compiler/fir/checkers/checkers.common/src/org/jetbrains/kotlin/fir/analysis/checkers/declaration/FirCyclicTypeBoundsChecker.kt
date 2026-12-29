@@ -78,6 +78,7 @@ object FirCyclicTypeBoundsChecker : FirBasicDeclarationChecker(MppCheckerKind.Co
         return when (val simpleKotlinType = type.unwrapToSimpleTypeUsingLowerBound()) {
             is ConeTypeParameterType -> [simpleKotlinType.lookupTag.typeParameterSymbol]
             is ConeUnionType -> simpleKotlinType.components.flatMap { extractTypeParamSymbols(it) }
+            is ConeErrornessDimensionType -> extractTypeParamSymbols(simpleKotlinType.original)
             is ConeCapturedType,
             is ConeIntegerLiteralType,
             is ConeIntersectionType,

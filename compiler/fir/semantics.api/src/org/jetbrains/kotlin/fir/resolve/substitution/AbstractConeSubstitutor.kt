@@ -73,6 +73,7 @@ abstract class AbstractConeSubstitutor(protected val typeContext: ConeTypeContex
             is ConeStubType -> null
             is ConeIntegerLiteralType -> null
             is ConeUnionType -> this.substituteUnionType()
+            is ConeErrornessDimensionType -> substituteOrNull(original)?.errornessDimensionSlice(isError, typeContext)
         }
     }
 

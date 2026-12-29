@@ -34,6 +34,13 @@ fun ConeKotlinType.getClassRepresentativeForResolutionByExpectedType(session: Fi
             representativesForComponents.chooseMostSpecificClass(session)
         }
         is ConeStubType, is ConeTypeVariableType, is ConeUnionType -> null
+        // TODO: review
+        // `X & NonError?` is represented by its only supertype, as a type parameter is by its only bound:
+        // it's `Color` for `H & NonError?` when `H : Color | E1`
+        is ConeErrornessDimensionType -> when {
+            isError -> null
+            else -> supertypes(session.typeContext).singleOrNull()?.getClassRepresentativeForResolutionByExpectedType(session)
+        }
         is ConeLookupTagBasedType ->
             when (val symbol = lookupTag.toSymbol(session)) {
                 is FirRegularClassSymbol -> symbol

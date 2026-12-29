@@ -50,6 +50,7 @@ val ConeKotlinType.isMarkedNullable: Boolean
         is ConeDefinitelyNotNullType -> false
         is ConeIntersectionType -> intersectedTypes.all { it.isMarkedNullable }
         is ConeUnionType -> components.first().isMarkedNullable
+        is ConeErrornessDimensionType -> original.isMarkedNullable
         is ConeStubType -> isMarkedNullable
     }
 
@@ -108,6 +109,7 @@ inline fun ConeKotlinType.forEachType(
             is ConeDefinitelyNotNullType -> stack.add(next.original)
             is ConeIntersectionType -> stack.addAll(next.intersectedTypes)
             is ConeUnionType -> stack.addAll(next.components)
+            is ConeErrornessDimensionType -> stack.add(next.original)
             is ConeClassLikeType -> next.typeArguments.forEach { if (it is ConeKotlinTypeProjection) stack.add(it.type) }
             is ConeCapturedType,
             is ConeIntegerLiteralType,
@@ -133,6 +135,7 @@ private fun ConeKotlinType.contains(predicate: (ConeKotlinType) -> Boolean, visi
         is ConeIntersectionType -> intersectedTypes.any { it.contains(predicate, visited) }
         is ConeClassLikeType -> typeArguments.any { it is ConeKotlinTypeProjection && it.type.contains(predicate, visited) }
         is ConeUnionType -> components.any { it.contains(predicate, visited) }
+        is ConeErrornessDimensionType -> original.contains(predicate, visited)
         is ConeCapturedType,
         is ConeIntegerLiteralType,
         is ConeTypeParameterType,
@@ -246,5 +249,6 @@ fun ConeRigidType.getConstructor(): ConeTypeConstructorMarker {
         is ConeDefinitelyNotNullType -> original.getConstructor()
         is ConeIntegerLiteralType -> this
         is ConeUnionType -> this
+        is ConeErrornessDimensionType -> ConeErrornessDimensionTypeConstructor(original.getConstructor(), isError)
     }
 }

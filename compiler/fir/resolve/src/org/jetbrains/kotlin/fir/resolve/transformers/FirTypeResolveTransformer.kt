@@ -361,6 +361,7 @@ open class FirTypeResolveTransformer(
         fun ConeKotlinType.nextTypeParameters(): List<FirTypeParameter> = when (this) {
             is ConeTypeParameterType -> [lookupTag.typeParameterSymbol.fir]
             is ConeDefinitelyNotNullType -> original.nextTypeParameters()
+            is ConeErrornessDimensionType -> original.nextTypeParameters()
             is ConeUnionType -> components.flatMap { it.nextTypeParameters() }
             is ConeFlexibleType, is ConeCapturedType, is ConeIntersectionType, is ConeClassLikeType,
             is ConeIntegerLiteralType, is ConeStubType, is ConeTypeVariableType,

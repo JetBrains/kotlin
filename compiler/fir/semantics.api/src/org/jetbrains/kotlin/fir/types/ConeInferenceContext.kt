@@ -139,6 +139,11 @@ interface ConeInferenceContext : TypeSystemInferenceExtensionContext, ConeTypeCo
             } else {
                 constructor.withAttributes(coneAttributes)
             }
+            is ConeErrornessDimensionTypeConstructor -> {
+                @OptIn(DelicateErrornessDimensionConstructor::class)
+                ConeErrornessDimensionType(constructor.originalType(attributes = coneAttributes), constructor.isError)
+                    .withNullability(nullable, this)
+            }
             is ConeCapturedTypeConstructor,
             is ConeIntegerLiteralType,
             is ConeStubTypeConstructor,
@@ -181,6 +186,9 @@ interface ConeInferenceContext : TypeSystemInferenceExtensionContext, ConeTypeCo
         require(this is ConeKotlinType)
         return this is ConeCapturedType || this is ConeTypeVariableType
                 || this is ConeTypeParameterType
+                // TODO: review
+                // The nullability of `X & NonError?` is the one of `X`, while a rich error is never `null`
+                || this is ConeErrornessDimensionType && !isError && original.canHaveUndefinedNullability()
     }
 
     override fun RigidTypeMarker.isExtensionFunction(): Boolean {

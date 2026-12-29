@@ -1086,7 +1086,7 @@ class FirElementSerializer private constructor(
                     }
                 }
             }
-            is ConeIntersectionType -> {
+            is ConeIntersectionType, is ConeErrornessDimensionType -> {
                 val approximatedType = if (toSuper) {
                     typeApproximator.approximateToSuperType(type, TypeApproximatorConfiguration.PublicDeclaration.SaveAnonymousTypes)
                 } else {

@@ -22,6 +22,7 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirClassLikeSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirTypeParameterSymbol
 import org.jetbrains.kotlin.fir.types.ConeClassLikeErrorLookupTag
 import org.jetbrains.kotlin.fir.types.ConeClassLikeLookupTag
+import org.jetbrains.kotlin.fir.types.ConeErrornessDimensionType
 import org.jetbrains.kotlin.fir.types.ConeIntersectionType
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
 import org.jetbrains.kotlin.fir.types.ConeReceiverInfo
@@ -55,7 +56,7 @@ object FirAdaptiveTypeRenderingKey : RenderingContext.Key<Map<ConeKotlinType, St
                 it.forEachType { typeWithinIt ->
                     val lowerBound = typeWithinIt.lowerBoundIfFlexible()
 
-                    if (lowerBound !is ConeIntersectionType && lowerBound !is ConeUnionType) {
+                    if (lowerBound !is ConeIntersectionType && lowerBound !is ConeUnionType && lowerBound !is ConeErrornessDimensionType) {
                         add(lowerBound.getConstructor())
                     }
                 }

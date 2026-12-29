@@ -229,6 +229,7 @@ interface ConeTypeContext : TypeSystemContext, TypeSystemOptimizationContext, Ty
             is ConeTypeVariableTypeConstructor,
             is ConeIntersectionType,
             is ConeUnionType,
+            is ConeErrornessDimensionTypeConstructor,
                 -> 0
             is ConeClassifierLookupTag -> {
                 when (val symbol = toSymbol(session)) {
@@ -285,6 +286,9 @@ interface ConeTypeContext : TypeSystemContext, TypeSystemOptimizationContext, Ty
             } else {
                 [StandardTypes.Any]
             }
+            // TODO: review
+            // `X & RichError <: X`, so `X` itself is there besides the same parts of its supertypes
+            is ConeErrornessDimensionTypeConstructor -> [originalType()] + supertypesBesidesOriginal(this@ConeTypeContext)
             is ConeIntegerLiteralType -> supertypes
         }
     }
@@ -359,6 +363,7 @@ interface ConeTypeContext : TypeSystemContext, TypeSystemOptimizationContext, Ty
             is ConeTypeVariableTypeConstructor,
             is ConeIntegerLiteralType,
             is ConeIntersectionType,
+            is ConeErrornessDimensionTypeConstructor,
                 -> false
         }
     }
@@ -407,6 +412,20 @@ interface ConeTypeContext : TypeSystemContext, TypeSystemOptimizationContext, Ty
         return richErrorDimensionKind(session)
     }
 
+    override fun RigidTypeMarker.getOriginalOfErrornessDimension(): ConeRigidType? {
+        require(this is ConeRigidType)
+        return originalOfErrornessDimension(this@ConeTypeContext) as ConeRigidType?
+    }
+
+    override fun TypeConstructorMarker.getOriginalConstructorOfErrornessDimension(): ConeTypeConstructorMarker? {
+        return (this as? ConeErrornessDimensionTypeConstructor)?.originalConstructor
+    }
+
+    override fun KotlinTypeMarker.errornessDimensionSlice(isError: Boolean): ConeKotlinType {
+        require(this is ConeKotlinType)
+        return errornessDimensionSlice(isError, this@ConeTypeContext)
+    }
+
     override fun KotlinTypeMarker.withNewTypeSince(languageFeature: Any, newType: KotlinTypeMarker): ConeKotlinType {
         require(this is ConeKotlinType)
         return coneWithNewTypeSince(languageFeature as LanguageFeature, newType as ConeKotlinType)
@@ -424,6 +443,7 @@ interface ConeTypeContext : TypeSystemContext, TypeSystemOptimizationContext, Ty
             is ConeTypeVariableType -> false
             is ConeIntersectionType -> false
             is ConeUnionType -> false
+            is ConeErrornessDimensionType -> true
             is ConeIntegerLiteralType -> true
             is ConeStubType -> true
             is ConeDefinitelyNotNullType -> true

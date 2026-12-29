@@ -513,6 +513,37 @@ interface TypeSystemContext : TypeSystemOptimizationContext {
     // TODO: review
     fun KotlinTypeMarker.richErrorDimensionKind(): RichErrorDimensionKind = NON_ERROR
 
+    /**
+     * TODO: review
+     * @return `X` for `X & NonError?` or `X & RichError`, i.e., a part of a non-class type `X` that might hold both non-errors
+     * and rich errors, `X & Any` for `(X & NonError?) & Any`, otherwise `null`.
+     */
+    fun RigidTypeMarker.getOriginalOfErrornessDimension(): RigidTypeMarker? = null
+
+    /**
+     * TODO: review
+     * @return the type constructor of `X` for the type constructor of `X & NonError?` or `X & RichError`, otherwise `null`.
+     * The supertypes of the type constructor of such a part are `X` and the same parts of the supertypes of `X`.
+     */
+    fun TypeConstructorMarker.getOriginalConstructorOfErrornessDimension(): TypeConstructorMarker? = null
+
+    /**
+     * TODO: review
+     * @return `this & NonError?` when [isError] is `false`, and `this & RichError` otherwise.
+     * The result is simplified when it's known where the type belongs to, e.g., it's `Nothing` or the type itself for class types.
+     */
+    fun KotlinTypeMarker.errornessDimensionSlice(isError: Boolean): KotlinTypeMarker =
+        error("Rich errors are not supported by ${this@TypeSystemContext::class}")
+
+    /**
+     * TODO: review
+     * The slice of a rigid type as a rigid type.
+     * Such a slice might be flexible only because of a flexible component of a union, e.g., the non-error slice of `String! | E1`
+     * is `String!`. Its lower bound is taken then, as [lowerBoundIfFlexible] does for the type itself.
+     */
+    fun RigidTypeMarker.errornessDimensionSlice(isError: Boolean): RigidTypeMarker =
+        (this as KotlinTypeMarker).errornessDimensionSlice(isError).lowerBoundIfFlexible()
+
     val TypeVariableTypeConstructorMarker.typeParameter: TypeParameterMarker?
 
     fun TypeParameterMarker.getVariance(): TypeVariance

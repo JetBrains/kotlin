@@ -163,6 +163,7 @@ private fun ConeSimpleKotlinType.isPlatformValueClassType(session: FirSession, v
         is ConeClassLikeType -> toRegularClassSymbol(session)?.let {
             it.isPlatformValueClass(session) || it.isMappedToPlatformValueClass(session)
         } == true
+        is ConeErrornessDimensionType -> original.isPlatformValueClassType(session, visited)
         is ConeUnionType, is ConeTypeVariableType, is ConeStubTypeForTypeVariableInSubtyping, is ConeIntegerLiteralType,
             -> false
     }
@@ -975,6 +976,7 @@ fun ConeKotlinType.forEachClassId(f: (ClassId) -> Unit) {
         is ConeCapturedType -> expandedType.constructor.supertypes?.forEach { it.forEachClassId(f) }
         is ConeIntersectionType -> expandedType.intersectedTypes.forEach { it.forEachClassId(f) }
         is ConeUnionType -> expandedType.components.forEach { it.forEachClassId(f) }
+        is ConeErrornessDimensionType -> expandedType.original.forEachClassId(f)
         is ConeTypeParameterType -> expandedType.lookupTag.symbol.resolvedBounds.forEach { it.coneType.forEachClassId(f) }
         is ConeClassLikeType -> f(expandedType.classId)
         is ConeStubTypeForTypeVariableInSubtyping,

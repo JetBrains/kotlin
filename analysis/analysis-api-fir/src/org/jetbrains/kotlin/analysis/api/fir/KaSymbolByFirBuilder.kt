@@ -478,6 +478,9 @@ internal class KaSymbolByFirBuilder(
             is ConeDynamicType -> KaFirDynamicType(coneType, analysisSession)
             is ConeFlexibleType -> KaFirFlexibleType(coneType, analysisSession)
             is ConeIntersectionType -> KaFirIntersectionType(coneType, analysisSession)
+            // TODO: review
+            // There's no API counterpart for a part of a type, so it's presented as the intersection type it denotes
+            is ConeErrornessDimensionType -> KaFirIntersectionType(coneType.toIntersectionType(), analysisSession)
             is ConeDefinitelyNotNullType -> KaFirDefinitelyNotNullType(coneType, analysisSession)
             is ConeCapturedType -> KaFirCapturedType(coneType, analysisSession)
             is ConeIntegerLiteralType -> buildKtType(coneType.getApproximatedType())

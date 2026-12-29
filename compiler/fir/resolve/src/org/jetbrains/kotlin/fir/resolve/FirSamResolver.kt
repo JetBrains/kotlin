@@ -106,7 +106,7 @@ class FirSamResolver(
             }
 
             is ConeStubType, is ConeTypeParameterType, is ConeTypeVariableType,
-            is ConeDefinitelyNotNullType, is ConeIntersectionType, is ConeIntegerLiteralType,
+            is ConeDefinitelyNotNullType, is ConeIntersectionType, is ConeIntegerLiteralType, is ConeErrornessDimensionType,
                 -> null
 
             is ConeCapturedType -> expandedType.constructor.lowerType?.let { getSamInfoForPossibleSamType(it) }

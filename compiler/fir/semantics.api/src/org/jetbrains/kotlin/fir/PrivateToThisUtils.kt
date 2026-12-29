@@ -174,6 +174,9 @@ private fun ConeKotlinType.contradictsWith(requiredVariance: Variance, session: 
         is ConeUnionType -> {
             return components.any { it.contradictsWith(requiredVariance, session) }
         }
+        is ConeErrornessDimensionType -> {
+            return original.contradictsWith(requiredVariance, session)
+        }
         is ConeCapturedType -> {
             // Looks like not possible here
             return false

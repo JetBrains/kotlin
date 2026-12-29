@@ -242,6 +242,7 @@ private fun ConeKotlinType.isFinal(session: FirSession): Boolean = when (this) {
 
     is ConeIntersectionType -> intersectedTypes.any { it.isFinal(session) }
     is ConeUnionType -> components.first().isFinal(session) // error classes are always final
+    is ConeErrornessDimensionType -> original.isFinal(session)
     is ConeCapturedType -> constructor.supertypes?.any { it.isFinal(session) } == true
     is ConeIntegerLiteralType -> true
 

@@ -196,6 +196,19 @@ context(c: TypeSystemContext)
 fun KotlinTypeMarker.richErrorDimensionKind(): RichErrorDimensionKind = with(c) { richErrorDimensionKind() }
 
 context(c: TypeSystemContext)
+fun RigidTypeMarker.getOriginalOfErrornessDimension(): RigidTypeMarker? = with(c) { getOriginalOfErrornessDimension() }
+
+context(c: TypeSystemContext)
+fun TypeConstructorMarker.getOriginalConstructorOfErrornessDimension(): TypeConstructorMarker? =
+    with(c) { getOriginalConstructorOfErrornessDimension() }
+
+context(c: TypeSystemContext)
+fun KotlinTypeMarker.errornessDimensionSlice(isError: Boolean): KotlinTypeMarker = with(c) { errornessDimensionSlice(isError) }
+
+context(c: TypeSystemContext)
+fun RigidTypeMarker.errornessDimensionSlice(isError: Boolean): RigidTypeMarker = with(c) { errornessDimensionSlice(isError) }
+
+context(c: TypeSystemContext)
 fun TypeConstructorMarker.isClassTypeConstructor(): Boolean = with(c) { isClassTypeConstructor() }
 
 context(c: TypeSystemContext)

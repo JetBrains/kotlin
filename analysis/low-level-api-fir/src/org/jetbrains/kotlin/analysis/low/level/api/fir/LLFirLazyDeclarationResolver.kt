@@ -31,6 +31,7 @@ import org.jetbrains.kotlin.fir.types.ConeFlexibleType
 import org.jetbrains.kotlin.fir.types.ConeIntersectionType
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
 import org.jetbrains.kotlin.fir.types.ConeTypeParameterType
+import org.jetbrains.kotlin.fir.types.ConeErrornessDimensionType
 import org.jetbrains.kotlin.fir.types.ConeUnionType
 
 @ThreadSafeMutableState
@@ -116,6 +117,8 @@ internal class LLFirLazyDeclarationResolver : FirLazyDeclarationResolver() {
                 lazyResolveBoundsToPhaseWithCallableMembersInSupertypes(type.lookupTag.symbol, useSiteSession, toPhase, visited)
             is ConeFlexibleType -> lazyResolveTypeToPhaseWithCallableMembersInSupertypes(type.lowerBound, useSiteSession, toPhase, visited)
             is ConeDefinitelyNotNullType ->
+                lazyResolveTypeToPhaseWithCallableMembersInSupertypes(type.original, useSiteSession, toPhase, visited)
+            is ConeErrornessDimensionType ->
                 lazyResolveTypeToPhaseWithCallableMembersInSupertypes(type.original, useSiteSession, toPhase, visited)
             is ConeIntersectionType -> type.intersectedTypes.forEach {
                 lazyResolveTypeToPhaseWithCallableMembersInSupertypes(it, useSiteSession, toPhase, visited)

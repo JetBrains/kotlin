@@ -114,6 +114,7 @@ internal object ConeTypeCompatibilityChecker {
             is ConeStubType,
             is ConeTypeParameterType,
             is ConeIntegerLiteralType,
+            is ConeErrornessDimensionType,
                 -> false
         }
     }
@@ -255,6 +256,7 @@ internal object ConeTypeCompatibilityChecker {
             }
             is ConeTypeVariableType -> emptySet()
             is ConeDefinitelyNotNullType -> original.collectLowerBounds()
+            is ConeErrornessDimensionType -> original.collectLowerBounds()
             is ConeIntersectionType -> intersectedTypes.flatMap { it.collectLowerBounds() }.toSet()
             is ConeUnionType -> components.flatMapTo(mutableSetOf()) { it.collectLowerBounds() }
             is ConeFlexibleType -> lowerBound.collectLowerBounds()
