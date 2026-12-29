@@ -308,6 +308,30 @@ class JavaConstantEvaluatorTest : JavaParsingTestBase() {
         )
     }
 
+    @Test
+    fun testShiftHasTypeOfLeftOperand() {
+        assertConstants(
+            mapOf<String, Any?>(
+                "LEFT" to 2,
+                "RIGHT" to -4,
+                "UNSIGNED" to 15,
+                "LONG_LEFT" to 8589934592L,
+                "LONG_UNSIGNED" to 15L,
+                "BYTE_LEFT" to 2,
+            ),
+            """
+            class Consts {
+                static final int LEFT = 1 << 33L;
+                static final int RIGHT = -8 >> 33L;
+                static final int UNSIGNED = -1 >>> 60L;
+                static final long LONG_LEFT = 1L << 33;
+                static final long LONG_UNSIGNED = -1L >>> 60;
+                static final int BYTE_LEFT = (byte) 1 << 33L;
+            }
+            """.trimIndent()
+        )
+    }
+
     private fun assertConstants(expected: Map<String, Any?>, source: String) {
         val fields = parseFirstClass(source).fields.associateBy { it.name.asString() }
         assertEquals(expected, fields.mapValues { it.value.initializerValue })
