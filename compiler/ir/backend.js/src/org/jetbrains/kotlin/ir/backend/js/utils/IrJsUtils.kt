@@ -1,5 +1,5 @@
 /*
- * Copyright 2010-2021 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
@@ -80,7 +80,12 @@ fun IrDeclarationWithName.getFqNameWithJsNameWhenAvailable(shouldIncludePackage:
 fun IrConstructor.hasStrictSignature(context: JsIrBackendContext): Boolean {
     val primitives = with(context.irBuiltIns) { primitiveTypesToPrimitiveArrays.values + stringClass }
     return with(parentAsClass) {
-        isExternal || isExpect || isAnnotationClass || context.inlineClassesUtils.isClassInlineLike(this) || symbol in primitives
+        isExternal ||
+                isExpect ||
+                isAnnotationClass ||
+                context.inlineClassesUtils.isClassInlineLike(this) ||
+                hasDynamicSuperclass(context) ||
+                symbol in primitives
     }
 }
 
@@ -149,3 +154,6 @@ val IrFunction.isDataClassCopy: Boolean
     get() = origin == IrDeclarationOrigin.GENERATED_DATA_CLASS_MEMBER
             && name == StandardNames.DATA_CLASS_COPY
             && parentClassOrNull?.isData == true
+
+internal fun IrClass.hasDynamicSuperclass(context: JsIrBackendContext): Boolean =
+    superClass?.symbol == context.symbols.jsDynamicSuperclass

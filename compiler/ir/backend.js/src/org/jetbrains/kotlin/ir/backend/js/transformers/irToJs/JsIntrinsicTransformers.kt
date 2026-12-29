@@ -1,5 +1,5 @@
 /*
- * Copyright 2010-2020 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
@@ -21,7 +21,6 @@ import org.jetbrains.kotlin.ir.symbols.IrConstructorSymbol
 import org.jetbrains.kotlin.ir.symbols.IrFunctionSymbol
 import org.jetbrains.kotlin.ir.symbols.IrSimpleFunctionSymbol
 import org.jetbrains.kotlin.ir.symbols.IrSymbol
-import org.jetbrains.kotlin.ir.types.classifierOrFail
 import org.jetbrains.kotlin.ir.types.*
 import org.jetbrains.kotlin.ir.util.getInlineClassBackingField
 import org.jetbrains.kotlin.ir.util.isFunctionOrKFunction
@@ -326,11 +325,6 @@ class JsIntrinsicTransformers(backendContext: JsIrBackendContext) {
             add(symbols.jsInvokeSuspendSuperTypeWithReceiverAndParam, suspendInvokeTransform)
 
             add(symbols.jsArguments) { _, _ -> Namer.ARGUMENTS }
-
-            add(symbols.jsNewAnonymousClass) { call, context ->
-                val baseClass = translateCallArguments(call, context).single() as JsNameRef
-                JsClass(baseClass = baseClass)
-            }
 
             add(symbols.jsMethodReference) { call, context ->
                 val dispatchReceiver = call.arguments[0] ?: compilationException(

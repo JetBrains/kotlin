@@ -1,5 +1,5 @@
 /*
- * Copyright 2010-2021 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
@@ -353,6 +353,7 @@ internal fun unreachable(): Nothing
 @Effects(EffectsKind.READ)
 internal fun jsArguments(): Any?
 
+// TODO(KT-93819): Drop in 2.6.0
 @JsIntrinsic
 @Suppress("REIFIED_TYPE_PARAMETER_NO_INLINE")
 @UsedFromCompilerGeneratedCode

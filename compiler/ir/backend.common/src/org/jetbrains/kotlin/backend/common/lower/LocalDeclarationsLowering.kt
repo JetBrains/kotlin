@@ -1,14 +1,17 @@
 /*
- * Copyright 2010-2019 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
 package org.jetbrains.kotlin.backend.common.lower
 
-import org.jetbrains.kotlin.backend.common.*
+import org.jetbrains.kotlin.backend.common.BodyLoweringPass
+import org.jetbrains.kotlin.backend.common.LoweringContext
+import org.jetbrains.kotlin.backend.common.compilationException
 import org.jetbrains.kotlin.backend.common.descriptors.synthesizedString
 import org.jetbrains.kotlin.backend.common.lower.ClosureAnnotator.ClosureBuilder
 import org.jetbrains.kotlin.backend.common.phaser.PhasePrerequisites
+import org.jetbrains.kotlin.backend.common.runOnFilePostfix
 import org.jetbrains.kotlin.config.AnalysisFlags
 import org.jetbrains.kotlin.config.languageVersionSettings
 import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
@@ -173,6 +176,8 @@ open class LocalDeclarationsLowering(
 
     protected open fun IrClass.getConstructorsThatCouldCaptureParamsWithoutFieldCreating(): Iterable<IrConstructor> =
         listOfNotNull(primaryConstructor)
+
+    protected open fun shouldProcessLocalClass(declaration: IrClass): Boolean = declaration.isLocalNotInner()
 
     abstract class LocalContext {
         val capturedTypeParameterToTypeParameter: MutableMap<IrTypeParameter, IrTypeParameter> = mutableMapOf()
@@ -700,7 +705,7 @@ open class LocalDeclarationsLowering(
 
                         override fun visitClass(declaration: IrClass, currentLocalClass: LocalClassContext?) {
                             val newLocalClassContext = localClasses[declaration]
-                            if (newLocalClassContext == null && declaration.isLocalNotInner()) {
+                            if (newLocalClassContext == null && shouldProcessLocalClass(declaration)) {
                                 compilationException("Encountered a local class not previously collected", declaration)
                             }
                             super.visitClass(declaration, newLocalClassContext ?: currentLocalClass)
@@ -1184,7 +1189,7 @@ open class LocalDeclarationsLowering(
                 override fun visitConstructor(declaration: IrConstructor, data: Data) {
                     super.visitConstructor(declaration, data)
 
-                    if (!declaration.constructedClass.isLocalNotInner()) return
+                    if (!shouldProcessLocalClass(declaration.constructedClass)) return
 
                     localClassConstructors[declaration] =
                         LocalClassConstructorContext(declaration, data.inInlineFunctionScope, data.sourceFileWhenInlined)
@@ -1193,7 +1198,7 @@ open class LocalDeclarationsLowering(
                 override fun visitClass(declaration: IrClass, data: Data) {
                     super.visitClass(declaration, data)
 
-                    if (!declaration.isLocalNotInner()) return
+                    if (!shouldProcessLocalClass(declaration)) return
 
                     // If there are many non-delegating constructors, each copy of the initializer requires different remapping:
                     //   class C {

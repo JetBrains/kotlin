@@ -5,29 +5,19 @@
 
 package org.jetbrains.kotlin.ir.backend.js.transformers.irToJs
 
+import org.jetbrains.kotlin.backend.common.compilationException
 import org.jetbrains.kotlin.backend.common.ir.isTmpForInline
 import org.jetbrains.kotlin.ir.backend.js.lower.ES6_DELEGATING_CONSTRUCTOR_CALL_REPLACEMENT
 import org.jetbrains.kotlin.ir.backend.js.lower.EXTERNAL_SUPER_ACCESSORS_ORIGIN
-import org.jetbrains.kotlin.ir.backend.js.lower.WebStaticInitializersDeclarationLowering
 import org.jetbrains.kotlin.ir.backend.js.lower.WebStaticInitializersDeclarationLowering.Companion.STATIC_CLASS_INITIALIZER
-import org.jetbrains.kotlin.ir.backend.js.utils.JsGenerationContext
-import org.jetbrains.kotlin.ir.backend.js.utils.emptyScope
-import org.jetbrains.kotlin.ir.backend.js.utils.isTheLastReturnStatementIn
-import org.jetbrains.kotlin.ir.backend.js.utils.isUnitInstanceFunction
+import org.jetbrains.kotlin.ir.backend.js.utils.*
 import org.jetbrains.kotlin.ir.backend.js.wasMovedFromItsDeclarationPlace
-import org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin
-import org.jetbrains.kotlin.ir.declarations.IrFunction
-import org.jetbrains.kotlin.ir.declarations.IrSimpleFunction
-import org.jetbrains.kotlin.ir.declarations.IrVariable
+import org.jetbrains.kotlin.ir.declarations.*
 import org.jetbrains.kotlin.ir.expressions.*
 import org.jetbrains.kotlin.ir.symbols.IrFunctionSymbol
 import org.jetbrains.kotlin.ir.symbols.IrReturnableBlockSymbol
-import org.jetbrains.kotlin.ir.symbols.IrSimpleFunctionSymbol
 import org.jetbrains.kotlin.ir.types.isAny
-import org.jetbrains.kotlin.ir.util.constructedClassType
-import org.jetbrains.kotlin.ir.util.fqNameWhenAvailable
-import org.jetbrains.kotlin.ir.util.irError
-import org.jetbrains.kotlin.ir.util.render
+import org.jetbrains.kotlin.ir.util.*
 import org.jetbrains.kotlin.js.backend.ast.*
 import org.jetbrains.kotlin.js.backend.ast.metadata.synthetic
 import org.jetbrains.kotlin.js.backend.ast.metadata.wasMovedFromItsDeclarationPlace
@@ -85,6 +75,20 @@ class IrElementToJsStatementTransformer : BaseIrElementToJsNodeTransformer<JsSta
         } else {
             JsBlock(expression.statements.map { it.accept(this, context) }.toSmartList()).withSource(expression, context)
         }
+    }
+
+    override fun visitClass(declaration: IrClass, context: JsGenerationContext): JsStatement {
+        if (!declaration.hasDynamicSuperclass(context.staticContext.backendContext)) {
+            compilationException("Local classes without a dynamic superclass must be already lifted at this point", declaration)
+        }
+        val dynamicBase = declaration.primaryConstructor!!.body!!.statements.firstNotNullOf {
+            (it as? IrDelegatingConstructorCall)?.arguments?.getOrNull(0)
+        }
+        return JsClassGenerator(
+            irClass = declaration,
+            context = context,
+            dynamicBaseClassRef = dynamicBase.accept(IrElementToJsExpressionTransformer(), context),
+        ).generateClassWithDynamicBase()
     }
 
     override fun visitExpression(expression: IrExpression, context: JsGenerationContext): JsStatement {

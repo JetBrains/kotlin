@@ -306,7 +306,7 @@ class BackendJsSymbols(
     val jsBooleanInExternalLog by CallableIds.booleanInExternalLog.functionSymbol()
     val jsBooleanInExternalException by CallableIds.booleanInExternalException.functionSymbol()
 
-    val jsNewAnonymousClass by CallableIds.jsNewAnonymousClass.functionSymbol()
+    val jsDynamicSuperclass: IrClassSymbol = ClassIds.JsDynamicSuperclass.classSymbol()
 
     val longBoxedOne by CallableIds.longBoxedOne.propertySymbol()
 
@@ -548,6 +548,7 @@ private object ClassIds {
     val PrimitiveClasses = ClassId(JsStandardClassIds.BASE_REFLECT_JS_INTERNAL_PACKAGE, Name.identifier("PrimitiveClasses"))
     val EnumEntries = ClassId(StandardClassIds.BASE_ENUMS_PACKAGE, Name.identifier("EnumEntries"))
     val StringBuilder = ClassId(StandardClassIds.BASE_TEXT_PACKAGE, Name.identifier("StringBuilder"))
+    val JsDynamicSuperclass = "JsDynamicSuperclass".jsClassId
 }
 
 private val String.jsCallableId get() = CallableId(JsStandardClassIds.BASE_JS_PACKAGE, Name.identifier(this))
@@ -659,7 +660,6 @@ private object CallableIds {
     val nativeBoolean = "nativeBoolean".jsCallableId
     val booleanInExternalLog = "booleanInExternalLog".jsCallableId
     val booleanInExternalException = "booleanInExternalException".jsCallableId
-    val jsNewAnonymousClass = "jsNewAnonymousClass".jsCallableId
     val jsYield = "jsYield".jsCallableId
     val jsYieldStar = "jsYieldStar".jsCallableId
     val generateInterfaceSymbolById = "generateInterfaceSymbolById".jsCallableId

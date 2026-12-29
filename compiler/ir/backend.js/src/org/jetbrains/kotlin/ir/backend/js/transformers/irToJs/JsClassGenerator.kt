@@ -1,5 +1,5 @@
 /*
- * Copyright 2010-2020 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
@@ -36,7 +36,11 @@ import org.jetbrains.kotlin.utils.*
 import org.jetbrains.kotlin.utils.addToStdlib.butIf
 import org.jetbrains.kotlin.utils.addToStdlib.runIf
 
-class JsClassGenerator(private val irClass: IrClass, val context: JsGenerationContext) {
+class JsClassGenerator(
+    private val irClass: IrClass,
+    val context: JsGenerationContext,
+    private val dynamicBaseClassRef: JsExpression? = null,
+) {
     private val backendContext = context.staticContext.backendContext
 
     private val perFile = context.staticContext.isPerFile
@@ -61,8 +65,8 @@ class JsClassGenerator(private val irClass: IrClass, val context: JsGenerationCo
     private val classNameRef = classNameUsedInsideDeclarationStatements.makeRef()
 
     private val classPrototypeRef by lazy(LazyThreadSafetyMode.NONE) { prototypeOf(classNameRef, context.staticContext) }
-    private val baseClassRef by lazy(LazyThreadSafetyMode.NONE) { // Lazy in case was not collected by namer during JsClassGenerator construction
-        if (baseClass != null && !baseClass.isAny()) baseClass.getClassRef(context.staticContext) else null
+    private val baseClassRef: JsExpression? by lazy(LazyThreadSafetyMode.NONE) { // Lazy in case was not collected by namer during JsClassGenerator construction
+        dynamicBaseClassRef ?: if (baseClass != null && !baseClass.isAny()) baseClass.getClassRef(context) else null
     }
     private val classModel = JsIrClassModel(irClass, classAssociatedObjects.keys)
     private val classBlock = JsCompositeBlock()
@@ -76,6 +80,15 @@ class JsClassGenerator(private val irClass: IrClass, val context: JsGenerationCo
 
     fun generate(): JsStatement {
         return generateClassBlock().butIf(perFile) { it.wrapInFunction() }
+    }
+
+    fun generateClassWithDynamicBase(): JsCompositeBlock {
+        val classBlock = generateClassBlock()
+        val block = JsCompositeBlock()
+        block.statements += classModel.preDeclarationBlock.statements
+        block.statements += classBlock.statements
+        block.statements += classModel.postDeclarationBlock.statements
+        return block
     }
 
     private fun JsCompositeBlock.wrapInFunction(): JsStatement {
@@ -298,7 +311,9 @@ class JsClassGenerator(private val irClass: IrClass, val context: JsGenerationCo
         val metadataPlace = if (es6mode) classModel.postDeclarationBlock else classModel.preDeclarationBlock
 
         metadataPlace.statements += generateInitMetadataCall()
-        context.staticContext.classModels[irClass.symbol] = classModel
+        if (dynamicBaseClassRef == null) {
+            context.staticContext.classModels[irClass.symbol] = classModel
+        }
 
         return classBlock
     }

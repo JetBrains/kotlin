@@ -21,6 +21,7 @@ import org.jetbrains.kotlin.js.backend.ast.metadata.SideEffectKind
 import org.jetbrains.kotlin.js.backend.ast.metadata.sideEffects
 import org.jetbrains.kotlin.js.backend.ast.metadata.synthetic
 import org.jetbrains.kotlin.js.config.compileLambdasAsEs6ArrowFunctions
+import org.jetbrains.kotlin.utils.addToStdlib.butIf
 import org.jetbrains.kotlin.utils.memoryOptimizedMap
 import org.jetbrains.kotlin.utils.memoryOptimizedPlus
 import org.jetbrains.kotlin.utils.toSmartList
@@ -179,25 +180,35 @@ class IrElementToJsExpressionTransformer : BaseIrElementToJsNodeTransformer<JsEx
     }
 
     override fun visitDelegatingConstructorCall(expression: IrDelegatingConstructorCall, context: JsGenerationContext): JsExpression {
-        val classNameRef = expression.symbol.owner.getConstructorRef(context)
-        val callFuncRef = JsNameRef(Namer.CALL_FUNCTION, classNameRef)
+        val constructor = expression.symbol.owner
+        val constructedClass = constructor.constructedClass
         val fromPrimary = context.currentFunction is IrConstructor
         val thisRef =
             if (fromPrimary) JsThisRef() else context.getNameForValueDeclaration(context.currentFunction!!.parameters.last()).makeRef()
         val arguments = translateNonDispatchCallArguments(expression, context, this).map { it.jsArgument }
 
-        val constructor = expression.symbol.owner
-        if (context.isClassInlineLike(constructor.parentAsClass)) {
+        if (context.isClassInlineLike(constructedClass)) {
             assert(constructor.isPrimary) {
                 "Delegation to secondary inline constructors must be lowered into simple function calls"
             }
             return JsAssignmentOperation.Simple(thisRef, arguments.single()).withSource(expression, context)
         }
 
+        val isDynamicSuperclassCall = constructedClass.symbol == context.staticContext.backendContext.symbols.jsDynamicSuperclass
+
+        // Don't pass the dynamic base as an argument.
+        val superCallArguments = arguments.butIf(isDynamicSuperclassCall) { it.drop(1) }
+
         return if (context.staticContext.backendContext.es6mode) {
-            JsInvocation(JsSuperRef(), arguments)
+            JsInvocation(JsSuperRef(), superCallArguments)
         } else {
-            JsInvocation(callFuncRef, listOf(thisRef) memoryOptimizedPlus arguments)
+            val classNameRef = if (isDynamicSuperclassCall) {
+                arguments[0]
+            } else {
+                constructor.getConstructorRef(context)
+            }
+            val callFuncRef = JsNameRef(Namer.CALL_FUNCTION, classNameRef)
+            JsInvocation(callFuncRef, listOf(thisRef) memoryOptimizedPlus superCallArguments)
         }.withSource(expression, context)
     }
 
