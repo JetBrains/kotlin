@@ -644,6 +644,8 @@ enum class LanguageFeature(
 
     // Experimental features
 
+    SmartCastsFromAdjacentWhenConditions(sinceVersion = null, issue = NO_ISSUE_SPECIFIED, forcesPreReleaseBinaries = true, enabledInLatestLVTests = false),
+
     ExpectRefinement(sinceVersion = null, "KT-73557", enabledInLatestLVTests = false),
     JsEnableExtensionFunctionInExternals(sinceVersion = null, NO_ISSUE_SPECIFIED, enabledInLatestLVTests = false),
     PackagePrivateFileClassesWithAllPrivateMembers(sinceVersion = null, NO_ISSUE_SPECIFIED, enabledInLatestLVTests = false), // Disabled until the breaking change is approved by the committee, see KT-10884.
