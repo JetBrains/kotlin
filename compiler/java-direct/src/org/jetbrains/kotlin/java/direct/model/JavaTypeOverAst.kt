@@ -383,6 +383,22 @@ private fun tryCreateArrayOrVarargFromTypeNode(
 }
 
 /**
+ * Wraps [declaredType] in the array dimensions written after the name of a field or parameter, or after
+ * the parameter list of a method: `int a[]`, `int m()[]`. They are direct children of [declaratorNode].
+ *
+ * These dimensions are the outer ones (JLS 10.2): `int @A [] x @B []` is a `@B` array of `@A` arrays.
+ */
+internal fun wrapInDeclaratorArrays(
+    declaredType: JavaType,
+    declaratorNode: LightNode,
+    tree: LightSyntaxTree,
+    resolutionContext: JavaResolutionContext,
+): JavaType =
+    arrayLevelAnnotations(declaratorNode, tree, resolutionContext).foldRight(declaredType) { levelAnnotations, componentType ->
+        JavaArrayTypeOverAst(declaratorNode, tree, resolutionContext, componentType, levelAnnotations)
+    }
+
+/**
  * Splits the direct ANNOTATION children of an array/vararg [typeNode] into one group per array
  * level, outermost level first, or returns an empty list when [typeNode] is no array at all.
  *
