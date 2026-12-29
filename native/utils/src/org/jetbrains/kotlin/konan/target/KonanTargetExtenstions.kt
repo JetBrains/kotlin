@@ -19,6 +19,7 @@ fun KonanTarget.binaryFormat() = when (family) {
     Family.ANDROID -> BinaryFormat.ELF
     Family.LINUX -> BinaryFormat.ELF
     Family.MINGW -> BinaryFormat.PE_COFF
+    Family.MSVC -> BinaryFormat.PE_COFF
 }
 
 fun KonanTarget.pointerBits() = when (architecture) {
@@ -43,7 +44,7 @@ fun KonanTarget.supportsCoreSymbolication(): Boolean =
 
 fun KonanTarget.supportsGccUnwind(): Boolean = family == Family.ANDROID || family == Family.LINUX
 // MINGW_X64 target does not support GCC unwind, since its sysroot contains libgcc version < 12 having misfeature, see KT-49240
-fun KonanTarget.supportsWinAPIUnwind(): Boolean = this is KonanTarget.MINGW_X64
+fun KonanTarget.supportsWinAPIUnwind(): Boolean = this is KonanTarget.MINGW_X64 || this is KonanTarget.MSVC_X64
 
 fun KonanTarget.supportsObjcInterop(): Boolean = family.isAppleFamily
 fun KonanTarget.hasFoundationFramework(): Boolean = family.isAppleFamily

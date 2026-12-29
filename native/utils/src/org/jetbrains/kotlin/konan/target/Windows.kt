@@ -12,8 +12,15 @@ import org.jetbrains.kotlin.konan.util.ProgressCallback
 import java.nio.file.Paths
 import java.util.Properties
 
-class MingwConfigurablesImpl(target: KonanTarget, properties: Properties, dependenciesRoot: String?, progressCallback : ProgressCallback) : MingwConfigurables,
-    KonanPropertiesLoader(target, properties, dependenciesRoot, progressCallback = progressCallback) {
+class MingwConfigurablesImpl(target: KonanTarget, properties: Properties, dependenciesRoot: String?, progressCallback: ProgressCallback) :
+    WindowsConfigurablesImpl(target, properties, dependenciesRoot, progressCallback), MingwConfigurables
+
+class MsvcConfigurablesImpl(target: KonanTarget, properties: Properties, dependenciesRoot: String?, progressCallback: ProgressCallback) :
+    WindowsConfigurablesImpl(target, properties, dependenciesRoot, progressCallback), MsvcConfigurables
+
+abstract class WindowsConfigurablesImpl(
+    target: KonanTarget, properties: Properties, dependenciesRoot: String?, progressCallback: ProgressCallback,
+) : KonanPropertiesLoader(target, properties, dependenciesRoot, progressCallback = progressCallback), WindowsConfigurables {
     override val windowsKit: WindowsKit by lazy {
         when (windowsSdkPartsProvider) {
             WindowsSdkPartsProvider.InternalServer -> WindowsKit.CustomPath(
@@ -33,7 +40,7 @@ class MingwConfigurablesImpl(target: KonanTarget, properties: Properties, depend
     }
 
     private val windowsSdkPartsProvider by lazy {
-        if (InternalServer.isAvailable) {
+        if (HostManager.hostIsWindows && InternalServer.isAvailable) {
             WindowsSdkPartsProvider.InternalServer
         } else {
             WindowsSdkPartsProvider.Local
@@ -48,7 +55,7 @@ class MingwConfigurablesImpl(target: KonanTarget, properties: Properties, depend
     }
 
     override val dependencies
-        get() = super.dependencies + if (HostManager.hostIsMingw) {
+        get() = super.dependencies + if (HostManager.hostIsWindows) {
             windowsHostDependencies
         } else {
             emptyList()
@@ -57,14 +64,15 @@ class MingwConfigurablesImpl(target: KonanTarget, properties: Properties, depend
 
 sealed class Msvc {
 
-    abstract fun compilerFlags(): List<String>
+    internal open fun headerFlags(): List<String> = emptyList()
+    internal open fun linkerFlags(): List<String> = emptyList()
 
-    object DefaultPath : Msvc() {
-        override fun compilerFlags(): List<String> = emptyList()
-    }
+    fun compilerFlags(): List<String> = headerFlags() + linkerFlags().map { "-Wl,$it" }
+
+    object DefaultPath : Msvc()
 
     class CustomPath(private val msvcParts: Path) : Msvc() {
-        override fun compilerFlags(): List<String> = buildList {
+        override fun headerFlags(): List<String> = buildList {
             /*
             By default, Clang would try to find a local installation of MSVC and add its contents
             to library and header search paths, e.g.
@@ -93,6 +101,9 @@ sealed class Msvc {
              */
             val pathStr = msvcParts.toAbsolutePath().toString()
             addAll(listOf("-Xmicrosoft-visualc-tools-root", pathStr))
+        }
+
+        override fun linkerFlags(): List<String> = buildList {
 
             /*
             Apparently, the linker (`lld-link`) also has the same kind of behavior (adding local
@@ -101,20 +112,21 @@ sealed class Msvc {
 
             Workaround is basically the same: pass `-vctoolsdir` to the linker.
              */
-            add("-Wl,-vctoolsdir:$pathStr")
+            add("-vctoolsdir:${msvcParts.toAbsolutePath()}")
         }
     }
 }
 
 sealed class WindowsKit {
-    abstract fun compilerFlags(): List<String>
+    internal open fun headerFlags(): List<String> = emptyList()
+    internal open fun linkerFlags(): List<String> = emptyList()
 
-    object DefaultPath : WindowsKit() {
-        override fun compilerFlags(): List<String> = emptyList()
-    }
+    fun compilerFlags(): List<String> = headerFlags() + linkerFlags().map { "-Wl,$it" }
+
+    object DefaultPath : WindowsKit()
 
     class CustomPath(private val windowsKitParts: Path, val target: KonanTarget) : WindowsKit() {
-        override fun compilerFlags(): List<String> = buildList {
+        override fun headerFlags(): List<String> = buildList {
             /*
             See the comments in [MSVC.CustomPath.compilerFlags].
 
@@ -128,7 +140,10 @@ sealed class WindowsKit {
              */
             val pathStr = windowsKitParts.toAbsolutePath().toString()
             addAll(listOf("-Xmicrosoft-windows-sdk-root", pathStr))
-            add("-Wl,-winsdkdir:$pathStr")
+        }
+
+        override fun linkerFlags(): List<String> = buildList {
+            add("-winsdkdir:${windowsKitParts.toAbsolutePath()}")
 
             /*
             Unlike with MSVC, the layout of `windowsKitParts` doesn't match the layout of the expected
@@ -150,11 +165,11 @@ sealed class WindowsKit {
             As a simple workaround, just pass the proper path explicitly:
              */
             val arch = when (target) {
-                KonanTarget.MINGW_X64 -> "x64"
-                else -> error("WindowsKit.CustomPath supports only mingw_x64 for now.")
+                KonanTarget.MINGW_X64, KonanTarget.MSVC_X64 -> "x64"
+                else -> error("WindowsKit.CustomPath supports only mingw_x64 and msvc_x64 for now.")
             }
             val libUmPath = windowsKitParts.resolve("Lib").resolve("um").resolve(arch)
-            addAll(listOf("-L", libUmPath.toAbsolutePath().toString()))
+            add("/libpath:${libUmPath.toAbsolutePath()}")
         }
     }
 }

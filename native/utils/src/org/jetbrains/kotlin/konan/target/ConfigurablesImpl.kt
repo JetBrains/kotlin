@@ -44,4 +44,6 @@ fun loadConfigurables(
     Family.ANDROID -> AndroidConfigurablesImpl(target, properties, dependenciesRoot, progressCallback)
 
     Family.MINGW -> MingwConfigurablesImpl(target, properties, dependenciesRoot, progressCallback)
+
+    Family.MSVC -> MsvcConfigurablesImpl(target, properties, dependenciesRoot, progressCallback)
 }

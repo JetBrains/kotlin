@@ -59,6 +59,10 @@ open class HostManager() {
         ANDROID_ARM64,
     )
 
+    private val msvcTargets = setOf(
+        MSVC_X64,
+    )
+
     protected val appleTargets = setOf(
         MACOS_ARM64,
         IOS_ARM64,
@@ -75,7 +79,7 @@ open class HostManager() {
 
     val enabledByHost: Map<KonanTarget, Set<KonanTarget>> = mapOf(
         LINUX_X64 to commonTargets,
-        MINGW_X64 to commonTargets,
+        MINGW_X64 to commonTargets + msvcTargets,
         MACOS_ARM64 to commonTargets + appleTargets
     )
 
@@ -189,6 +193,12 @@ open class HostManager() {
         val hostIsMingw get() = hostOrNull?.family == Family.MINGW
 
         @JvmStatic
+        val hostIsMsvc get() = hostOrNull?.family == Family.MSVC
+
+        @JvmStatic
+        val hostIsWindows get() = hostOrNull?.family?.isWindowsFamily == true
+
+        @JvmStatic
         val hostName: String
             get() = host.name
 
@@ -202,7 +212,8 @@ open class HostManager() {
             "ipad" to "ios_arm64",
             "ios" to "ios_arm64",
             "iphone_sim" to "ios_x64",
-            "mingw" to "mingw_x64"
+            "mingw" to "mingw_x64",
+            "msvc" to "msvc_x64"
         )
 
         private val targetAliases: Map<String, List<String>> by lazy {

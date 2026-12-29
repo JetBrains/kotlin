@@ -1,0 +1,14 @@
+package = platform.posix
+headers = assert.h complex.h ctype.h errno.h fcntl.h fenv.h float.h inttypes.h io.h limits.h \
+    locale.h math.h memory.h process.h search.h setjmp.h signal.h stdint.h stdio.h stdlib.h \
+    string.h sys/stat.h sys/types.h sys/utime.h time.h uchar.h wchar.h wctype.h
+compilerOpts = -DUNICODE -D_UNICODE -D_CRT_SECURE_NO_WARNINGS
+
+---
+static inline int posix_errno(void) {
+    return errno;
+}
+
+static inline void set_posix_errno(int value) {
+    errno = value;
+}

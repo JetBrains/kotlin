@@ -1,0 +1,8 @@
+package = platform.windows
+headers = winsock2.h ws2tcpip.h windows.h commctrl.h dwmapi.h shlobj.h shlwapi.h shobjidl.h \
+    urlmon.h usp10.h uxtheme.h vfw.h wininet.h
+compilerOpts = -DUNICODE -D_UNICODE -DWINVER=0x0A00 -D_WIN32_WINNT=0x0A00 -DOEMRESOURCE
+linkerOpts = -lcomctl32 -lcrypt32 -lshlwapi -lshell32 -limm32 -lusp10 -lwininet -lgdi32 -luser32 \
+    -lkernel32 -lbcrypt -luuid -ldwmapi -lws2_32 -lurlmon -luxtheme -lvfw32 -lole32 -loleaut32 -ladvapi32
+noStringConversion = send sendto recv LoadCursorA LoadBitmapA LoadIconA LoadImageA LoadCursorW LoadBitmapW LoadIconW LoadImageW
+depends = posix

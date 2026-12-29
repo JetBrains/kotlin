@@ -14,6 +14,7 @@ public final class org/jetbrains/kotlin/konan/target/Family : java/lang/Enum {
 	public static final field IOS Lorg/jetbrains/kotlin/konan/target/Family;
 	public static final field LINUX Lorg/jetbrains/kotlin/konan/target/Family;
 	public static final field MINGW Lorg/jetbrains/kotlin/konan/target/Family;
+	public static final field MSVC Lorg/jetbrains/kotlin/konan/target/Family;
 	public static final field OSX Lorg/jetbrains/kotlin/konan/target/Family;
 	public static final field TVOS Lorg/jetbrains/kotlin/konan/target/Family;
 	public static final field WATCHOS Lorg/jetbrains/kotlin/konan/target/Family;
@@ -24,6 +25,7 @@ public final class org/jetbrains/kotlin/konan/target/Family : java/lang/Enum {
 	public final fun getStaticPrefix ()Ljava/lang/String;
 	public final fun getStaticSuffix ()Ljava/lang/String;
 	public final fun isAppleFamily ()Z
+	public final fun isWindowsFamily ()Z
 	public static fun valueOf (Ljava/lang/String;)Lorg/jetbrains/kotlin/konan/target/Family;
 	public static fun values ()[Lorg/jetbrains/kotlin/konan/target/Family;
 }
@@ -95,6 +97,10 @@ public final class org/jetbrains/kotlin/konan/target/KonanTarget$MACOS_X64 : org
 
 public final class org/jetbrains/kotlin/konan/target/KonanTarget$MINGW_X64 : org/jetbrains/kotlin/konan/target/KonanTarget {
 	public static final field INSTANCE Lorg/jetbrains/kotlin/konan/target/KonanTarget$MINGW_X64;
+}
+
+public final class org/jetbrains/kotlin/konan/target/KonanTarget$MSVC_X64 : org/jetbrains/kotlin/konan/target/KonanTarget {
+	public static final field INSTANCE Lorg/jetbrains/kotlin/konan/target/KonanTarget$MSVC_X64;
 }
 
 public final class org/jetbrains/kotlin/konan/target/KonanTarget$TVOS_ARM64 : org/jetbrains/kotlin/konan/target/KonanTarget {

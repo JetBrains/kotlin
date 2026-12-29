@@ -105,8 +105,8 @@ interface AppleConfigurables : Configurables, ClangFlags {
     val absoluteAdditionalToolsDir get() = absolute(additionalToolsDir)
 }
 
-interface MingwConfigurables : Configurables, ClangFlags {
-    val linker get() = hostTargetString("linker")!!
+interface WindowsConfigurables : Configurables, ClangFlags {
+    val linker: String
     val absoluteLinker get() = absolute(linker)
 
     val windowsKit: WindowsKit
@@ -114,6 +114,22 @@ interface MingwConfigurables : Configurables, ClangFlags {
 
     val windowsKitParts get() = hostString("windowsKitParts")!!
     val msvcParts get() = hostString("msvcParts")!!
+}
+
+interface MingwConfigurables : WindowsConfigurables {
+    override val linker get() = hostTargetString("linker")!!
+}
+
+interface MsvcConfigurables : WindowsConfigurables {
+    // Property substitution treats spaces as list separators when appending a suffix.
+    // Resolve the directory first so local LLVM installations in "Program Files" work.
+    override val linker: String
+        get() = hostTargetString("linker") ?: "$absoluteLlvmHome/bin/lld-link" + if (HostManager.hostIsWindows) ".exe" else ""
+
+    // The interop header mapper needs a root. Do not pass it as a Clang sysroot:
+    // the VC toolset and the Windows SDK have separate include directories.
+    override val targetSysRoot: String?
+        get() = targetString("targetSysRoot") ?: System.getenv("WindowsSdkDir") ?: llvmHome
 }
 
 interface GccConfigurables : Configurables, ClangFlags {
