@@ -135,13 +135,11 @@ internal open class StaticData(val module: LLVMModuleRef, private val llvm: Code
 
     private val cStringLiterals = mutableMapOf<String, ConstPointer>()
 
-    internal fun placeGlobalConstArray(name: String,
-                                       elemType: LLVMTypeRef,
-                                       elements: List<ConstValue>,
-                                       isExported: Boolean = false): ConstPointer {
-        if (elements.isNotEmpty() || isExported) {
-            val global = placeGlobalArray(name, elemType, elements, isExported)
+    internal fun placeGlobalConstArray(elemType: LLVMTypeRef, elements: List<ConstValue>): ConstPointer {
+        if (elements.isNotEmpty()) {
+            val global = placeGlobalArray("", elemType, elements, isExported = false)
             global.setConstant(true)
+            global.setUnnamedAddr(true)
             return global.pointer.getElementPtr(llvm, LLVMArrayType(elemType, elements.size)!!, 0)
         } else {
             return llvm.nullPointer
@@ -151,7 +149,7 @@ internal open class StaticData(val module: LLVMModuleRef, private val llvm: Code
     internal fun placeCStringLiteral(value: String) : ConstPointer {
         val chars = value.toByteArray(Charsets.UTF_8).map { llvm.constInt8(it) } + llvm.constInt8(0)
 
-        return placeGlobalConstArray("", llvm.int8Type, chars)
+        return placeGlobalConstArray(llvm.int8Type, chars)
     }
 
     internal fun cStringLiteral(value: String) = cStringLiterals.getOrPut(value) { placeCStringLiteral(value) }

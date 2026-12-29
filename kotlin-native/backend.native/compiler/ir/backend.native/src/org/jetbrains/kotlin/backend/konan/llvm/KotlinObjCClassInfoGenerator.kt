@@ -44,13 +44,13 @@ internal class KotlinObjCClassInfoGenerator(override val generationState: Native
                           llvm.constInt32(if (exportedClassName != null) 1 else 0),
 
                           staticData.cStringLiteral(superclassName),
-                          staticData.placeGlobalConstArray("", llvm.pointerType,
-                        protocolNames.map { staticData.cStringLiteral(it) } + llvm.nullPointer),
+                          staticData.placeGlobalConstArray(llvm.pointerType,
+                                  protocolNames.map { staticData.cStringLiteral(it) } + llvm.nullPointer),
 
-                          staticData.placeGlobalConstArray("", runtime.objCMethodDescription, instanceMethods),
+                          staticData.placeGlobalConstArray(runtime.objCMethodDescription, instanceMethods),
                           llvm.constInt32(instanceMethods.size),
 
-                          staticData.placeGlobalConstArray("", runtime.objCMethodDescription, classMethods),
+                          staticData.placeGlobalConstArray(runtime.objCMethodDescription, classMethods),
                           llvm.constInt32(classMethods.size),
 
                           objCLLvmDeclarations.bodyOffsetGlobal.pointer,

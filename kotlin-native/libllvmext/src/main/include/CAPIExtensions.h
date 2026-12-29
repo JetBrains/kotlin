@@ -21,6 +21,11 @@ void LLVMKotlinInitializeTargets(void);
 
 void LLVMKotlinSetNoTailCall(LLVMValueRef Call);
 
+/// Move global variable `Global` to the position right after global variable
+/// `After` in the global list of the module of `After`. Both must be in the
+/// same module.
+void LLVMKotlinMoveGlobalAfter(LLVMValueRef Global, LLVMValueRef After);
+
 /// Returns true if code built for the `Actual` triple can be linked into a
 /// module built for the `Expected` triple. On top of
 /// `llvm::Triple::isCompatibleWith`, the environments must match exactly,

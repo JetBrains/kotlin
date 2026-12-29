@@ -45,10 +45,10 @@ class KotlinSubclass : ObjCBase {
 // The generated ObjC class metadata should contain exactly two instance method descriptions:
 // the real Kotlin override for initWithValue: and MissingInitImp for initWithOtherValue:.
 // If unavailable init were not skipped, the method description array would have three entries.
-// CHECK-DAG: [[INIT_WITH_VALUE:@[0-9]+]] = internal constant [15 x i8] c"initWithValue:\00"
-// CHECK-DAG: [[ENCODING:@[0-9]+]] = internal constant [11 x i8] c"@20@0:8i16\00"
-// CHECK-DAG: [[INIT_WITH_OTHER_VALUE:@[0-9]+]] = internal constant [20 x i8] c"initWithOtherValue:\00"
-// CHECK-DAG: = internal constant [2 x %struct.ObjCMethodDescription] [
+// CHECK-DAG: [[INIT_WITH_VALUE:@[0-9]+]] = internal unnamed_addr constant [15 x i8] c"initWithValue:\00"
+// CHECK-DAG: [[ENCODING:@[0-9]+]] = internal unnamed_addr constant [11 x i8] c"@20@0:8i16\00"
+// CHECK-DAG: [[INIT_WITH_OTHER_VALUE:@[0-9]+]] = internal unnamed_addr constant [20 x i8] c"initWithOtherValue:\00"
+// CHECK-DAG: = internal unnamed_addr constant [2 x %struct.ObjCMethodDescription] [
 // CHECK-DAG: %struct.ObjCMethodDescription { ptr @MissingInitImp, ptr [[INIT_WITH_OTHER_VALUE]], ptr [[ENCODING]] }
 // CHECK-DAG: @"kobjcclassinfo:KotlinSubclass" = constant %struct.KotlinObjCClassInfo { ptr {{.*}}, i32 0, ptr {{.*}}, ptr {{.*}}, ptr {{.*}}, i32 2,
 fun box(): String = "OK"

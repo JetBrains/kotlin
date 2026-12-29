@@ -9,6 +9,7 @@
 
 #include "llvm-c/Core.h"
 #include "llvm-c/TargetMachine.h"
+#include "llvm/IR/GlobalVariable.h"
 #include "llvm/IR/Module.h"
 #include "llvm/IR/Type.h"
 #include "llvm/MC/TargetRegistry.h"
@@ -23,6 +24,7 @@
 #include "llvm/Target/TargetOptions.h"
 #include "llvm/TargetParser/Triple.h"
 
+#include <cassert>
 #include <cstddef>
 #include <mutex>
 #include <optional>
@@ -90,6 +92,16 @@ void LLVMKotlinInitializeTargets() {
 void LLVMKotlinSetNoTailCall(LLVMValueRef Call) {
   llvm::unwrap<llvm::CallInst>(Call)->setTailCallKind(
       llvm::CallInst::TCK_NoTail);
+}
+
+void LLVMKotlinMoveGlobalAfter(LLVMValueRef Global, LLVMValueRef After) {
+  auto *GV = llvm::unwrap<llvm::GlobalVariable>(Global);
+  auto *AfterGV = llvm::unwrap<llvm::GlobalVariable>(After);
+  assert(GV->getParent() == AfterGV->getParent() &&
+         "Globals must be in the same module");
+  GV->removeFromParent();
+  AfterGV->getParent()->insertGlobalVariable(
+      std::next(AfterGV->getIterator()), GV);
 }
 
 namespace {

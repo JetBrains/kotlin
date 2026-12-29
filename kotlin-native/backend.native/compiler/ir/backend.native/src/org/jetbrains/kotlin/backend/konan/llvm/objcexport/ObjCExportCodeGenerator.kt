@@ -503,7 +503,7 @@ internal class ObjCExportCodeGenerator(
 
             if (sortedAdapters.isNotEmpty()) {
                 val type = sortedAdapters.first().llvmType
-                val sortedAdaptersPointer = staticData.placeGlobalConstArray("", type, sortedAdapters)
+                val sortedAdaptersPointer = staticData.placeGlobalConstArray(type, sortedAdapters)
 
                 // Note: this globals replace runtime globals with weak linkage:
                 codegen.replaceExternalWeakOrCommonGlobalFromNativeRuntime(prefix, sortedAdaptersPointer)
@@ -998,7 +998,7 @@ private fun ObjCExportCodeGenerator.generateExceptionTypeInfoArray(baseMethod: I
 private fun ObjCExportCodeGenerator.generateTypeInfoArray(types: Set<IrClass>): ConstPointer =
         typeInfoArrays.getOrPut(types) {
             val typeInfos = types.map { with(codegen) { it.typeInfoPtr } } + llvm.nullPointer
-            codegen.staticData.placeGlobalConstArray("", llvm.pointerType, typeInfos)
+            codegen.staticData.placeGlobalConstArray(llvm.pointerType, typeInfos)
         }
 
 private fun ObjCExportCodeGenerator.effectiveThrowsClasses(method: IrFunction, symbols: BackendNativeSymbols): List<IrClass> {

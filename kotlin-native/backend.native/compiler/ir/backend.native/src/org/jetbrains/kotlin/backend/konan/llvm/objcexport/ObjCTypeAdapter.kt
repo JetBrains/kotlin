@@ -70,16 +70,16 @@ internal class ObjCTypeAdapter private constructor(val irClass: IrClass?, val ob
                 irClass?.let { constPointer(typeInfoValue(it)) },
                 vtable,
                 llvm.constInt32(vtableSize),
-                llvm.staticData.placeGlobalConstArray("", llvm.runtime.interfaceTableRecordType, itable),
+                llvm.staticData.placeGlobalConstArray(llvm.runtime.interfaceTableRecordType, itable),
                 llvm.constInt32(itableSize),
                 llvm.staticData.cStringLiteral(objCName),
-                llvm.staticData.placeGlobalConstArray("", llvm.runtime.objCToKotlinMethodAdapter, directAdapters),
+                llvm.staticData.placeGlobalConstArray(llvm.runtime.objCToKotlinMethodAdapter, directAdapters),
                 llvm.constInt32(directAdapters.size),
-                llvm.staticData.placeGlobalConstArray("", llvm.runtime.objCToKotlinMethodAdapter, classAdapters),
+                llvm.staticData.placeGlobalConstArray(llvm.runtime.objCToKotlinMethodAdapter, classAdapters),
                 llvm.constInt32(classAdapters.size),
-                llvm.staticData.placeGlobalConstArray("", llvm.runtime.objCToKotlinMethodAdapter, virtualAdapters),
+                llvm.staticData.placeGlobalConstArray(llvm.runtime.objCToKotlinMethodAdapter, virtualAdapters),
                 llvm.constInt32(virtualAdapters.size),
-                llvm.staticData.placeGlobalConstArray("", llvm.runtime.kotlinToObjCMethodAdapter, reverseAdapters),
+                llvm.staticData.placeGlobalConstArray(llvm.runtime.kotlinToObjCMethodAdapter, reverseAdapters),
                 llvm.constInt32(reverseAdapters.size),
         )
 
@@ -107,7 +107,7 @@ internal class ObjCTypeAdapter private constructor(val irClass: IrClass?, val ob
                 llvm.nullPointer, // virtualAdapters
                 llvm.constInt32(0),
                 if (reverseAdapters.isEmpty()) llvm.nullPointer
-                else llvm.staticData.placeGlobalConstArray("", llvm.runtime.kotlinToObjCMethodAdapter, reverseAdapters),
+                else llvm.staticData.placeGlobalConstArray(llvm.runtime.kotlinToObjCMethodAdapter, reverseAdapters),
                 llvm.constInt32(reverseAdapters.size),
         )
     }

@@ -8,7 +8,6 @@ package org.jetbrains.kotlin.backend.konan.llvm
 import llvm.*
 import org.jetbrains.kotlin.backend.konan.*
 import org.jetbrains.kotlin.backend.konan.ir.*
-import org.jetbrains.kotlin.backend.konan.ir.isArray
 import org.jetbrains.kotlin.backend.konan.llvm.objcexport.WritableTypeInfoPointer
 import org.jetbrains.kotlin.backend.konan.llvm.objcexport.generateWritableTypeInfoForSyntheticInterface
 import org.jetbrains.kotlin.backend.konan.llvm.runtime.RuntimeModule
@@ -161,8 +160,7 @@ internal class RTTIGenerator(
     }
 
     fun generate(irClass: IrClass) {
-
-        val className = irClass.fqNameForIrSerialization
+        val lastGlobalBeforeTypeInfoParts = LLVMGetLastGlobal(llvm.module)
 
         val llvmDeclarations = generationState.llvmDeclarations.forClass(irClass)
 
@@ -182,12 +180,12 @@ internal class RTTIGenerator(
         val implementedInterfaces = irClass.implementedInterfaces.filter { it.requiresRtti() }
 
         val interfaces = implementedInterfaces.map { it.typeInfoPtr }
-        val interfacesPtr = staticData.placeGlobalConstArray("kintf:$className",
+        val interfacesPtr = staticData.placeGlobalConstArray(
                 llvm.pointerType, interfaces)
 
         val objOffsets = getObjOffsets(llvmDeclarations.bodyType)
 
-        val objOffsetsPtr = staticData.placeGlobalConstArray("krefs:$className", llvm.int32Type, objOffsets)
+        val objOffsetsPtr = staticData.placeGlobalConstArray(llvm.int32Type, objOffsets)
 
         val objOffsetsCount = if (irClass.symbol == context.irBuiltIns.arrayClass) {
             1 // To mark it as non-leaf.
@@ -201,7 +199,7 @@ internal class RTTIGenerator(
         } else {
             Pair(emptyList(), -1)
         }
-        val interfaceTablePtr = staticData.placeGlobalConstArray("kifacetable:$className",
+        val interfaceTablePtr = staticData.placeGlobalConstArray(
                 runtime.interfaceTableRecordType, interfaceTable)
 
         val reflectionInfo = getReflectionInfo(irClass)
@@ -236,8 +234,26 @@ internal class RTTIGenerator(
 
         typeInfoGlobal.setInitializer(typeInfoGlobalValue)
         typeInfoGlobal.setConstant(true)
+        moveGlobalsAfter(lastGlobalBeforeTypeInfoParts, typeInfoGlobal.llvmGlobal)
 
         exportTypeInfoIfRequired(irClass, irClass.llvmTypeInfoPtr)
+    }
+
+    /**
+     * Moves the globals that are created after [lastGlobalBefore] to the position after [anchor], in creation order.
+     * The parts of a type info are unnamed, so this keeps them next to the type info in the LLVM IR dumps.
+     */
+    private fun moveGlobalsAfter(lastGlobalBefore: LLVMValueRef?, anchor: LLVMValueRef) {
+        var global = if (lastGlobalBefore == null) LLVMGetFirstGlobal(llvm.module) else LLVMGetNextGlobal(lastGlobalBefore)
+        var insertAfter = anchor
+        while (global != null) {
+            val next = LLVMGetNextGlobal(global)
+            if (global != anchor) {
+                LLVMKotlinMoveGlobalAfter(global, insertAfter)
+                insertAfter = global
+            }
+            global = next
+        }
     }
 
     private fun getObjOffsets(bodyType: ObjectBodyType): List<ConstInt32> =
@@ -318,7 +334,6 @@ internal class RTTIGenerator(
             interfaceTableSkeleton: Array<out ClassLayoutBuilder?>
     ): List<InterfaceTableRecord> {
         val layoutBuilder = context.getLayoutBuilder(irClass)
-        val className = irClass.fqNameForIrSerialization
 
         return interfaceTableSkeleton.map { iface ->
             val interfaceId = iface?.classId ?: 0
@@ -335,7 +350,7 @@ internal class RTTIGenerator(
                             else impl.entryPointAddress
                         }
 
-                        staticData.placeGlobalConstArray("kifacevtable:${className}_$interfaceId",
+                        staticData.placeGlobalConstArray(
                                 llvm.pointerType, vtableEntries
                         )
                     }
@@ -384,7 +399,6 @@ internal class RTTIGenerator(
         if (context.shouldOptimize())
             return llvm.nullPointer
 
-        val className = irClass.fqNameForIrSerialization.toString()
         val llvmDeclarations = generationState.llvmDeclarations.forClass(irClass)
         val bodyType = llvmDeclarations.bodyType.llvmBodyType
         val elementType = getElementType(irClass)
@@ -410,11 +424,11 @@ internal class RTTIGenerator(
                         mapRuntimeType(LLVMStructGetTypeAtIndex(bodyType, index)!!, isObjectType),
                         it.name)
             }
-            val offsetsPtr = staticData.placeGlobalConstArray("kextoff:$className", llvm.int32Type,
+            val offsetsPtr = staticData.placeGlobalConstArray(llvm.int32Type,
                     fields.map { llvm.constInt32(it.offset) })
-            val typesPtr = staticData.placeGlobalConstArray("kexttype:$className", llvm.int8Type,
+            val typesPtr = staticData.placeGlobalConstArray(llvm.int8Type,
                     fields.map { llvm.constInt8(it.type.toByte()) })
-            val namesPtr = staticData.placeGlobalConstArray("kextname:$className", llvm.pointerType,
+            val namesPtr = staticData.placeGlobalConstArray(llvm.pointerType,
                     fields.map { staticData.placeCStringLiteral(it.name) })
 
             Struct(runtime.extendedTypeInfoType, llvm.constInt32(fields.size), offsetsPtr, typesPtr, namesPtr,
@@ -439,7 +453,6 @@ internal class RTTIGenerator(
         }
 
         return staticData.placeGlobalConstArray(
-                name = "kassociatedobjects:${irClass.fqNameForIrSerialization}",
                 elemType = runtime.associatedObjectTableRecordType,
                 elements = associatedObjectTableRecords + Struct(runtime.associatedObjectTableRecordType, null, null)
         )
@@ -473,13 +486,13 @@ internal class RTTIGenerator(
 
         assert(superClass.implementedInterfaces.isEmpty())
         val interfaces = (listOf(irClass) + irClass.implementedInterfaces)
-        val interfacesPtr = staticData.placeGlobalConstArray("",
+        val interfacesPtr = staticData.placeGlobalConstArray(
                 llvm.pointerType, interfaces.map { it.typeInfoPtr })
 
         assert(superClass.declarations.all { it !is IrProperty && it !is IrField })
 
         val objOffsets = getObjOffsets(bodyType)
-        val objOffsetsPtr = staticData.placeGlobalConstArray("", llvm.int32Type, objOffsets)
+        val objOffsetsPtr = staticData.placeGlobalConstArray(llvm.int32Type, objOffsets)
         val objOffsetsCount = objOffsets.size
 
         val writableTypeInfo = generateWritableTypeInfoForSyntheticInterface(irClass)
@@ -509,7 +522,7 @@ internal class RTTIGenerator(
                 )
             }
         }
-        val interfaceTablePtr = staticData.placeGlobalConstArray("", runtime.interfaceTableRecordType, interfaceTable)
+        val interfaceTablePtr = staticData.placeGlobalConstArray(runtime.interfaceTableRecordType, interfaceTable)
 
         val typeInfoWithVtable = llvm.struct(TypeInfo(
                 selfPtr = result,
