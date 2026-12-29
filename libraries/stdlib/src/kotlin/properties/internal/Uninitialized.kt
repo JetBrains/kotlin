@@ -16,7 +16,9 @@ import kotlin.internal.UsedFromCompilerGeneratedCode
  * ### Implementation details
  * On JVM, the returned value is serializable.
  *
- * On other targets, the function is implemented as a compiled intrinsic.
+ * On Native and Wasm, the returned value is a singleton object.
+ *
+ * On JS, the function is implemented as a compiler intrinsic.
  */
 @PublishedApi
 @SinceKotlin("2.5")

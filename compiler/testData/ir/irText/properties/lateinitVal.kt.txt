@@ -1,0 +1,93 @@
+open annotation class OnParameter : Annotation {
+  constructor() /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+}
+
+open annotation class OnSetter : Annotation {
+  constructor() /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+}
+
+open class Base {
+  constructor() /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+  fun assign() {
+    <this>.<set-value>(<set-?> = "assigned")
+    <this>.<set-restricted>(<set-?> = "assigned")
+  }
+
+  lateinit var annotated: String
+    get(): String {
+      return <this>.#annotated
+    }
+    @OnSetter
+    set(@OnParameter <set-?>: String) {
+      <this>.#annotated = <set-?>
+    }
+
+  lateinit var restricted: String
+    get(): String {
+      return <this>.#restricted
+    }
+    private set(<set-?>: String) {
+      <this>.#restricted = <set-?>
+    }
+
+  open lateinit var value: String
+    open get(): String {
+      return <this>.#value
+    }
+    open set(<set-?>: String) {
+      <this>.#value = <set-?>
+    }
+
+}
+
+class Inherits : Base {
+  constructor() /* primary */ {
+    super/*Base*/()
+    /* <init>() */
+
+  }
+
+}
+
+class Overrides : Base {
+  override var value: String
+    field = "var"
+    override get
+    override set
+
+  constructor() /* primary */ {
+    super/*Base*/()
+    /* <init>() */
+
+  }
+
+}
+
+fun assignThroughBase(base: Base) {
+  base.<set-value>(<set-?> = "through base")
+  <set-topLevel>(<set-?> = null)
+}
+
+lateinit var topLevel: Int?
+  get(): Int? {
+    return #topLevel
+  }
+  set(<set-?>: Int?) {
+    #topLevel = <set-?>
+  }
+
