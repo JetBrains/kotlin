@@ -610,13 +610,84 @@ FILE fqName:<root> fileName:/superBuilderDefaultArguments.kt
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
           public open fun toString (): kotlin.String declared in kotlin.Any
-      FUN GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:builder visibility:public modality:FINAL returnType:<root>.ExtendedSettings.ExtendedSettingsBuilder<*, *>
+      FUN GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:builder visibility:public modality:OPEN returnType:<root>.ExtendedSettings.ExtendedSettingsBuilder<*, *>
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.ExtendedSettings.Companion
         annotations:
           JvmStatic
         BLOCK_BODY
-          RETURN type=kotlin.Nothing from='public final fun builder (): <root>.ExtendedSettings.ExtendedSettingsBuilder<*, *> declared in <root>.ExtendedSettings.Companion'
+          RETURN type=kotlin.Nothing from='public open fun builder (): <root>.ExtendedSettings.ExtendedSettingsBuilder<*, *> declared in <root>.ExtendedSettings.Companion'
             CONSTRUCTOR_CALL 'public constructor <init> () declared in <root>.ExtendedSettings.ExtendedSettingsBuilderImpl' type=<root>.ExtendedSettings.ExtendedSettingsBuilder<*, *> origin=null
+    CONSTRUCTOR GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] visibility:protected returnType:<root>.ExtendedSettings
+      VALUE_PARAMETER GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] kind:Regular name:b index:0 type:<root>.ExtendedSettings.ExtendedSettingsBuilder<*, *>
+      BLOCK_BODY
+        VAR IR_TEMPORARY_VARIABLE name:tmp_6 type:kotlin.Int [val]
+          WHEN type=kotlin.Int origin=null
+            BRANCH
+              if: CALL 'protected open fun <get-timeout$set> (): kotlin.Boolean declared in <root>.Settings.SettingsBuilder' type=kotlin.Boolean origin=null
+                ARG <this>: GET_VAR 'b: <root>.ExtendedSettings.ExtendedSettingsBuilder<*, *> declared in <root>.ExtendedSettings.<init>' type=<root>.ExtendedSettings.ExtendedSettingsBuilder<*, *> origin=null
+              then: CALL 'protected open fun <get-timeout> (): kotlin.Int declared in <root>.ExtendedSettings.ExtendedSettingsBuilder' type=kotlin.Int origin=null
+                ARG <this>: GET_VAR 'b: <root>.ExtendedSettings.ExtendedSettingsBuilder<*, *> declared in <root>.ExtendedSettings.<init>' type=<root>.ExtendedSettings.ExtendedSettingsBuilder<*, *> origin=null
+            BRANCH
+              if: CONST Boolean type=kotlin.Boolean value=true
+              then: CONST Int type=kotlin.Int value=30
+        VAR IR_TEMPORARY_VARIABLE name:tmp_7 type:kotlin.String [val]
+          WHEN type=kotlin.String origin=null
+            BRANCH
+              if: CALL 'protected open fun <get-name$set> (): kotlin.Boolean declared in <root>.Settings.SettingsBuilder' type=kotlin.Boolean origin=null
+                ARG <this>: GET_VAR 'b: <root>.ExtendedSettings.ExtendedSettingsBuilder<*, *> declared in <root>.ExtendedSettings.<init>' type=<root>.ExtendedSettings.ExtendedSettingsBuilder<*, *> origin=null
+              then: CALL 'protected open fun <get-name> (): kotlin.String declared in <root>.ExtendedSettings.ExtendedSettingsBuilder' type=kotlin.String origin=null
+                ARG <this>: GET_VAR 'b: <root>.ExtendedSettings.ExtendedSettingsBuilder<*, *> declared in <root>.ExtendedSettings.<init>' type=<root>.ExtendedSettings.ExtendedSettingsBuilder<*, *> origin=null
+            BRANCH
+              if: CONST Boolean type=kotlin.Boolean value=true
+              then: CONST String type=kotlin.String value="default"
+        VAR IR_TEMPORARY_VARIABLE name:tmp_8 type:kotlin.String [val]
+          CALL 'protected open fun <get-required> (): kotlin.String declared in <root>.ExtendedSettings.ExtendedSettingsBuilder' type=kotlin.String origin=null
+            ARG <this>: GET_VAR 'b: <root>.ExtendedSettings.ExtendedSettingsBuilder<*, *> declared in <root>.ExtendedSettings.<init>' type=<root>.ExtendedSettings.ExtendedSettingsBuilder<*, *> origin=null
+        VAR IR_TEMPORARY_VARIABLE name:tmp_9 type:kotlin.Int [val]
+          WHEN type=kotlin.Int origin=null
+            BRANCH
+              if: CALL 'protected open fun <get-retries$set> (): kotlin.Boolean declared in <root>.ExtendedSettings.ExtendedSettingsBuilder' type=kotlin.Boolean origin=null
+                ARG <this>: GET_VAR 'b: <root>.ExtendedSettings.ExtendedSettingsBuilder<*, *> declared in <root>.ExtendedSettings.<init>' type=<root>.ExtendedSettings.ExtendedSettingsBuilder<*, *> origin=null
+              then: GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:retries type:kotlin.Int visibility:private' type=kotlin.Int origin=null
+                receiver: GET_VAR 'b: <root>.ExtendedSettings.ExtendedSettingsBuilder<*, *> declared in <root>.ExtendedSettings.<init>' type=<root>.ExtendedSettings.ExtendedSettingsBuilder<*, *> origin=null
+            BRANCH
+              if: CONST Boolean type=kotlin.Boolean value=true
+              then: CONST Int type=kotlin.Int value=3
+        VAR IR_TEMPORARY_VARIABLE name:tmp_10 type:kotlin.collections.List<kotlin.String> [val]
+          WHEN type=kotlin.collections.List<kotlin.String> origin=null
+            BRANCH
+              if: CALL 'protected open fun <get-tags$set> (): kotlin.Boolean declared in <root>.ExtendedSettings.ExtendedSettingsBuilder' type=kotlin.Boolean origin=null
+                ARG <this>: GET_VAR 'b: <root>.ExtendedSettings.ExtendedSettingsBuilder<*, *> declared in <root>.ExtendedSettings.<init>' type=<root>.ExtendedSettings.ExtendedSettingsBuilder<*, *> origin=null
+              then: GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:tags type:kotlin.collections.List<kotlin.String> visibility:private' type=kotlin.collections.List<kotlin.String> origin=null
+                receiver: GET_VAR 'b: <root>.ExtendedSettings.ExtendedSettingsBuilder<*, *> declared in <root>.ExtendedSettings.<init>' type=<root>.ExtendedSettings.ExtendedSettingsBuilder<*, *> origin=null
+            BRANCH
+              if: CONST Boolean type=kotlin.Boolean value=true
+              then: CALL 'public final fun listOf <T> (vararg elements: T of kotlin.collections.listOf): kotlin.collections.List<T of kotlin.collections.listOf> declared in kotlin.collections' type=kotlin.collections.List<kotlin.String> origin=null
+                TYPE_ARG T: kotlin.String
+                ARG elements: VARARG type=kotlin.Array<out kotlin.String> varargElementType=kotlin.String
+                  CONST String type=kotlin.String value="a"
+                  CONST String type=kotlin.String value="b"
+        VAR IR_TEMPORARY_VARIABLE name:tmp_11 type:kotlin.Int [val]
+          WHEN type=kotlin.Int origin=null
+            BRANCH
+              if: CALL 'protected open fun <get-serial$set> (): kotlin.Boolean declared in <root>.ExtendedSettings.ExtendedSettingsBuilder' type=kotlin.Boolean origin=null
+                ARG <this>: GET_VAR 'b: <root>.ExtendedSettings.ExtendedSettingsBuilder<*, *> declared in <root>.ExtendedSettings.<init>' type=<root>.ExtendedSettings.ExtendedSettingsBuilder<*, *> origin=null
+              then: GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:serial type:kotlin.Int visibility:private' type=kotlin.Int origin=null
+                receiver: GET_VAR 'b: <root>.ExtendedSettings.ExtendedSettingsBuilder<*, *> declared in <root>.ExtendedSettings.<init>' type=<root>.ExtendedSettings.ExtendedSettingsBuilder<*, *> origin=null
+            BRANCH
+              if: CONST Boolean type=kotlin.Boolean value=true
+              then: BLOCK type=kotlin.Int origin=PREFIX_INCR
+                CALL 'private final fun <set-counter> (<set-?>: kotlin.Int): kotlin.Unit declared in <root>' type=kotlin.Unit origin=PREFIX_INCR
+                  ARG <set-?>: CALL 'public final fun inc (): kotlin.Int declared in kotlin.Int' type=kotlin.Int origin=PREFIX_INCR
+                    ARG <this>: CALL 'private final fun <get-counter> (): kotlin.Int declared in <root>' type=kotlin.Int origin=PREFIX_INCR
+                CALL 'private final fun <get-counter> (): kotlin.Int declared in <root>' type=kotlin.Int origin=PREFIX_INCR
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> (timeout: kotlin.Int, name: kotlin.String, required: kotlin.String, retries: kotlin.Int, tags: kotlin.collections.List<kotlin.String>, serial: kotlin.Int) declared in <root>.ExtendedSettings'
+          ARG timeout: GET_VAR 'val tmp_6: kotlin.Int declared in <root>.ExtendedSettings.<init>' type=kotlin.Int origin=null
+          ARG name: GET_VAR 'val tmp_7: kotlin.String declared in <root>.ExtendedSettings.<init>' type=kotlin.String origin=null
+          ARG required: GET_VAR 'val tmp_8: kotlin.String declared in <root>.ExtendedSettings.<init>' type=kotlin.String origin=null
+          ARG retries: GET_VAR 'val tmp_9: kotlin.Int declared in <root>.ExtendedSettings.<init>' type=kotlin.Int origin=null
+          ARG tags: GET_VAR 'val tmp_10: kotlin.collections.List<kotlin.String> declared in <root>.ExtendedSettings.<init>' type=kotlin.collections.List<kotlin.String> origin=null
+          ARG serial: GET_VAR 'val tmp_11: kotlin.Int declared in <root>.ExtendedSettings.<init>' type=kotlin.Int origin=null
     CONSTRUCTOR visibility:public returnType:<root>.ExtendedSettings [primary]
       VALUE_PARAMETER kind:Regular name:timeout index:0 type:kotlin.Int
       VALUE_PARAMETER kind:Regular name:name index:1 type:kotlin.String
@@ -902,7 +973,7 @@ FILE fqName:<root> fileName:/superBuilderDefaultArguments.kt
         overridden:
           public abstract fun build (): C of <root>.Settings.SettingsBuilder declared in <root>.Settings.SettingsBuilder
         BLOCK_BODY
-          VAR IR_TEMPORARY_VARIABLE name:tmp_6 type:kotlin.Int [val]
+          VAR IR_TEMPORARY_VARIABLE name:tmp_12 type:kotlin.Int [val]
             WHEN type=kotlin.Int origin=null
               BRANCH
                 if: CALL 'protected open fun <get-timeout$set> (): kotlin.Boolean declared in <root>.Settings.SettingsBuilder' type=kotlin.Boolean origin=null
@@ -912,7 +983,7 @@ FILE fqName:<root> fileName:/superBuilderDefaultArguments.kt
               BRANCH
                 if: CONST Boolean type=kotlin.Boolean value=true
                 then: CONST Int type=kotlin.Int value=30
-          VAR IR_TEMPORARY_VARIABLE name:tmp_7 type:kotlin.String [val]
+          VAR IR_TEMPORARY_VARIABLE name:tmp_13 type:kotlin.String [val]
             WHEN type=kotlin.String origin=null
               BRANCH
                 if: CALL 'protected open fun <get-name$set> (): kotlin.Boolean declared in <root>.Settings.SettingsBuilder' type=kotlin.Boolean origin=null
@@ -922,14 +993,14 @@ FILE fqName:<root> fileName:/superBuilderDefaultArguments.kt
               BRANCH
                 if: CONST Boolean type=kotlin.Boolean value=true
                 then: CONST String type=kotlin.String value="default"
-          VAR IR_TEMPORARY_VARIABLE name:tmp_8 type:kotlin.String [val]
+          VAR IR_TEMPORARY_VARIABLE name:tmp_14 type:kotlin.String [val]
             CALL 'protected open fun <get-required> (): kotlin.String declared in <root>.Settings.SettingsBuilderImpl' type=kotlin.String origin=null
               ARG <this>: GET_VAR '<this>: <root>.Settings.SettingsBuilderImpl declared in <root>.Settings.SettingsBuilderImpl.build' type=<root>.Settings.SettingsBuilderImpl origin=null
           RETURN type=kotlin.Nothing from='public final fun build (): <root>.Settings declared in <root>.Settings.SettingsBuilderImpl'
             CONSTRUCTOR_CALL 'public constructor <init> (timeout: kotlin.Int, name: kotlin.String, required: kotlin.String) declared in <root>.Settings' type=<root>.Settings origin=null
-              ARG timeout: GET_VAR 'val tmp_6: kotlin.Int declared in <root>.Settings.SettingsBuilderImpl.build' type=kotlin.Int origin=null
-              ARG name: GET_VAR 'val tmp_7: kotlin.String declared in <root>.Settings.SettingsBuilderImpl.build' type=kotlin.String origin=null
-              ARG required: GET_VAR 'val tmp_8: kotlin.String declared in <root>.Settings.SettingsBuilderImpl.build' type=kotlin.String origin=null
+              ARG timeout: GET_VAR 'val tmp_12: kotlin.Int declared in <root>.Settings.SettingsBuilderImpl.build' type=kotlin.Int origin=null
+              ARG name: GET_VAR 'val tmp_13: kotlin.String declared in <root>.Settings.SettingsBuilderImpl.build' type=kotlin.String origin=null
+              ARG required: GET_VAR 'val tmp_14: kotlin.String declared in <root>.Settings.SettingsBuilderImpl.build' type=kotlin.String origin=null
       FUN GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:self visibility:protected modality:FINAL returnType:<root>.Settings.SettingsBuilderImpl
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Settings.SettingsBuilderImpl
         overridden:
@@ -1026,13 +1097,43 @@ FILE fqName:<root> fileName:/superBuilderDefaultArguments.kt
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
           public open fun toString (): kotlin.String declared in kotlin.Any
-      FUN GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:builder visibility:public modality:FINAL returnType:<root>.Settings.SettingsBuilder<*, *>
+      FUN GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:builder visibility:public modality:OPEN returnType:<root>.Settings.SettingsBuilder<*, *>
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Settings.Companion
         annotations:
           JvmStatic
         BLOCK_BODY
-          RETURN type=kotlin.Nothing from='public final fun builder (): <root>.Settings.SettingsBuilder<*, *> declared in <root>.Settings.Companion'
+          RETURN type=kotlin.Nothing from='public open fun builder (): <root>.Settings.SettingsBuilder<*, *> declared in <root>.Settings.Companion'
             CONSTRUCTOR_CALL 'public constructor <init> () declared in <root>.Settings.SettingsBuilderImpl' type=<root>.Settings.SettingsBuilder<*, *> origin=null
+    CONSTRUCTOR GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] visibility:protected returnType:<root>.Settings
+      VALUE_PARAMETER GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] kind:Regular name:b index:0 type:<root>.Settings.SettingsBuilder<*, *>
+      BLOCK_BODY
+        VAR IR_TEMPORARY_VARIABLE name:tmp_15 type:kotlin.Int [val]
+          WHEN type=kotlin.Int origin=null
+            BRANCH
+              if: CALL 'protected open fun <get-timeout$set> (): kotlin.Boolean declared in <root>.Settings.SettingsBuilder' type=kotlin.Boolean origin=null
+                ARG <this>: GET_VAR 'b: <root>.Settings.SettingsBuilder<*, *> declared in <root>.Settings.<init>' type=<root>.Settings.SettingsBuilder<*, *> origin=null
+              then: GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:timeout type:kotlin.Int visibility:private' type=kotlin.Int origin=null
+                receiver: GET_VAR 'b: <root>.Settings.SettingsBuilder<*, *> declared in <root>.Settings.<init>' type=<root>.Settings.SettingsBuilder<*, *> origin=null
+            BRANCH
+              if: CONST Boolean type=kotlin.Boolean value=true
+              then: CONST Int type=kotlin.Int value=30
+        VAR IR_TEMPORARY_VARIABLE name:tmp_16 type:kotlin.String [val]
+          WHEN type=kotlin.String origin=null
+            BRANCH
+              if: CALL 'protected open fun <get-name$set> (): kotlin.Boolean declared in <root>.Settings.SettingsBuilder' type=kotlin.Boolean origin=null
+                ARG <this>: GET_VAR 'b: <root>.Settings.SettingsBuilder<*, *> declared in <root>.Settings.<init>' type=<root>.Settings.SettingsBuilder<*, *> origin=null
+              then: GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:name type:kotlin.String visibility:private' type=kotlin.String origin=null
+                receiver: GET_VAR 'b: <root>.Settings.SettingsBuilder<*, *> declared in <root>.Settings.<init>' type=<root>.Settings.SettingsBuilder<*, *> origin=null
+            BRANCH
+              if: CONST Boolean type=kotlin.Boolean value=true
+              then: CONST String type=kotlin.String value="default"
+        VAR IR_TEMPORARY_VARIABLE name:tmp_17 type:kotlin.String [val]
+          GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:required type:kotlin.String visibility:private' type=kotlin.String origin=null
+            receiver: GET_VAR 'b: <root>.Settings.SettingsBuilder<*, *> declared in <root>.Settings.<init>' type=<root>.Settings.SettingsBuilder<*, *> origin=null
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> (timeout: kotlin.Int, name: kotlin.String, required: kotlin.String) declared in <root>.Settings'
+          ARG timeout: GET_VAR 'val tmp_15: kotlin.Int declared in <root>.Settings.<init>' type=kotlin.Int origin=null
+          ARG name: GET_VAR 'val tmp_16: kotlin.String declared in <root>.Settings.<init>' type=kotlin.String origin=null
+          ARG required: GET_VAR 'val tmp_17: kotlin.String declared in <root>.Settings.<init>' type=kotlin.String origin=null
     CONSTRUCTOR visibility:public returnType:<root>.Settings [primary]
       VALUE_PARAMETER kind:Regular name:timeout index:0 type:kotlin.Int
         EXPRESSION_BODY
@@ -1062,7 +1163,7 @@ FILE fqName:<root> fileName:/superBuilderDefaultArguments.kt
       VAR name:defaults type:<root>.ExtendedSettings [val]
         CALL 'public abstract fun build (): C of <root>.ExtendedSettings.ExtendedSettingsBuilder declared in <root>.ExtendedSettings.ExtendedSettingsBuilder' type=<root>.ExtendedSettings origin=null
           ARG <this>: CALL 'public open fun required (required: kotlin.String): B of <root>.ExtendedSettings.ExtendedSettingsBuilder declared in <root>.ExtendedSettings.ExtendedSettingsBuilder' type=<root>.ExtendedSettings.ExtendedSettingsBuilder<*, *> origin=null
-            ARG <this>: CALL 'public final fun builder (): <root>.ExtendedSettings.ExtendedSettingsBuilder<*, *> declared in <root>.ExtendedSettings.Companion' type=<root>.ExtendedSettings.ExtendedSettingsBuilder<*, *> origin=null
+            ARG <this>: CALL 'public open fun builder (): <root>.ExtendedSettings.ExtendedSettingsBuilder<*, *> declared in <root>.ExtendedSettings.Companion' type=<root>.ExtendedSettings.ExtendedSettingsBuilder<*, *> origin=null
               ARG <this>: GET_OBJECT 'CLASS SHARED[org.jetbrains.kotlin.lombok.generators.LombokCompanionObjectKey] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[kotlin.Any]' type=<root>.ExtendedSettings.Companion
             ARG required: CONST String type=kotlin.String value="r"
       CALL 'public final fun assertEquals <T> (expected: T of kotlin.test.assertEquals, actual: T of kotlin.test.assertEquals, message: kotlin.String?): kotlin.Unit declared in kotlin.test' type=kotlin.Unit origin=null
@@ -1107,7 +1208,7 @@ FILE fqName:<root> fileName:/superBuilderDefaultArguments.kt
                 ARG <this>: CALL 'public open fun required (required: kotlin.String): B of <root>.ExtendedSettings.ExtendedSettingsBuilder declared in <root>.ExtendedSettings.ExtendedSettingsBuilder' type=<root>.ExtendedSettings.ExtendedSettingsBuilder<*, *> origin=null
                   ARG <this>: CALL 'public open fun name (name: kotlin.String): B of <root>.ExtendedSettings.ExtendedSettingsBuilder declared in <root>.ExtendedSettings.ExtendedSettingsBuilder' type=<root>.ExtendedSettings.ExtendedSettingsBuilder<*, *> origin=null
                     ARG <this>: CALL 'public open fun timeout (timeout: kotlin.Int): B of <root>.ExtendedSettings.ExtendedSettingsBuilder declared in <root>.ExtendedSettings.ExtendedSettingsBuilder' type=<root>.ExtendedSettings.ExtendedSettingsBuilder<*, *> origin=null
-                      ARG <this>: CALL 'public final fun builder (): <root>.ExtendedSettings.ExtendedSettingsBuilder<*, *> declared in <root>.ExtendedSettings.Companion' type=<root>.ExtendedSettings.ExtendedSettingsBuilder<*, *> origin=null
+                      ARG <this>: CALL 'public open fun builder (): <root>.ExtendedSettings.ExtendedSettingsBuilder<*, *> declared in <root>.ExtendedSettings.Companion' type=<root>.ExtendedSettings.ExtendedSettingsBuilder<*, *> origin=null
                         ARG <this>: GET_OBJECT 'CLASS SHARED[org.jetbrains.kotlin.lombok.generators.LombokCompanionObjectKey] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[kotlin.Any]' type=<root>.ExtendedSettings.Companion
                       ARG timeout: CONST Int type=kotlin.Int value=10
                     ARG name: CONST String type=kotlin.String value="custom"
@@ -1153,14 +1254,14 @@ FILE fqName:<root> fileName:/superBuilderDefaultArguments.kt
         ARG actual: CALL 'public final fun <get-serial> (): kotlin.Int declared in <root>.ExtendedSettings' type=kotlin.Int origin=GET_PROPERTY
           ARG <this>: CALL 'public abstract fun build (): C of <root>.ExtendedSettings.ExtendedSettingsBuilder declared in <root>.ExtendedSettings.ExtendedSettingsBuilder' type=<root>.ExtendedSettings origin=null
             ARG <this>: CALL 'public open fun required (required: kotlin.String): B of <root>.ExtendedSettings.ExtendedSettingsBuilder declared in <root>.ExtendedSettings.ExtendedSettingsBuilder' type=<root>.ExtendedSettings.ExtendedSettingsBuilder<*, *> origin=null
-              ARG <this>: CALL 'public final fun builder (): <root>.ExtendedSettings.ExtendedSettingsBuilder<*, *> declared in <root>.ExtendedSettings.Companion' type=<root>.ExtendedSettings.ExtendedSettingsBuilder<*, *> origin=null
+              ARG <this>: CALL 'public open fun builder (): <root>.ExtendedSettings.ExtendedSettingsBuilder<*, *> declared in <root>.ExtendedSettings.Companion' type=<root>.ExtendedSettings.ExtendedSettingsBuilder<*, *> origin=null
                 ARG <this>: GET_OBJECT 'CLASS SHARED[org.jetbrains.kotlin.lombok.generators.LombokCompanionObjectKey] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[kotlin.Any]' type=<root>.ExtendedSettings.Companion
               ARG required: CONST String type=kotlin.String value="r"
       VAR name:parent type:<root>.Settings [val]
         CALL 'public abstract fun build (): C of <root>.Settings.SettingsBuilder declared in <root>.Settings.SettingsBuilder' type=<root>.Settings origin=null
           ARG <this>: CALL 'public open fun name (name: kotlin.String): B of <root>.Settings.SettingsBuilder declared in <root>.Settings.SettingsBuilder' type=<root>.Settings.SettingsBuilder<*, *> origin=null
             ARG <this>: CALL 'public open fun required (required: kotlin.String): B of <root>.Settings.SettingsBuilder declared in <root>.Settings.SettingsBuilder' type=<root>.Settings.SettingsBuilder<*, *> origin=null
-              ARG <this>: CALL 'public final fun builder (): <root>.Settings.SettingsBuilder<*, *> declared in <root>.Settings.Companion' type=<root>.Settings.SettingsBuilder<*, *> origin=null
+              ARG <this>: CALL 'public open fun builder (): <root>.Settings.SettingsBuilder<*, *> declared in <root>.Settings.Companion' type=<root>.Settings.SettingsBuilder<*, *> origin=null
                 ARG <this>: GET_OBJECT 'CLASS SHARED[org.jetbrains.kotlin.lombok.generators.LombokCompanionObjectKey] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[kotlin.Any]' type=<root>.Settings.Companion
               ARG required: CONST String type=kotlin.String value="p"
             ARG name: CONST String type=kotlin.String value="n"

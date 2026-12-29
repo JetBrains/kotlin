@@ -9,6 +9,8 @@ FILE: superBuilderAbstractToBuilder.kt
 
         public abstract fun toBuilder(): R|AbstractBase.AbstractBaseBuilder<*, *>|
 
+        protected constructor(b: R|AbstractBase.AbstractBaseBuilder<*, *>|): R|AbstractBase|
+
         public final companion object Companion : R|kotlin/Any| {
             private constructor(): R|AbstractBase.Companion| {
                 super<R|kotlin/Any|>()
@@ -44,8 +46,10 @@ FILE: superBuilderAbstractToBuilder.kt
 
         public open override fun toBuilder(): R|Impl.ImplBuilder<*, *>|
 
+        protected constructor(b: R|Impl.ImplBuilder<*, *>|): R|Impl|
+
         public final companion object Companion : R|kotlin/Any| {
-            @R|kotlin/jvm/JvmStatic|() public final fun builder(): R|Impl.ImplBuilder<*, *>|
+            @R|kotlin/jvm/JvmStatic|() public open fun builder(): R|Impl.ImplBuilder<*, *>|
 
             private constructor(): R|Impl.Companion| {
                 super<R|kotlin/Any|>()
@@ -92,6 +96,8 @@ FILE: superBuilderAbstractToBuilder.kt
 
         public abstract fun toBuilder(): R|SealedBase.SealedBaseBuilder<*, *>|
 
+        protected constructor(b: R|SealedBase.SealedBaseBuilder<*, *>|): R|SealedBase|
+
         public final companion object Companion : R|kotlin/Any| {
             private constructor(): R|SealedBase.Companion| {
                 super<R|kotlin/Any|>()
@@ -124,8 +130,10 @@ FILE: superBuilderAbstractToBuilder.kt
 
         public open override fun toBuilder(): R|SealedImpl.SealedImplBuilder<*, *>|
 
+        protected constructor(b: R|SealedImpl.SealedImplBuilder<*, *>|): R|SealedImpl|
+
         public final companion object Companion : R|kotlin/Any| {
-            @R|kotlin/jvm/JvmStatic|() public final fun builder(): R|SealedImpl.SealedImplBuilder<*, *>|
+            @R|kotlin/jvm/JvmStatic|() public open fun builder(): R|SealedImpl.SealedImplBuilder<*, *>|
 
             private constructor(): R|SealedImpl.Companion| {
                 super<R|kotlin/Any|>()

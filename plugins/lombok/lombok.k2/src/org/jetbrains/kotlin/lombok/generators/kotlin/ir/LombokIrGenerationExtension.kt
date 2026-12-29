@@ -25,6 +25,7 @@ import org.jetbrains.kotlin.ir.util.functions
 import org.jetbrains.kotlin.ir.visitors.IrVisitorVoid
 import org.jetbrains.kotlin.ir.visitors.acceptChildrenVoid
 import org.jetbrains.kotlin.lombok.LombokNames
+import org.jetbrains.kotlin.lombok.generators.BuilderDeclarationType
 import org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey
 import org.jetbrains.kotlin.lombok.generators.ConstructorGeneratorKey
 import org.jetbrains.kotlin.lombok.generators.EqualsAndHashCodeGeneratorKey
@@ -87,10 +88,12 @@ class IrBodyBuilderVisitor(private val context: IrPluginContext) : IrVisitorVoid
     }
 
     override fun visitConstructor(declaration: IrConstructor) {
-        if ((declaration.origin as? GeneratedByPlugin)?.pluginKey == ConstructorGeneratorKey) {
-            ConstructorBodyBuilder.buildConstructorBody(context, declaration)
-        } else {
-            declaration.acceptChildrenVoid(this)
+        when (val generatorKey = (declaration.origin as? GeneratedByPlugin)?.pluginKey) {
+            is ConstructorGeneratorKey -> ConstructorBodyBuilder.buildConstructorBody(context, declaration)
+            is BuilderGeneratorKey if generatorKey.type is BuilderDeclarationType.BuilderConstructor -> {
+                BuilderBodyBuilder.buildBuilderConstructorBody(context, declaration, generatorKey.type)
+            }
+            else -> declaration.acceptChildrenVoid(this)
         }
     }
 }

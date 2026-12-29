@@ -16,8 +16,10 @@ FILE: superBuilderDefaultArguments.kt
         public final val required: R|kotlin/String| = R|<local>/required|
             public get(): R|kotlin/String|
 
+        protected constructor(b: R|Settings.SettingsBuilder<*, *>|): R|Settings|
+
         public final companion object Companion : R|kotlin/Any| {
-            @R|kotlin/jvm/JvmStatic|() public final fun builder(): R|Settings.SettingsBuilder<*, *>|
+            @R|kotlin/jvm/JvmStatic|() public open fun builder(): R|Settings.SettingsBuilder<*, *>|
 
             private constructor(): R|Settings.Companion| {
                 super<R|kotlin/Any|>()
@@ -92,8 +94,10 @@ FILE: superBuilderDefaultArguments.kt
         public final val serial: R|kotlin/Int| = R|<local>/serial|
             public get(): R|kotlin/Int|
 
+        protected constructor(b: R|ExtendedSettings.ExtendedSettingsBuilder<*, *>|): R|ExtendedSettings|
+
         public final companion object Companion : R|kotlin/Any| {
-            @R|kotlin/jvm/JvmStatic|() public final fun builder(): R|ExtendedSettings.ExtendedSettingsBuilder<*, *>|
+            @R|kotlin/jvm/JvmStatic|() public open fun builder(): R|ExtendedSettings.ExtendedSettingsBuilder<*, *>|
 
             private constructor(): R|ExtendedSettings.Companion| {
                 super<R|kotlin/Any|>()
