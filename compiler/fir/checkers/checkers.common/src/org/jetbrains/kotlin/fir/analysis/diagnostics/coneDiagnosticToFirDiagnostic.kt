@@ -35,6 +35,7 @@ import org.jetbrains.kotlin.fir.resolve.inference.model.ConeArgumentConstraintPo
 import org.jetbrains.kotlin.fir.resolve.inference.model.ConeExpectedTypeConstraintPosition
 import org.jetbrains.kotlin.fir.resolve.inference.model.ConeLambdaArgumentConstraintPosition
 import org.jetbrains.kotlin.fir.resolve.inference.model.ConeReceiverConstraintPosition
+import org.jetbrains.kotlin.fir.resolve.isSyntheticSamConstructor
 import org.jetbrains.kotlin.fir.resolve.substitution.asCone
 import org.jetbrains.kotlin.fir.resolve.typeParameterSymbol
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
@@ -378,7 +379,15 @@ private fun ConeInapplicableCandidateError.mapInapplicableCandidateError(
                 positioningStrategyKind = PositioningStrategyKinds.REFERENCE_BY_QUALIFIED,
             )
 
-            else -> genericDiagnostic.takeIf { candidate.symbol !is FirSyntheticFunctionSymbol }
+            // Synthetic functions are the callees of synthetic calls, which don't exist in the code (see `SyntheticCallableId`):
+            // `when`, `try`, `?:`, `!!`, `==`, array literals in annotations, and references, lambdas and collection literals outside
+            // call arguments. Their errors are reported on the arguments or by the checkers of these positions instead.
+            // We have some real test coverage for `when`, `try`, `!!`, `==`, `?:`;
+            // ID and ACCEPT_SPECIFIC_TYPES cases seem being unreachable here.
+            // SAM constructors are synthetic too, but they are called or referenced explicitly, so we need to preserve diagnostics for them
+            else -> genericDiagnostic.takeIf {
+                candidate.symbol !is FirSyntheticFunctionSymbol || candidate.symbol.isSyntheticSamConstructor()
+            }
         } ?: continue
     }
 
