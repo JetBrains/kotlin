@@ -65,6 +65,7 @@ class CachedLibraries(
         val serializedRawValGetters by lazy { computeSerializedRawValGetters() }
         val serializedObjCAdapters by lazy { computeSerializedObjCAdapters() }
         val serializedClassHierarchy by lazy { computeSerializedClassHierarchy() }
+        val serializedDataFlowGraph by lazy { readDataFlowGraph() }
 
         protected abstract fun computeBitcodeDependencies(): List<DependenciesTracker.UnresolvedDependency>
         protected abstract fun computeBinariesPaths(): List<String>
@@ -74,6 +75,7 @@ class CachedLibraries(
         protected abstract fun computeSerializedRawValGetters(): List<SerializedRawValGetter>
         protected abstract fun computeSerializedObjCAdapters(): List<SerializedObjCAdapter>
         protected abstract fun computeSerializedClassHierarchy(): List<SerializedClassHierarchyRecord>
+        protected abstract fun readDataFlowGraph(): ByteArray?
 
         protected fun Kind.toCompilerOutputKind(): CompilerOutputKind = when (this) {
             Kind.DYNAMIC -> CompilerOutputKind.DYNAMIC_CACHE
@@ -153,6 +155,15 @@ class CachedLibraries(
                 val directory = Path(path).absolute().parent.parent
                 val file = directory.resolve(PER_FILE_CACHE_IR_LEVEL_DIR_NAME).resolve(CLASS_HIERARCHY_FILE_NAME)
                 ClassHierarchySerializer.deserializeTo(file.readBytes(), it)
+            }
+
+            override fun readDataFlowGraph(): ByteArray? {
+                val directory = Path(path).absolute().parent.parent
+                // The file is absent when the cache build didn't serialize the DFG: a cinterop
+                // library's cache (by design, see TopLevelPhases.runCodegen), a non-optimized
+                // cache build, or a cache built by an older compiler.
+                return directory.resolve(PER_FILE_CACHE_IR_LEVEL_DIR_NAME).resolve(DATA_FLOW_IR_FILE_NAME)
+                        .takeIf { it.exists() }?.readBytes()
             }
         }
 
@@ -244,6 +255,8 @@ class CachedLibraries(
                     ClassHierarchySerializer.deserializeTo(file.readBytes(), it)
                 }
             }
+
+            override fun readDataFlowGraph(): ByteArray? = null
         }
     }
 
@@ -385,5 +398,6 @@ class CachedLibraries(
         const val PARTIAL_LINKAGE_ISSUES_FILE_NAME = "pl_issues"
         const val CLASS_HIERARCHY_FILE_NAME = "class_hierarchy"
         const val IR_DEPENDENCIES_FILE_NAME = "ir_deps"
+        const val DATA_FLOW_IR_FILE_NAME = "data_flow_ir"
     }
 }
