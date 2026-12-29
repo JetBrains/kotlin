@@ -40,7 +40,7 @@ fun ConeKotlinType.errornessDimensionSlice(isError: Boolean, context: ConeTypeCo
             // TODO: review
             // An error component might be flexible too, e.g., `E1!`, and it holds the same rich errors as its lower bound
             val errorComponents = type.components.drop(1).map { it.lowerBoundIfFlexible() }
-            ConeTypeUnionizer.unionize(
+            ConeTypeUnionizer.unionizeNormalized(
                 [StandardTypes.Nothing, partOfFirst] + errorComponents, ConeAttributes.Empty, context,
             )
         }

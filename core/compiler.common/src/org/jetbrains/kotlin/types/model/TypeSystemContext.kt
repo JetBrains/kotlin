@@ -31,6 +31,10 @@ interface SimpleTypeMarker : RigidTypeMarker
 interface CapturedTypeMarker : SimpleTypeMarker
 interface StubTypeMarker : SimpleTypeMarker
 
+// TODO: review
+// A union type like `P | E1 | E2`. It's a type constructor for itself, see [TypeSystemContext.isUnion].
+interface UnionTypeMarker : SimpleTypeMarker
+
 interface TypeArgumentListMarker
 
 interface TypeVariableMarker
@@ -136,6 +140,19 @@ interface TypeSystemTypeFactoryContext : TypeSystemContext, TypeSystemBuiltInsCo
 
     fun createErrorType(debugName: String, delegatedType: RigidTypeMarker?): SimpleTypeMarker
     fun createUninferredType(constructor: TypeConstructorMarker): KotlinTypeMarker
+
+    /**
+     * TODO: review
+     * Creates a normalized union `components[0] | components[1] | ...`.
+     * Only the first component might hold non-errors, and it might be a rich error too, as in `E1 | E2`.
+     * The result is not necessarily a union type, e.g., when there is the only component or when the first one already contains
+     * all the others.
+     */
+    fun createUnionType(components: List<RigidTypeMarker>): RigidTypeMarker =
+        error("Union types are not supported by ${this::class}")
+
+    // TODO: review
+    fun richErrorType(): RigidTypeMarker = error("Rich errors are not supported by ${this::class}")
 }
 
 /**
@@ -509,6 +526,8 @@ interface TypeSystemContext : TypeSystemOptimizationContext {
     fun TypeConstructorMarker.getTypeParameterClassifier(): TypeParameterMarker?
     fun TypeConstructorMarker.isTypeParameterTypeConstructor(): Boolean
     fun TypeConstructorMarker.getUnionComponents(): Collection<KotlinTypeMarker> = emptyList()
+
+    fun supportsRichErrors(): Boolean = false
 
     // TODO: review
     fun KotlinTypeMarker.richErrorDimensionKind(): RichErrorDimensionKind = NON_ERROR

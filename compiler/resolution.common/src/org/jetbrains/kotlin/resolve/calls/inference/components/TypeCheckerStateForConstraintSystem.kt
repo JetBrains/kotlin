@@ -186,6 +186,63 @@ abstract class TypeCheckerStateForConstraintSystem(
         }
     }
 
+    /**
+     * TODO: review
+     * `P | E1 | .. <: X` -- decomposed into components by the type checker, i.e. `Tv | E1 <: X` => `Tv <: X` && `E1 <: X`.
+     * When `X` is a type variable, the union as a whole becomes its lower constraint too, as any other subtype.
+     *
+     * For `X <: P | E1 | .. | En | [Ev]` where `X` is not a union, `Tv` is `P` when it's a type variable,
+     * and at least one of `Tv` and `Ev` is there:
+     *
+     * | `X & RichError <: C` | `Ev` is there | Constraints                                   |
+     * |----------------------|---------------|-----------------------------------------------|
+     * | no                   | no            | `X <: Tv`                                     |
+     * | yes                  | no            | `X & NonError? <: P`                          |
+     * | yes                  | yes           | `Nothing <: Ev` && `X & NonError? <: P`       |
+     * | no                   | yes           | `X & RichError <: Ev` && `X & NonError? <: P` |
+     *
+     * `C` is the union without `Tv` and `Ev`. When `X & RichError <: C` holds, the listed errors cover all the rich errors of `X`,
+     * so only its non-errors are left for `P`, e.g., `H <: Tv | E1` for `H : String | E1` => `H & NonError? <: Tv`.
+     * Otherwise, the rich errors of `X` go to `Ev`, and without `Ev` the only variable gets the whole `X`: it's up to its bounds
+     * if rich errors are allowed.
+     *
+     * Note that the listed errors are not subtracted from `X` unless they cover all its rich errors:
+     * `H <: Tv | E1` for `H : String | E1 | E2` => `H <: Tv`.
+     *
+     * It's the place of a component in the union that matters here, and not the dimension it belongs to: `P` is the first component
+     * whatever it is, as the dimension is not defined for a type variable until it's fixed. For `E1 | Ev`, where `P` is a rich
+     * error, it's `X & NonError? <: E1`, which holds only when `X` has no non-errors.
+     *
+     * `Uv <: P | E1` doesn't come here: it's just an upper constraint of `Uv`, see [AbstractTypeChecker].
+     *
+     * `X & NonError?` and `X & RichError` are simplified when it's known where `X` belongs to (e.g., `String & RichError = Nothing`),
+     * see [org.jetbrains.kotlin.types.model.TypeSystemContext.errornessDimensionSlice].
+     */
+    override fun checkSubtypeOfUnion(subType: RigidTypeMarker, unionSuperType: UnionTypeMarker): Boolean? = with(extensionTypeContext) {
+        val components = unionSuperType.typeConstructor().getUnionComponents()
+        val primaryType = components.first()
+        val primaryVariable = primaryType.takeIf { it.anyBound(::isMyTypeVariable) }
+        val errorVariable = components.drop(1).firstOrNull { it.anyBound(::isMyTypeVariable) }
+
+        if (primaryVariable == null && errorVariable == null) return null
+
+        val richErrorSlice = subType.errornessDimensionSlice(isError = true)
+        val concreteComponents = components.filter { it !== primaryVariable && it !== errorVariable }.map { it.lowerBoundIfFlexible() }
+        val areRichErrorsCovered = concreteComponents.isNotEmpty()
+                && isSubtypeOfByTypeChecker(richErrorSlice, createUnionType(concreteComponents))
+
+        if (errorVariable == null) {
+            if (!areRichErrorsCovered) return isSubtypeOfByTypeChecker(subType, primaryType)
+        } else {
+            // TODO: review
+            // `Nothing <: Ev` gives no restriction, but it makes `Ev` inferred to `Nothing` when there are no other constraints
+            val richErrorsForVariable = if (areRichErrorsCovered) nothingType() else richErrorSlice
+            if (!isSubtypeOfByTypeChecker(richErrorsForVariable, errorVariable)) return false
+        }
+
+        return isSubtypeOfByTypeChecker(subType.errornessDimensionSlice(isError = false), primaryType)
+    }
+
     // extract type variable only from type like Captured(out T)
     private fun extractTypeVariableForSubtype(subType: KotlinTypeMarker, superType: KotlinTypeMarker, isNoInfer: Boolean): KotlinTypeMarker? =
         with(extensionTypeContext) {

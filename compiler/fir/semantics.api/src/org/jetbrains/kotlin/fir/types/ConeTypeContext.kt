@@ -15,7 +15,9 @@ import org.jetbrains.kotlin.fir.StandardTypes
 import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.declarations.utils.*
 import org.jetbrains.kotlin.fir.expressions.*
+import org.jetbrains.kotlin.fir.languageVersionSettings
 import org.jetbrains.kotlin.fir.resolve.fullyExpandedType
+import org.jetbrains.kotlin.fir.resolve.isBoundedByRichError
 import org.jetbrains.kotlin.fir.resolve.richErrorDimensionKind
 import org.jetbrains.kotlin.fir.resolve.substitution.ConeSubstitutor
 import org.jetbrains.kotlin.fir.resolve.substitution.substitutorByMap
@@ -26,11 +28,7 @@ import org.jetbrains.kotlin.fir.symbols.asCone
 import org.jetbrains.kotlin.fir.symbols.impl.*
 import org.jetbrains.kotlin.fir.symbols.lazyResolveToPhase
 import org.jetbrains.kotlin.fir.utils.exceptions.withFirLookupTagEntry
-import org.jetbrains.kotlin.name.ClassId
-import org.jetbrains.kotlin.name.FqName
-import org.jetbrains.kotlin.name.FqNameUnsafe
-import org.jetbrains.kotlin.name.Name
-import org.jetbrains.kotlin.name.StandardClassIds
+import org.jetbrains.kotlin.name.*
 import org.jetbrains.kotlin.types.TypeCheckerState
 import org.jetbrains.kotlin.types.TypeCheckerState.SupertypesPolicy.DoCustomTransform
 import org.jetbrains.kotlin.types.TypeCheckerState.SupertypesPolicy.LowerIfFlexible
@@ -281,15 +279,37 @@ interface ConeTypeContext : TypeSystemContext, TypeSystemOptimizationContext, Ty
             }
             is ConeCapturedTypeConstructor -> supertypes.orEmpty()
             is ConeIntersectionType -> intersectedTypes
-            is ConeUnionType -> if (canBeNull(session)) {
-                [StandardTypes.NullableAny]
-            } else {
-                [StandardTypes.Any]
-            }
+            is ConeUnionType -> [classSupertype()]
             // TODO: review
             // `X & RichError <: X`, so `X` itself is there besides the same parts of its supertypes
             is ConeErrornessDimensionTypeConstructor -> [originalType()] + supertypesBesidesOriginal(this@ConeTypeContext)
             is ConeIntegerLiteralType -> supertypes
+        }
+    }
+
+    /**
+     * TODO: review
+     * The class above all the components of the union: `RichError` when it holds only rich errors, e.g., `E1 | E2` or
+     * `F & RichError | E1`, and `Any` otherwise. So `RichError` is among the supertypes of `F : E1 | E2`, as it is for `F : E1`.
+     *
+     * A rich error class is not looked for: it's `RichError` for `G | E1` even if `G : E1`. `F <: E1` for `F : G | E1` is proved
+     * by the type checker then, which treats `E1` as the union of the only component.
+     */
+    private fun ConeUnionType.classSupertype(): ConeClassLikeType {
+        val first = components.first()
+        val holdsOnlyRichErrors = when {
+            // TODO: review
+            // Where a type variable belongs to is unknown until it's fixed
+            first.unwrapToSimpleTypeUsingLowerBound() is ConeTypeVariableType -> false
+            // TODO: review
+            // `Nothing` adds no non-errors, and `null` is told by the nullability of the supertype
+            else -> first.isNothingOrNullableNothing
+                    || first.makeConeTypeDefinitelyNotNullOrNotNull(this@ConeTypeContext).isBoundedByRichError(session)
+        }
+        val isNullable = canBeNull(session)
+        return when {
+            holdsOnlyRichErrors -> if (isNullable) StandardTypes.NullableRichError else StandardTypes.RichError
+            else -> if (isNullable) StandardTypes.NullableAny else StandardTypes.Any
         }
     }
 
@@ -405,6 +425,10 @@ interface ConeTypeContext : TypeSystemContext, TypeSystemOptimizationContext, Ty
 
     override fun TypeConstructorMarker.isRichErrorClass(): Boolean {
         return toFirRegularClass()?.isRichError == true
+    }
+
+    override fun supportsRichErrors(): Boolean {
+        return session.languageVersionSettings.supportsFeature(LanguageFeature.RichErrors)
     }
 
     override fun KotlinTypeMarker.richErrorDimensionKind(): RichErrorDimensionKind {

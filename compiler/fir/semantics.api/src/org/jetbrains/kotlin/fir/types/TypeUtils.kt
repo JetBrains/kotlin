@@ -150,6 +150,16 @@ fun ConeKotlinType.makeConeTypeDefinitelyNotNullOrNotNull(
                 withUpperBound(null)
             }
     }
+    if (this is ConeUnionType) {
+        // TODO: review
+        // Only the first component of a union might hold `null`: `(T | E1) & Any` is `T & Any | E1`
+        return ConeTypeUnionizer.unionize(
+            [components.first().makeConeTypeDefinitelyNotNullOrNotNull(typeContext, avoidComprehensiveCheck, preserveAttributes)] +
+                    components.drop(1),
+            attributes,
+            typeContext,
+        )
+    }
     return ConeDefinitelyNotNullType.create(this, typeContext, avoidComprehensiveCheck)
         ?: this.withNullability(nullable = false, typeContext, preserveAttributes = preserveAttributes)
 }
@@ -336,7 +346,7 @@ fun <T : ConeKotlinType> T.withNullability(
             }
             // TODO: review
             // A rich error is never `null`, so `null` might be only added as the non-error part
-            nullable -> ConeTypeUnionizer.unionize([StandardTypes.NullableNothing, this], ConeAttributes.Empty, typeContext)
+            nullable -> ConeTypeUnionizer.unionizeNormalized([StandardTypes.NullableNothing, this], ConeAttributes.Empty, typeContext)
             else -> this
         }
 
@@ -1066,6 +1076,12 @@ private fun ConeKotlinType.eraseAsUpperBound(
         is ConeDefinitelyNotNullType ->
             original.eraseAsUpperBound(session, cache, mode)
                 .makeConeTypeDefinitelyNotNullOrNotNull(session.typeContext)
+
+        is ConeUnionType -> ConeTypeUnionizer.unionize(
+            components.map { it.eraseAsUpperBound(session, cache, mode) },
+            attributes,
+            session.typeContext,
+        )
 
         else -> errorWithAttachment("unexpected Java type parameter upper bound kind: ${this::class}") {
             withConeTypeEntry("type", this@eraseAsUpperBound)

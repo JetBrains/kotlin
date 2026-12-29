@@ -377,7 +377,7 @@ annotation class DelicateUnionConstructor
 class ConeUnionType @DelicateUnionConstructor constructor(
     val components: List<ConeKotlinType>,
     override val attributes: ConeAttributes,
-) : ConeSimpleKotlinType(), ConeTypeConstructorMarker {
+) : ConeSimpleKotlinType(), ConeTypeConstructorMarker, UnionTypeMarker {
     init {
         require(components.size >= 2) { "Union type must have at least two components: $components" }
     }

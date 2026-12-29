@@ -52,6 +52,10 @@ interface ConeInferenceContext : TypeSystemInferenceExtensionContext, ConeTypeCo
         return StandardTypes.Nothing
     }
 
+    override fun richErrorType(): ConeClassLikeType {
+        return StandardTypes.RichError
+    }
+
     override fun anyType(): ConeClassLikeType {
         return StandardTypes.Any
     }
@@ -268,6 +272,10 @@ interface ConeInferenceContext : TypeSystemInferenceExtensionContext, ConeTypeCo
             return true
         }
 
+        if (this is ConeUnionType) {
+            return this.components.any { it.containsInternal(predicate) }
+        }
+
         if (this is ConeIntersectionType) {
             return this.intersectedTypes.any { it.containsInternal(predicate) }
         }
@@ -461,6 +469,16 @@ interface ConeInferenceContext : TypeSystemInferenceExtensionContext, ConeTypeCo
 
     override fun createEmptySubstitutor(): ConeSubstitutor {
         return ConeSubstitutor.Empty
+    }
+
+    override fun createUnionType(components: List<RigidTypeMarker>): ConeRigidType {
+        @Suppress("UNCHECKED_CAST")
+        components as List<ConeRigidType>
+        components.singleOrNull()?.let { return it }
+        // TODO: review
+        // The result of the normalization is a union, one of the given types, or `X` for `X & NonError? | X & RichError`,
+        // so it's rigid as the given types are
+        return ConeTypeUnionizer.unionizeNormalized(components, ConeAttributes.Empty, this) as ConeRigidType
     }
 
     override fun createSubstitutionFromSubtypingStubTypesToTypeVariables(): AbstractConeSubstitutor {
