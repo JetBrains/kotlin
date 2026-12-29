@@ -63,24 +63,28 @@ tailrec fun erase(type: IrType): IrClass? = when (val classifier = type.classifi
     is IrScriptSymbol -> null
 }
 
-fun IrType.getClassRef(context: JsStaticContext): JsExpression {
+fun IrType.getClassRef(context: JsGenerationContext): JsExpression {
     return when (val klass = classifierOrFail.owner) {
         is IrClass -> klass.getClassRef(context)
         else -> context.getNameForStaticDeclaration(klass as IrDeclarationWithName).makeRef()
     }
 }
 
-fun IrClass.getClassRef(context: JsStaticContext): JsExpression {
+private fun IrClass.getClassRef(context: IrNamer, isPerFile: Boolean): JsExpression {
     return when {
         isEffectivelyExternal() -> context.getRefForExternalClass(this)
         else -> context.getNameForClass(this)
             .makeRef()
-            .butIf(context.isPerFile) { JsInvocation(it) }
+            .butIf(isPerFile) { JsInvocation(it) }
     }
 }
 
-fun IrConstructor.getConstructorRef(context: JsStaticContext): JsExpression {
+fun IrClass.getClassRef(context: JsStaticContext): JsExpression = getClassRef(context, isPerFile = context.isPerFile)
+
+fun IrClass.getClassRef(context: JsGenerationContext): JsExpression = getClassRef(context, isPerFile = context.staticContext.isPerFile)
+
+fun IrConstructor.getConstructorRef(context: JsGenerationContext): JsExpression {
     return context.getNameForConstructor(this)
         .makeRef()
-        .butIf(context.isPerFile && !isEffectivelyExternal()) { JsInvocation(it) }
+        .butIf(context.staticContext.isPerFile && !isEffectivelyExternal()) { JsInvocation(it) }
 }

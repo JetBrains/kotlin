@@ -127,7 +127,7 @@ class JsIntrinsicTransformers(backendContext: JsIrBackendContext) {
 
             add(symbols.jsObjectCreateSymbol) { call, context ->
                 val classToCreate = call.typeArguments[0]!!.classifierOrFail.owner as IrClass
-                val className = classToCreate.getClassRef(context.staticContext)
+                val className = classToCreate.getClassRef(context)
                 objectCreate(prototypeOf(className, context.staticContext), context.staticContext)
             }
 
@@ -227,7 +227,7 @@ class JsIntrinsicTransformers(backendContext: JsIrBackendContext) {
 
                 val constructor = inlineClass.declarations.filterIsInstance<IrConstructor>().single { it.isPrimary }
 
-                JsNew(constructor.getConstructorRef(context.staticContext), listOf(arg))
+                JsNew(constructor.getConstructorRef(context), listOf(arg))
                     .apply { isInlineClassBoxing = true }
             }
 
@@ -256,7 +256,7 @@ class JsIntrinsicTransformers(backendContext: JsIrBackendContext) {
                     is IrFunctionReference -> {
                         val superClass = call.superQualifierSymbol!!
                         val functionName = context.getNameForMemberFunction(target.symbol.owner as IrSimpleFunction)
-                        val superName = superClass.owner.getClassRef(context.staticContext)
+                        val superName = superClass.owner.getClassRef(context)
                         JsNameRef(functionName, prototypeOf(superName, context.staticContext))
                     }
                     is IrFunctionExpression -> target.accept(IrElementToJsExpressionTransformer(), context)
@@ -393,7 +393,7 @@ class JsIntrinsicTransformers(backendContext: JsIrBackendContext) {
                             typeArgument.isFloat() ||
                             typeArgument.isDouble() -> JsNameRef("Number")
                     typeArgument.isFunctionOrKFunction() -> JsNameRef("Function")
-                    else -> typeArgument.getClassRef(context.staticContext)
+                    else -> typeArgument.getClassRef(context)
                 }
             }
         }

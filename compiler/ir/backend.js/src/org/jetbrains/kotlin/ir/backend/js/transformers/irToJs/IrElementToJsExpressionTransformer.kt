@@ -179,7 +179,7 @@ class IrElementToJsExpressionTransformer : BaseIrElementToJsNodeTransformer<JsEx
     }
 
     override fun visitDelegatingConstructorCall(expression: IrDelegatingConstructorCall, context: JsGenerationContext): JsExpression {
-        val classNameRef = expression.symbol.owner.getConstructorRef(context.staticContext)
+        val classNameRef = expression.symbol.owner.getConstructorRef(context)
         val callFuncRef = JsNameRef(Namer.CALL_FUNCTION, classNameRef)
         val fromPrimary = context.currentFunction is IrConstructor
         val thisRef =
@@ -215,7 +215,7 @@ class IrElementToJsExpressionTransformer : BaseIrElementToJsNodeTransformer<JsEx
 
         return when {
             klass.isEffectivelyExternal() -> {
-                val refForExternalClass = klass.getClassRef(context.staticContext)
+                val refForExternalClass = klass.getClassRef(context)
                 if (expression.symbol.owner.parameters.none { it.isVararg }) {
                     JsNew(refForExternalClass, arguments.memoryOptimizedMap { it.jsArgument })
                 } else {
@@ -232,7 +232,7 @@ class IrElementToJsExpressionTransformer : BaseIrElementToJsNodeTransformer<JsEx
                 }
             }
             else -> {
-                JsNew(klass.getClassRef(context.staticContext), arguments.memoryOptimizedMap { it.jsArgument })
+                JsNew(klass.getClassRef(context), arguments.memoryOptimizedMap { it.jsArgument })
             }
         }.withSource(expression, context)
     }
@@ -338,7 +338,7 @@ class IrElementToJsExpressionTransformer : BaseIrElementToJsNodeTransformer<JsEx
 
     override fun visitRawFunctionReference(expression: IrRawFunctionReference, data: JsGenerationContext): JsExpression {
         val name = when (val function = expression.symbol.owner) {
-            is IrConstructor -> function.getConstructorRef(data.staticContext)
+            is IrConstructor -> function.getConstructorRef(data)
             is IrSimpleFunction -> data.getNameForStaticFunction(function).makeRef()
         }
         return name.withSource(expression, data)

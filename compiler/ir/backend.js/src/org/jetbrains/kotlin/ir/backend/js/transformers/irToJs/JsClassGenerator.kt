@@ -475,7 +475,7 @@ class JsClassGenerator(private val irClass: IrClass, val context: JsGenerationCo
             !isAny() && !isFunctionType() && !it.owner.isEffectivelyExternal()
         } ?: return null
 
-        return ownerSymbol.owner.getClassRef(context.staticContext)
+        return ownerSymbol.owner.getClassRef(context)
     }
 
     private fun IrType.isFunctionType() = isFunctionOrKFunction() || isSuspendFunctionOrKFunction()
@@ -554,7 +554,7 @@ class JsClassGenerator(private val irClass: IrClass, val context: JsGenerationCo
                             JsPropertyInitializer.KeyValue(
                                 JsInvocation(
                                     context.staticContext.getNameForStaticFunction(backendContext.symbols.getAssociatedObjectId.owner).makeRef(),
-                                    key.getClassRef(context.staticContext),
+                                    key.getClassRef(context),
                                 ),
                                 objectGetInstanceFunction
                             )
@@ -569,7 +569,7 @@ class JsClassGenerator(private val irClass: IrClass, val context: JsGenerationCo
                     context.staticContext.getNameForStaticFunction(backendContext.symbols.makeAssociatedObjectMapES5.owner).makeRef(),
                     JsArrayLiteral(
                         classAssociatedObjects.flatMap { [key, objectGetInstanceFunction] ->
-                            listOf(key.getClassRef(context.staticContext), objectGetInstanceFunction)
+                            listOf(key.getClassRef(context), objectGetInstanceFunction)
                         }.toSmartList()
                     )
                 )
