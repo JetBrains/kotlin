@@ -193,6 +193,9 @@ context(c: TypeSystemContext)
 fun TypeConstructorMarker.getUnionComponents(): Collection<KotlinTypeMarker> = with(c) { getUnionComponents() }
 
 context(c: TypeSystemContext)
+fun KotlinTypeMarker.richErrorDimensionKind(): RichErrorDimensionKind = with(c) { richErrorDimensionKind() }
+
+context(c: TypeSystemContext)
 fun TypeConstructorMarker.isClassTypeConstructor(): Boolean = with(c) { isClassTypeConstructor() }
 
 context(c: TypeSystemContext)

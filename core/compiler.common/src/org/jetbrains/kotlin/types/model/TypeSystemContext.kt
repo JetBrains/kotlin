@@ -52,6 +52,23 @@ enum class TypeVariance(val presentation: String) {
     override fun toString(): String = presentation
 }
 
+/**
+ * TODO: review
+ * Describes which part of the `NonError` / `RichError` split of the type hierarchy the values of a type might belong to.
+ */
+enum class RichErrorDimensionKind {
+    /** All the values are non-errors (or the type is uninhabited), e.g. `String`, `String?`, `T : NonError?`, `Nothing`. */
+    NON_ERROR,
+
+    /** All the values are rich errors, e.g. `MyError`, `E1 | E2`, `E : RichError`. */
+    ERROR,
+
+    /** Values of both kinds are possible, e.g. `Any`, `String | E1`, `T : Any?`. */
+    MIXED;
+
+    fun hasNonErrorComponent(): Boolean = this != ERROR
+}
+
 fun Variance.convertVariance(): TypeVariance {
     return when (this) {
         Variance.INVARIANT -> TypeVariance.INV
@@ -492,6 +509,9 @@ interface TypeSystemContext : TypeSystemOptimizationContext {
     fun TypeConstructorMarker.getTypeParameterClassifier(): TypeParameterMarker?
     fun TypeConstructorMarker.isTypeParameterTypeConstructor(): Boolean
     fun TypeConstructorMarker.getUnionComponents(): Collection<KotlinTypeMarker> = emptyList()
+
+    // TODO: review
+    fun KotlinTypeMarker.richErrorDimensionKind(): RichErrorDimensionKind = NON_ERROR
 
     val TypeVariableTypeConstructorMarker.typeParameter: TypeParameterMarker?
 

@@ -8,11 +8,7 @@ package org.jetbrains.kotlin.fir.resolve
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.StandardTypes
-import org.jetbrains.kotlin.fir.declarations.FirClass
-import org.jetbrains.kotlin.fir.declarations.FirResolvePhase
-import org.jetbrains.kotlin.fir.declarations.FirTypeAlias
-import org.jetbrains.kotlin.fir.declarations.FirTypeParameterRef
-import org.jetbrains.kotlin.fir.declarations.fullyExpandedClass
+import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.declarations.utils.expandedConeType
 import org.jetbrains.kotlin.fir.declarations.utils.isRichError
 import org.jetbrains.kotlin.fir.declarations.utils.superConeTypes
@@ -28,8 +24,12 @@ import org.jetbrains.kotlin.fir.symbols.lazyResolveToPhase
 import org.jetbrains.kotlin.fir.types.*
 import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.types.TypeApproximatorConfiguration
+import org.jetbrains.kotlin.types.TypeCheckerState
+import org.jetbrains.kotlin.types.TypeCheckerState.SupertypesPolicy.None
 import org.jetbrains.kotlin.types.Variance
 import org.jetbrains.kotlin.types.model.CaptureStatus
+import org.jetbrains.kotlin.types.model.KotlinTypeMarker
+import org.jetbrains.kotlin.types.model.RichErrorDimensionKind
 import org.jetbrains.kotlin.utils.SmartList
 import org.jetbrains.kotlin.utils.SmartSet
 import org.jetbrains.kotlin.utils.addIfNotNull
@@ -350,19 +350,107 @@ fun FirClassLikeSymbol<*>.getSuperTypes(
 }
 
 fun ConeKotlinType.isBoundedByRichError(session: FirSession): Boolean {
-    val expandedType = fullyExpandedType(session)
-    if (expandedType is ConeUnionType) return expandedType.nonErrorComponent(session).isNothing
-    if (expandedType.isMarkedNullable) return false
-    val symbol = expandedType.unwrapToSimpleTypeUsingLowerBound().toSymbol(session) ?: return false
-    return symbol.isBoundedByRichError(session)
+    return richErrorDimensionKind(session) == ERROR
 }
 
-private fun FirClassifierSymbol<*>.isBoundedByRichError(session: FirSession): Boolean {
+/**
+ * TODO: review
+ * Whether the type holds only rich errors, i.e., it's a subtype of `RichError`, only non-errors, i.e., it's a subtype of `NonError?`,
+ * or it might hold both, e.g., `Any`, `String | E1`, `T : Any?`.
+ *
+ * Unlike a rich error, `null` is a non-error, so a nullable type never holds only rich errors.
+ * But a definitely not-null type does when `null` is its only non-error: `F & Any` for `F : E1?`.
+ *
+ * A type parameter, a captured type, and an intersection type are within a dimension when some of their supertypes is.
+ * If the supertypes are within different dimensions, e.g., `String & RichError`, the type is empty,
+ * so it's within both of them, and the first one found is as good as the other.
+ */
+fun ConeKotlinType.richErrorDimensionKind(session: FirSession): RichErrorDimensionKind {
+    val type = fullyExpandedType(session).lowerBoundIfFlexible()
+    // TODO: review
+    // The most of the types, e.g., classes, need neither their supertypes nor a type checker state
+    type.richErrorDimensionKindUnlessDefinedBySupertypes(session)?.let { return it }
+
+    session.typeContext.newTypeCheckerState(errorTypesEqualToAnything = false, stubTypesEqualToAnything = false).anySupertype(
+        type,
+        predicate = {
+            // TODO: review
+            // A supertype holding both tells nothing, e.g., `Any`: another supertype might be still within a dimension
+            when (val kind = (it as ConeRigidType).richErrorDimensionKindUnlessDefinedBySupertypes(session)) {
+                ERROR, NON_ERROR -> return kind
+                MIXED, null -> false
+            }
+        },
+        supertypesPolicy = {
+            when ((it as ConeRigidType).unwrapToSimpleTypeUsingLowerBound()) {
+                is ConeTypeParameterType, is ConeCapturedType, is ConeIntersectionType -> SupertypesWithNullabilityOfSubtype(it, session)
+                is ConeClassLikeType, is ConeUnionType, is ConeIntegerLiteralType, is ConeStubType,
+                is ConeTypeVariableType,
+                    -> None
+            }
+        },
+    )
+    return MIXED
+}
+
+/**
+ * TODO: review
+ * @return `null` for a type which kind is the one of its supertypes: a type parameter, a captured type, or an intersection type
+ */
+private fun ConeRigidType.richErrorDimensionKindUnlessDefinedBySupertypes(session: FirSession): RichErrorDimensionKind? {
+    val kind: RichErrorDimensionKind = when (val simpleType = unwrapToSimpleTypeUsingLowerBound()) {
+        // TODO: review
+        // A union holds only rich errors when it has no non-error component. Otherwise, it holds both, as it has error components.
+        is ConeUnionType -> {
+            val first = simpleType.components[0]
+            // TODO: review
+            // `Nothing` is not a rich error itself, but it adds no non-errors: `Nothing | E1` holds only rich errors
+            if (first.isNothing || first.richErrorDimensionKind(session) == ERROR) ERROR else MIXED
+        }
+        // TODO: review
+        // An unresolved class is taken for a regular one
+        is ConeClassLikeType -> simpleType.toSymbol(session)?.richErrorDimensionKind(session) ?: NON_ERROR
+        // TODO: review
+        // Where a type variable belongs to is unknown until it's fixed, so the callers are to deal with type variables on their own
+        is ConeTypeVariableType -> error("Rich error dimension of a type variable is not defined until it's fixed: $simpleType")
+        is ConeTypeParameterType, is ConeCapturedType, is ConeIntersectionType -> return null
+        is ConeIntegerLiteralType -> NON_ERROR
+        is ConeStubType -> MIXED
+    }
+    return if (kind == ERROR && isMarkedNullable) MIXED else kind
+}
+
+/**
+ * TODO: review
+ * The supertypes of `T?` hold `null` whatever the bounds of `T` are, and the supertypes of `T & Any` never do:
+ * `null` is the only non-error that a type like `F : E1?` holds, so `F & Any` holds only rich errors.
+ */
+private class SupertypesWithNullabilityOfSubtype(
+    private val subType: ConeRigidType,
+    private val session: FirSession,
+) : TypeCheckerState.SupertypesPolicy.DoCustomTransform() {
+    override fun transformType(state: TypeCheckerState, type: KotlinTypeMarker): ConeRigidType {
+        val supertype = (type as ConeKotlinType).fullyExpandedType(session).lowerBoundIfFlexible()
+        return when {
+            subType is ConeDefinitelyNotNullType ->
+                supertype.makeConeTypeDefinitelyNotNullOrNotNull(session.typeContext, avoidComprehensiveCheck = true)
+            subType.isMarkedNullable -> supertype.withNullability(nullable = true, session.typeContext)
+            else -> supertype
+        }
+    }
+}
+
+private fun FirClassLikeSymbol<*>.richErrorDimensionKind(session: FirSession): RichErrorDimensionKind {
     return when (this) {
-        is FirRegularClassSymbol -> isRichError || classId == StandardClassIds.RichError
+        is FirRegularClassSymbol -> when {
+            isRichError || classId == StandardClassIds.RichError -> ERROR
+            // TODO: review
+            // `Any` is the only class that holds both non-errors and rich errors
+            classId == StandardClassIds.Any -> MIXED
+            else -> NON_ERROR
+        }
         // Type aliases are expanded above, but the expansion might be unavailable, e.g., in case of an unresolved type alias.
-        is FirTypeAliasSymbol -> fullyExpandedClass(session)?.isBoundedByRichError(session) == true
-        is FirTypeParameterSymbol -> resolvedBounds.any { it.coneType.fullyExpandedType(session).isBoundedByRichError(session) }
-        is FirAnonymousObjectSymbol -> false
+        is FirTypeAliasSymbol -> fullyExpandedClass(session)?.richErrorDimensionKind(session) ?: MIXED
+        is FirAnonymousObjectSymbol -> NON_ERROR
     }
 }
