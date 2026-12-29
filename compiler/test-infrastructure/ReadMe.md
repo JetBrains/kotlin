@@ -371,6 +371,12 @@ and runs alone.
   `-Pkotlin.test.grouping.engine.retry.failed.tests.isolated=false` turns the reruns off, to see such failures.
 - Running a single test does not reproduce a failure of its batch: the batches are made of the selected tests only,
   so a single test is a batch of its own. Run the whole test class with the reruns turned off instead.
+- `-Pkotlin.test.grouping.engine.all.tests.isolated=true` runs every test alone, without batches, except the sanity
+  tests, which check the grouping itself. Use it to find the failures which a batch hides: e.g. a declaration wrongly
+  removed by DCE may be kept by another test of the batch. It also gives the artifacts of every test separately.
+  The tests read it as a system property (`-Dkotlin.test.grouping.engine.all.tests.isolated=true` in the VM options
+  of a JUnit run configuration in IDEA), not as a JUnit configuration parameter: it has no effect in `junit-platform.properties`.
+  It runs as many tests at once as there are worker threads, instead of the task's limit of simultaneous batches.
 
 # Debugging tests (JS and WASM only):
 
