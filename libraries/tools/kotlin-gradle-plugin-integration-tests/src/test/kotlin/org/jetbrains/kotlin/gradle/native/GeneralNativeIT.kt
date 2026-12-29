@@ -705,7 +705,7 @@ class GeneralNativeIT : KGPBaseTest() {
         nativeProject("native-tests", gradleVersion) {
             // Check that test binaries can be accessed in a buildscript.
             build("tasks") {
-                val suffix = if (HostManager.hostIsMingw) "exe" else "kexe"
+                val suffix = if (HostManager.hostIsWindows) "exe" else "kexe"
                 val names = listOf("test", "another")
                 val files = names.map { "$it.$suffix" }
 
@@ -902,7 +902,7 @@ class GeneralNativeIT : KGPBaseTest() {
     @GradleTest
     fun testNativeArgsWithSpaces(gradleVersion: GradleVersion) {
         nativeProject("new-mpp-lib-and-app/sample-lib", gradleVersion) {
-            val complicatedDirectoryName = if (HostManager.hostIsMingw) {
+            val complicatedDirectoryName = if (HostManager.hostIsWindows) {
                 // Windows doesn't allow creating a file with " in its name.
                 "path with spaces"
             } else {

@@ -90,7 +90,7 @@ class DisabledNativeCacheTest {
 
     @Test
     fun `test native cache is enabled by default`() {
-        Assumptions.assumeTrue(!HostManager.hostIsMingw) // No cacheable targets on Windows
+        Assumptions.assumeTrue(!HostManager.hostIsWindows) // No cacheable targets on Windows
         with(mppProjectWithFakeKonan(mockKonan)) {
             kotlin {
                 createCacheableTargets().forEach { target ->
@@ -148,7 +148,7 @@ class DisabledNativeCacheTest {
 
     @Test
     fun `test native cache is disabled`() {
-        Assumptions.assumeTrue(!HostManager.hostIsMingw) // No cacheable targets on Windows
+        Assumptions.assumeTrue(!HostManager.hostIsWindows) // No cacheable targets on Windows
         with(mppProjectWithFakeKonan(mockKonan, nativeVersion = disableCacheVersionString)) {
             kotlin {
                 createCacheableTargets().forEach { target ->
@@ -212,7 +212,7 @@ class DisabledNativeCacheTest {
 
     @Test
     fun `test native cache is disabled for particular buildType`() {
-        Assumptions.assumeTrue(!HostManager.hostIsMingw) // No cacheable targets on Windows
+        Assumptions.assumeTrue(!HostManager.hostIsWindows) // No cacheable targets on Windows
         with(mppProjectWithFakeKonan(mockKonan, nativeVersion = disableCacheVersionString)) {
             kotlin {
                 val target = if (HostManager.hostIsMac) macosArm64() else linuxX64()

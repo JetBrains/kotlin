@@ -143,6 +143,8 @@ private class KotlinHierarchyBuilderImpl(
 
     override fun withMingw() = withTargets { it is KotlinNativeTarget && it.konanTarget.family == Family.MINGW }
 
+    override fun withMsvc() = withTargets { it is KotlinNativeTarget && it.konanTarget.family == Family.MSVC }
+
     override fun withLinux() = withTargets { it is KotlinNativeTarget && it.konanTarget.family == Family.LINUX }
 
     override fun withAndroidNative() = withTargets { it is KotlinNativeTarget && it.konanTarget.family == Family.ANDROID }
@@ -234,6 +236,10 @@ private class KotlinHierarchyBuilderImpl(
 
     override fun withMingwX64() = withTargets {
         it is KotlinNativeTarget && it.konanTarget == KonanTarget.MINGW_X64
+    }
+
+    override fun withMsvcX64() = withTargets {
+        it is KotlinNativeTarget && it.konanTarget == KonanTarget.MSVC_X64
     }
 
     @Deprecated(DEPRECATED_TARGET_AS_ERROR_MESSAGE, level = DeprecationLevel.ERROR)

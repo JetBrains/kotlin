@@ -58,7 +58,7 @@ internal class ToolingDiagnosticRenderingOptions(
                 suppressedWarningIds = propertiesProvider.suppressedGradlePluginWarnings,
                 suppressedErrorIds = propertiesProvider.suppressedGradlePluginErrors,
                 showStacktrace = showStacktrace,
-                showSeverityEmoji = !isInIdeaEnvironment && !HostManager.hostIsMingw,
+                showSeverityEmoji = !isInIdeaEnvironment && !HostManager.hostIsWindows,
                 coloredOutput = showColoredDiagnostics(startParameter.consoleOutput, providerFactory.isAttachedToTerminal().get()),
                 ignoreWarningMode = propertiesProvider.internalDiagnosticsIgnoreWarningMode == true,
                 warningMode = startParameter.warningMode,

@@ -207,7 +207,7 @@ class Executable constructor(
      * Returns null if the executables's target is not a host one (macosArm64, macosX64, linuxX64 or mingw64).
      */
     val runTaskName: String?
-        get() = if (konanTarget in listOf(KonanTarget.MACOS_ARM64, KonanTarget.MACOS_X64, KonanTarget.LINUX_X64, KonanTarget.MINGW_X64)) {
+        get() = if (konanTarget in listOf(KonanTarget.MACOS_ARM64, KonanTarget.MACOS_X64, KonanTarget.LINUX_X64, KonanTarget.MINGW_X64, KonanTarget.MSVC_X64)) {
             lowerCamelCaseName("run", name, compilation.target.targetName)
         } else {
             null

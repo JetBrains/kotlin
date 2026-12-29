@@ -267,7 +267,7 @@ class KlibBasedMppIT : KGPBaseTest() {
             val targetParamNames = listOf("mingwTargetName", "linuxTargetName", "macosTargetName", "currentHostTargetName")
             for (names in targetNames) {
                 val currentHostTargetName = when {
-                    HostManager.hostIsMingw -> names[0]
+                    HostManager.hostIsWindows -> names[0]
                     HostManager.hostIsLinux -> names[1]
                     HostManager.hostIsMac -> names[2]
                     else -> error("unexpected host")

@@ -232,7 +232,7 @@ internal abstract class KotlinNativeToolRunner @Inject constructor(
     private fun Properties.snapshot(): Properties = clone() as Properties
 
     private fun Sequence<Pair<String, String>>.escapeQuotesForWindows() =
-        if (HostManager.hostIsMingw) map { (key, value) -> key.escapeQuotes() to value.escapeQuotes() } else this
+        if (HostManager.hostIsWindows) map { (key, value) -> key.escapeQuotes() to value.escapeQuotes() } else this
 
     private fun String.escapeQuotes() = replace("\"", "\\\"")
 

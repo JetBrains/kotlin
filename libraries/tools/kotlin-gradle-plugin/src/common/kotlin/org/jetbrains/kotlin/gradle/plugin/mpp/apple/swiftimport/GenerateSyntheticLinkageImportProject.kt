@@ -409,6 +409,7 @@ internal abstract class GenerateSyntheticLinkageImportProject : DefaultTask(), U
                 }
                 Family.LINUX,
                 Family.MINGW,
+                Family.MSVC,
                 Family.ANDROID,
                     -> error("Unexpected SwiftPM import family: $it")
             }

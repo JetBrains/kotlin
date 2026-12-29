@@ -165,6 +165,10 @@ private val defaultKotlinHierarchyTemplate = KotlinHierarchyTemplate {
                 withMingw()
             }
 
+            group("msvc") {
+                withMsvc()
+            }
+
             group("androidNative") {
                 withAndroidNative()
             }

@@ -43,7 +43,7 @@ class KotlinNativeCompilerDownloadIT : KGPBaseTest() {
     private val STABLE_VERSION_DIR_NAME = "kotlin-native-prebuilt-$currentPlatform-$STABLE_RELEASE"
 
     private val DOWNLOAD_KONAN_FINISHED_LOG =
-        "Download $STABLE_VERSION_DIR_NAME.${if (HostManager.hostIsMingw) "zip" else "tar.gz"} finished,"
+        "Download $STABLE_VERSION_DIR_NAME.${if (HostManager.hostIsWindows) "zip" else "tar.gz"} finished,"
 
     override val defaultBuildOptions: BuildOptions
         get() = super.defaultBuildOptions.copy(
