@@ -7,9 +7,11 @@
 
 package org.jetbrains.kotlin.java.direct.util
 
+import com.intellij.java.syntax.JavaSyntaxDefinition
 import com.intellij.java.syntax.element.JavaDocSyntaxElementType
 import com.intellij.java.syntax.element.JavaSyntaxElementType
 import com.intellij.java.syntax.element.JavaSyntaxTokenType
+import com.intellij.platform.syntax.element.SyntaxTokenTypes
 import org.jetbrains.kotlin.java.direct.model.JavaTypeParameterOverAst
 import org.jetbrains.kotlin.java.direct.resolution.JavaResolutionContext
 import org.jetbrains.kotlin.kmp.tree.LightNode
@@ -72,4 +74,21 @@ fun findTopLevelClassNode(tree: LightSyntaxTree, root: LightNode, name: Name): L
 
 internal fun readJavaSourceFileText(file: Path): String? = runIf(file.isRegularFile()) {
     decodeJavaSourceText(file.readBytes())
+}
+
+/** The dotted name [reference] spells: its segments joined by dots, without the whitespace or comments between them. */
+internal fun LightSyntaxTree.nameOf(reference: LightNode): String =
+    buildList { collectNameSegments(reference, this) }.joinToString(".")
+
+private fun LightSyntaxTree.collectNameSegments(node: LightNode, segments: MutableList<String>) {
+    for (child in getChildren(node)) {
+        if (isComposite(child)) {
+            collectNameSegments(child, segments)
+            continue
+        }
+        when (getType(child)) {
+            JavaSyntaxTokenType.DOT, SyntaxTokenTypes.WHITE_SPACE, in JavaSyntaxDefinition.comments -> Unit
+            else -> segments += getText(child).toString()
+        }
+    }
 }

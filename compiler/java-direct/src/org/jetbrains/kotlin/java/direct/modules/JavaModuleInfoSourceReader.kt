@@ -5,16 +5,13 @@
 
 package org.jetbrains.kotlin.java.direct.modules
 
-import com.intellij.java.syntax.JavaSyntaxDefinition
 import com.intellij.java.syntax.element.JavaSyntaxElementType
 import com.intellij.java.syntax.element.JavaSyntaxTokenType
-import com.intellij.platform.syntax.element.SyntaxTokenTypes
 import org.jetbrains.kotlin.java.direct.model.JavaAnnotationOverAst
 import org.jetbrains.kotlin.java.direct.parse.parseJavaToLightTree
 import org.jetbrains.kotlin.java.direct.resolution.JavaResolutionContext
 import org.jetbrains.kotlin.java.direct.resolution.LeanJavaClassFinder
-import org.jetbrains.kotlin.kmp.tree.LightNode
-import org.jetbrains.kotlin.kmp.tree.LightSyntaxTree
+import org.jetbrains.kotlin.java.direct.util.nameOf
 import org.jetbrains.kotlin.load.java.JavaClassFinder
 import org.jetbrains.kotlin.load.java.structure.JavaClass
 import org.jetbrains.kotlin.load.java.structure.impl.classFiles.ClassIdToJavaClass
@@ -63,23 +60,6 @@ fun readJavaModuleInfoSource(text: CharSequence, classesByClassId: ClassIdToJava
         .orEmpty()
 
     return JavaModuleInfo(moduleName, requires, exports, annotations)
-}
-
-/** The dotted name [reference] spells: its segments joined by dots, without the whitespace or comments between them. */
-private fun LightSyntaxTree.nameOf(reference: LightNode): String =
-    buildList { collectNameSegments(reference, this) }.joinToString(".")
-
-private fun LightSyntaxTree.collectNameSegments(node: LightNode, segments: MutableList<String>) {
-    for (child in getChildren(node)) {
-        if (isComposite(child)) {
-            collectNameSegments(child, segments)
-            continue
-        }
-        when (getType(child)) {
-            JavaSyntaxTokenType.DOT, SyntaxTokenTypes.WHITE_SPACE, in JavaSyntaxDefinition.comments -> Unit
-            else -> segments += getText(child).toString()
-        }
-    }
 }
 
 /** Every class of the classpath is "in the index": [findClass] itself decides whether a class exists. */
