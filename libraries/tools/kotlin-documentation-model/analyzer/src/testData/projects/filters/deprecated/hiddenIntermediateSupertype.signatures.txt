@@ -4,7 +4,7 @@ main:
     open fun foo(): Unit (declared)
   class ChildOfHiddenMiddleAndRoot : Root (declared)
     constructor() (declared)
-    open override fun bar(): Unit (external)
+    abstract fun bar(): Unit (inherited)
     open override fun foo(): Unit (declared)
   class ChildOfVisibleMiddle : VisibleMiddle (declared)
     constructor() (declared)

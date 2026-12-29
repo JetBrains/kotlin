@@ -15,7 +15,9 @@ import org.jetbrains.kotlin.analysis.api.symbols.KaClassLikeSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaClassSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaDeclarationSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaSymbolOrigin
+import org.jetbrains.kotlin.analysis.api.symbols.allOverriddenSymbols
 import org.jetbrains.kotlin.analysis.api.symbols.containingDeclaration
+import org.jetbrains.kotlin.analysis.api.symbols.directlyOverriddenSymbols
 import org.jetbrains.kotlin.analysis.api.symbols.markers.KaDeclarationContainerSymbol
 import org.jetbrains.kotlin.analysis.api.types.KaType
 import org.jetbrains.kotlin.analysis.api.types.symbol
@@ -24,7 +26,6 @@ import org.jetbrains.kotlin.documentation.KdVisibility
 import org.jetbrains.kotlin.documentation.analyzer.KdAnalyzerFilters
 import org.jetbrains.kotlin.documentation.analyzer.internal.filtering.FilterResult
 import org.jetbrains.kotlin.documentation.analyzer.internal.filtering.FiltersMatcher
-import org.jetbrains.kotlin.name.JvmStandardClassIds
 import org.jetbrains.kotlin.name.StandardClassIds
 
 context(_: KaSession)
@@ -32,8 +33,10 @@ internal fun <T : KaType> Sequence<T>.filterTypes(
     filters: KdAnalyzerFilters,
     parentSymbol: KaDeclarationSymbol? = null,
 ): Sequence<T> = filter {
-    it.symbol?.origin?.isSource == false ||
-            it.symbol?.passesFilters(filters, parentSymbol, isParentIncluded = false) == true
+    val symbol = it.symbol ?: return@filter false
+    if (symbol.isDeprecatedHidden) return@filter false
+    if (!symbol.origin.isSource) return@filter true
+    it.symbol?.passesFilters(filters, parentSymbol, isParentIncluded = false) == true
 }
 
 context(_: KaSession)
@@ -148,10 +151,48 @@ private val KaSymbolOrigin.isSource: Boolean
             this == KaSymbolOrigin.SOURCE_MEMBER_GENERATED ||
             this == KaSymbolOrigin.JAVA_SOURCE
 
+private val KaSymbolOrigin.isFakeOverride: Boolean
+    get() = this == KaSymbolOrigin.SUBSTITUTION_OVERRIDE ||
+            this == KaSymbolOrigin.INTERSECTION_OVERRIDE
+
+/**
+ * Returns the closest real declarations this callable overrides or is inherited from.
+ *
+ * Substitution overrides need special handling:
+ * - [directlyOverriddenSymbols] follows only the first base of an underlying intersection.
+ *   ```
+ *   interface AB<T> : A<T>, B<T> // both declare `f(t: T)`
+ *   interface Child : AB<String> // `Child.f` -> [A.f], but we need [A.f, B.f]
+ *   ```
+ * - [allOverriddenSymbols] also includes indirectly overridden declarations, which are removed here.
+ *   ```
+ *   open class Middle<T> : Root<T> // overrides `Root.f`
+ *   class Child : Middle<String>   // `Child.f` -> [Middle.f, Root.f], but we need [Middle.f]
+ *   ```
+ */
+context(_: KaSession)
+private fun KaCallableSymbol.nearestOverriddenSymbols(): List<KaCallableSymbol> {
+    if (origin != KaSymbolOrigin.SUBSTITUTION_OVERRIDE) return directlyOverriddenSymbols.toList()
+
+    val overridden = allOverriddenSymbols.toList()
+    if (overridden.size < 2) return overridden
+
+    val indirectlyOverridden = overridden.flatMapTo(mutableSetOf()) { it.allOverriddenSymbols }
+    return overridden.filter { it !in indirectlyOverridden }
+}
+
+context(_: KaSession)
+internal fun KaCallableSymbol.preferredOverriddenSymbol(): KaCallableSymbol? =
+    nearestOverriddenSymbols().firstOrNull { !it.isDeprecatedHidden }
+
 context(_: KaSession)
 private val KaDeclarationSymbol.isDeprecatedHidden: Boolean
     get() {
         if (containingDeclaration?.isDeprecatedHidden == true) return true
+        if (this is KaCallableSymbol && origin.isFakeOverride) {
+            val overridden = nearestOverriddenSymbols()
+            if (overridden.isNotEmpty()) return overridden.all { it.isDeprecatedHidden }
+        }
 
         val deprecatedAnnotation = annotations.firstOrNull { it.classId == StandardClassIds.Annotations.Deprecated }
 

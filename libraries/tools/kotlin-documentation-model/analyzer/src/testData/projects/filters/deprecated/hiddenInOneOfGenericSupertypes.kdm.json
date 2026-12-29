@@ -1,0 +1,537 @@
+{
+  "schemaVersion": "2.5.255",
+  "fragments": [
+    {
+      "name": "main",
+      "elements": {
+        "test/Hidden///PointingToDeclaration/": {
+          "kind": "class",
+          "name": "Hidden",
+          "classKind": "INTERFACE",
+          "isCompanion": false,
+          "isData": false,
+          "isValue": false,
+          "isFun": false,
+          "isInner": false,
+          "isExternal": false,
+          "isError": false,
+          "mappedTo": null,
+          "typeParameters": [
+            {
+              "name": "T",
+              "isReified": false,
+              "upperBounds": [
+                {
+                  "kind": "classLike",
+                  "qualifiers": [
+                    {
+                      "name": "Any",
+                      "typeArguments": []
+                    }
+                  ],
+                  "classLikeId": "kotlin/Any///PointingToDeclaration/",
+                  "isMarkedNullable": true,
+                  "annotations": []
+                }
+              ],
+              "variance": "INVARIANT",
+              "annotations": []
+            }
+          ],
+          "superTypes": [],
+          "declarations": [],
+          "visibility": "PUBLIC",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "annotations": []
+        },
+        "test/Visible/f/#TypeParam(bounds=[kotlin.Any?])/PointingToDeclaration/": {
+          "kind": "function",
+          "name": "f",
+          "isCompanion": false,
+          "isExternal": false,
+          "isSuspend": false,
+          "isOperator": false,
+          "isInfix": false,
+          "isInline": false,
+          "isTailRec": false,
+          "mappedTo": null,
+          "returnType": {
+            "kind": "classLike",
+            "qualifiers": [
+              {
+                "name": "Unit",
+                "typeArguments": []
+              }
+            ],
+            "classLikeId": "kotlin/Unit///PointingToDeclaration/",
+            "isMarkedNullable": false,
+            "annotations": []
+          },
+          "typeParameters": [],
+          "extensionReceiver": null,
+          "valueParameters": [
+            {
+              "name": "t",
+              "type": {
+                "kind": "typeParameter",
+                "name": "T",
+                "containerElementId": "test/Visible///PointingToDeclaration/",
+                "isMarkedNullable": false,
+                "annotations": []
+              },
+              "isNoinline": false,
+              "isCrossinline": false,
+              "isVararg": false,
+              "defaultValueExpression": null,
+              "since": null,
+              "annotations": []
+            }
+          ],
+          "contextParameters": [],
+          "overridens": [],
+          "visibility": "PUBLIC",
+          "modality": "ABSTRACT",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "test/Visible/p/#/PointingToDeclaration/": {
+          "kind": "property",
+          "name": "p",
+          "isLateinit": false,
+          "isInline": false,
+          "isCompanion": false,
+          "isExternal": false,
+          "isSuspend": false,
+          "isMutable": false,
+          "isFromPrimaryConstructor": false,
+          "constExpression": null,
+          "getter": null,
+          "setter": null,
+          "mappedTo": null,
+          "type": {
+            "kind": "classLike",
+            "qualifiers": [
+              {
+                "name": "String",
+                "typeArguments": []
+              }
+            ],
+            "classLikeId": "kotlin/String///PointingToDeclaration/",
+            "isMarkedNullable": false,
+            "annotations": []
+          },
+          "typeParameters": [],
+          "extensionReceiver": null,
+          "contextParameters": [],
+          "overridens": [],
+          "visibility": "PUBLIC",
+          "modality": "ABSTRACT",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "test/Visible///PointingToDeclaration/": {
+          "kind": "class",
+          "name": "Visible",
+          "classKind": "INTERFACE",
+          "isCompanion": false,
+          "isData": false,
+          "isValue": false,
+          "isFun": false,
+          "isInner": false,
+          "isExternal": false,
+          "isError": false,
+          "mappedTo": null,
+          "typeParameters": [
+            {
+              "name": "T",
+              "isReified": false,
+              "upperBounds": [
+                {
+                  "kind": "classLike",
+                  "qualifiers": [
+                    {
+                      "name": "Any",
+                      "typeArguments": []
+                    }
+                  ],
+                  "classLikeId": "kotlin/Any///PointingToDeclaration/",
+                  "isMarkedNullable": true,
+                  "annotations": []
+                }
+              ],
+              "variance": "INVARIANT",
+              "annotations": []
+            }
+          ],
+          "superTypes": [],
+          "declarations": [
+            "test/Visible/f/#TypeParam(bounds=[kotlin.Any?])/PointingToDeclaration/",
+            "test/Visible/p/#/PointingToDeclaration/"
+          ],
+          "visibility": "PUBLIC",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "annotations": []
+        },
+        "test/HiddenAndVisible/f/#TypeParam(bounds=[kotlin.Any?])/PointingToDeclaration/": {
+          "kind": "inheritedMember",
+          "originalId": "test/Visible/f/#TypeParam(bounds=[kotlin.Any?])/PointingToDeclaration/"
+        },
+        "test/HiddenAndVisible/p/#/PointingToDeclaration/": {
+          "kind": "inheritedMember",
+          "originalId": "test/Visible/p/#/PointingToDeclaration/"
+        },
+        "test/HiddenAndVisible///PointingToDeclaration/": {
+          "kind": "class",
+          "name": "HiddenAndVisible",
+          "classKind": "INTERFACE",
+          "isCompanion": false,
+          "isData": false,
+          "isValue": false,
+          "isFun": false,
+          "isInner": false,
+          "isExternal": false,
+          "isError": false,
+          "mappedTo": null,
+          "typeParameters": [
+            {
+              "name": "T",
+              "isReified": false,
+              "upperBounds": [
+                {
+                  "kind": "classLike",
+                  "qualifiers": [
+                    {
+                      "name": "Any",
+                      "typeArguments": []
+                    }
+                  ],
+                  "classLikeId": "kotlin/Any///PointingToDeclaration/",
+                  "isMarkedNullable": true,
+                  "annotations": []
+                }
+              ],
+              "variance": "INVARIANT",
+              "annotations": []
+            }
+          ],
+          "superTypes": [
+            {
+              "kind": "classLike",
+              "qualifiers": [
+                {
+                  "name": "Hidden",
+                  "typeArguments": [
+                    {
+                      "kind": "type",
+                      "type": {
+                        "kind": "typeParameter",
+                        "name": "T",
+                        "containerElementId": "test/HiddenAndVisible///PointingToDeclaration/",
+                        "isMarkedNullable": false,
+                        "annotations": []
+                      },
+                      "variance": "INVARIANT"
+                    }
+                  ]
+                }
+              ],
+              "classLikeId": "test/Hidden///PointingToDeclaration/",
+              "isMarkedNullable": false,
+              "annotations": []
+            },
+            {
+              "kind": "classLike",
+              "qualifiers": [
+                {
+                  "name": "Visible",
+                  "typeArguments": [
+                    {
+                      "kind": "type",
+                      "type": {
+                        "kind": "typeParameter",
+                        "name": "T",
+                        "containerElementId": "test/HiddenAndVisible///PointingToDeclaration/",
+                        "isMarkedNullable": false,
+                        "annotations": []
+                      },
+                      "variance": "INVARIANT"
+                    }
+                  ]
+                }
+              ],
+              "classLikeId": "test/Visible///PointingToDeclaration/",
+              "isMarkedNullable": false,
+              "annotations": []
+            }
+          ],
+          "declarations": [
+            "test/HiddenAndVisible/f/#TypeParam(bounds=[kotlin.Any?])/PointingToDeclaration/",
+            "test/HiddenAndVisible/p/#/PointingToDeclaration/"
+          ],
+          "visibility": "PUBLIC",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "annotations": []
+        },
+        "test/VisibleAndHidden/f/#TypeParam(bounds=[kotlin.Any?])/PointingToDeclaration/": {
+          "kind": "inheritedMember",
+          "originalId": "test/Visible/f/#TypeParam(bounds=[kotlin.Any?])/PointingToDeclaration/"
+        },
+        "test/VisibleAndHidden/p/#/PointingToDeclaration/": {
+          "kind": "inheritedMember",
+          "originalId": "test/Visible/p/#/PointingToDeclaration/"
+        },
+        "test/VisibleAndHidden///PointingToDeclaration/": {
+          "kind": "class",
+          "name": "VisibleAndHidden",
+          "classKind": "INTERFACE",
+          "isCompanion": false,
+          "isData": false,
+          "isValue": false,
+          "isFun": false,
+          "isInner": false,
+          "isExternal": false,
+          "isError": false,
+          "mappedTo": null,
+          "typeParameters": [
+            {
+              "name": "T",
+              "isReified": false,
+              "upperBounds": [
+                {
+                  "kind": "classLike",
+                  "qualifiers": [
+                    {
+                      "name": "Any",
+                      "typeArguments": []
+                    }
+                  ],
+                  "classLikeId": "kotlin/Any///PointingToDeclaration/",
+                  "isMarkedNullable": true,
+                  "annotations": []
+                }
+              ],
+              "variance": "INVARIANT",
+              "annotations": []
+            }
+          ],
+          "superTypes": [
+            {
+              "kind": "classLike",
+              "qualifiers": [
+                {
+                  "name": "Visible",
+                  "typeArguments": [
+                    {
+                      "kind": "type",
+                      "type": {
+                        "kind": "typeParameter",
+                        "name": "T",
+                        "containerElementId": "test/VisibleAndHidden///PointingToDeclaration/",
+                        "isMarkedNullable": false,
+                        "annotations": []
+                      },
+                      "variance": "INVARIANT"
+                    }
+                  ]
+                }
+              ],
+              "classLikeId": "test/Visible///PointingToDeclaration/",
+              "isMarkedNullable": false,
+              "annotations": []
+            },
+            {
+              "kind": "classLike",
+              "qualifiers": [
+                {
+                  "name": "Hidden",
+                  "typeArguments": [
+                    {
+                      "kind": "type",
+                      "type": {
+                        "kind": "typeParameter",
+                        "name": "T",
+                        "containerElementId": "test/VisibleAndHidden///PointingToDeclaration/",
+                        "isMarkedNullable": false,
+                        "annotations": []
+                      },
+                      "variance": "INVARIANT"
+                    }
+                  ]
+                }
+              ],
+              "classLikeId": "test/Hidden///PointingToDeclaration/",
+              "isMarkedNullable": false,
+              "annotations": []
+            }
+          ],
+          "declarations": [
+            "test/VisibleAndHidden/f/#TypeParam(bounds=[kotlin.Any?])/PointingToDeclaration/",
+            "test/VisibleAndHidden/p/#/PointingToDeclaration/"
+          ],
+          "visibility": "PUBLIC",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "annotations": []
+        },
+        "test/ChildOfHiddenAndVisible/f/#TypeParam(bounds=[kotlin.Any?])/PointingToDeclaration/": {
+          "kind": "inheritedMember",
+          "originalId": "test/Visible/f/#TypeParam(bounds=[kotlin.Any?])/PointingToDeclaration/"
+        },
+        "test/ChildOfHiddenAndVisible/p/#/PointingToDeclaration/": {
+          "kind": "inheritedMember",
+          "originalId": "test/Visible/p/#/PointingToDeclaration/"
+        },
+        "test/ChildOfHiddenAndVisible///PointingToDeclaration/": {
+          "kind": "class",
+          "name": "ChildOfHiddenAndVisible",
+          "classKind": "INTERFACE",
+          "isCompanion": false,
+          "isData": false,
+          "isValue": false,
+          "isFun": false,
+          "isInner": false,
+          "isExternal": false,
+          "isError": false,
+          "mappedTo": null,
+          "typeParameters": [],
+          "superTypes": [
+            {
+              "kind": "classLike",
+              "qualifiers": [
+                {
+                  "name": "HiddenAndVisible",
+                  "typeArguments": [
+                    {
+                      "kind": "type",
+                      "type": {
+                        "kind": "classLike",
+                        "qualifiers": [
+                          {
+                            "name": "String",
+                            "typeArguments": []
+                          }
+                        ],
+                        "classLikeId": "kotlin/String///PointingToDeclaration/",
+                        "isMarkedNullable": false,
+                        "annotations": []
+                      },
+                      "variance": "INVARIANT"
+                    }
+                  ]
+                }
+              ],
+              "classLikeId": "test/HiddenAndVisible///PointingToDeclaration/",
+              "isMarkedNullable": false,
+              "annotations": []
+            }
+          ],
+          "declarations": [
+            "test/ChildOfHiddenAndVisible/f/#TypeParam(bounds=[kotlin.Any?])/PointingToDeclaration/",
+            "test/ChildOfHiddenAndVisible/p/#/PointingToDeclaration/"
+          ],
+          "visibility": "PUBLIC",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "annotations": []
+        },
+        "test/ChildOfVisibleAndHidden/f/#TypeParam(bounds=[kotlin.Any?])/PointingToDeclaration/": {
+          "kind": "inheritedMember",
+          "originalId": "test/Visible/f/#TypeParam(bounds=[kotlin.Any?])/PointingToDeclaration/"
+        },
+        "test/ChildOfVisibleAndHidden/p/#/PointingToDeclaration/": {
+          "kind": "inheritedMember",
+          "originalId": "test/Visible/p/#/PointingToDeclaration/"
+        },
+        "test/ChildOfVisibleAndHidden///PointingToDeclaration/": {
+          "kind": "class",
+          "name": "ChildOfVisibleAndHidden",
+          "classKind": "INTERFACE",
+          "isCompanion": false,
+          "isData": false,
+          "isValue": false,
+          "isFun": false,
+          "isInner": false,
+          "isExternal": false,
+          "isError": false,
+          "mappedTo": null,
+          "typeParameters": [],
+          "superTypes": [
+            {
+              "kind": "classLike",
+              "qualifiers": [
+                {
+                  "name": "VisibleAndHidden",
+                  "typeArguments": [
+                    {
+                      "kind": "type",
+                      "type": {
+                        "kind": "classLike",
+                        "qualifiers": [
+                          {
+                            "name": "String",
+                            "typeArguments": []
+                          }
+                        ],
+                        "classLikeId": "kotlin/String///PointingToDeclaration/",
+                        "isMarkedNullable": false,
+                        "annotations": []
+                      },
+                      "variance": "INVARIANT"
+                    }
+                  ]
+                }
+              ],
+              "classLikeId": "test/VisibleAndHidden///PointingToDeclaration/",
+              "isMarkedNullable": false,
+              "annotations": []
+            }
+          ],
+          "declarations": [
+            "test/ChildOfVisibleAndHidden/f/#TypeParam(bounds=[kotlin.Any?])/PointingToDeclaration/",
+            "test/ChildOfVisibleAndHidden/p/#/PointingToDeclaration/"
+          ],
+          "visibility": "PUBLIC",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "annotations": []
+        },
+        "test////PointingToDeclaration/": {
+          "kind": "package",
+          "name": "test",
+          "declarations": [
+            "test/Hidden///PointingToDeclaration/",
+            "test/Visible///PointingToDeclaration/",
+            "test/HiddenAndVisible///PointingToDeclaration/",
+            "test/VisibleAndHidden///PointingToDeclaration/",
+            "test/ChildOfHiddenAndVisible///PointingToDeclaration/",
+            "test/ChildOfVisibleAndHidden///PointingToDeclaration/"
+          ],
+          "annotations": []
+        },
+        "////PointingToDeclaration/": {
+          "kind": "module",
+          "name": "hiddenInOneOfGenericSupertypes",
+          "packages": [
+            "test////PointingToDeclaration/"
+          ],
+          "annotations": []
+        }
+      },
+      "embeddedElements": {}
+    }
+  ],
+  "expectActualMappings": []
+}

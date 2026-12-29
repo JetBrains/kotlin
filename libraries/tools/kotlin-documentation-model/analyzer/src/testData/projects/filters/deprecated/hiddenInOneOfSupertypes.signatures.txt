@@ -1,0 +1,8 @@
+main:
+  interface AB : HiddenFirst, Visible (declared)
+    abstract fun f(): Unit (inherited)
+  interface BA : Visible, HiddenFirst (declared)
+    abstract fun f(): Unit (inherited)
+  interface HiddenFirst (declared)
+  interface Visible (declared)
+    abstract fun f(): Unit (declared)
