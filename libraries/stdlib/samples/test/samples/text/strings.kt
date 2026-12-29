@@ -980,6 +980,15 @@ class Strings {
     }
 
     @Sample
+    fun substringBefore() {
+        val text = "kotlin.language"
+        assertPrints(text.substringBefore('.'), "kotlin")
+        assertPrints(text.substringBefore("lin"), "kot")
+        assertPrints(text.substringBefore('?'), "kotlin.language")
+        assertPrints(text.substringBefore('?', missingDelimiterValue = "not found"), "not found")
+    }
+
+    @Sample
     fun startsWithPrefixCaseSensitive() {
         val str = "abcde"
         assertTrue(str.startsWith("abc"))
