@@ -58,6 +58,7 @@ import org.jetbrains.kotlin.utils.addToStdlib.shouldNotBeCalled
  * Note that packages with fully qualified names starting with "kotlin." and "helpers." are kept unchanged.
  * Examples: package kotlin.coroutines -> package kotlin.coroutines
  *           import kotlin.test.* -> import kotlin.test.*
+ * So are the packages of the auxiliary libraries of the test (see [AuxiliaryLibrary.packages]).
  *
  * If the platform supports it (see [ReflectionPackageNameAnnotation]), every patched file is additionally annotated
  * with the file annotation preserving the original package name in the reflective information. Otherwise, tests
@@ -98,6 +99,16 @@ class BatchingPackageInserter(testServices: TestServices) : ReversibleSourceFile
         if (testServices.shouldIsolateTestInGroupingConfiguration(fileGenerationPhase = true)) {
             return // Without grouping, packages are not altered, since no clashes can happen.
         }
+        val keptPackages = buildSet {
+            // On Native, the files of the `helpers` package are compiled into the KLIB of every test, so they are patched as any other.
+            if (!isNative) add(HELPERS_PACKAGE_FQNAME)
+            // An auxiliary library is shared by the tests, so its packages are the same for all of them.
+            for (provider in testServices.auxiliaryLibraryProviders) {
+                for (moduleOfTest in testServices.moduleStructure.modules) {
+                    provider.auxiliaryLibraries(moduleOfTest).flatMapTo(this) { it.packages }
+                }
+            }
+        }
         // At this point we can't get `project` from `compilerConfigurationProvider`, as it will cause infinite recursion.
         val psiFactory = createPsiFactory()
         val additionalBasePackage = FqName(computePackage(testServices.testInfo))
@@ -107,18 +118,15 @@ class BatchingPackageInserter(testServices: TestServices) : ReversibleSourceFile
             additionalBasePackage.child(packageFqName).takeUnless {
                 packageFqName == StandardNames.BUILT_INS_PACKAGE_FQ_NAME
                         || packageFqName == StandardNames.KOTLIN_INTERNAL_FQ_NAME
-                        // On Native the `helpers` package directive IS patched (`transformHelpersPackage = isNative`
-                        // below), so we must allow the mapping to actually produce a new FQN for it. On non-Native
-                        // (Wasm/JS) the `helpers` package stays unpatched because `transformHelpersPackage = false`
-                        // skips it on the import side as well — keeping the original FQN here is consistent in that case.
-                        || (!isNative && packageFqName == HELPERS_PACKAGE_FQNAME)
+                        // The patcher keeps the imports from these packages as they are, so their package directives stay too.
+                        || packageFqName in keptPackages
             }
         }
         val patcher = PackageNamePatcher(
             psiFactory,
             packageMapping,
             additionalBasePackage,
-            transformHelpersPackage = isNative,
+            keptPackages,
             reflectionPackageNameAnnotation = testServices.reflectionPackageNameAnnotation,
         )
         ktFiles.values.forEach { it.accept(patcher, emptySet()) }
@@ -212,11 +220,14 @@ class BatchingPackageInserter(testServices: TestServices) : ReversibleSourceFile
         return KtPsiFactory(environment.project)
     }
 
+    /**
+     * @property keptPackages The packages the imports from which are not patched, in addition to those that are never patched.
+     */
     class PackageNamePatcher(
         val psiFactory: KtPsiFactory, // psiFactory
         val oldToNewPackageNameMapping: Map<FqName, FqName?>,
         val basePackageName: FqName,
-        val transformHelpersPackage: Boolean,
+        val keptPackages: Set<FqName>,
         val reflectionPackageNameAnnotation: ReflectionPackageNameAnnotation? = null,
     ) : KtVisitor<Unit, Set<Name>>() {
         companion object {
@@ -358,7 +369,7 @@ class BatchingPackageInserter(testServices: TestServices) : ReversibleSourceFile
                 || importedFqName.startsWith(StandardNames.BUILT_INS_PACKAGE_NAME)
                 || importedFqName.startsWith(StandardNames.KOTLIN_INTERNAL_FQ_NAME)
                 || importedFqName.startsWith(KOTLINX_PACKAGE_NAME)
-                || (!transformHelpersPackage && importedFqName.startsWith(HELPERS_PACKAGE_FQNAME))
+                || keptPackages.any { importedFqName.startsWith(it) }
                 || importedFqName.startsWith(CNAMES_PACKAGE_NAME)
                 || importedFqName.startsWith(OBJCNAMES_PACKAGE_NAME)
                 || importedFqName.startsWith(PLATFORM_PACKAGE_NAME)

@@ -22,6 +22,7 @@ import org.jetbrains.kotlin.test.directives.ConfigurationDirectives
 import org.jetbrains.kotlin.test.directives.KlibBasedCompilerTestDirectives
 import org.jetbrains.kotlin.test.directives.NativeEnvironmentConfigurationDirectives
 import org.jetbrains.kotlin.test.directives.model.DirectivesContainer
+import org.jetbrains.kotlin.test.klib.auxiliaryKlibsFor
 import org.jetbrains.kotlin.test.model.TestModule
 import org.jetbrains.kotlin.test.services.*
 import org.jetbrains.kotlin.utils.addToStdlib.firstIsInstanceOrNull
@@ -51,7 +52,8 @@ abstract class NativeEnvironmentConfigurator(
         }
     }
 
-    private val nativeHome: File by lazy {
+    /** The K/Native distribution whose libraries the modules of the test are compiled against. */
+    val nativeHome: File by lazy {
         customNativeHome
             ?: System.getProperty(TEST_PROPERTY_NATIVE_HOME)?.let(::File)
             ?: testServices.assertions.fail {
@@ -93,6 +95,7 @@ abstract class NativeEnvironmentConfigurator(
         val additionalLibrariesProvider: KlibLibraryProvider? = testServices.runtimeClasspathProviders
             .asSequence()
             .flatMap { it.runtimeClassPaths(module) }
+            .plus(testServices.auxiliaryKlibsFor(module))
             .map { it.absolutePath }
             .toList()
             .takeIf { it.isNotEmpty() }

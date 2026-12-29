@@ -28,6 +28,7 @@ abstract class TestConfigurationBuilderBase<Self : TestConfigurationBuilderBase<
     protected val preAnalysisHandlers: MutableList<Constructor<PreAnalysisHandler>> = mutableListOf()
 
     protected val additionalSourceProviders: MutableList<Constructor<AdditionalSourceProvider>> = mutableListOf()
+    protected val auxiliaryLibraryProviders: MutableList<Constructor<AuxiliaryLibraryProvider>> = mutableListOf()
     protected val moduleStructureTransformers: MutableList<Constructor<ModuleStructureTransformer>> = mutableListOf()
 
     protected val metaTestConfigurators: MutableList<Constructor<MetaTestConfigurator>> = mutableListOf()
@@ -91,6 +92,10 @@ abstract class TestConfigurationBuilderBase<Self : TestConfigurationBuilderBase<
 
     fun useAdditionalSourceProviders(vararg providers: Constructor<AdditionalSourceProvider>) {
         additionalSourceProviders += providers
+    }
+
+    fun useAuxiliaryLibraryProviders(vararg providers: Constructor<AuxiliaryLibraryProvider>) {
+        auxiliaryLibraryProviders += providers
     }
 
     @TestInfrastructureInternals
@@ -303,6 +308,7 @@ class NonGroupingStageTestConfigurationBuilder :
             additionalMetaInfoProcessors,
             environmentConfigurators,
             additionalSourceProviders,
+            auxiliaryLibraryProviders,
             preAnalysisHandlers,
             moduleStructureTransformers,
             metaTestConfigurators,
@@ -445,6 +451,7 @@ class GroupingStageTestConfigurationBuilder :
             additionalMetaInfoProcessors,
             environmentConfigurators,
             additionalSourceProviders,
+            auxiliaryLibraryProviders,
             preAnalysisHandlers,
             moduleStructureTransformers,
             metaTestConfigurators,

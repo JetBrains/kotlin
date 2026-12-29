@@ -10,6 +10,7 @@ import org.jetbrains.kotlin.test.NonGroupingStageOutput
 import org.jetbrains.kotlin.test.checkTestInfrastructure
 import org.jetbrains.kotlin.test.grouping.GroupedTestsResultProtocol
 import org.jetbrains.kotlin.test.impl.shouldIsolateTestInGroupingConfiguration
+import org.jetbrains.kotlin.test.klib.auxiliaryKlibsOfTests
 import org.jetbrains.kotlin.test.model.AbstractGroupingStageTestFacade
 import org.jetbrains.kotlin.test.model.ArtifactKinds
 import org.jetbrains.kotlin.test.model.BinaryArtifacts
@@ -70,6 +71,10 @@ abstract class AbstractJsSecondStageGroupingFacade(
     ) {
         val services: TestServices
             get() = outputs.first().testServices
+
+        /** The KLIBs of the auxiliary libraries of all the tests of the batch, a single one per library. */
+        val auxiliaryKlibs: List<String>
+            get() = auxiliaryKlibsOfTests(outputs.map { it.testServices }).map { it.absolutePath }
     }
 
     protected abstract fun linkIsolated(output: NonGroupingStageOutput): BinaryArtifacts.Js?

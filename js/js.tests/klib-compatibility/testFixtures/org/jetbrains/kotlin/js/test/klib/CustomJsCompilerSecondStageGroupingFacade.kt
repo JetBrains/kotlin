@@ -39,7 +39,7 @@ class CustomJsCompilerSecondStageGroupingFacade(testServices: TestServices) : Ab
         JsFirstStageInvoker.compileSourcesToKlib(
             sources = listOf(batch.launcherSource),
             klibOutputFile = launcherKlibFile,
-            libraries = firstStageRuntimeKlibs + batch.perTestKlibs,
+            libraries = firstStageRuntimeKlibs + batch.auxiliaryKlibs + batch.perTestKlibs,
             languageVersion = customJsCompilerSettings.defaultLanguageVersion,
         )
 
@@ -48,7 +48,7 @@ class CustomJsCompilerSecondStageGroupingFacade(testServices: TestServices) : Ab
             module = batch.launcherModule,
             customArgs = emptyList(),
             mainLibrary = launcherKlibFile.absolutePath,
-            regularDependencies = (secondStageRuntimeKlibs + batch.perTestKlibs).toSet(),
+            regularDependencies = (secondStageRuntimeKlibs + batch.auxiliaryKlibs + batch.perTestKlibs).toSet(),
             friendDependencies = emptySet(),
         )
         checkTestInfrastructure(artifact is JsIrArtifact) { "Unexpected artifact of a grouped batch: ${artifact::class}" }

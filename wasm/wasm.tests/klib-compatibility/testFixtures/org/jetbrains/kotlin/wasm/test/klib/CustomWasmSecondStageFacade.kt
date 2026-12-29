@@ -23,6 +23,7 @@ import org.jetbrains.kotlin.test.directives.WasmEnvironmentConfigurationDirectiv
 import org.jetbrains.kotlin.test.groupingStageInputs
 import org.jetbrains.kotlin.test.klib.CustomKlibCompilerException
 import org.jetbrains.kotlin.test.klib.CustomKlibCompilerSecondStageFacade
+import org.jetbrains.kotlin.test.klib.auxiliaryKlibsFor
 import org.jetbrains.kotlin.test.klib.getTransitivesAndFriendsWithoutReflectionPackageNameHelper
 import org.jetbrains.kotlin.test.model.BinaryArtifacts
 import org.jetbrains.kotlin.test.model.TestModule
@@ -243,6 +244,7 @@ class CustomWasmSecondStageFacade internal constructor(
                         WasmTarget.WASI -> testInfraError("WASI target is not supported yet")
                     }
                 }
+                testServices.auxiliaryKlibsFor(this@collectDependencies).mapTo(this) { it.absolutePath }
                 transitiveLibraries.mapTo(this) { it.absolutePath }
             }
 

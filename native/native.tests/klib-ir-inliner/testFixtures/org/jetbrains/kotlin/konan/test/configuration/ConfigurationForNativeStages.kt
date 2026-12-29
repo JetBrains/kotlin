@@ -8,6 +8,8 @@ package org.jetbrains.kotlin.konan.test.configuration
 import org.jetbrains.kotlin.konan.test.Fir2IrCliNativeFacade
 import org.jetbrains.kotlin.konan.test.FirCliNativeFacade
 import org.jetbrains.kotlin.konan.test.NativePreSerializationLoweringCliFacade
+import org.jetbrains.kotlin.konan.test.klib.NativeAuxiliaryKlibCompiler
+import org.jetbrains.kotlin.konan.test.klib.currentCustomNativeCompilerSettings
 import org.jetbrains.kotlin.platform.konan.NativePlatforms
 import org.jetbrains.kotlin.test.FirParser
 import org.jetbrains.kotlin.test.TargetBackend
@@ -22,10 +24,11 @@ import org.jetbrains.kotlin.test.directives.DiagnosticsDirectives
 import org.jetbrains.kotlin.test.directives.configureFirParser
 import org.jetbrains.kotlin.test.directives.model.ValueDirective
 import org.jetbrains.kotlin.test.frontend.fir.handlers.*
+import org.jetbrains.kotlin.test.klib.AuxiliaryKlibCompiler
 import org.jetbrains.kotlin.test.model.DependencyKind
 import org.jetbrains.kotlin.test.model.FrontendKinds
 import org.jetbrains.kotlin.test.services.sourceProviders.AdditionalDiagnosticsSourceFilesProvider
-import org.jetbrains.kotlin.test.services.sourceProviders.CoroutineHelpersSourceFilesProvider
+import org.jetbrains.kotlin.test.services.sourceProviders.CoroutineHelpersLibraryProvider
 import org.jetbrains.kotlin.utils.bind
 
 
@@ -69,10 +72,14 @@ fun TestConfigurationBuilder.commonConfigurationForNativeCodegenTest(
     facadeStep(::NativePreSerializationLoweringCliFacade)
     loweredIrHandlersStep { }
 
+    useAdditionalService<AuxiliaryKlibCompiler>(::NativeAuxiliaryKlibCompiler.bind(currentCustomNativeCompilerSettings))
+
     useAdditionalSourceProviders(
-        ::CoroutineHelpersSourceFilesProvider,
         ::AdditionalDiagnosticsSourceFilesProvider,
     )
+
+    // The coroutine helpers are the same for all modules and tests, so they are compiled once, apart from the tests.
+    useAuxiliaryLibraryProviders(::CoroutineHelpersLibraryProvider)
 }
 
 /**

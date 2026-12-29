@@ -36,6 +36,7 @@ sealed class TestConfigurationImplBase<Step : TestStep<*, *>>(
     environmentConfigurators: List<Constructor<AbstractEnvironmentConfigurator>>,
 
     additionalSourceProviders: List<Constructor<AdditionalSourceProvider>>,
+    auxiliaryLibraryProviders: List<Constructor<AuxiliaryLibraryProvider>>,
     preAnalysisHandlers: List<Constructor<PreAnalysisHandler>>,
     moduleStructureTransformers: List<Constructor<ModuleStructureTransformer>>,
     metaTestConfigurators: List<Constructor<MetaTestConfigurator>>,
@@ -89,6 +90,13 @@ sealed class TestConfigurationImplBase<Step : TestStep<*, *>>(
         moduleStructureTransformers.map { it(testServices) },
         this.environmentConfigurators
     )
+
+    init {
+        val auxiliaryLibraryProviders = auxiliaryLibraryProviders
+            .map { it.invoke(testServices) }
+            .also { it.registerDirectivesAndServices() }
+        testServices.register(AuxiliaryLibraryProvidersContainer::class, AuxiliaryLibraryProvidersContainer(auxiliaryLibraryProviders))
+    }
 
     override val metaTestConfigurators: List<MetaTestConfigurator> = metaTestConfigurators.map { constructor ->
         constructor.invoke(testServices).also { it.registerDirectivesAndServices() }
@@ -169,6 +177,7 @@ class NonGroupingStageTestConfigurationImpl(
     additionalMetaInfoProcessors: List<Constructor<AdditionalMetaInfoProcessor>>,
     environmentConfigurators: List<Constructor<AbstractEnvironmentConfigurator>>,
     additionalSourceProviders: List<Constructor<AdditionalSourceProvider>>,
+    auxiliaryLibraryProviders: List<Constructor<AuxiliaryLibraryProvider>>,
     preAnalysisHandlers: List<Constructor<PreAnalysisHandler>>,
     moduleStructureTransformers: List<Constructor<ModuleStructureTransformer>>,
     metaTestConfigurators: List<Constructor<MetaTestConfigurator>>,
@@ -185,8 +194,8 @@ class NonGroupingStageTestConfigurationImpl(
     val originalBuilder: NonGroupingStageTestConfigurationBuilder.ReadOnlyBuilder,
 ) : TestConfigurationImplBase<TestStep.NonGroupingStep<*, *>>(
     testInfo, defaultsProvider, assertions, steps, sourcePreprocessors, additionalMetaInfoProcessors, environmentConfigurators,
-    additionalSourceProviders, preAnalysisHandlers, moduleStructureTransformers, metaTestConfigurators, afterAnalysisCheckers,
-    failureSuppressors, compilerConfigurationProvider, runtimeClasspathProviders, metaInfoHandlerEnabled, directives,
+    additionalSourceProviders, auxiliaryLibraryProviders, preAnalysisHandlers, moduleStructureTransformers, metaTestConfigurators,
+    afterAnalysisCheckers, failureSuppressors, compilerConfigurationProvider, runtimeClasspathProviders, metaInfoHandlerEnabled, directives,
     defaultRegisteredDirectives, additionalServices
 ), NonGroupingStageTestConfiguration {
     override val groupingTestIsolators: List<GroupingTestIsolator> = groupingTestIsolators.map { it.invoke(testServices) }.also {
@@ -204,6 +213,7 @@ class GroupingStageTestConfigurationImpl(
     additionalMetaInfoProcessors: List<Constructor<AdditionalMetaInfoProcessor>>,
     environmentConfigurators: List<Constructor<AbstractEnvironmentConfigurator>>,
     additionalSourceProviders: List<Constructor<AdditionalSourceProvider>>,
+    auxiliaryLibraryProviders: List<Constructor<AuxiliaryLibraryProvider>>,
     preAnalysisHandlers: List<Constructor<PreAnalysisHandler>>,
     moduleStructureTransformers: List<Constructor<ModuleStructureTransformer>>,
     metaTestConfigurators: List<Constructor<MetaTestConfigurator>>,
@@ -218,8 +228,8 @@ class GroupingStageTestConfigurationImpl(
     additionalServices: List<ServiceRegistrationData>,
 ) : TestConfigurationImplBase<TestStep.GroupingStageStep<*, *>>(
     testInfo, defaultsProvider, assertions, steps, sourcePreprocessors, additionalMetaInfoProcessors, environmentConfigurators,
-    additionalSourceProviders, preAnalysisHandlers, moduleStructureTransformers, metaTestConfigurators, afterAnalysisCheckers,
-    failureSuppressors, compilerConfigurationProvider, runtimeClasspathProviders, metaInfoHandlerEnabled, directives,
+    additionalSourceProviders, auxiliaryLibraryProviders, preAnalysisHandlers, moduleStructureTransformers, metaTestConfigurators,
+    afterAnalysisCheckers, failureSuppressors, compilerConfigurationProvider, runtimeClasspathProviders, metaInfoHandlerEnabled, directives,
     defaultRegisteredDirectives, additionalServices,
 ), GroupingStageTestConfiguration {
     override val mergerWorkers: List<GroupingStageInputsMerger.Worker> = mergerWorkers.map { it.invoke(testServices) }
