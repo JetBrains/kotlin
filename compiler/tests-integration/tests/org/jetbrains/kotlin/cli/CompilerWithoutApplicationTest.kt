@@ -29,6 +29,7 @@ import org.jetbrains.kotlin.config.useNioJvmDependenciesIndex
 import org.jetbrains.kotlin.extensions.CompilerConfigurationExtension
 import org.jetbrains.kotlin.extensions.ProjectIndependentCompilerConfigurationExtension
 import org.jetbrains.kotlin.syntax.LightTreeParseTreeKind
+import org.jetbrains.kotlin.syntax.PsiParseTreeKind
 import org.jetbrains.kotlin.test.TestCaseWithTmpdir
 import org.jetbrains.kotlin.utils.PathUtil
 import org.junit.jupiter.api.Assumptions.assumeTrue
@@ -69,40 +70,14 @@ class CompilerWithoutApplicationTest : TestCaseWithTmpdir() {
     @Test
     fun testJvmModuleChunkCreatesNoApplication() {
         assumeUnmappingPossible()
-        val root = tmpdir.canonicalFile
-        val sourcesA = root.resolve("a").apply { mkdirs() }
-        sourcesA.resolve("a.kt").writeText("package a\ninline fun twice(x: Int): Int = x * 2\n")
-        val sourcesB = root.resolve("b").apply { mkdirs() }
-        sourcesB.resolve("b.kt").writeText("package b\nfun main() { println(a.twice(21)) }\n")
-        val outputA = root.resolve("outA")
-        val stdlib = ForTestCompileRuntime.runtimeJarForTests().absolutePath
-        val buildFile = tmpdir.resolve("build.xml").apply {
-            writeText(
-                """
-                <modules>
-                  <module name="a" type="java-production" outputDir="${outputA.absolutePath}">
-                    <sources path="${sourcesA.absolutePath}"/>
-                    <classpath path="$stdlib"/>
-                  </module>
-                  <module name="b" type="java-production" outputDir="${root.resolve("outB").absolutePath}">
-                    <sources path="b/b.kt"/>
-                    <classpath path="$stdlib"/>
-                    <classpath path="${outputA.absolutePath}"/>
-                  </module>
-                </modules>
-                """.trimIndent()
-            )
+        compileModuleChunk { arguments -> assertApplication(created = false, K2JVMCompiler::class.java, arguments, useKmpParser = true) }
+    }
+
+    @Test
+    fun testJvmModuleChunkWithPsi() {
+        compileModuleChunk { arguments ->
+            assertPluginDisposedOnce(K2JVMCompiler::class.java, arguments, useKmpParser = false, pluginMode = PluginMode.PSI)
         }
-        val arguments = listOf(
-            K2JVMCompilerArguments::noStdlib.cliArgument,
-            K2JVMCompilerArguments::buildFile.cliArgument, buildFile.absolutePath,
-        )
-        assertApplication(created = false, K2JVMCompiler::class.java, arguments, useKmpParser = true)
-        val outputs = tmpdir.walkTopDown().joinToString("\n")
-        assertTrue(outputA.resolve("a/AKt.class").isFile, outputs)
-        assertTrue(root.resolve("outB/b/BKt.class").isFile, outputs)
-        assertFalse(outputA.resolve("b/BKt.class").exists(), outputs)
-        assertFalse(root.resolve("outB/a/AKt.class").exists(), outputs)
     }
 
     @Test
@@ -193,6 +168,43 @@ class CompilerWithoutApplicationTest : TestCaseWithTmpdir() {
             val output = assertPluginDisposedOnce(compiler, arguments, useKmpParser = true, pluginMode = PluginMode.DISABLE_NIO_INDEX)
             assertApplicationCreated(output)
         }
+    }
+
+    private fun compileModuleChunk(compile: (arguments: List<String>) -> Unit) {
+        val root = tmpdir.canonicalFile
+        val sourcesA = root.resolve("a").apply { mkdirs() }
+        sourcesA.resolve("a.kt").writeText("package a\ninline fun twice(x: Int): Int = x * 2\n")
+        val sourcesB = root.resolve("b").apply { mkdirs() }
+        sourcesB.resolve("b.kt").writeText("package b\nfun main() { println(a.twice(21)) }\n")
+        val outputA = root.resolve("outA")
+        val stdlib = ForTestCompileRuntime.runtimeJarForTests().absolutePath
+        val buildFile = tmpdir.resolve("build.xml").apply {
+            writeText(
+                """
+                <modules>
+                  <module name="a" type="java-production" outputDir="${outputA.absolutePath}">
+                    <sources path="${sourcesA.absolutePath}"/>
+                    <classpath path="$stdlib"/>
+                  </module>
+                  <module name="b" type="java-production" outputDir="${root.resolve("outB").absolutePath}">
+                    <sources path="b/b.kt"/>
+                    <classpath path="$stdlib"/>
+                    <classpath path="${outputA.absolutePath}"/>
+                  </module>
+                </modules>
+                """.trimIndent()
+            )
+        }
+        val arguments = listOf(
+            K2JVMCompilerArguments::noStdlib.cliArgument,
+            K2JVMCompilerArguments::buildFile.cliArgument, buildFile.absolutePath,
+        )
+        compile(arguments)
+        val outputs = tmpdir.walkTopDown().joinToString("\n")
+        assertTrue(outputA.resolve("a/AKt.class").isFile, outputs)
+        assertTrue(root.resolve("outB/b/BKt.class").isFile, outputs)
+        assertFalse(outputA.resolve("b/BKt.class").exists(), outputs)
+        assertFalse(root.resolve("outB/a/AKt.class").exists(), outputs)
     }
 
     private fun assumeUnmappingPossible() {
@@ -323,7 +335,7 @@ private const val PLUGIN_MODE_PROPERTY = "compilerWithoutApplication.pluginMode"
 private const val PLUGIN_REGISTERED = "compilerWithoutApplication: plugin registered"
 private const val PLUGIN_DISPOSED = "compilerWithoutApplication: plugin disposed"
 
-private enum class PluginMode { NONE, FAIL, PROJECT, LIGHT_TREE, DISABLE_JAVA_DIRECT, DISABLE_FAST_JAR, DISABLE_NIO_INDEX }
+private enum class PluginMode { NONE, FAIL, PROJECT, LIGHT_TREE, PSI, DISABLE_JAVA_DIRECT, DISABLE_FAST_JAR, DISABLE_NIO_INDEX }
 
 /** Loaded by the child JVM from a plugin classpath with only the service file; [PLUGIN_MODE_PROPERTY] selects what else it does. */
 class CompilerWithoutApplicationTestRegistrar : CompilerPluginRegistrar() {
@@ -349,6 +361,7 @@ class CompilerWithoutApplicationTestRegistrar : CompilerPluginRegistrar() {
         override fun updateConfiguration(configuration: CompilerConfiguration) {
             when (mode) {
                 PluginMode.LIGHT_TREE -> configuration.parseTreeKind = LightTreeParseTreeKind
+                PluginMode.PSI -> configuration.parseTreeKind = PsiParseTreeKind
                 PluginMode.DISABLE_JAVA_DIRECT -> configuration.useJavaDirect = false
                 PluginMode.DISABLE_FAST_JAR -> configuration.useFastJarFileSystem = false
                 PluginMode.DISABLE_NIO_INDEX -> configuration.useNioJvmDependenciesIndex = false

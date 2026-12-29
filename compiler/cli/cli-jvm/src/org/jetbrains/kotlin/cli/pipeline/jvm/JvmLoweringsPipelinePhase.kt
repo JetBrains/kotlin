@@ -5,13 +5,11 @@
 
 package org.jetbrains.kotlin.cli.pipeline.jvm
 
-import com.intellij.openapi.vfs.*
 import org.jetbrains.kotlin.backend.jvm.JvmIrCodegenFactory
 import org.jetbrains.kotlin.cli.common.buildFile
 import org.jetbrains.kotlin.cli.common.diagnosticsCollector
 import org.jetbrains.kotlin.cli.common.moduleChunk
 import org.jetbrains.kotlin.cli.jvm.compiler.createConfigurationForModule
-import org.jetbrains.kotlin.cli.parseTreeKind
 import org.jetbrains.kotlin.cli.pipeline.CheckCompilationErrors
 import org.jetbrains.kotlin.cli.pipeline.PipelinePhase
 import org.jetbrains.kotlin.codegen.ClassBuilderFactories
@@ -29,7 +27,6 @@ import org.jetbrains.kotlin.load.kotlin.VirtualFileFinder
 import org.jetbrains.kotlin.modules.Module
 import org.jetbrains.kotlin.modules.TargetId
 import org.jetbrains.kotlin.progress.ProgressIndicatorAndCompilationCanceledStatus
-import org.jetbrains.kotlin.psi.KtFile
 import org.jetbrains.kotlin.util.PhaseType
 import org.jetbrains.kotlin.util.tryMeasurePhaseTime
 import java.io.File
@@ -42,7 +39,7 @@ object JvmLoweringsPipelinePhase : PipelinePhase<JvmFir2IrPipelineArtifact, JvmL
     postActions = setOf(CheckCompilationErrors.CheckDiagnosticCollector)
 ) {
     override fun executePhase(input: JvmFir2IrPipelineArtifact): JvmLoweredIrPipelineArtifact {
-        (val fir2IrResult = result, val configuration, val environmentFactory, val allSourceFiles = sourceFiles, val mainClassFqName) = input
+        (val fir2IrResult = result, val configuration, val environmentFactory, val mainClassFqName) = input
         val diagnosticsCollector = configuration.diagnosticsCollector
         // the inliner reads the class files of the libraries
         val virtualFileFinder = environmentFactory.classpathEnvironment.kotlinClassFinderFactory.createProjectLibrariesFinder()
@@ -74,7 +71,7 @@ object JvmLoweringsPipelinePhase : PipelinePhase<JvmFir2IrPipelineArtifact, JvmL
             val backendInput = when {
                 chunk.size == 1 -> baseBackendInput
 
-                !configurationForModule.parseTreeKind.isPsi -> {
+                else -> {
                     val moduleSourcePaths = module.getSourcePaths(buildFile)
                     val wholeModule = baseBackendInput.irModuleFragment
                     val moduleCopy = IrModuleFragmentImpl(wholeModule.descriptor)
@@ -84,12 +81,6 @@ object JvmLoweringsPipelinePhase : PipelinePhase<JvmFir2IrPipelineArtifact, JvmL
                         path != null && generateSequence(path, Path::getParent).any(moduleSourcePaths::contains)
                     }
                     baseBackendInput.copy(irModuleFragment = moduleCopy)
-                }
-
-                else -> {
-                    val localFileSystem = VirtualFileManager.getInstance().getFileSystem(StandardFileSystems.FILE_PROTOCOL)
-                    val sourceFiles = module.getSourceFiles(allSourceFiles.asKtFilesList(), localFileSystem, buildFile)
-                    codegenFactory.getModuleChunkBackendInput(baseBackendInput, sourceFiles)
                 }
             }
 
@@ -124,25 +115,6 @@ object JvmLoweringsPipelinePhase : PipelinePhase<JvmFir2IrPipelineArtifact, JvmL
 
         return configuration.perfManager.tryMeasurePhaseTime(PhaseType.IrLowering) {
             codegenFactory.invokeLowerings(state, backendInput)
-        }
-    }
-
-    private fun Module.getSourceFiles(
-        allSourceFiles: List<KtFile>,
-        localFileSystem: VirtualFileSystem?,
-        buildFile: File?,
-    ): List<KtFile> {
-        assert(buildFile != null) { "Compiling multiple modules, but build file is null" }
-        val [moduleSourceDirs, moduleSourceFiles] =
-            JvmConfigurationUpdater.getBuildFiles(buildFile, getSourceFiles())
-                .mapNotNull { localFileSystem!!.findFileByPath(it.absolutePath) }
-                .partition(VirtualFile::isDirectory)
-
-        return allSourceFiles.filter { file ->
-            val virtualFile = file.virtualFile
-            virtualFile in moduleSourceFiles || moduleSourceDirs.any { dir ->
-                VfsUtilCore.isAncestor(dir, virtualFile, true)
-            }
         }
     }
 
