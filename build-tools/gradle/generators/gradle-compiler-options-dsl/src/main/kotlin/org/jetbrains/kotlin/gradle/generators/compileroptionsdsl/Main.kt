@@ -5,6 +5,9 @@
 
 package org.jetbrains.kotlin.gradle.generators.compileroptionsdsl
 
+import org.jetbrains.kotlin.generators.util.GeneratorsFileUtil
+import org.jetbrains.kotlin.utils.Printer
+import java.io.File
 import java.util.logging.Logger
 
 private val logger = Logger.getLogger("GenerateGradleCompilerOptionsDsl")
@@ -15,6 +18,19 @@ fun main(args: Array<String>) {
         return
     }
 
-    // TODO: migrate 'GenerateGradleOptions.kt' from ':generators' here
-    logger.info("KGP API dir: ${args[0]}, KGP dir: ${args[1]}")
+    val kgpApiSrcDir = File(args[0])
+    val kgpSrcDir = File(args[1])
+    logger.info("KGP API dir: $kgpApiSrcDir, KGP dir: $kgpSrcDir")
+
+    val writeToFile: (File, Printer.() -> Unit) -> Unit = { file, fn ->
+        GeneratorsFileUtil.writeFileIfContentChanged(file, printToString(fn), logNotChanged = false)
+    }
+    generateKotlinGradleOptions(kgpApiSrcDir, kgpSrcDir, writeToFile)
+    generateUnsupportedGradleLanguageVersionsMetadata(kgpSrcDir, writeToFile)
+}
+
+internal fun printToString(fn: Printer.() -> Unit): String {
+    val builder = StringBuilder()
+    Printer(builder).fn()
+    return builder.toString()
 }
