@@ -48,22 +48,9 @@ open class DefaultValues(
         toArgumentConverter = ".toTypedArray()"
     )
 
+    /** The type of both 'apiVersion' and 'languageVersion' */
     @Suppress("DEPRECATION") // Still the type of 'apiVersion' and 'languageVersion'
-    object LanguageVersions : DefaultValues(
-        "null",
-        typeOf<org.jetbrains.kotlin.gradle.dsl.KotlinVersion?>(),
-        typeOf<String?>(),
-        possibleValues = supportedKotlinVersions().map { "\"${it.description()}\"" },
-        fromKotlinOptionConverterProp = """
-        if (this != null) ${typeOf<org.jetbrains.kotlin.gradle.dsl.KotlinVersion>()}.fromVersion(this) else null
-        """.trimIndent(),
-        toKotlinOptionConverterProp = """
-        this?.version
-        """.trimIndent()
-    )
-
-    @Suppress("DEPRECATION") // Still the type of 'apiVersion' and 'languageVersion'
-    object ApiVersions : DefaultValues(
+    object KotlinVersions : DefaultValues(
         "null",
         typeOf<org.jetbrains.kotlin.gradle.dsl.KotlinVersion?>(),
         typeOf<String?>(),
