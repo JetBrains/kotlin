@@ -24,8 +24,8 @@ FILE: mixedHeadWithVariable.kt
         }
 
         public final fun <GB : R|T|> test(g: R|GB|, tOrE1: R|union(T | E1)|): R|kotlin/Unit| {
-            this@R|/Box|.R|/Box.errorsOf<CS errors: /Box.errorsOf>#|<<ERROR TYPE REF: Cannot infer argument for type parameter EA>>(this@R|/Box|.R|/Box.value|)
-            this@R|/Box|.R|/Box.errorsOf<CS errors: /Box.errorsOf>#|<<ERROR TYPE REF: Cannot infer argument for type parameter EA>>(R|<local>/g|)
+            this@R|/Box|.R|/Box.errorsOf|<R|kotlin/Nothing|>(this@R|/Box|.R|/Box.value|)
+            this@R|/Box|.R|/Box.errorsOf|<R|kotlin/Nothing|>(R|<local>/g|)
             this@R|/Box|.R|/Box.errorsOf|<R|E1|>(Q|E1|)
             this@R|/Box|.R|/Box.errorsOf|<R|E1|>(R|<local>/tOrE1|)
         }
@@ -44,8 +44,8 @@ FILE: mixedHeadWithVariable.kt
         }
 
         public final fun <GD : R|H|> test(g: R|GD|, hOrE2: R|union(H | E2)|): R|kotlin/Unit| {
-            this@R|/BoundedBox|.R|/BoundedBox.errorsOf<CS errors: /BoundedBox.errorsOf>#|<<ERROR TYPE REF: Cannot infer argument for type parameter EC>>(this@R|/BoundedBox|.R|/BoundedBox.h|)
-            this@R|/BoundedBox|.R|/BoundedBox.errorsOf<CS errors: /BoundedBox.errorsOf>#|<<ERROR TYPE REF: Cannot infer argument for type parameter EC>>(R|<local>/g|)
+            this@R|/BoundedBox|.R|/BoundedBox.errorsOf|<R|kotlin/Nothing|>(this@R|/BoundedBox|.R|/BoundedBox.h|)
+            this@R|/BoundedBox|.R|/BoundedBox.errorsOf|<R|kotlin/Nothing|>(R|<local>/g|)
             this@R|/BoundedBox|.R|/BoundedBox.errorsOf|<R|E1|>(Q|E1|)
             this@R|/BoundedBox|.R|/BoundedBox.errorsOf|<R|E2|>(Q|E2|)
             this@R|/BoundedBox|.R|/BoundedBox.errorsOf|<R|E2|>(R|<local>/hOrE2|)
@@ -54,11 +54,11 @@ FILE: mixedHeadWithVariable.kt
 
     }
     public final fun testSubstituted(anyBox: R|Box<kotlin/Any?>|, stringBox: R|Box<kotlin/String>|, unionBox: R|Box<union(kotlin/String | E1)>|, errorBox: R|Box<E1>|): R|kotlin/Unit| {
-        R|<local>/anyBox|.R|SubstitutionOverride</Box.errorsOf: R|EA|><CS errors: /Box.errorsOf>#|<<ERROR TYPE REF: Cannot infer argument for type parameter EA>>(Q|E1|)
+        R|<local>/anyBox|.R|SubstitutionOverride</Box.errorsOf: R|EA|>|<R|kotlin/Nothing|>(Q|E1|)
         R|<local>/stringBox|.R|SubstitutionOverride</Box.errorsOf: R|EA|>|<R|E1|>(Q|E1|)
-        R|<local>/unionBox|.R|SubstitutionOverride</Box.errorsOf: R|EA|><CS errors: /Box.errorsOf>#|<<ERROR TYPE REF: Cannot infer argument for type parameter EA>>(Q|E1|)
+        R|<local>/unionBox|.R|SubstitutionOverride</Box.errorsOf: R|EA|>|<R|kotlin/Nothing|>(Q|E1|)
         R|<local>/unionBox|.R|SubstitutionOverride</Box.errorsOf: R|EA|>|<R|E2|>(Q|E2|)
-        R|<local>/errorBox|.R|SubstitutionOverride</Box.errorsOf: R|EA|><CS errors: /Box.errorsOf>#|<<ERROR TYPE REF: Cannot infer argument for type parameter EA>>(Q|E1|)
+        R|<local>/errorBox|.R|SubstitutionOverride</Box.errorsOf: R|EA|>|<R|kotlin/Nothing|>(Q|E1|)
         R|<local>/errorBox|.R|SubstitutionOverride</Box.errorsOf: R|EA|>|<R|E2|>(Q|E2|)
     }
     public final fun <EE : R|kotlin/RichError|> anyFirst(x: R|union(kotlin/Any | EE)|): R|EE| {
@@ -68,10 +68,10 @@ FILE: mixedHeadWithVariable.kt
         ^nullableAnyFirst Null(null)!!
     }
     public final fun testAny(any: R|kotlin/Any|, stringOrE1: R|union(kotlin/String | E1)|): R|kotlin/Unit| {
-        R|/anyFirst<CS errors: /anyFirst>#|<<ERROR TYPE REF: Cannot infer argument for type parameter EE>>(Q|E1|)
-        R|/anyFirst<CS errors: /anyFirst>#|<<ERROR TYPE REF: Cannot infer argument for type parameter EE>>(String())
-        R|/anyFirst<CS errors: /anyFirst>#|<<ERROR TYPE REF: Cannot infer argument for type parameter EE>>(R|<local>/any|)
-        R|/anyFirst<CS errors: /anyFirst>#|<<ERROR TYPE REF: Cannot infer argument for type parameter EE>>(R|<local>/stringOrE1|)
-        R|/nullableAnyFirst<CS errors: /nullableAnyFirst>#|<<ERROR TYPE REF: Cannot infer argument for type parameter EF>>(Q|E1|)
-        R|/nullableAnyFirst<CS errors: /nullableAnyFirst>#|<<ERROR TYPE REF: Cannot infer argument for type parameter EF>>(Null(null))
+        R|/anyFirst|<R|kotlin/Nothing|>(Q|E1|)
+        R|/anyFirst|<R|kotlin/Nothing|>(String())
+        R|/anyFirst|<R|kotlin/Nothing|>(R|<local>/any|)
+        R|/anyFirst|<R|kotlin/Nothing|>(R|<local>/stringOrE1|)
+        R|/nullableAnyFirst|<R|kotlin/Nothing|>(Q|E1|)
+        R|/nullableAnyFirst|<R|kotlin/Nothing|>(Null(null))
     }

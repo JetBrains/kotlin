@@ -30,19 +30,19 @@ FILE: errorHeadWithVariable.kt
         ^nullableListedFirst Null(null)!!
     }
     public final fun test(e12: R|union(E1 | E2)|, e23: R|union(E2 | E3)|, nullableE1: R|E1?|): R|kotlin/Unit| {
-        R|/listedFirst<CS errors: /listedFirst>#|<<ERROR TYPE REF: Cannot infer argument for type parameter EA>>(Q|E1|)
+        R|/listedFirst|<R|kotlin/Nothing|>(Q|E1|)
         R|/listedFirst|<R|E2|>(Q|E2|)
         R|/listedFirst|<R|E2|>(R|<local>/e12|)
         R|/listedFirst<Inapplicable(INAPPLICABLE): /listedFirst>#|<<ERROR TYPE REF: Cannot infer argument for type parameter EA>>(String())
-        R|/listedFirstTwo<CS errors: /listedFirstTwo>#|<<ERROR TYPE REF: Cannot infer argument for type parameter EB>>(Q|E1|)
-        R|/listedFirstTwo<CS errors: /listedFirstTwo>#|<<ERROR TYPE REF: Cannot infer argument for type parameter EB>>(Q|E2|)
+        R|/listedFirstTwo|<R|kotlin/Nothing|>(Q|E1|)
+        R|/listedFirstTwo|<R|kotlin/Nothing|>(Q|E2|)
         R|/listedFirstTwo|<R|E3|>(Q|E3|)
         R|/listedFirstTwo|<R|E3|>(R|<local>/e23|)
-        R|/variableFirst|<R|E1|>(Q|E1|)
+        R|/variableFirst|<R|kotlin/Nothing|>(Q|E1|)
         R|/variableFirst|<R|E2|>(Q|E2|)
-        R|/variableFirst|<R|kotlin/RichError|>(R|<local>/e12|)
+        R|/variableFirst|<R|E2|>(R|<local>/e12|)
         R|/variableFirst<Inapplicable(INAPPLICABLE): /variableFirst>#|<<ERROR TYPE REF: Cannot infer argument for type parameter EC>>(String())
-        R|/nullableListedFirst<CS errors: /nullableListedFirst>#|<<ERROR TYPE REF: Cannot infer argument for type parameter ED>>(R|<local>/nullableE1|)
-        R|/nullableListedFirst<CS errors: /nullableListedFirst>#|<<ERROR TYPE REF: Cannot infer argument for type parameter ED>>(Null(null))
+        R|/nullableListedFirst|<R|kotlin/Nothing|>(R|<local>/nullableE1|)
+        R|/nullableListedFirst|<R|kotlin/Nothing|>(Null(null))
         R|/nullableListedFirst|<R|E2|>(Q|E2|)
     }

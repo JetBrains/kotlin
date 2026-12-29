@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: FRONTEND
+// RUN_PIPELINE_TILL: CODEGEN
 // FIR_DUMP
 // DUMP_INFERENCE_LOGS: FIXATION
 // FILE: J.java
@@ -19,13 +19,13 @@ fun flexibleVariable(u: String | E1) {
     // `TAv! <: String | E1` is an upper constraint of `TAv` with a flexible type, as it is for a non-union parameter.
     // The same for `TBv`
     take(J.id(u))
-    take(<!ARGUMENT_TYPE_MISMATCH!>J.<!CANNOT_INFER_PARAMETER_TYPE!>materialize<!>()<!>)
+    take(J.materialize())
     takeString(J.materialize())
 }
 
 fun capturedVariable() {
     // `Captured(out Uv) <: String | E1` is an upper constraint of `Uv`
-    takeArray(<!ARGUMENT_TYPE_MISMATCH!><!CANNOT_INFER_PARAMETER_TYPE!>arrayOfOut<!>()<!>)
+    takeArray(arrayOfOut())
 }
 
 /* GENERATED_FIR_TAGS: checkNotNullCall, classDeclaration, flexibleType, functionDeclaration, javaFunction, nullableType,

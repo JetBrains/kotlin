@@ -1,0 +1,56 @@
+FILE: partiallyFixedUnion.kt
+    public final error class E1 : R|kotlin/RichError| {
+        public constructor(): R|E1| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public final error class E2 : R|kotlin/RichError| {
+        public constructor(): R|E2| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public final error class E3 : R|kotlin/RichError| {
+        public constructor(): R|E3| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public final fun <TA : R|kotlin/NonError?|, EA : R|kotlin/RichError|> split(x: R|union(TA | EA)|, t: R|(TA) -> kotlin/Unit|, e: R|(EA) -> kotlin/Unit|): R|kotlin/Unit| {
+    }
+    public final fun <TB : R|kotlin/NonError?|, EB : R|kotlin/RichError|> splitWithListed(x: R|union(TB | E1 | E2 | EB)|, t: R|(TB) -> kotlin/Unit|, e: R|(EB) -> kotlin/Unit|): R|kotlin/Unit| {
+    }
+    public final fun <TC : R|kotlin/NonError?|, EC : R|kotlin/RichError|> splitErrorFirst(x: R|union(TC | EC)|, e: R|EC|, t: R|(EC) -> TC|): R|kotlin/Unit| {
+    }
+    public final fun <TD : R|kotlin/NonError?|, ED : R|kotlin/RichError|> splitErrorFirstWithListed(x: R|union(TD | E2 | ED)|, e: R|ED|, t: R|(ED) -> TD|): R|kotlin/Unit| {
+    }
+    public final fun <M> materialize(): R|M| {
+        ^materialize Null(null)!!
+    }
+    public final fun test(): R|kotlin/Unit| {
+        R|/split|<R|kotlin/String|, R|E1|>(R|/materialize|<R|union(kotlin/String | E1)|>(), split@fun <anonymous>(x: R|kotlin/String|): R|kotlin/Unit| <inline=NoInline>  {
+            ^@split Unit
+        }
+        , split@fun <anonymous>(y: R|E1|): R|kotlin/Unit| <inline=NoInline>  {
+            ^@split Unit
+        }
+        )
+        R|/splitWithListed|<R|kotlin/String|, R|E3|>(R|/materialize|<R|union(kotlin/String | E1 | E2 | E3)|>(), splitWithListed@fun <anonymous>(x: R|kotlin/String|): R|kotlin/Unit| <inline=NoInline>  {
+            ^@splitWithListed Unit
+        }
+        , splitWithListed@fun <anonymous>(y: R|E3|): R|kotlin/Unit| <inline=NoInline>  {
+            ^@splitWithListed Unit
+        }
+        )
+    }
+    public final fun testErrorFirst(): R|kotlin/Unit| {
+        R|/splitErrorFirst|<R|kotlin/String|, R|E1|>(R|/materialize|<R|union(kotlin/String | E1)|>(), R|/E1.E1|(), <L> = splitErrorFirst@fun <anonymous>(it: R|E1|): R|kotlin/String| <inline=NoInline>  {
+            ^ String()
+        }
+        )
+        R|/splitErrorFirstWithListed|<R|kotlin/String|, R|E1|>(R|/materialize|<R|union(kotlin/String | E2 | E1)|>(), R|/E1.E1|(), <L> = splitErrorFirstWithListed@fun <anonymous>(it: R|E1|): R|kotlin/String| <inline=NoInline>  {
+            ^ String()
+        }
+        )
+    }

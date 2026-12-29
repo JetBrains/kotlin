@@ -19,7 +19,7 @@ fun isNotRichError1(x: String | E1 | O1) {
 
 fun <T : E1 | O1> typeParameterIsNotSingleError(x: String | T) {
     if (x is (E1 | O1)) return
-    x<!UNSAFE_CALL!>.<!>length // TODO KT-89099
+    x.length // TODO KT-89099
 }
 
 fun notEqualsSingleObject(x: String | O1) {

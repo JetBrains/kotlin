@@ -12,7 +12,7 @@ fun <T> withoutE1(x: T | E1): T = null!!
 
 fun <HA : Color | E1> enumBound(h: HA): Int {
     val x = withoutE1(h)
-    val a = <!NO_ELSE_IN_WHEN!>when<!> (x) {
+    val a = when (x) {
         Color.RED -> 1
         Color.GREEN -> 2
     }
@@ -24,7 +24,7 @@ fun <HA : Color | E1> enumBound(h: HA): Int {
 
 fun <HB : Shape | E1> sealedBound(h: HB): Int {
     val x = withoutE1(h)
-    val a = <!NO_ELSE_IN_WHEN!>when<!> (x) {
+    val a = when (x) {
         is Circle -> 1
         is Square -> 2
     }
@@ -36,7 +36,7 @@ fun <HB : Shape | E1> sealedBound(h: HB): Int {
 
 fun <HC : Shape | E1> smartCastToNonError(h: HC): Int {
     if (h is NonError) {
-        val a = <!NO_ELSE_IN_WHEN!>when<!> (h) {
+        val a = when (h) {
             is Circle -> 1
             is Square -> 2
         }
@@ -50,10 +50,10 @@ fun <HC : Shape | E1> smartCastToNonError(h: HC): Int {
 
 fun <HD : Color? | E1> nullableBound(h: HD): Int {
     val x = withoutE1(h)
-    val a = <!NO_ELSE_IN_WHEN!>when<!> (x) {
+    val a = when (x) {
         Color.RED -> 1
         Color.GREEN -> 2
-        <!SENSELESS_NULL_IN_WHEN!>null<!> -> 3
+        null -> 3
     }
     val b = <!NO_ELSE_IN_WHEN!>when<!> (x) {
         Color.RED -> 1
@@ -64,7 +64,7 @@ fun <HD : Color? | E1> nullableBound(h: HD): Int {
 
 fun <HE : Color | E1 | E2> richErrorSlice(h: HE): Int {
     if (h is RichError) {
-        val a = <!NO_ELSE_IN_WHEN!>when<!> (h) {
+        val a = when (h) {
             is E1 -> 1
             is E2 -> 2
         }
@@ -76,7 +76,7 @@ fun <HE : Color | E1 | E2> richErrorSlice(h: HE): Int {
     return 0
 }
 
-/* GENERATED_FIR_TAGS: additiveExpression, checkNotNullCall, classDeclaration, dnnType, enumDeclaration, enumEntry,
+/* GENERATED_FIR_TAGS: additiveExpression, checkNotNullCall, classDeclaration, enumDeclaration, enumEntry,
 equalityExpression, functionDeclaration, ifExpression, integerLiteral, interfaceDeclaration, intersectionType,
 isExpression, localProperty, nullableType, propertyDeclaration, sealed, smartcast, typeConstraint, typeParameter,
 whenExpression, whenWithSubject */

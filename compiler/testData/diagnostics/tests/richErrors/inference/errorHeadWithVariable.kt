@@ -11,13 +11,13 @@ fun <EC : RichError> variableFirst(x: EC | E1): EC = null!!
 fun <ED : RichError> nullableListedFirst(x: E1? | ED): ED = null!!
 
 fun test(e12: E1 | E2, e23: E2 | E3, nullableE1: E1?) {
-    <!CANNOT_INFER_PARAMETER_TYPE!>listedFirst<!>(E1)
+    listedFirst(E1)
     listedFirst(E2)
     listedFirst(e12)
     <!CANNOT_INFER_PARAMETER_TYPE!>listedFirst<!>(<!ARGUMENT_TYPE_MISMATCH!>""<!>)
 
-    <!CANNOT_INFER_PARAMETER_TYPE!>listedFirstTwo<!>(E1)
-    <!CANNOT_INFER_PARAMETER_TYPE!>listedFirstTwo<!>(E2)
+    listedFirstTwo(E1)
+    listedFirstTwo(E2)
     listedFirstTwo(E3)
     listedFirstTwo(e23)
 
@@ -26,8 +26,8 @@ fun test(e12: E1 | E2, e23: E2 | E3, nullableE1: E1?) {
     variableFirst(e12)
     <!CANNOT_INFER_PARAMETER_TYPE!>variableFirst<!>(<!ARGUMENT_TYPE_MISMATCH!>""<!>)
 
-    <!CANNOT_INFER_PARAMETER_TYPE!>nullableListedFirst<!>(nullableE1)
-    <!CANNOT_INFER_PARAMETER_TYPE!>nullableListedFirst<!>(null)
+    nullableListedFirst(nullableE1)
+    nullableListedFirst(null)
     nullableListedFirst(E2)
 }
 

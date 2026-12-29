@@ -22,17 +22,17 @@ fun <F : E1?, G : E1? | E2, H : F> test(f: F, g: G, h: H) {
         // R := F & Any
         richError(f)
         // T := Nothing, E := F & Any
-        <!CANNOT_INFER_PARAMETER_TYPE, CANNOT_INFER_PARAMETER_TYPE!>split<!>(<!ARGUMENT_TYPE_MISMATCH!>f<!>, <!CANNOT_INFER_PARAMETER_TYPE!>{}<!>, <!CANNOT_INFER_PARAMETER_TYPE!>{}<!>)
+        split(f, {}, {})
         // F & Any | E2
         select(f, E2)
     }
 
     if (g != null) {
-        val a: E1 | E2 = <!INITIALIZER_TYPE_MISMATCH!>g<!>
+        val a: E1 | E2 = g
         // U := G & Any
         withoutE1(g)
         // R := G & Any
-        <!CANNOT_INFER_PARAMETER_TYPE!>richError<!>(<!ARGUMENT_TYPE_MISMATCH!>g<!>)
+        richError(g)
         // G & Any | E2
         select(g, E2)
     }
@@ -50,11 +50,11 @@ fun <I : E1?, J : I | E2> testUnionBound(j: J) {
     <!CANNOT_INFER_PARAMETER_TYPE!>richError<!>(<!ARGUMENT_TYPE_MISMATCH!>j<!>)
 
     if (j != null) {
-        val a: E1 | E2 = <!INITIALIZER_TYPE_MISMATCH!>j<!>
+        val a: E1 | E2 = j
         // U := J & Any
         withoutE1(j)
         // R := J & Any
-        <!CANNOT_INFER_PARAMETER_TYPE!>richError<!>(<!ARGUMENT_TYPE_MISMATCH!>j<!>)
+        richError(j)
     }
 }
 

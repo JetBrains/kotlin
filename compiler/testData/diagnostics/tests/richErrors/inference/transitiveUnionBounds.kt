@@ -12,20 +12,20 @@ fun <E : RichError> onlyErrors(x: E): E = TODO()
 fun <TB : Any> notNull(x: TB): TB = TODO()
 
 fun <HC : E1 | E2, FC : HC, GC : FC> errorBounds(h: HC, f: FC, g: GC, outF: Out<FC>, outG: Out<GC>) {
-    val a: RichError = <!INITIALIZER_TYPE_MISMATCH!>h<!>
-    val b: RichError = <!INITIALIZER_TYPE_MISMATCH!>f<!>
-    val c: RichError = <!INITIALIZER_TYPE_MISMATCH!>g<!>
+    val a: RichError = h
+    val b: RichError = f
+    val c: RichError = g
     val d: Any = f
     val e: Any = g
-    val i: E1 | E2 = <!INITIALIZER_TYPE_MISMATCH!>f<!>
-    val j: E1 | E2 | E3 = <!INITIALIZER_TYPE_MISMATCH!>g<!>
-    val k: Out<RichError> = <!INITIALIZER_TYPE_MISMATCH!>outF<!>
-    val l: Out<RichError> = <!INITIALIZER_TYPE_MISMATCH!>outG<!>
+    val i: E1 | E2 = f
+    val j: E1 | E2 | E3 = g
+    val k: Out<RichError> = outF
+    val l: Out<RichError> = outG
     val m: HC = g
 
-    <!CANNOT_INFER_PARAMETER_TYPE!>onlyErrors<!>(<!ARGUMENT_TYPE_MISMATCH!>h<!>)
-    <!CANNOT_INFER_PARAMETER_TYPE!>onlyErrors<!>(<!ARGUMENT_TYPE_MISMATCH!>f<!>)
-    <!CANNOT_INFER_PARAMETER_TYPE!>onlyErrors<!>(<!ARGUMENT_TYPE_MISMATCH!>g<!>)
+    onlyErrors(h)
+    onlyErrors(f)
+    onlyErrors(g)
     notNull(f)
     notNull(g)
 
@@ -35,16 +35,16 @@ fun <HC : E1 | E2, FC : HC, GC : FC> errorBounds(h: HC, f: FC, g: GC, outF: Out<
 }
 
 fun <HD : E1 | E2, FD : HD?, GD : FD> nullableErrorBounds(f: FD, g: GD, fn: FD?) {
-    val a: RichError? = <!INITIALIZER_TYPE_MISMATCH!>f<!>
-    val b: RichError? = <!INITIALIZER_TYPE_MISMATCH!>g<!>
-    val c: RichError? = <!INITIALIZER_TYPE_MISMATCH!>fn<!>
+    val a: RichError? = f
+    val b: RichError? = g
+    val c: RichError? = fn
     val d: Any? = g
 
     val i: RichError = <!INITIALIZER_TYPE_MISMATCH!>f<!>
     val j: RichError = <!INITIALIZER_TYPE_MISMATCH!>g<!>
     val k: Any = <!INITIALIZER_TYPE_MISMATCH!>g<!>
     if (g != null) {
-        val l: RichError = <!INITIALIZER_TYPE_MISMATCH!>g<!>
+        val l: RichError = g
         val m: Any = g
     }
 }
@@ -52,15 +52,15 @@ fun <HD : E1 | E2, FD : HD?, GD : FD> nullableErrorBounds(f: FD, g: GD, fn: FD?)
 fun <HE : String | E1, FE : HE, GE : FE> mixedBounds(f: FE, g: GE) {
     val a: Any = f
     val b: Any = g
-    val c: String | E1 = <!INITIALIZER_TYPE_MISMATCH!>g<!>
-    val d: String | RichError = <!INITIALIZER_TYPE_MISMATCH!>g<!>
+    val c: String | E1 = g
+    val d: String | RichError = g
     if (g is RichError) {
         val i: RichError = g
-        val j: E1 = <!INITIALIZER_TYPE_MISMATCH!>g<!>
+        val j: E1 = g
         val k: Any = g
     } else {
-        val i: String = <!INITIALIZER_TYPE_MISMATCH!>g<!>
-        val j: CharSequence = <!INITIALIZER_TYPE_MISMATCH!>g<!>
+        val i: String = g
+        val j: CharSequence = g
         val k: NonError = g
     }
 
@@ -70,22 +70,22 @@ fun <HE : String | E1, FE : HE, GE : FE> mixedBounds(f: FE, g: GE) {
 
 // A rich error class is the union of the only component, so a type parameter with a union bound might be its subtype as well
 fun <HF : <!FINAL_UPPER_BOUND!>E1<!>, FF : HF | E1, GF : FF> sameClassBound(f: FF, g: GF) {
-    val a: RichError = <!INITIALIZER_TYPE_MISMATCH!>f<!>
-    val b: E1 | E2 = <!INITIALIZER_TYPE_MISMATCH!>f<!>
-    val c: E1 = <!INITIALIZER_TYPE_MISMATCH!>f<!>
-    val d: E1 = <!INITIALIZER_TYPE_MISMATCH!>g<!>
+    val a: RichError = f
+    val b: E1 | E2 = f
+    val c: E1 = f
+    val d: E1 = g
 
     val i: E2 = <!INITIALIZER_TYPE_MISMATCH!>f<!>
 }
 
 fun <HG : E1?, FG : HG | E1> nullableSameClassBound(f: FG) {
-    val a: E1? = <!INITIALIZER_TYPE_MISMATCH!>f<!>
+    val a: E1? = f
 
     val i: E1 = <!INITIALIZER_TYPE_MISMATCH!>f<!>
 }
 
 fun <HH : <!FINAL_UPPER_BOUND!>E1<!>, FH : HH | E2> differentClassBounds(f: FH) {
-    val a: E1 | E2 = <!INITIALIZER_TYPE_MISMATCH!>f<!>
+    val a: E1 | E2 = f
 
     val i: E1 = <!INITIALIZER_TYPE_MISMATCH!>f<!>
 }

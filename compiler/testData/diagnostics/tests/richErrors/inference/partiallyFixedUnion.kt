@@ -1,4 +1,6 @@
-// RUN_PIPELINE_TILL: FRONTEND
+// RUN_PIPELINE_TILL: CODEGEN
+// FIR_DUMP
+// DUMP_INFERENCE_LOGS: FIXATION
 error class E1
 error class E2
 error class E3
@@ -21,3 +23,6 @@ fun testErrorFirst() {
     splitErrorFirst(materialize(), E1()) { "" }
     splitErrorFirstWithListed(materialize(), E1()) { "" }
 }
+
+/* GENERATED_FIR_TAGS: checkNotNullCall, classDeclaration, functionDeclaration, functionalType, lambdaLiteral,
+nullableType, typeConstraint, typeParameter */

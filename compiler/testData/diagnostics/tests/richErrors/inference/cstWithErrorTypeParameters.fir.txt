@@ -21,20 +21,20 @@ FILE: cstWithErrorTypeParameters.kt
         ^select R|kotlin/TODO|()
     }
     public final fun <FA : R|union(E1 | E2)|, HA : R|union(FA | E3)|> dependentErrorBounds(f: R|FA|, h: R|HA|, e1: R|E1|, e2: R|E2|, e3: R|E3|): R|kotlin/Unit| {
-        lval a: R|kotlin/Any| = R|/select|<R|kotlin/Any|>(vararg(R|<local>/f|, R|<local>/e1|, R|<local>/e2|, R|<local>/e3|, R|<local>/h|))
-        lval b: R|kotlin/Any| = R|/select|<R|kotlin/Any|>(vararg(R|<local>/h|, R|<local>/e3|, R|<local>/f|, R|<local>/e2|, R|<local>/e1|))
-        lval c: R|kotlin/Any| = R|/select|<R|kotlin/Any|>(vararg(R|<local>/h|, R|<local>/e1|, R|<local>/e2|, R|<local>/e3|))
-        lval d: R|kotlin/Any| = R|/select|<R|kotlin/Any|>(vararg(R|<local>/f|, R|<local>/e1|, R|<local>/e2|))
-        lval e: R|kotlin/Any| = R|/select|<R|kotlin/Any|>(vararg(R|<local>/f|, R|<local>/e1|))
-        lval g: R|kotlin/Any| = R|/select|<R|kotlin/Any|>(vararg(R|<local>/h|, R|<local>/e3|))
-        lval i: R|kotlin/Any| = R|/select|<R|kotlin/Any|>(vararg(R|<local>/f|, R|<local>/h|))
-        lval i1: R|union(FA | E3)| = R|/select|<R|kotlin/Any|>(vararg(R|<local>/f|, R|<local>/h|))
-        lval j: R|kotlin/Any| = R|/select|<R|kotlin/Any|>(vararg(R|<local>/f|, R|<local>/h|, R|<local>/e3|))
+        lval a: R|union(E3 | E1 | E2)| = R|/select|<R|union(E3 | E1 | E2)|>(vararg(R|<local>/f|, R|<local>/e1|, R|<local>/e2|, R|<local>/e3|, R|<local>/h|))
+        lval b: R|union(E3 | E2 | E1)| = R|/select|<R|union(E3 | E2 | E1)|>(vararg(R|<local>/h|, R|<local>/e3|, R|<local>/f|, R|<local>/e2|, R|<local>/e1|))
+        lval c: R|union(E1 | E2 | E3)| = R|/select|<R|union(E1 | E2 | E3)|>(vararg(R|<local>/h|, R|<local>/e1|, R|<local>/e2|, R|<local>/e3|))
+        lval d: R|union(E1 | E2)| = R|/select|<R|union(E1 | E2)|>(vararg(R|<local>/f|, R|<local>/e1|, R|<local>/e2|))
+        lval e: R|union(FA | E1)| = R|/select|<R|union(FA | E1)|>(vararg(R|<local>/f|, R|<local>/e1|))
+        lval g: R|union(HA | E3)| = R|/select|<R|union(HA | E3)|>(vararg(R|<local>/h|, R|<local>/e3|))
+        lval i: R|union(FA | E3)| = R|/select|<R|union(FA | E3)|>(vararg(R|<local>/f|, R|<local>/h|))
+        lval i1: R|union(FA | E3)| = R|/select|<R|union(FA | E3)|>(vararg(R|<local>/f|, R|<local>/h|))
+        lval j: R|union(FA | E3)| = R|/select|<R|union(FA | E3)|>(vararg(R|<local>/f|, R|<local>/h|, R|<local>/e3|))
     }
     public final fun <FB : R|E1?|, GB : R|E1?|> nullableErrorBounds(f: R|FB|, g: R|GB|, e1: R|E1|, e2: R|E2|): R|kotlin/Unit| {
         lval a: R|E1?| = R|/select|<R|E1?|>(vararg(R|<local>/f|, R|<local>/g|))
-        lval b: R|E1?| = R|/select|<R|E1?|>(vararg(R|<local>/f|, R|<local>/e1|))
-        lval c: R|kotlin/RichError?| = R|/select|<R|kotlin/RichError?|>(vararg(R|<local>/f|, R|<local>/e2|))
+        lval b: R|union(FB | E1)| = R|/select|<R|union(FB | E1)|>(vararg(R|<local>/f|, R|<local>/e1|))
+        lval c: R|union(FB | E2)| = R|/select|<R|union(FB | E2)|>(vararg(R|<local>/f|, R|<local>/e2|))
         when () {
             !=(R|<local>/f|, Null(null)) && !=(R|<local>/g|, Null(null)) ->  {
                 lval d: R|E1| = R|/select|<R|E1|>(vararg(R|<local>/f|, R|<local>/g|))
@@ -44,7 +44,7 @@ FILE: cstWithErrorTypeParameters.kt
 
     }
     public final fun <FC : <ERROR TYPE REF: Type parameter FC has cyclic bounds>, GC : R|FC|, HC : R|union(E1 | E2)|> cyclicBounds(f: R|FC|, g: R|GC|, h: R|HC|, e1: R|E1|): R|kotlin/Unit| {
-        lval a: R|kotlin/Any| = R|/select|<R|kotlin/Any|>(vararg(R|<local>/f|, R|<local>/e1|))
-        lval b: R|kotlin/Any| = R|/select|<R|kotlin/Any|>(vararg(R|<local>/f|, R|<local>/g|, R|<local>/e1|))
-        lval c: R|kotlin/Any| = R|/select|<R|kotlin/Any|>(vararg(R|<local>/f|, R|<local>/h|))
+        lval a: R|union(FC | E1)| = R|/select|<R|union(FC | E1)|>(vararg(R|<local>/f|, R|<local>/e1|))
+        lval b: R|union(FC | E1)| = R|/select|<R|union(FC | E1)|>(vararg(R|<local>/f|, R|<local>/g|, R|<local>/e1|))
+        lval c: R|union(FC | HC)| = R|/select|<R|union(FC | HC)|>(vararg(R|<local>/f|, R|<local>/h|))
     }

@@ -15,13 +15,13 @@ FILE: nullableErrorsCommonSupertype.kt
         ^select R|<local>/a|
     }
     public final fun <F : R|kotlin/RichError|> test(nullableE1: R|E1?|, s: R|kotlin/String|, nullableUnion: R|union(E1? | E2)|, nullableF: R|F?|): R|kotlin/Unit| {
-        R|/select|<R|kotlin/Any?|>(R|<local>/nullableE1|, R|<local>/s|)
-        R|/select|<R|kotlin/RichError?|>(R|<local>/nullableE1|, Q|E2|)
-        R|/select|<R|kotlin/Any?|>(R|<local>/nullableUnion|, R|<local>/s|)
+        R|/select|<R|union(kotlin/String? | E1)|>(R|<local>/nullableE1|, R|<local>/s|)
+        R|/select|<R|union(E1? | E2)|>(R|<local>/nullableE1|, Q|E2|)
+        R|/select|<R|union(kotlin/String? | E1 | E2)|>(R|<local>/nullableUnion|, R|<local>/s|)
         R|/select|<R|union(E1? | E2)|>(R|<local>/nullableUnion|, R|<local>/nullableE1|)
-        R|/select|<R|kotlin/Any?|>(R|<local>/nullableF|, R|<local>/s|)
-        R|/select|<R|kotlin/RichError?|>(R|<local>/nullableF|, Q|E2|)
-        lval x: R|kotlin/Any?| = when () {
+        R|/select|<R|union(kotlin/String? | F)|>(R|<local>/nullableF|, R|<local>/s|)
+        R|/select|<R|union(F? | E2)|>(R|<local>/nullableF|, Q|E2|)
+        lval x: R|union(kotlin/String? | E1)| = when () {
             CMP(>, R|<local>/s|.R|kotlin/String.length|.R|kotlin/Int.compareTo|(Int(0))) ->  {
                 R|<local>/nullableE1|
             }
@@ -30,7 +30,7 @@ FILE: nullableErrorsCommonSupertype.kt
             }
         }
 
-        lval y: R|kotlin/Any?| = when () {
+        lval y: R|union(F? | E1 | E2)| = when () {
             CMP(>, R|<local>/s|.R|kotlin/String.length|.R|kotlin/Int.compareTo|(Int(0))) ->  {
                 R|<local>/nullableUnion|
             }

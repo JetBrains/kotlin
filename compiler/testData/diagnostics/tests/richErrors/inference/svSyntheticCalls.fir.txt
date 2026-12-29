@@ -21,7 +21,7 @@ FILE: svSyntheticCalls.kt
         ^fail Null(null)!!
     }
     public final fun testIf(c: R|kotlin/Boolean|, s: R|kotlin/String|, i: R|kotlin/Int|, e1: R|E1|, e2: R|E2|, u1: R|union(kotlin/String | E1)|, n: R|union(kotlin/String? | E1)|): R|kotlin/Unit| {
-        lval a: R|kotlin/Any| = when () {
+        lval a: R|union(kotlin/String | E1 | E2)| = when () {
             R|<local>/c| ->  {
                 R|<local>/u1|
             }
@@ -30,7 +30,7 @@ FILE: svSyntheticCalls.kt
             }
         }
 
-        lval b: R|kotlin/Any| = when () {
+        lval b: R|union(it(kotlin/Comparable<it(kotlin/String & kotlin/Int)> & java/io/Serializable) | E1)| = when () {
             R|<local>/c| ->  {
                 R|<local>/u1|
             }
@@ -66,7 +66,7 @@ FILE: svSyntheticCalls.kt
             }
         }
 
-        lval h: R|kotlin/Any?| = when () {
+        lval h: R|union(kotlin/String? | E1 | E2)| = when () {
             R|<local>/c| ->  {
                 R|<local>/n|
             }
@@ -77,14 +77,14 @@ FILE: svSyntheticCalls.kt
 
         lval j: R|union(kotlin/String | E1)| = when () {
             R|<local>/c| ->  {
-                R|/materialize|<R|E1|>()
+                R|/materialize|<R|union(kotlin/String | E1)|>()
             }
             else ->  {
                 R|<local>/e1|
             }
         }
 
-        lval k: R|kotlin/Any| = when () {
+        lval k: R|union(kotlin/String | E1)| = when () {
             R|<local>/c| ->  {
                 R|/id|<R|kotlin/String|>(R|<local>/s|)
             }
@@ -93,7 +93,7 @@ FILE: svSyntheticCalls.kt
             }
         }
 
-        lval l: R|kotlin/Any| = when () {
+        lval l: R|union(kotlin/String | E1 | E2)| = when () {
             R|<local>/c| ->  {
                 R|/id|<R|union(kotlin/String | E1)|>(R|<local>/u1|)
             }
@@ -104,7 +104,7 @@ FILE: svSyntheticCalls.kt
 
     }
     public final fun testWhen(i: R|kotlin/Int|, s: R|kotlin/String|, e1: R|E1|, e2: R|E2|, u1: R|union(kotlin/String | E1)|): R|kotlin/Unit| {
-        lval a: R|kotlin/Any?| = when (lval <when-subject>: R|kotlin/Int| = R|<local>/i|) {
+        lval a: R|union(kotlin/String? | E1 | E2)| = when (lval <when-subject>: R|kotlin/Int| = R|<local>/i|) {
             ==($subj$, Int(0)) ->  {
                 R|<local>/u1|
             }
@@ -119,7 +119,7 @@ FILE: svSyntheticCalls.kt
             }
         }
 
-        lval b: R|kotlin/RichError| = when (lval <when-subject>: R|kotlin/Int| = R|<local>/i|) {
+        lval b: R|union(E1 | E2)| = when (lval <when-subject>: R|kotlin/Int| = R|<local>/i|) {
             ==($subj$, Int(0)) ->  {
                 R|<local>/e1|
             }
@@ -133,7 +133,7 @@ FILE: svSyntheticCalls.kt
 
         lval c: R|union(kotlin/String | E1 | E2)| = when (lval <when-subject>: R|kotlin/Int| = R|<local>/i|) {
             ==($subj$, Int(0)) ->  {
-                R|/materialize|<R|kotlin/Any|>()
+                R|/materialize|<R|union(kotlin/String | E1 | E2)|>()
             }
             ==($subj$, Int(1)) ->  {
                 R|<local>/e2|
@@ -145,20 +145,20 @@ FILE: svSyntheticCalls.kt
 
     }
     public final fun testElvis(s: R|kotlin/String|, ns: R|kotlin/String?|, e1: R|E1|, e2: R|E2|, u1: R|union(kotlin/String | E1)|, n: R|union(kotlin/String? | E1)|, ne: R|E1?|): R|kotlin/Unit| {
-        lval a: R|kotlin/Any| = R|<local>/ns| ?: R|<local>/e1|
+        lval a: R|union(kotlin/String | E1)| = R|<local>/ns| ?: R|<local>/e1|
         lval a1: R|union(kotlin/String | E1)| = R|<local>/ns| ?: R|<local>/e1|
-        lval b: R|kotlin/Any| = R|<local>/n| ?: R|<local>/e2|
+        lval b: R|union(kotlin/String | E1 | E2)| = R|<local>/n| ?: R|<local>/e2|
         lval b1: R|union(kotlin/String | E1 | E2)| = R|<local>/n| ?: R|<local>/e2|
         lval c: R|union(kotlin/String | E1)| = R|<local>/n| ?: R|<local>/s|
         lval c1: R|union(kotlin/String | E1)| = R|<local>/n| ?: R|<local>/s|
-        lval d: R|kotlin/Any| = R|<local>/ne| ?: R|<local>/s|
-        lval f: R|kotlin/RichError| = R|<local>/ne| ?: R|<local>/e2|
+        lval d: R|union(kotlin/String | E1)| = R|<local>/ne| ?: R|<local>/s|
+        lval f: R|union(E1 | E2)| = R|<local>/ne| ?: R|<local>/e2|
         lval g: R|union(kotlin/String | E1)| = R|<local>/n| ?: ^testElvis Unit
         lval h: R|union(kotlin/String | E1)| = R|<local>/ns| ?: R|<local>/u1|
         lval j: R|union(kotlin/String? | E1)| = R|<local>/n| ?: Null(null)
     }
     public final fun testTry(s: R|kotlin/String|, e1: R|E1|, e2: R|E2|, u1: R|union(kotlin/String | E1)|): R|kotlin/Unit| {
-        lval a: R|kotlin/Any| = try {
+        lval a: R|union(kotlin/String | E1)| = try {
             R|<local>/s|
         }
         catch (e: R|{kotlin/Exception=} java/lang/Exception|) {
@@ -172,7 +172,7 @@ FILE: svSyntheticCalls.kt
             R|<local>/e1|
         }
 
-        lval b: R|kotlin/Any| = try {
+        lval b: R|union(kotlin/String | E1 | E2)| = try {
             R|<local>/u1|
         }
         catch (e: R|{kotlin/Exception=} java/lang/Exception|) {
@@ -181,7 +181,7 @@ FILE: svSyntheticCalls.kt
         finally {
         }
 
-        lval c: R|kotlin/RichError| = try {
+        lval c: R|union(E1 | E2)| = try {
             R|<local>/e1|
         }
         catch (e: R|{kotlin/Exception=} java/lang/Exception|) {

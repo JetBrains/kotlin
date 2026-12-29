@@ -19,6 +19,6 @@ FILE: capturedVariableWithUnionBound.kt
     public final fun takeStringBox(b: R|Box<out kotlin/String>|): R|kotlin/Unit| {
     }
     public final fun test(): R|kotlin/Unit| {
-        R|/takeBox<Inapplicable(INAPPLICABLE): /takeBox>#|(R|/boxOut<Inapplicable(INAPPLICABLE): /boxOut>#|<<ERROR TYPE REF: Cannot infer argument for type parameter U>>())
-        R|/takeStringBox<Inapplicable(INAPPLICABLE): /takeStringBox>#|(R|/boxOut<Inapplicable(INAPPLICABLE): /boxOut>#|<<ERROR TYPE REF: Cannot infer argument for type parameter U>>())
+        R|/takeBox|(R|/boxOut|<R|union(kotlin/String | E1)|>())
+        R|/takeStringBox|(R|/boxOut|<R|kotlin/String|>())
     }

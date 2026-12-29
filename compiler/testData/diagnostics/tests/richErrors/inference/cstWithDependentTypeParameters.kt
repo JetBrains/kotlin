@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: FRONTEND
+// RUN_PIPELINE_TILL: CODEGEN
 // FIR_DUMP
 
 error class E1
@@ -42,7 +42,7 @@ fun <F : CharSequence | E1, G : F, H : F | E2, I : H, J : F? | E3, K : RichError
     val q = select(h, k)
 
     // CharSequence | E1
-    val r = <!TYPE_MISMATCH!>select(g, p)<!>
+    val r = select(g, p)
 
     // F | E2 | E3
     val s = select(select(g, h), e3)

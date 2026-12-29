@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: FRONTEND
+// RUN_PIPELINE_TILL: CODEGEN
 // FIR_DUMP
 error object E1
 error object E2
@@ -26,14 +26,14 @@ fun testNonErrorVariable() {
     // Int <: TAv => Int <: FAv | E1 => Int <: FAv, which contradicts FAv <: CharSequence
     val a: String = takeNonError(makeWithNonErrorVariable())
     // E2 <: TAv => E2 <: FAv | E1 => E2 <: FAv, as `E1` doesn't cover `E2`
-    val b: String = takeRichError(<!CANNOT_INFER_PARAMETER_TYPE, CANNOT_INFER_PARAMETER_TYPE!>makeWithNonErrorVariable<!>())
+    val b: String = takeRichError(makeWithNonErrorVariable())
 }
 
 fun testErrorVariable() {
     // Int <: TBv => Int <: String | EBv => Nothing <: EBv && Int <: String
-    val a: String = takeNonError(<!CANNOT_INFER_PARAMETER_TYPE, CANNOT_INFER_PARAMETER_TYPE, INAPPLICABLE_CANDIDATE!>makeWithErrorVariable<!>())
+    val a: String = takeNonError(makeWithErrorVariable())
     // E2 <: TBv => E2 <: String | EBv => E2 <: EBv, which contradicts EBv <: E1 | E3
-    val b: String = takeRichError(<!CANNOT_INFER_PARAMETER_TYPE, CANNOT_INFER_PARAMETER_TYPE, INAPPLICABLE_CANDIDATE!>makeWithErrorVariable<!>())
+    val b: String = takeRichError(makeWithErrorVariable())
 }
 
 // The same when the overloads are the ones of the generic function itself: the contradiction is found
@@ -45,7 +45,7 @@ fun testOverloadsOfGenericFunction() {
     val a: Int = wrap(1)
     val b: Int = wrap(E2)
     val c: Inv2<String, String> = wrap("")
-    val d: Inv2<E1, *> = <!INITIALIZER_TYPE_MISMATCH!>wrap<!>(E1)
+    val d: Inv2<E1, *> = wrap(E1)
 }
 
 /* GENERATED_FIR_TAGS: classDeclaration, functionDeclaration, inProjection, integerLiteral, localProperty, nullableType,

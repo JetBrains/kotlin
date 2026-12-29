@@ -29,7 +29,7 @@ fun <FA : E1 | E2, HA : FA | E3> dependentErrorBounds(f: FA, h: HA, e1: E1, e2: 
 
     // FA | E3
     val i = select(f, h)
-    val i1: FA | E3 = <!INITIALIZER_TYPE_MISMATCH!>select<!>(f, h)
+    val i1: FA | E3 = select(f, h)
 
     // FA | E3
     val j = select(f, h, e3)
