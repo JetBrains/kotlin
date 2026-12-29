@@ -136,7 +136,7 @@ internal fun createAnnotationArgumentFromValue(
         }
         JavaSyntaxElementType.PREFIX_EXPRESSION, JavaSyntaxElementType.BINARY_EXPRESSION,
         JavaSyntaxElementType.POLYADIC_EXPRESSION, JavaSyntaxElementType.PARENTH_EXPRESSION,
-        JavaSyntaxElementType.TYPE_CAST_EXPRESSION -> {
+        JavaSyntaxElementType.CONDITIONAL_EXPRESSION, JavaSyntaxElementType.TYPE_CAST_EXPRESSION -> {
             val value = ConstantEvaluator(tree, resolutionContext).evaluate(valueNode)
             if (value != null) JavaLiteralAnnotationArgumentOverAst(name, value) else JavaUnknownAnnotationArgumentOverAst(name)
         }
