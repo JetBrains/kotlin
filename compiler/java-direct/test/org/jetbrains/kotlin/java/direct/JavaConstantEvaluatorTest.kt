@@ -332,6 +332,42 @@ class JavaConstantEvaluatorTest : JavaParsingTestBase() {
         )
     }
 
+    @Test
+    fun testConditionalAndStringEquality() {
+        assertConstants(
+            mapOf(
+                "SELECTED" to 1,
+                "NESTED" to 20,
+                "STRING" to "a",
+                "CHAR_WITH_SMALL_INT" to "a",
+                "CHAR_WITH_LARGE_INT" to "97",
+                "INT_WITH_DOUBLE" to "1.0",
+                "EQUAL" to true,
+                "NOT_EQUAL" to true,
+                "BYTE_WITH_SHORT" to "1",
+                "BYTE_WITH_CHAR" to "97",
+                "NOT_SELECTED_IS_NOT_CONSTANT" to null,
+                "MIXED" to null,
+            ),
+            """
+            class Consts {
+                static final int SELECTED = true ? 1 : 2;
+                static final int NESTED = SELECTED > 1 ? 10 : SELECTED == 1 ? 20 : 30;
+                static final String STRING = SELECTED > 0 ? "a" : "b";
+                static final String CHAR_WITH_SMALL_INT = "" + (true ? 'a' : 0);
+                static final String CHAR_WITH_LARGE_INT = "" + (true ? 'a' : 100000);
+                static final String INT_WITH_DOUBLE = "" + (true ? 1 : 2.0);
+                static final boolean EQUAL = "a" == "a";
+                static final boolean NOT_EQUAL = "a" != "b";
+                static final String BYTE_WITH_SHORT = "" + (true ? (byte) 1 : (short) 2);
+                static final String BYTE_WITH_CHAR = "" + (false ? (byte) 1 : 'a');
+                static final int NOT_SELECTED_IS_NOT_CONSTANT = true ? 1 : 1 / 0;
+                static final String MIXED = "" + (true ? "a" : 1);
+            }
+            """.trimIndent()
+        )
+    }
+
     private fun assertConstants(expected: Map<String, Any?>, source: String) {
         val fields = parseFirstClass(source).fields.associateBy { it.name.asString() }
         assertEquals(expected, fields.mapValues { it.value.initializerValue })

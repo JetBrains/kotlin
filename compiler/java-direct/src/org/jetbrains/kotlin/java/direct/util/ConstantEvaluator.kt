@@ -13,6 +13,7 @@ import com.intellij.java.syntax.element.JavaSyntaxTokenType
 import com.intellij.java.syntax.element.SyntaxElementTypes
 import com.intellij.platform.syntax.SyntaxElementType
 import com.intellij.platform.syntax.element.SyntaxTokenTypes
+import org.jetbrains.kotlin.builtins.PrimitiveType
 import org.jetbrains.kotlin.java.direct.model.JavaClassOverAst
 import org.jetbrains.kotlin.java.direct.model.JavaPrimitiveTypeOverAst
 import org.jetbrains.kotlin.java.direct.model.createJavaType
@@ -191,6 +192,7 @@ class ConstantEvaluator private constructor(
                 if (index % 2 == 0) isConstantExpression(children[index]) else isConstantBinaryOperator(tree.getType(children[index]))
             }
         }
+        JavaSyntaxElementType.CONDITIONAL_EXPRESSION -> conditionalOperands(node)?.all { isConstantExpression(it) } == true
         JavaSyntaxElementType.TYPE_CAST_EXPRESSION -> isConstantTypeCastExpression(node)
         else -> false
     }
@@ -251,6 +253,7 @@ class ConstantEvaluator private constructor(
             JavaSyntaxElementType.PARENTH_EXPRESSION -> evaluateParensExpression(node)
             JavaSyntaxElementType.REFERENCE_EXPRESSION -> evaluateReferenceExpression(node)
             JavaSyntaxElementType.POLYADIC_EXPRESSION -> evaluatePolyadicExpression(node)
+            JavaSyntaxElementType.CONDITIONAL_EXPRESSION -> evaluateConditionalExpression(node)
             JavaSyntaxElementType.TYPE_CAST_EXPRESSION -> evaluateTypeCastExpression(node)
             else -> null
         }
@@ -293,6 +296,15 @@ class ConstantEvaluator private constructor(
             return lhs.toString() + rhs
         }
 
+        if (lhs is String && rhs is String) {
+            // Constant strings are interned (JLS 3.10.5), so equal values are the same reference.
+            return when (operator) {
+                JavaSyntaxTokenType.EQEQ -> lhs == rhs
+                JavaSyntaxTokenType.NE -> lhs != rhs
+                else -> null
+            }
+        }
+
         if (lhs is Boolean && rhs is Boolean) {
             return when (operator) {
                 JavaSyntaxTokenType.ANDAND -> lhs && rhs
@@ -322,6 +334,59 @@ class ConstantEvaluator private constructor(
         }
 
         return null
+    }
+
+    /** The condition and both branches of `condition ? whenTrue : whenFalse`; `null` if it is incomplete. */
+    private fun conditionalOperands(node: LightNode): List<LightNode>? {
+        val children = tree.childrenWithoutCommentsAndWhitespace(node)
+        if (children.size != 5) return null
+        return listOf(children[0], children[2], children[4])
+    }
+
+    private fun evaluateConditionalExpression(node: LightNode): Any? {
+        val [conditionNode, whenTrueNode, whenFalseNode] = conditionalOperands(node) ?: return null
+        val condition = evaluate(conditionNode) as? Boolean ?: return null
+        // The branch that is not selected must be constant too, and it affects the type of the result.
+        val whenTrue = evaluate(whenTrueNode) ?: return null
+        val whenFalse = evaluate(whenFalseNode) ?: return null
+        val selected = if (condition) whenTrue else whenFalse
+        if (whenTrue::class == whenFalse::class) return selected
+        val resultType = numericConditionalType(whenTrue, whenFalse) ?: return null
+        return JavaLiteralParser.coerceToPrimitive(selected, resultType)
+    }
+
+    /** The type of a conditional expression with numeric branches of different types (JLS 15.25.2). */
+    private fun numericConditionalType(first: Any, second: Any): PrimitiveType? {
+        val firstType = numericType(first) ?: return null
+        val secondType = numericType(second) ?: return null
+        val types = setOf(firstType, secondType)
+        return when {
+            types == setOf(PrimitiveType.BYTE, PrimitiveType.SHORT) -> PrimitiveType.SHORT
+            first is Int && first.isRepresentableIn(secondType) -> secondType
+            second is Int && second.isRepresentableIn(firstType) -> firstType
+            PrimitiveType.DOUBLE in types -> PrimitiveType.DOUBLE
+            PrimitiveType.FLOAT in types -> PrimitiveType.FLOAT
+            PrimitiveType.LONG in types -> PrimitiveType.LONG
+            else -> PrimitiveType.INT
+        }
+    }
+
+    private fun numericType(value: Any): PrimitiveType? = when (value) {
+        is Byte -> PrimitiveType.BYTE
+        is Short -> PrimitiveType.SHORT
+        is Char -> PrimitiveType.CHAR
+        is Int -> PrimitiveType.INT
+        is Long -> PrimitiveType.LONG
+        is Float -> PrimitiveType.FLOAT
+        is Double -> PrimitiveType.DOUBLE
+        else -> null
+    }
+
+    private fun Int.isRepresentableIn(type: PrimitiveType): Boolean = when (type) {
+        PrimitiveType.BYTE -> toByte().toInt() == this
+        PrimitiveType.SHORT -> toShort().toInt() == this
+        PrimitiveType.CHAR -> toChar().code == this
+        else -> false
     }
 
     private fun evaluatePrefixExpression(node: LightNode): Any? {
