@@ -414,6 +414,11 @@ internal fun signatureId(signatureString: String): dynamic
 @Effects(EffectsKind.PURE)
 internal fun jsMethodReference(dispatchReceiver: Any, rawFunctionRef: dynamic): dynamic
 
+@JsIntrinsic
+@UsedFromCompilerGeneratedCode
+@Effects(EffectsKind.WRITE)
+internal fun jsAssignMethodReference(dispatchReceiver: Any, rawFunctionRef: dynamic, value: Any?)
+
 /**
  * Depending on the target ES edition, calls transforms either
  * to [kotlin.js.internal.boxedLong.longCopyOfRange], or to `arr.slice(fromIndex, toIndex)`

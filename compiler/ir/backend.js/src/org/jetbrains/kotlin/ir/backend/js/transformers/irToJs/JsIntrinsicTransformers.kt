@@ -326,6 +326,23 @@ class JsIntrinsicTransformers(backendContext: JsIrBackendContext) {
 
             add(symbols.jsArguments) { _, _ -> Namer.ARGUMENTS }
 
+            add(symbols.jsAssignMethodReference) { call, context ->
+                val dispatchReceiver = call.arguments[0]!!
+                val rawFunctionReference = call.arguments[1] as? IrRawFunctionReference ?: compilationException(
+                    "Second argument is empty or not an instance of IrRawFunctionReference",
+                    call
+                )
+                val assignedValue = call.arguments[2]!!
+
+                JsAssignmentOperation.Simple(
+                    JsNameRef(
+                        context.getNameForMemberFunction(rawFunctionReference.symbol.owner as IrSimpleFunction),
+                        dispatchReceiver.accept(IrElementToJsExpressionTransformer(), context),
+                    ),
+                    assignedValue.accept(IrElementToJsExpressionTransformer(), context),
+                )
+            }
+
             add(symbols.jsMethodReference) { call, context ->
                 val dispatchReceiver = call.arguments[0] ?: compilationException(
                     "Call of the jsMethodReference doesn't contain first argument representing dispatchReceiver",

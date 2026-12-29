@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.ir.backend.js.lower
 
 import org.jetbrains.kotlin.backend.common.compilationException
 import org.jetbrains.kotlin.backend.common.phaser.PhasePrerequisites
+import org.jetbrains.kotlin.ir.IrElement
 import org.jetbrains.kotlin.ir.UNDEFINED_OFFSET
 import org.jetbrains.kotlin.ir.backend.js.JsIrBackendContext
 import org.jetbrains.kotlin.ir.backend.js.JsStatementOrigins
@@ -17,10 +18,13 @@ import org.jetbrains.kotlin.ir.builders.IrBuilderWithScope
 import org.jetbrains.kotlin.ir.builders.declarations.buildValueParameter
 import org.jetbrains.kotlin.ir.builders.irDelegatingConstructorCall
 import org.jetbrains.kotlin.ir.declarations.*
+import org.jetbrains.kotlin.ir.expressions.IrCall
 import org.jetbrains.kotlin.ir.expressions.IrDelegatingConstructorCall
 import org.jetbrains.kotlin.ir.expressions.IrRichFunctionReference
 import org.jetbrains.kotlin.ir.expressions.impl.IrGetValueImpl
+import org.jetbrains.kotlin.ir.expressions.impl.IrRawFunctionReferenceImpl
 import org.jetbrains.kotlin.ir.inline.FunctionInlining
+import org.jetbrains.kotlin.ir.symbols.IrSimpleFunctionSymbol
 import org.jetbrains.kotlin.ir.types.IrType
 import org.jetbrains.kotlin.ir.types.classOrFail
 import org.jetbrains.kotlin.ir.types.defaultType
@@ -38,6 +42,24 @@ class JsCallableReferenceLowering(private val jsContext: JsIrBackendContext) : W
 
     override fun getClassOrigin(reference: IrRichFunctionReference): IrDeclarationOrigin {
         return if (reference.isKReference || !reference.isLambda) FUNCTION_REFERENCE_IMPL else LAMBDA_IMPL
+    }
+
+    override fun visitCall(expression: IrCall, data: IrDeclaration?): IrElement {
+        if (expression.symbol == jsContext.symbols.jsMethodReference || expression.symbol == jsContext.symbols.jsAssignMethodReference) {
+            transformJsMethodReference(expression)
+        }
+        return super.visitCall(expression, data)
+    }
+
+    private fun transformJsMethodReference(call: IrCall) {
+        val reference = (call.arguments[1] as? IrRichFunctionReference)
+            ?.reflectionTargetSymbol as? IrSimpleFunctionSymbol ?: return
+        call.arguments[1] = IrRawFunctionReferenceImpl(
+            UNDEFINED_OFFSET,
+            UNDEFINED_OFFSET,
+            jsContext.dynamicType,
+            reference,
+        )
     }
 
     override fun IrBuilderWithScope.generateSuperClassConstructorCall(

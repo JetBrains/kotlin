@@ -130,6 +130,7 @@ class BackendJsSymbols(
     val longUnaryMinus by CallableIds.negate(compileLongAsBigint).functionSymbol()
 
     // Binary operations:
+    val jsAssign by CallableIds.jsAssign.functionSymbol()
 
     val jsPlus by CallableIds.jsPlus.functionSymbol()
     val jsMinus by CallableIds.jsMinus.functionSymbol()
@@ -183,6 +184,7 @@ class BackendJsSymbols(
 
     val jsIsFunction by CallableIds.jsIsFunction.functionSymbol()
     val jsMethodReference by CallableIds.jsMethodReference.functionSymbol()
+    val jsAssignMethodReference by CallableIds.jsAssignMethodReference.functionSymbol()
 
     // Number conversions:
 
@@ -391,10 +393,10 @@ class BackendJsSymbols(
     val jsArrayGet by CallableIds.jsArrayGet.functionSymbol()
     val jsArraySet by CallableIds.jsArraySet.functionSymbol()
 
-    val jsArrayIteratorFunction by CallableIds.arrayIterator.functionSymbol()
+    val jsArrayIteratorFunction by CallableIds.makeArrayIterator.functionSymbol()
 
     val jsPrimitiveArrayIteratorFunctions: Map<JsPrimitiveArrayType, IrSimpleFunctionSymbol> by primitiveArrayFunctions {
-        "${it.kotlinName.decapitalizeAsciiOnly()}Iterator".jsCallableId
+        "make${it.kotlinName}Iterator".jsCallableId
     }
 
     val jsClass by CallableIds.jsClassIntrinsic.functionSymbol()
@@ -594,6 +596,7 @@ private object CallableIds {
     val jsPrefixDec = "jsPrefixDec".jsCallableId
     val jsPostfixDec = "jsPostfixDec".jsCallableId
     val jsDelete = "jsDelete".jsCallableId
+    val jsAssign = "jsAssign".jsCallableId
     val jsPlus = "jsPlus".jsCallableId
     val jsMinus = "jsMinus".jsCallableId
     val jsMult = "jsMult".jsCallableId
@@ -619,6 +622,7 @@ private object CallableIds {
     val jsInstanceOfIntrinsic = "jsInstanceOfIntrinsic".jsCallableId
     val jsTypeOf = "jsTypeOf".jsCallableId
     val jsMethodReference = "jsMethodReference".jsCallableId
+    val jsAssignMethodReference = "jsAssignMethodReference".jsCallableId
     val jsIsFunction = "jsIsFunction".jsCallableId
     val isExternalObject = "isExternalObject".jsCallableId
     val numberToByte = "numberToByte".jsCallableId
@@ -674,7 +678,7 @@ private object CallableIds {
     val jsArrayLength = "jsArrayLength".jsCallableId
     val jsArrayGet = "jsArrayGet".jsCallableId
     val jsArraySet = "jsArraySet".jsCallableId
-    val arrayIterator = "arrayIterator".jsCallableId
+    val makeArrayIterator = "makeArrayIterator".jsCallableId
     val jsClassIntrinsic = "jsClassIntrinsic".jsCallableId
     val arrayLiteral = "arrayLiteral".jsCallableId
     val jsArrayLike2Array = "jsArrayLike2Array".jsCallableId

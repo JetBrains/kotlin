@@ -80,56 +80,58 @@ var IrClass.declarationsAtFunctionReferenceLowering: List<IrDeclaration>? by irA
  * Note that as all these classes are defined as local ones, they don't need to explicitly capture local variables or any type parameters.
  * But it can happen, that [LocalDeclarationsLowering] would later capture something additional into the classes.
  */
-abstract class AbstractFunctionReferenceLowering<C : CommonBackendContext>(val context: C) : FileLoweringPass {
+abstract class AbstractFunctionReferenceLowering<C : CommonBackendContext>(
+    val context: C
+) : FileLoweringPass, IrTransformer<IrDeclaration?>() {
     override fun lower(irFile: IrFile) {
-        irFile.transform(object : IrTransformer<IrDeclaration?>() {
-            override fun visitClass(declaration: IrClass, data: IrDeclaration?): IrStatement {
-                if (declaration.isFun || declaration.symbol.isKFunction() || declaration.symbol.isSuspendFunction() || declaration.symbol.isKSuspendFunction()) {
-                    declaration.declarationsAtFunctionReferenceLowering = declaration.declarations.toList()
-                }
-                declaration.transformChildren(this, declaration)
-                return declaration
-            }
+        irFile.transform(this, null)
+    }
 
-            override fun visitBody(body: IrBody, data: IrDeclaration?): IrBody {
-                return data!!.factory.stageController.restrictTo(data) {
-                    super.visitBody(body, data)
-                }
-            }
+    override fun visitClass(declaration: IrClass, data: IrDeclaration?): IrStatement {
+        if (declaration.isFun || declaration.symbol.isKFunction() || declaration.symbol.isSuspendFunction() || declaration.symbol.isKSuspendFunction()) {
+            declaration.declarationsAtFunctionReferenceLowering = declaration.declarations.toList()
+        }
+        declaration.transformChildren(this, declaration)
+        return declaration
+    }
 
-            override fun visitDeclaration(declaration: IrDeclarationBase, data: IrDeclaration?): IrStatement {
-                declaration.transformChildren(this, declaration)
-                return declaration
-            }
+    override fun visitBody(body: IrBody, data: IrDeclaration?): IrBody {
+        return data!!.factory.stageController.restrictTo(data) {
+            super.visitBody(body, data)
+        }
+    }
 
-            override fun visitRichFunctionReference(expression: IrRichFunctionReference, data: IrDeclaration?): IrExpression {
-                expression.transformChildren(this, data)
-                val irBuilder = context.createIrBuilder(
-                    data!!.symbol,
-                    expression.startOffset, expression.endOffset
-                )
+    override fun visitDeclaration(declaration: IrDeclarationBase, data: IrDeclaration?): IrStatement {
+        declaration.transformChildren(this, declaration)
+        return declaration
+    }
 
-                val clazz = buildClass(expression, irBuilder.scope.getLocalDeclarationParent())
-                val constructor = clazz.primaryConstructor!!
-                val newExpression = irBuilder.irCallConstructor(constructor.symbol, emptyList()).apply {
-                    origin = getConstructorCallOrigin(expression)
-                    for ((index, value) in expression.boundValues.withIndex()) {
-                        arguments[index] = value
-                    }
-                    for (index in expression.boundValues.size until arguments.size) {
-                        arguments[index] = irBuilder.getExtraConstructorArgument(constructor.parameters[index], expression)
-                    }
-                }
-                return irBuilder.irBlock {
-                    +clazz
-                    +newExpression
-                }
-            }
+    override fun visitRichFunctionReference(expression: IrRichFunctionReference, data: IrDeclaration?): IrExpression {
+        expression.transformChildren(this, data)
+        val irBuilder = context.createIrBuilder(
+            data!!.symbol,
+            expression.startOffset, expression.endOffset
+        )
 
-            override fun visitFunctionReference(expression: IrFunctionReference, data: IrDeclaration?): IrExpression {
-                shouldNotBeCalled()
+        val clazz = buildClass(expression, irBuilder.scope.getLocalDeclarationParent())
+        val constructor = clazz.primaryConstructor!!
+        val newExpression = irBuilder.irCallConstructor(constructor.symbol, emptyList()).apply {
+            origin = getConstructorCallOrigin(expression)
+            for ((index, value) in expression.boundValues.withIndex()) {
+                arguments[index] = value
             }
-        }, null)
+            for (index in expression.boundValues.size until arguments.size) {
+                arguments[index] = irBuilder.getExtraConstructorArgument(constructor.parameters[index], expression)
+            }
+        }
+        return irBuilder.irBlock {
+            +clazz
+            +newExpression
+        }
+    }
+
+    override fun visitFunctionReference(expression: IrFunctionReference, data: IrDeclaration?): IrExpression {
+        shouldNotBeCalled()
     }
 
     private fun buildClass(functionReference: IrRichFunctionReference, parent: IrDeclarationParent): IrClass {

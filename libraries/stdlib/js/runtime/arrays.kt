@@ -1,5 +1,5 @@
 /*
- * Copyright 2010-2018 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
@@ -51,6 +51,164 @@ internal fun longArray(size: Int): LongArray = withType("LongArray", fillArrayVa
 @UsedFromCompilerGeneratedCode
 internal fun longArrayOf(arr: Array<Long>): LongArray = withType("LongArray", arr.asDynamic().slice()).unsafeCast<LongArray>()
 
+@OptIn(JsDynamicSuperclassIntrinsic::class)
+private fun <I : Any> arrayIteratorConstructor(baseCtor: JsClass<I>): JsClass<I> {
+    class ArrayIterator(private val array: dynamic) : JsDynamicSuperclass(baseCtor), Iterator<Any> {
+        var index = 0
+
+        override fun hasNext(): Boolean =
+            index != array.length.unsafeCast<Int>()
+
+        override fun next(): Any = if (hasNext()) {
+            array[index++]
+        } else {
+            throw NoSuchElementException(index.toString())
+        }
+    }
+
+    return ArrayIterator::class.js.unsafeCast<JsClass<I>>()
+}
+
+private fun <I : Iterator<*>> JsClass<I>.createIterator(array: dynamic): I {
+    val ctor = this
+    return js("new ctor(array)").unsafeCast<I>()
+}
+
+@Suppress("MUST_BE_INITIALIZED")
+private var arrayIteratorCtor: JsClass<Iterator<Any>>?
+
+@UsedFromCompilerGeneratedCode
+internal fun <T> makeArrayIterator(array: Array<T>): Iterator<T> {
+    val ctor = arrayIteratorCtor.unsafeCast<JsClass<Iterator<T>>?>()
+        ?: arrayIteratorConstructor(Any::class.js).unsafeCast<JsClass<Iterator<Any>>>().also {
+            arrayIteratorCtor = it
+        }
+    return ctor.createIterator(array).unsafeCast<Iterator<T>>()
+}
+
+@Suppress("MUST_BE_INITIALIZED")
+private var booleanArrayIteratorCtor: JsClass<BooleanIterator>?
+
+@OptIn(JsIntrinsic::class)
+@UsedFromCompilerGeneratedCode
+internal fun makeBooleanArrayIterator(array: BooleanArray): BooleanIterator {
+    val ctor = booleanArrayIteratorCtor ?: arrayIteratorConstructor(BooleanIterator::class.js).also {
+        val proto = protoOf(it)
+        jsAssignMethodReference(proto, BooleanIterator::nextBoolean, jsMethodReference(proto, Iterator<*>::next))
+        booleanArrayIteratorCtor = it
+    }
+    return ctor.createIterator(array)
+}
+
+@Suppress("MUST_BE_INITIALIZED")
+private var byteArrayIteratorCtor: JsClass<ByteIterator>?
+
+@OptIn(JsIntrinsic::class)
+@UsedFromCompilerGeneratedCode
+internal fun makeByteArrayIterator(array: ByteArray): ByteIterator {
+    val ctor = byteArrayIteratorCtor ?: arrayIteratorConstructor(ByteIterator::class.js).also {
+        val proto = protoOf(it)
+        jsAssignMethodReference(proto, ByteIterator::nextByte, jsMethodReference(proto, Iterator<*>::next))
+        byteArrayIteratorCtor = it
+    }
+    return ctor.createIterator(array)
+}
+
+@Suppress("MUST_BE_INITIALIZED")
+private var shortArrayIteratorCtor: JsClass<ShortIterator>?
+
+@OptIn(JsIntrinsic::class)
+@UsedFromCompilerGeneratedCode
+internal fun makeShortArrayIterator(array: ShortArray): ShortIterator {
+    val ctor = shortArrayIteratorCtor ?: arrayIteratorConstructor(ShortIterator::class.js).also {
+        val proto = protoOf(it)
+        jsAssignMethodReference(proto, ShortIterator::nextShort, jsMethodReference(proto, Iterator<*>::next))
+        shortArrayIteratorCtor = it
+    }
+    return ctor.createIterator(array)
+}
+
+@Suppress("MUST_BE_INITIALIZED")
+private var charArrayIteratorCtor: JsClass<CharIterator>?
+
+
+@OptIn(JsIntrinsic::class)
+@UsedFromCompilerGeneratedCode
+internal fun makeCharArrayIterator(array: CharArray): CharIterator {
+    val ctor = charArrayIteratorCtor ?: arrayIteratorConstructor(CharIterator::class.js).also {
+        val proto = protoOf(it)
+        jsAssignMethodReference(proto, CharIterator::nextChar, jsMethodReference(proto, Iterator<*>::next))
+
+        // Char is an inline class, so we must make sure that `Iterator::next` returns a boxed value, while
+        // `CharIterator::nextChar` returns unboxed value.
+        // The class created in `arrayIteratorConstructor` never boxes anything.
+        jsAssignMethodReference(proto, Iterator<*>::next, {
+            js("this").unsafeCast<CharIterator>().nextChar().unsafeCast<Any>()
+        })
+
+        charArrayIteratorCtor = it
+    }
+    return ctor.createIterator(array)
+}
+
+@Suppress("MUST_BE_INITIALIZED")
+private var intArrayIteratorCtor: JsClass<IntIterator>?
+
+@OptIn(JsIntrinsic::class)
+@UsedFromCompilerGeneratedCode
+internal fun makeIntArrayIterator(array: IntArray): IntIterator {
+    val ctor = intArrayIteratorCtor ?: arrayIteratorConstructor(IntIterator::class.js).also {
+        val proto = protoOf(it)
+        jsAssignMethodReference(proto, IntIterator::nextInt, jsMethodReference(proto, Iterator<*>::next))
+        intArrayIteratorCtor = it
+    }
+    return ctor.createIterator(array)
+}
+
+@Suppress("MUST_BE_INITIALIZED")
+private var floatArrayIteratorCtor: JsClass<FloatIterator>?
+
+@OptIn(JsIntrinsic::class)
+@UsedFromCompilerGeneratedCode
+internal fun makeFloatArrayIterator(array: FloatArray): FloatIterator {
+    val ctor = floatArrayIteratorCtor ?: arrayIteratorConstructor(FloatIterator::class.js).also {
+        val proto = protoOf(it)
+        jsAssignMethodReference(proto, FloatIterator::nextFloat, jsMethodReference(proto, Iterator<*>::next))
+        floatArrayIteratorCtor = it
+    }
+    return ctor.createIterator(array)
+}
+
+@Suppress("MUST_BE_INITIALIZED")
+private var doubleArrayIteratorCtor: JsClass<DoubleIterator>?
+
+@OptIn(JsIntrinsic::class)
+@UsedFromCompilerGeneratedCode
+internal fun makeDoubleArrayIterator(array: DoubleArray): DoubleIterator {
+    val ctor = doubleArrayIteratorCtor ?: arrayIteratorConstructor(DoubleIterator::class.js).also {
+        val proto = protoOf(it)
+        jsAssignMethodReference(proto, DoubleIterator::nextDouble, jsMethodReference(proto, Iterator<*>::next))
+        doubleArrayIteratorCtor = it
+    }
+    return ctor.createIterator(array)
+}
+
+@Suppress("MUST_BE_INITIALIZED")
+private var longArrayIteratorCtor: JsClass<LongIterator>?
+
+@OptIn(JsIntrinsic::class)
+@UsedFromCompilerGeneratedCode
+internal fun makeLongArrayIterator(array: LongArray): LongIterator {
+    val ctor = longArrayIteratorCtor ?: arrayIteratorConstructor(LongIterator::class.js).also {
+        val proto = protoOf(it)
+        jsAssignMethodReference(proto, LongIterator::nextLong, jsMethodReference(proto, Iterator<*>::next))
+        longArrayIteratorCtor = it
+    }
+    return ctor.createIterator(array)
+}
+
+// TODO(KT-93819): Drop in 2.6.0
+@Deprecated("", level = DeprecationLevel.HIDDEN)
 @UsedFromCompilerGeneratedCode
 internal fun <T> arrayIterator(array: Array<T>) = object : Iterator<T> {
     var index = 0
@@ -58,6 +216,8 @@ internal fun <T> arrayIterator(array: Array<T>) = object : Iterator<T> {
     override fun next() = if (index != array.size) array[index++] else throw NoSuchElementException("$index")
 }
 
+// TODO(KT-93819): Drop in 2.6.0
+@Deprecated("", level = DeprecationLevel.HIDDEN)
 @UsedFromCompilerGeneratedCode
 internal fun booleanArrayIterator(array: BooleanArray) = object : BooleanIterator() {
     var index = 0
@@ -65,6 +225,8 @@ internal fun booleanArrayIterator(array: BooleanArray) = object : BooleanIterato
     override fun nextBoolean() = if (index != array.size) array[index++] else throw NoSuchElementException("$index")
 }
 
+// TODO(KT-93819): Drop in 2.6.0
+@Deprecated("", level = DeprecationLevel.HIDDEN)
 @UsedFromCompilerGeneratedCode
 internal fun byteArrayIterator(array: ByteArray) = object : ByteIterator() {
     var index = 0
@@ -72,6 +234,8 @@ internal fun byteArrayIterator(array: ByteArray) = object : ByteIterator() {
     override fun nextByte() = if (index != array.size) array[index++] else throw NoSuchElementException("$index")
 }
 
+// TODO(KT-93819): Drop in 2.6.0
+@Deprecated("", level = DeprecationLevel.HIDDEN)
 @UsedFromCompilerGeneratedCode
 internal fun shortArrayIterator(array: ShortArray) = object : ShortIterator() {
     var index = 0
@@ -79,6 +243,8 @@ internal fun shortArrayIterator(array: ShortArray) = object : ShortIterator() {
     override fun nextShort() = if (index != array.size) array[index++] else throw NoSuchElementException("$index")
 }
 
+// TODO(KT-93819): Drop in 2.6.0
+@Deprecated("", level = DeprecationLevel.HIDDEN)
 @UsedFromCompilerGeneratedCode
 internal fun charArrayIterator(array: CharArray) = object : CharIterator() {
     var index = 0
@@ -86,6 +252,8 @@ internal fun charArrayIterator(array: CharArray) = object : CharIterator() {
     override fun nextChar() = if (index != array.size) array[index++] else throw NoSuchElementException("$index")
 }
 
+// TODO(KT-93819): Drop in 2.6.0
+@Deprecated("", level = DeprecationLevel.HIDDEN)
 @UsedFromCompilerGeneratedCode
 internal fun intArrayIterator(array: IntArray) = object : IntIterator() {
     var index = 0
@@ -93,6 +261,8 @@ internal fun intArrayIterator(array: IntArray) = object : IntIterator() {
     override fun nextInt() = if (index != array.size) array[index++] else throw NoSuchElementException("$index")
 }
 
+// TODO(KT-93819): Drop in 2.6.0
+@Deprecated("", level = DeprecationLevel.HIDDEN)
 @UsedFromCompilerGeneratedCode
 internal fun floatArrayIterator(array: FloatArray) = object : FloatIterator() {
     var index = 0
@@ -100,6 +270,8 @@ internal fun floatArrayIterator(array: FloatArray) = object : FloatIterator() {
     override fun nextFloat() = if (index != array.size) array[index++] else throw NoSuchElementException("$index")
 }
 
+// TODO(KT-93819): Drop in 2.6.0
+@Deprecated("", level = DeprecationLevel.HIDDEN)
 @UsedFromCompilerGeneratedCode
 internal fun doubleArrayIterator(array: DoubleArray) = object : DoubleIterator() {
     var index = 0
@@ -107,6 +279,8 @@ internal fun doubleArrayIterator(array: DoubleArray) = object : DoubleIterator()
     override fun nextDouble() = if (index != array.size) array[index++] else throw NoSuchElementException("$index")
 }
 
+// TODO(KT-93819): Drop in 2.6.0
+@Deprecated("", level = DeprecationLevel.HIDDEN)
 @UsedFromCompilerGeneratedCode
 internal fun longArrayIterator(array: LongArray) = object : LongIterator() {
     var index = 0
