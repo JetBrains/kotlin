@@ -21,7 +21,6 @@ import org.jetbrains.kotlin.descriptors.*
 import org.jetbrains.kotlin.descriptors.annotations.KotlinRetention
 import org.jetbrains.kotlin.ir.IrBuiltIns
 import org.jetbrains.kotlin.ir.IrElement
-import org.jetbrains.kotlin.ir.PsiIrFileEntry
 import org.jetbrains.kotlin.ir.builders.*
 import org.jetbrains.kotlin.ir.builders.declarations.buildField
 import org.jetbrains.kotlin.ir.builders.declarations.buildProperty
@@ -52,7 +51,6 @@ import org.jetbrains.kotlin.load.kotlin.isValueClassCompiledAsIdentityClass
 import org.jetbrains.kotlin.name.*
 import org.jetbrains.kotlin.name.JvmStandardClassIds.JVM_EXPOSE_BOXED_ANNOTATION_FQ_NAME
 import org.jetbrains.kotlin.name.JvmStandardClassIds.JVM_SYNTHETIC_ANNOTATION_FQ_NAME
-import org.jetbrains.kotlin.psi.KtFile
 import org.jetbrains.kotlin.resolve.DescriptorUtils
 import org.jetbrains.kotlin.resolve.JVM_NAME_ANNOTATION_FQ_NAME
 import org.jetbrains.kotlin.resolve.jvm.AsmTypes
@@ -299,14 +297,8 @@ val IrClass.isJvmInterface: Boolean
 fun IrClass.getSingleAbstractMethod(): IrSimpleFunction? =
     functions.singleOrNull { it.modality == Modality.ABSTRACT }
 
-fun IrFile.getKtFile(): KtFile? =
-    (fileEntry as? PsiIrFileEntry)?.psiFile as KtFile?
-
-fun IrFile.getIoFile(): File? =
-    when (val fe = fileEntry) {
-        is PsiIrFileEntry -> fe.psiFile.virtualFile?.path?.let(::File)
-        else -> File(fe.name)
-    }
+fun IrFile.getIoFile(): File =
+    File(fileEntry.name)
 
 inline fun IrElement.hasChild(crossinline block: (IrElement) -> Boolean): Boolean {
     var result = false

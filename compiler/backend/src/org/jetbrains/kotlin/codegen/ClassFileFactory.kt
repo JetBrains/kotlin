@@ -179,13 +179,8 @@ class ClassFileFactory(
         return answer
     }
 
-    fun registerSourceFiles(files: Collection<File?>) {
-        for (file in files) {
-            // We ignore non-physical files here, because this code is needed to tell the make what inputs affect which outputs
-            // a non-physical file cannot be processed by make
-            if (file == null) continue
-            sourceFiles.add(file)
-        }
+    fun registerSourceFiles(files: Collection<File>) {
+        sourceFiles.addAll(files)
     }
 
     private inner class OutputClassFile(override val relativePath: String) : OutputFile {

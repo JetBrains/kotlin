@@ -29,21 +29,16 @@ import org.jetbrains.kotlin.fileClasses.JvmFileClassInfo
 import org.jetbrains.kotlin.fileClasses.JvmFileClassUtil
 import org.jetbrains.kotlin.fileClasses.JvmMultifileClassPartInfo
 import org.jetbrains.kotlin.fileClasses.JvmSimpleFileClassInfo
-import org.jetbrains.kotlin.ir.PsiIrFileEntry
 import org.jetbrains.kotlin.ir.UNDEFINED_OFFSET
 import org.jetbrains.kotlin.ir.declarations.*
-import org.jetbrains.kotlin.ir.expressions.IrAnnotation
 import org.jetbrains.kotlin.ir.symbols.impl.IrClassSymbolImpl
 import org.jetbrains.kotlin.ir.util.*
 import org.jetbrains.kotlin.load.java.JavaDescriptorVisibilities
 import org.jetbrains.kotlin.load.kotlin.PackagePartClassUtils
 import org.jetbrains.kotlin.name.FqName
-import org.jetbrains.kotlin.name.JvmStandardClassIds.JVM_MULTIFILE_CLASS_SHORT
-import org.jetbrains.kotlin.name.JvmStandardClassIds.JVM_NAME_SHORT
-import org.jetbrains.kotlin.name.JvmStandardClassIds.JVM_PACKAGE_NAME_SHORT
+import org.jetbrains.kotlin.name.JvmStandardClassIds
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.StandardClassIds
-import org.jetbrains.kotlin.psi.KtFile
 import org.jetbrains.kotlin.resolve.jvm.JvmClassName
 import java.io.File
 
@@ -144,18 +139,10 @@ internal class FileClassLowering(val context: JvmBackendContext) : FileLoweringP
 }
 
 fun IrFile.getFileClassInfo(): JvmFileClassInfo =
-    when (val fileEntry = this.fileEntry) {
-        is PsiIrFileEntry ->
-            JvmFileClassUtil.getFileClassInfoNoResolve(fileEntry.psiFile as KtFile)
-        is NaiveSourceBasedFileEntryImpl ->
-            getFileClassInfoFromIrFile(this, File(fileEntry.name).name)
-        else ->
-            error("unknown kind of file entry: $fileEntry")
-    }
-
+    getFileClassInfoFromIrFile(this, File(fileEntry.name).name)
 
 fun getFileClassInfoFromIrFile(file: IrFile, fileName: String): JvmFileClassInfo {
-    val parsedAnnotations = parseJvmNameOnFileNoResolve(file)
+    val parsedAnnotations = parseJvmFileClassAnnotations(file)
     val packageFqName = parsedAnnotations?.jvmPackageName ?: file.packageFqName
     return when {
         parsedAnnotations != null -> {
@@ -173,23 +160,18 @@ fun getFileClassInfoFromIrFile(file: IrFile, fileName: String): JvmFileClassInfo
     }
 }
 
-private fun parseJvmNameOnFileNoResolve(file: IrFile): ParsedJvmFileClassAnnotations? {
-    val jvmNameAnnotation = findAnnotationEntryOnFileNoResolve(file, JVM_NAME_SHORT)
+private fun parseJvmFileClassAnnotations(file: IrFile): ParsedJvmFileClassAnnotations? {
+    val jvmNameAnnotation = file.getAnnotation(JvmStandardClassIds.JVM_NAME)
     val jvmName = jvmNameAnnotation?.getConstArgument<String>(JvmName::name.name)?.takeIf(Name::isValidIdentifier)
 
-    val jvmPackageNameAnnotation = findAnnotationEntryOnFileNoResolve(file, JVM_PACKAGE_NAME_SHORT)
+    val jvmPackageNameAnnotation = file.getAnnotation(JvmStandardClassIds.JVM_PACKAGE_NAME)
     val jvmPackageName = jvmPackageNameAnnotation?.getConstArgument<String>("name")?.let(::FqName)
 
     if (jvmName == null && jvmPackageName == null) return null
 
-    val isMultifileClass = findAnnotationEntryOnFileNoResolve(file, JVM_MULTIFILE_CLASS_SHORT) != null
+    val isMultifileClass = file.hasAnnotation(JvmStandardClassIds.JVM_MULTIFILE_CLASS)
 
     return ParsedJvmFileClassAnnotations(jvmName, jvmPackageName, isMultifileClass)
 }
-
-private fun findAnnotationEntryOnFileNoResolve(file: IrFile, shortName: String): IrAnnotation? =
-    file.annotations.firstOrNull {
-        it.classId.shortClassName.asString() == shortName
-    }
 
 internal class ParsedJvmFileClassAnnotations(val jvmName: String?, val jvmPackageName: FqName?, val isMultifileClass: Boolean)

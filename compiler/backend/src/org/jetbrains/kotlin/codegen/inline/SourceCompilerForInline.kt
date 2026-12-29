@@ -28,7 +28,7 @@ class InlineCallSiteInfo(
     val method: Method,
     val suppressNonPublicApiObjectInliningError: Boolean,
     val inlineScopeVisibility: DescriptorVisibility?,
-    val file: File?,
+    val file: File,
     val lineNumber: Int
 ) {
     val isInlineOrInsideInline: Boolean
