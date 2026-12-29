@@ -12,6 +12,8 @@ import com.intellij.psi.PsiPackage
 import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.KaSession
 import org.jetbrains.kotlin.analysis.api.annotations.KaAnnotationValue
+import org.jetbrains.kotlin.analysis.api.expressions.KaWhenMissingCase
+import org.jetbrains.kotlin.analysis.api.expressions.missingCases
 import org.jetbrains.kotlin.analysis.api.expressions.returnType
 import org.jetbrains.kotlin.analysis.api.fir.utils.KaFirCacheCleaner
 import org.jetbrains.kotlin.analysis.api.platform.packages.KotlinPackageProvider
@@ -43,6 +45,7 @@ import org.jetbrains.kotlin.psi.KtClass
 import org.jetbrains.kotlin.psi.KtFile
 import org.jetbrains.kotlin.psi.KtNamedFunction
 import org.jetbrains.kotlin.psi.KtTypeAlias
+import org.jetbrains.kotlin.psi.KtWhenExpression
 import org.jetbrains.kotlin.test.services.StandardLibrariesPathProviderForKotlinProject
 import org.junit.jupiter.api.Test
 import java.nio.file.Files
@@ -214,6 +217,68 @@ class StandaloneBehaviorTest : AbstractStandaloneTest() {
                 expandedType.classId
             )
         }
+    }
+
+    @Test
+    fun testWhenMissingCases() {
+        lateinit var sourceModule: KaSourceModule
+        val session = buildStandaloneAnalysisAPISession(disposable) {
+            buildKtModuleProvider {
+                val stdlibModule = addModule(
+                    buildKtLibraryModule {
+                        addBinaryRoot(StandardLibrariesPathProviderForKotlinProject.runtimeJarForTests().toPath())
+                        platform = JvmPlatforms.defaultJvmPlatform
+                        libraryName = "stdlib"
+                    }
+                )
+
+                platform = JvmPlatforms.defaultJvmPlatform
+                sourceModule = addModule(
+                    buildKtSourceModule {
+                        addSourceRoot(testDataPath("whenMissingCases"))
+                        addRegularDependency(stdlibModule)
+                        platform = JvmPlatforms.defaultJvmPlatform
+                        moduleName = "source"
+                    }
+                )
+            }
+        }
+
+        val ktFile = session.modulesWithFiles.getValue(sourceModule).single() as KtFile
+        val testFunction = ktFile.declarations.filterIsInstance<KtNamedFunction>().single()
+        val whenExpressions = testFunction.bodyBlockExpression!!.statements.filterIsInstance<KtWhenExpression>()
+
+        @OptIn(KaExperimentalApi::class)
+        val missingBranches = analyze(ktFile) {
+            whenExpressions.map { whenExpression ->
+                whenExpression.missingCases.map { missingCase ->
+                    when (missingCase) {
+                        KaWhenMissingCase.NullCase -> "null"
+                        is KaWhenMissingCase.BooleanCase -> missingCase.value.toString()
+                        is KaWhenMissingCase.TypeCase -> buildString {
+                            if (!missingCase.isObject) append("is ")
+                            append(missingCase.classId.asSingleFqName())
+                            if (missingCase.ownTypeParameterCount > 0) {
+                                (0..<missingCase.ownTypeParameterCount).joinTo(this, prefix = "<", postfix = ">") { "*" }
+                            }
+                        }
+                        is KaWhenMissingCase.EnumEntryCase -> missingCase.callableId.asSingleFqName().toString()
+                        KaWhenMissingCase.UnknownCase -> "else"
+                        else -> fail("Unexpected missing case: $missingCase")
+                    }
+                }
+            }
+        }
+
+        assertEquals(
+            listOf(
+                listOf("Direction.SOUTH", "null"),
+                listOf("is Circle<*>", "Point"),
+                listOf("false"),
+                listOf("else"),
+            ),
+            missingBranches,
+        )
     }
 
     @Test

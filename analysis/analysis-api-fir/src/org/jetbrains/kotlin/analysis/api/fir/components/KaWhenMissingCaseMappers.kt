@@ -5,14 +5,12 @@
 
 package org.jetbrains.kotlin.analysis.api.fir.components
 
-import org.jetbrains.kotlin.analysis.api.components.KaWhenMissingCase
+import org.jetbrains.kotlin.analysis.api.expressions.KaWhenMissingCase
 import org.jetbrains.kotlin.diagnostics.WhenMissingCase
 
 internal fun WhenMissingCase.toKaWhenMissingCase(): KaWhenMissingCase = when (this) {
-    is WhenMissingCase.Unknown -> KaWhenMissingCase.UnknownCase
-    is WhenMissingCase.ConditionTypeIsExpect.SealedClass -> KaWhenMissingCase.ExpectTypeCase.ExpectSealedClassCase
-    is WhenMissingCase.ConditionTypeIsExpect.SealedInterface -> KaWhenMissingCase.ExpectTypeCase.ExpectSealedInterfaceCase
-    is WhenMissingCase.ConditionTypeIsExpect.Enum -> KaWhenMissingCase.ExpectTypeCase.ExpectEnumCase
+    // Neither case describes the missing branch
+    is WhenMissingCase.Unknown, is WhenMissingCase.ConditionTypeIsExpect -> KaWhenMissingCase.UnknownCase
     is WhenMissingCase.NullIsMissing -> KaWhenMissingCase.NullCase
     is WhenMissingCase.BooleanIsMissing.TrueIsMissing -> KaWhenMissingCase.BooleanCase(true)
     is WhenMissingCase.BooleanIsMissing.FalseIsMissing -> KaWhenMissingCase.BooleanCase(false)

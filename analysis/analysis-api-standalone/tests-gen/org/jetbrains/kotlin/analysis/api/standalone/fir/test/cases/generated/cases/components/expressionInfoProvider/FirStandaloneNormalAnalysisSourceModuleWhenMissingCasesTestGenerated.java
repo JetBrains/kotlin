@@ -50,6 +50,12 @@ public class FirStandaloneNormalAnalysisSourceModuleWhenMissingCasesTestGenerate
   }
 
   @Test
+  @TestMetadata("any.kt")
+  public void testAny() {
+    run("any.kt");
+  }
+
+  @Test
   @TestMetadata("boolean_else.kt")
   public void testBoolean_else() {
     run("boolean_else.kt");
@@ -101,6 +107,24 @@ public class FirStandaloneNormalAnalysisSourceModuleWhenMissingCasesTestGenerate
   @TestMetadata("enum_partial.kt")
   public void testEnum_partial() {
     run("enum_partial.kt");
+  }
+
+  @Test
+  @TestMetadata("expectEnum.kt")
+  public void testExpectEnum() {
+    run("expectEnum.kt");
+  }
+
+  @Test
+  @TestMetadata("expectEnum_exhaustive.kt")
+  public void testExpectEnum_exhaustive() {
+    run("expectEnum_exhaustive.kt");
+  }
+
+  @Test
+  @TestMetadata("expectSealedClass.kt")
+  public void testExpectSealedClass() {
+    run("expectSealedClass.kt");
   }
 
   @Test
@@ -158,8 +182,32 @@ public class FirStandaloneNormalAnalysisSourceModuleWhenMissingCasesTestGenerate
   }
 
   @Test
+  @TestMetadata("sealedClass_generic.kt")
+  public void testSealedClass_generic() {
+    run("sealedClass_generic.kt");
+  }
+
+  @Test
+  @TestMetadata("sealedClass_nested.kt")
+  public void testSealedClass_nested() {
+    run("sealedClass_nested.kt");
+  }
+
+  @Test
   @TestMetadata("sealedClass_partial.kt")
   public void testSealedClass_partial() {
     run("sealedClass_partial.kt");
+  }
+
+  @Test
+  @TestMetadata("sealedInterface_objects.kt")
+  public void testSealedInterface_objects() {
+    run("sealedInterface_objects.kt");
+  }
+
+  @Test
+  @TestMetadata("selfTypeCheck.kt")
+  public void testSelfTypeCheck() {
+    run("selfTypeCheck.kt");
   }
 }
