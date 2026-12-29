@@ -400,6 +400,9 @@ project(":gradle:generators:native-cache-kotlin-version").projectDir =
 include(":gradle:generators:gradle-compiler-types")
 project(":gradle:generators:gradle-compiler-types").projectDir =
     File("$rootDir/build-tools/gradle/generators/gradle-compiler-types")
+include(":gradle:generators:gradle-compiler-options-dsl")
+project(":gradle:generators:gradle-compiler-options-dsl").projectDir =
+    File("$rootDir/build-tools/gradle/generators/gradle-compiler-options-dsl")
 project(":gradle:generators").projectDir = File("$rootDir/build-tools/gradle/generators")
 
 include(
