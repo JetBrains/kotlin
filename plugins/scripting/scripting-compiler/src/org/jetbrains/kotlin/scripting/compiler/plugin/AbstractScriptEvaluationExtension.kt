@@ -5,20 +5,17 @@
 
 package org.jetbrains.kotlin.scripting.compiler.plugin
 
-import org.jetbrains.kotlin.K1Deprecation
 import org.jetbrains.kotlin.cli.CliDiagnostics
 import org.jetbrains.kotlin.cli.common.ExitCode
-import org.jetbrains.kotlin.cli.common.arguments.CommonCompilerArguments
-import org.jetbrains.kotlin.cli.common.arguments.K2JVMCompilerArguments
 import org.jetbrains.kotlin.cli.common.defaultExtensionForScripts
 import org.jetbrains.kotlin.cli.common.extensions.ScriptEvaluationExtension
 import org.jetbrains.kotlin.cli.common.freeArgsForScript
 import org.jetbrains.kotlin.cli.common.messages.CompilerMessageLocation
 import org.jetbrains.kotlin.cli.common.scriptMode
-import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreEnvironment
-import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreProjectEnvironment
 import org.jetbrains.kotlin.cli.pipeline.CheckCompilationErrors.CheckDiagnosticCollector
+import org.jetbrains.kotlin.cli.pipeline.jvm.JvmCompilerEnvironmentFactory
 import org.jetbrains.kotlin.compiler.plugin.getCompilerExtensions
+import org.jetbrains.kotlin.compiler.plugin.tryApplyPluginConfigurationUpdates
 import org.jetbrains.kotlin.cli.report
 import org.jetbrains.kotlin.cli.reportException
 import org.jetbrains.kotlin.cli.reportInfo
@@ -40,60 +37,40 @@ abstract class AbstractScriptEvaluationExtension : ScriptEvaluationExtension {
 
     abstract fun setupScriptConfiguration(configuration: CompilerConfiguration)
 
-    @K1Deprecation
-    abstract fun createEnvironment(
-        projectEnvironment: KotlinCoreProjectEnvironment,
-        configuration: CompilerConfiguration
-    ): KotlinCoreEnvironment
-
     abstract fun createScriptEvaluator(): ScriptEvaluator
 
-    @Deprecated("Use and Implement createScriptCompiler(KotlinCoreEnvironment, ScriptCompilationConfiguration) method")
-    abstract fun createScriptCompiler(environment: KotlinCoreEnvironment): ScriptCompilerProxy
-
     abstract fun createScriptCompiler(
-        environment: KotlinCoreEnvironment, scriptCompilationConfiguration: ScriptCompilationConfiguration
+        environmentFactory: JvmCompilerEnvironmentFactory,
+        scriptCompilationConfiguration: ScriptCompilationConfiguration,
     ): ScriptCompilerProxy
 
     protected abstract fun ScriptEvaluationConfiguration.Builder.platformEvaluationConfiguration()
 
-    override fun eval(
-        arguments: CommonCompilerArguments,
-        configuration: CompilerConfiguration,
-        projectEnvironment: KotlinCoreProjectEnvironment
-    ): ExitCode {
-        val jvmArgs = arguments as? K2JVMCompilerArguments
-        return eval(
-            configuration,
-            projectEnvironment,
-            jvmArgs?.defaultScriptExtension,
-            jvmArgs?.expression,
-            arguments.script,
-            arguments.freeArgs
-        )
-    }
-
-    override fun eval(
-        configuration: CompilerConfiguration,
-        projectEnvironment: KotlinCoreProjectEnvironment,
-    ): ExitCode {
-        return eval(
-            configuration,
-            projectEnvironment,
-            configuration.defaultExtensionForScripts,
-            configuration.expressionToEvaluate,
-            configuration.scriptMode,
-            configuration.freeArgsForScript
-        )
-    }
+    override fun eval(configuration: CompilerConfiguration): ExitCode =
+        JvmCompilerEnvironmentFactory(configuration).use { environmentFactory ->
+            // the plugins discover the script definitions; the project environment updates the configuration if a plugin needs it,
+            // so it must exist before anything is built from the configuration
+            if (!configuration.tryApplyPluginConfigurationUpdates()) {
+                environmentFactory.coreProjectEnvironment
+            }
+            eval(
+                configuration,
+                configuration.defaultExtensionForScripts,
+                configuration.expressionToEvaluate,
+                configuration.scriptMode,
+                configuration.freeArgsForScript,
+            ) { scriptCompilationConfiguration ->
+                createScriptCompiler(environmentFactory, scriptCompilationConfiguration)
+            }
+        }
 
     private fun eval(
         configuration: CompilerConfiguration,
-        projectEnvironment: KotlinCoreProjectEnvironment,
         defaultScriptExtensionFromArguments: String?,
         expressionToEvaluate: String?,
         scriptMode: Boolean,
         freeArgs: List<String>,
+        createScriptCompiler: (ScriptCompilationConfiguration) -> ScriptCompilerProxy,
     ): ExitCode {
         val scriptDefinitionProvider = configuration.getCompilerExtensions(ScriptDefinitionProvider).firstOrNull()
         if (scriptDefinitionProvider == null) {
@@ -150,9 +127,6 @@ abstract class AbstractScriptEvaluationExtension : ScriptEvaluationExtension {
             }
         }
 
-        @OptIn(K1Deprecation::class)
-        val environment = createEnvironment(projectEnvironment, configuration)
-
         if (CheckDiagnosticCollector.checkHasErrorsAndReportToMessageCollector(configuration)) return ExitCode.COMPILATION_ERROR
 
         val definition = scriptDefinitionProvider.findDefinition(script) ?: scriptDefinitionProvider.getDefaultDefinition()
@@ -168,17 +142,17 @@ abstract class AbstractScriptEvaluationExtension : ScriptEvaluationExtension {
             platformEvaluationConfiguration()
 
         }
-        return doEval(script, scriptCompilationConfiguration, evaluationConfiguration, environment, configuration)
+        val scriptCompiler = createScriptCompiler(scriptCompilationConfiguration)
+        return doEval(script, scriptCompiler, scriptCompilationConfiguration, evaluationConfiguration, configuration)
     }
 
     private fun doEval(
         script: SourceCode,
+        scriptCompiler: ScriptCompilerProxy,
         scriptCompilationConfiguration: ScriptCompilationConfiguration,
         evaluationConfiguration: ScriptEvaluationConfiguration,
-        environment: KotlinCoreEnvironment,
         configuration: CompilerConfiguration,
     ): ExitCode {
-        val scriptCompiler = createScriptCompiler(environment, scriptCompilationConfiguration)
 
         @Suppress("DEPRECATION_ERROR")
         return internalScriptingRunSuspend {

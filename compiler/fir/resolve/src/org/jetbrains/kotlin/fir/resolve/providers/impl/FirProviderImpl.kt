@@ -14,6 +14,7 @@ import org.jetbrains.kotlin.fir.scopes.FirKotlinScopeProvider
 import org.jetbrains.kotlin.fir.symbols.impl.*
 import org.jetbrains.kotlin.fir.visitors.FirDefaultVisitor
 import org.jetbrains.kotlin.name.*
+import org.jetbrains.kotlin.utils.SmartList
 import org.jetbrains.kotlin.utils.mapToSetOrEmpty
 
 @ThreadSafeMutableState
@@ -94,19 +95,8 @@ class FirProviderImpl(val session: FirSession, val kotlinScopeProvider: FirKotli
             override fun getTopLevelClassifierNamesInPackage(packageFqName: FqName): Set<Name> =
                 state.classifierInPackage[packageFqName].orEmpty()
 
-            override fun getTopLevelCallableNamesInPackage(packageFqName: FqName): Set<Name> = buildSet {
-                for (key in state.functionMap.keys) {
-                    if (key.packageName == packageFqName) {
-                        add(key.callableName)
-                    }
-                }
-
-                for (key in state.propertyMap.keys) {
-                    if (key.packageName == packageFqName) {
-                        add(key.callableName)
-                    }
-                }
-            }
+            override fun getTopLevelCallableNamesInPackage(packageFqName: FqName): Set<Name> =
+                state.callableNamesInPackage[packageFqName].orEmpty()
         }
     }
 
@@ -170,23 +160,27 @@ class FirProviderImpl(val session: FirSession, val kotlinScopeProvider: FirKotli
         private inline fun <reified D : FirCallableDeclaration, S : FirCallableSymbol<D>> registerCallable(
             symbol: S,
             data: FirRecorderData,
-            map: MutableMap<CallableId, List<S>>?,
+            map: MutableMap<CallableId, MutableList<S>>?,
+            registerNameInPackage: Boolean,
         ) {
             // TODO: KT-78984: we shouldn't call this function for symbols with callableId == null
             val callableId = symbol.callableId
                 ?: return // For scripts, we can come here with local variables like <local>/<destruct>
-            map?.merge(callableId, listOf(symbol)) { a, b -> a + b }
+            map?.getOrPut(callableId, ::SmartList)?.add(symbol)
+            if (map != null && registerNameInPackage) {
+                data.state.callableNamesInPackage.getOrPut(callableId.packageName, ::mutableSetOf).add(callableId.callableName)
+            }
             data.state.callableContainerMap[symbol] = data.file
         }
 
         override fun visitConstructor(constructor: FirConstructor, data: FirRecorderData) {
             val symbol = constructor.symbol
-            registerCallable(symbol, data, data.state.constructorMap)
+            registerCallable(symbol, data, data.state.constructorMap, registerNameInPackage = false)
         }
 
         override fun visitNamedFunction(namedFunction: FirNamedFunction, data: FirRecorderData) {
             val symbol = namedFunction.symbol
-            registerCallable(symbol, data, data.state.functionMap)
+            registerCallable(symbol, data, data.state.functionMap, registerNameInPackage = true)
         }
 
         override fun visitProperty(property: FirProperty, data: FirRecorderData) {
@@ -195,7 +189,12 @@ class FirProviderImpl(val session: FirSession, val kotlinScopeProvider: FirKotli
             val isDestructuringDeclarationContainer =
                 property.origin == FirDeclarationOrigin.Synthetic.DestructuringDeclarationContainer
 
-            registerCallable(symbol, data, data.state.propertyMap.takeUnless { isDestructuringDeclarationContainer })
+            registerCallable(
+                symbol,
+                data,
+                data.state.propertyMap.takeUnless { isDestructuringDeclarationContainer },
+                registerNameInPackage = true
+            )
             property.getter?.let { visitPropertyAccessor(it, data) }
             property.setter?.let { visitPropertyAccessor(it, data) }
         }
@@ -231,9 +230,10 @@ class FirProviderImpl(val session: FirSession, val kotlinScopeProvider: FirKotli
         val classifierContainerFileMap = hashMapOf<ClassId, FirFile>()
         val classifierInPackage = hashMapOf<FqName, MutableSet<Name>>()
         val classesInPackage = hashMapOf<FqName, MutableSet<Name>>()
-        val functionMap = mutableMapOf<CallableId, List<FirNamedFunctionSymbol>>()
-        val propertyMap = mutableMapOf<CallableId, List<FirPropertySymbol>>()
-        val constructorMap = hashMapOf<CallableId, List<FirConstructorSymbol>>()
+        val functionMap = mutableMapOf<CallableId, MutableList<FirNamedFunctionSymbol>>()
+        val propertyMap = mutableMapOf<CallableId, MutableList<FirPropertySymbol>>()
+        val callableNamesInPackage = hashMapOf<FqName, MutableSet<Name>>()
+        val constructorMap = hashMapOf<CallableId, MutableList<FirConstructorSymbol>>()
         val callableContainerMap = hashMapOf<FirCallableSymbol<*>, FirFile>()
         val scriptContainerMap = hashMapOf<FirScriptSymbol, FirFile>()
         val scriptByFilePathMap = hashMapOf<String, FirScriptSymbol>()
@@ -246,6 +246,7 @@ class FirProviderImpl(val session: FirSession, val kotlinScopeProvider: FirKotli
             classifierContainerFileMap.clear()
             functionMap.clear()
             propertyMap.clear()
+            callableNamesInPackage.clear()
             constructorMap.clear()
             callableContainerMap.clear()
             scriptContainerMap.clear()
@@ -258,6 +259,7 @@ class FirProviderImpl(val session: FirSession, val kotlinScopeProvider: FirKotli
             classifierContainerFileMap.putAll(other.classifierContainerFileMap)
             functionMap.putAll(other.functionMap)
             propertyMap.putAll(other.propertyMap)
+            callableNamesInPackage.putAll(other.callableNamesInPackage)
             constructorMap.putAll(other.constructorMap)
             callableContainerMap.putAll(other.callableContainerMap)
             scriptContainerMap.putAll(other.scriptContainerMap)

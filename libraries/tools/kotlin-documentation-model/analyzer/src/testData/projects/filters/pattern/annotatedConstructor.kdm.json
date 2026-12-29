@@ -1,0 +1,182 @@
+{
+  "schemaVersion": "2.5.255",
+  "fragments": [
+    {
+      "name": "main",
+      "elements": {
+        "test/Hidden/Hidden/#/PointingToDeclaration/": {
+          "kind": "constructor",
+          "isPrimary": true,
+          "isExternal": false,
+          "mappedTo": null,
+          "typeParameters": [],
+          "valueParameters": [],
+          "visibility": "PUBLIC",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "test/Hidden///PointingToDeclaration/": {
+          "kind": "class",
+          "name": "Hidden",
+          "classKind": "ANNOTATION_CLASS",
+          "isCompanion": false,
+          "isData": false,
+          "isValue": false,
+          "isFun": false,
+          "isInner": false,
+          "isExternal": false,
+          "isError": false,
+          "mappedTo": null,
+          "typeParameters": [],
+          "superTypes": [],
+          "declarations": [
+            "test/Hidden/Hidden/#/PointingToDeclaration/"
+          ],
+          "visibility": "PUBLIC",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "annotations": []
+        },
+        "test/Container/Container/#kotlin.Int/PointingToDeclaration/": {
+          "kind": "constructor",
+          "isPrimary": false,
+          "isExternal": false,
+          "mappedTo": null,
+          "typeParameters": [],
+          "valueParameters": [
+            {
+              "name": "x",
+              "type": {
+                "kind": "classLike",
+                "qualifiers": [
+                  {
+                    "name": "Int",
+                    "typeArguments": []
+                  }
+                ],
+                "classLikeId": "kotlin/Int///PointingToDeclaration/",
+                "isMarkedNullable": false,
+                "annotations": []
+              },
+              "isNoinline": false,
+              "isCrossinline": false,
+              "isVararg": false,
+              "defaultValueExpression": null,
+              "since": null,
+              "annotations": []
+            }
+          ],
+          "visibility": "PUBLIC",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "test/Container///PointingToDeclaration/": {
+          "kind": "class",
+          "name": "Container",
+          "classKind": "CLASS",
+          "isCompanion": false,
+          "isData": false,
+          "isValue": false,
+          "isFun": false,
+          "isInner": false,
+          "isExternal": false,
+          "isError": false,
+          "mappedTo": null,
+          "typeParameters": [],
+          "superTypes": [],
+          "declarations": [
+            "test/Container/Container/#kotlin.Int/PointingToDeclaration/"
+          ],
+          "visibility": "PUBLIC",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "annotations": []
+        },
+        "test/SecondaryHidden/SecondaryHidden/#kotlin.Int/PointingToDeclaration/": {
+          "kind": "constructor",
+          "isPrimary": false,
+          "isExternal": false,
+          "mappedTo": null,
+          "typeParameters": [],
+          "valueParameters": [
+            {
+              "name": "x",
+              "type": {
+                "kind": "classLike",
+                "qualifiers": [
+                  {
+                    "name": "Int",
+                    "typeArguments": []
+                  }
+                ],
+                "classLikeId": "kotlin/Int///PointingToDeclaration/",
+                "isMarkedNullable": false,
+                "annotations": []
+              },
+              "isNoinline": false,
+              "isCrossinline": false,
+              "isVararg": false,
+              "defaultValueExpression": null,
+              "since": null,
+              "annotations": []
+            }
+          ],
+          "visibility": "PUBLIC",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "test/SecondaryHidden///PointingToDeclaration/": {
+          "kind": "class",
+          "name": "SecondaryHidden",
+          "classKind": "CLASS",
+          "isCompanion": false,
+          "isData": false,
+          "isValue": false,
+          "isFun": false,
+          "isInner": false,
+          "isExternal": false,
+          "isError": false,
+          "mappedTo": null,
+          "typeParameters": [],
+          "superTypes": [],
+          "declarations": [
+            "test/SecondaryHidden/SecondaryHidden/#kotlin.Int/PointingToDeclaration/"
+          ],
+          "visibility": "PUBLIC",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "annotations": []
+        },
+        "test////PointingToDeclaration/": {
+          "kind": "package",
+          "name": "test",
+          "declarations": [
+            "test/Hidden///PointingToDeclaration/",
+            "test/Container///PointingToDeclaration/",
+            "test/SecondaryHidden///PointingToDeclaration/"
+          ],
+          "annotations": []
+        },
+        "////PointingToDeclaration/": {
+          "kind": "module",
+          "name": "annotatedConstructor",
+          "packages": [
+            "test////PointingToDeclaration/"
+          ],
+          "annotations": []
+        }
+      },
+      "embeddedElements": {}
+    }
+  ],
+  "expectActualMappings": []
+}

@@ -1,0 +1,9 @@
+common:
+  open class Base (declared)
+    fun includedInherited(): Int (declared)
+
+jvm:
+  class Child : Base (declared)
+    fun includedInherited(): Int (inherited)
+  open class Base (declared)
+    fun includedInherited(): Int (declared)

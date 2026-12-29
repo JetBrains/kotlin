@@ -17,7 +17,7 @@ import org.jetbrains.kotlin.scripting.test.overriddenHostProperty
 import org.jetbrains.kotlin.scripting.compiler.plugin.impl.K2ReplCompiler
 import org.jetbrains.kotlin.scripting.compiler.plugin.impl.SCRIPT_BASE_COMPILER_ARGUMENTS_PROPERTY
 import org.jetbrains.kotlin.scripting.compiler.plugin.impl.convertScriptToFir
-import org.jetbrains.kotlin.scripting.compiler.plugin.impl.withMessageCollectorAndDisposable
+import org.jetbrains.kotlin.scripting.compiler.plugin.impl.withMessageCollector
 import org.jetbrains.kotlin.scripting.compiler.plugin.services.FirReplHistoryProviderImpl
 import org.jetbrains.kotlin.scripting.compiler.plugin.services.firReplHistoryProvider
 import org.jetbrains.kotlin.scripting.compiler.plugin.services.isReplSnippetSource
@@ -69,12 +69,12 @@ class CustomK2ReplTest {
             overriddenHostProperty("explicit")
         }
 
-        withMessageCollectorAndDisposable { messageCollector, disposable ->
-            val compiler = K2ReplCompiler(
-                K2ReplCompiler.createCompilationState(messageCollector, disposable, compilationConfiguration, explicitHostConfiguration)
-            )
-            @Suppress("DEPRECATION_ERROR")
-            internalScriptingRunSuspend { compiler.compile(source) }
+        withMessageCollector { messageCollector ->
+            K2ReplCompiler.createCompilationState(messageCollector, compilationConfiguration, explicitHostConfiguration).use { state ->
+                val compiler = K2ReplCompiler(state)
+                @Suppress("DEPRECATION_ERROR")
+                internalScriptingRunSuspend { compiler.compile(source) }
+            }
         }.valueOrThrow()
 
         assertEquals("explicit", captured.overriddenHostProperty)
@@ -427,28 +427,30 @@ class CustomK2ReplTest {
 
     @Test
     fun testNestedClassMetadata() {
-        val results = withMessageCollectorAndDisposable { messageCollector, disposable ->
-            val compiler = K2ReplCompiler(K2ReplCompiler.createCompilationState(messageCollector, disposable, baseCompilationConfiguration))
-            val evaluator = K2ReplEvaluator()
+        val results = withMessageCollector { messageCollector ->
+            K2ReplCompiler.createCompilationState(messageCollector, baseCompilationConfiguration).use { state ->
+                val compiler = K2ReplCompiler(state)
+                val evaluator = K2ReplEvaluator()
 
-            @Suppress("DEPRECATION_ERROR")
-            internalScriptingRunSuspend {
-                var i = 1
-                listOf(
-                    """
-                        class A
-                        
-                        interface B {
-                          interface C
-                          
-                          interface D {
-                            class E
-                          }
+                @Suppress("DEPRECATION_ERROR")
+                internalScriptingRunSuspend {
+                    var i = 1
+                    listOf(
+                        """
+                            class A
+                            
+                            interface B {
+                              interface C
+                              
+                              interface D {
+                                class E
+                              }
+                            }
+                        """.trimIndent()
+                    ).mapSuccess { snippet ->
+                        compiler.compile(snippet.toScriptSource("s${i++}.repl.kts")).onSuccess {
+                            evaluator.eval(it, baseEvaluationConfiguration)
                         }
-                    """.trimIndent()
-                ).mapSuccess { snippet ->
-                    compiler.compile(snippet.toScriptSource("s${i++}.repl.kts")).onSuccess {
-                        evaluator.eval(it, baseEvaluationConfiguration)
                     }
                 }
             }
@@ -477,26 +479,28 @@ class CustomK2ReplTest {
     fun testFailedSnippetsDoNotAffectLaterSnippets() {
         if (!isK2) return
         val compiled = mutableListOf<KJvmCompiledScript>()
-        val results = withMessageCollectorAndDisposable { messageCollector, disposable ->
-            val compiler = K2ReplCompiler(K2ReplCompiler.createCompilationState(messageCollector, disposable, baseCompilationConfiguration))
-            val evaluator = K2ReplEvaluator()
-            @Suppress("DEPRECATION_ERROR")
-            internalScriptingRunSuspend {
-                var i = 0
-                suspend fun assertFails(text: String, expectedMessage: String) {
-                    val res = compiler.compile(text.toScriptSource("s${i++}.repl.kts"))
-                    if (res !is ResultWithDiagnostics.Failure) fail("Compilation of '$text' should fail: $res")
-                    if (res.reports.none { it.message.contains(expectedMessage) }) fail("Unexpected failure of '$text': ${res.reports}")
-                    messageCollector.clear()
+        val results = withMessageCollector { messageCollector ->
+            K2ReplCompiler.createCompilationState(messageCollector, baseCompilationConfiguration).use { state ->
+                val compiler = K2ReplCompiler(state)
+                val evaluator = K2ReplEvaluator()
+                @Suppress("DEPRECATION_ERROR")
+                internalScriptingRunSuspend {
+                    var i = 0
+                    suspend fun assertFails(text: String, expectedMessage: String) {
+                        val res = compiler.compile(text.toScriptSource("s${i++}.repl.kts"))
+                        if (res !is ResultWithDiagnostics.Failure) fail("Compilation of '$text' should fail: $res")
+                        if (res.reports.none { it.message.contains(expectedMessage) }) fail("Unexpected failure of '$text': ${res.reports}")
+                        messageCollector.clear()
+                    }
+                    assertFails("val a: String", "Property must be initialized")
+                    assertFails("a", "Unresolved reference 'a'")
+                    assertFails("val s: String = s", "Variable 's' must be initialized")
+                    assertFails("s", "Unresolved reference 's'")
+                    listOf("val s = \"ok\"", "s").map { text ->
+                        compiler.compile(text.toScriptSource("s${i++}.repl.kts")).valueOr { return@internalScriptingRunSuspend it }
+                            .also { compiled.add(it.get() as KJvmCompiledScript) }
+                    }.mapSuccess { evaluator.eval(it, baseEvaluationConfiguration) }
                 }
-                assertFails("val a: String", "Property must be initialized")
-                assertFails("a", "Unresolved reference 'a'")
-                assertFails("val s: String = s", "Variable 's' must be initialized")
-                assertFails("s", "Unresolved reference 's'")
-                listOf("val s = \"ok\"", "s").map { text ->
-                    compiler.compile(text.toScriptSource("s${i++}.repl.kts")).valueOr { return@internalScriptingRunSuspend it }
-                        .also { compiled.add(it.get() as KJvmCompiledScript) }
-                }.mapSuccess { evaluator.eval(it, baseEvaluationConfiguration) }
             }
         }
 
@@ -507,19 +511,21 @@ class CustomK2ReplTest {
     @Test
     fun testConvertToFirSeamAndResultFieldNumbering() {
         val convertedSources = mutableListOf<String>()
-        val compiledSnippets = withMessageCollectorAndDisposable { messageCollector, disposable ->
-            val compiler = K2ReplCompiler(
-                K2ReplCompiler.createCompilationState(messageCollector, disposable, baseCompilationConfiguration),
-                convertToFir = { session, diagnosticsReporter ->
-                    convertedSources.add(name!!)
-                    convertScriptToFir(session, diagnosticsReporter)
+        val compiledSnippets = withMessageCollector { messageCollector ->
+            K2ReplCompiler.createCompilationState(messageCollector, baseCompilationConfiguration).use { state ->
+                val compiler = K2ReplCompiler(
+                    state,
+                    convertToFir = { session, diagnosticsReporter ->
+                        convertedSources.add(name!!)
+                        convertScriptToFir(session, diagnosticsReporter)
+                    }
+                )
+                @Suppress("DEPRECATION_ERROR")
+                internalScriptingRunSuspend {
+                    listOf("val x = 3", "x + 4", "fun f() = x", "f()").mapIndexed { i, text ->
+                        compiler.compile(text.toScriptSource("s$i.repl.kts")).valueOr { return@internalScriptingRunSuspend it }.get()
+                    }.asSuccess()
                 }
-            )
-            @Suppress("DEPRECATION_ERROR")
-            internalScriptingRunSuspend {
-                listOf("val x = 3", "x + 4", "fun f() = x", "f()").mapIndexed { i, text ->
-                    compiler.compile(text.toScriptSource("s$i.repl.kts")).valueOr { return@internalScriptingRunSuspend it }.get()
-                }.asSuccess()
             }
         }.valueOrThrow()
 
@@ -559,27 +565,28 @@ class CustomK2ReplTest {
             val originalOut = System.out
             System.setOut(java.io.PrintStream(capturedOut, true))
             val results = try {
-                withMessageCollectorAndDisposable { messageCollector, disposable ->
-                    val compiler =
-                        K2ReplCompiler(K2ReplCompiler.createCompilationState(messageCollector, disposable, compilationConfiguration))
-                    val evaluator = K2ReplEvaluator()
-                    @Suppress("DEPRECATION_ERROR")
-                    internalScriptingRunSuspend {
-                        // The import order is strict: `usesLater.kts` does not see the declarations of `later.kts` imported after it
-                        val failed = compiler.compile(
-                            "// IMPORT usesLater.kts\n// IMPORT later.kts\nzFromLater".toScriptSource("s0.repl.kts")
-                        )
-                        if (failed !is ResultWithDiagnostics.Failure) fail("The import of a later imported script should fail: $failed")
-                        if (failed.reports.none { it.message.contains("zFromLater") }) fail("Unexpected failure: ${failed.reports}")
-                        messageCollector.clear()
+                withMessageCollector { messageCollector ->
+                    K2ReplCompiler.createCompilationState(messageCollector, compilationConfiguration).use { state ->
+                        val compiler = K2ReplCompiler(state)
+                        val evaluator = K2ReplEvaluator()
+                        @Suppress("DEPRECATION_ERROR")
+                        internalScriptingRunSuspend {
+                            // The import order is strict: `usesLater.kts` does not see the declarations of `later.kts` imported after it
+                            val failed = compiler.compile(
+                                "// IMPORT usesLater.kts\n// IMPORT later.kts\nzFromLater".toScriptSource("s0.repl.kts")
+                            )
+                            if (failed !is ResultWithDiagnostics.Failure) fail("The import of a later imported script should fail: $failed")
+                            if (failed.reports.none { it.message.contains("zFromLater") }) fail("Unexpected failure: ${failed.reports}")
+                            messageCollector.clear()
 
-                        listOf(
-                            "// IMPORT middle.kts\n// IMPORT common.kts\nsharedVar + (::sharedVar).get() + 5",
-                            "fromMiddle + \" \" + sharedVar",
-                        ).mapIndexed { i, text ->
-                            compiler.compile(text.toScriptSource("s$i.repl.kts")).valueOr { return@internalScriptingRunSuspend it }
-                                .also { compiled.add(it.get() as KJvmCompiledScript) }
-                        }.mapSuccess { evaluator.eval(it, baseEvaluationConfiguration) }
+                            listOf(
+                                "// IMPORT middle.kts\n// IMPORT common.kts\nsharedVar + (::sharedVar).get() + 5",
+                                "fromMiddle + \" \" + sharedVar",
+                            ).mapIndexed { i, text ->
+                                compiler.compile(text.toScriptSource("s$i.repl.kts")).valueOr { return@internalScriptingRunSuspend it }
+                                    .also { compiled.add(it.get() as KJvmCompiledScript) }
+                            }.mapSuccess { evaluator.eval(it, baseEvaluationConfiguration) }
+                        }
                     }
                 }
             } finally {
@@ -599,36 +606,38 @@ class CustomK2ReplTest {
     @Test
     fun testKotlinxSerializationWithSeparateConfiguration() {
         if (!isK2) return
-        val results = withMessageCollectorAndDisposable { messageCollector, disposable ->
+        val results = withMessageCollector { messageCollector ->
             val serializationPluginClasspath = System.getProperty("kotlin.script.test.kotlinx.serialization.plugin.classpath")!!
             val baseCompilationConfiguration = baseCompilationConfiguration.with {
                 compilerOptions("-Xplugin=$serializationPluginClasspath")
             }
 
-            val compiler = K2ReplCompiler(K2ReplCompiler.createCompilationState(messageCollector, disposable, baseCompilationConfiguration))
-            val evaluator = K2ReplEvaluator()
+            K2ReplCompiler.createCompilationState(messageCollector, baseCompilationConfiguration).use { state ->
+                val compiler = K2ReplCompiler(state)
+                val evaluator = K2ReplEvaluator()
 
-            val snippetCompilationConfiguration = baseCompilationConfiguration.with {
-                updateClasspath(
-                    runBlocking {
-                        dependenciesResolver.resolve("org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.1")
-                    }.valueOrThrow()
-                )
-            }
+                val snippetCompilationConfiguration = baseCompilationConfiguration.with {
+                    updateClasspath(
+                        runBlocking {
+                            dependenciesResolver.resolve("org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.1")
+                        }.valueOrThrow()
+                    )
+                }
 
-            @Suppress("DEPRECATION_ERROR")
-            internalScriptingRunSuspend {
-                var i = 1
-                listOf(
+                @Suppress("DEPRECATION_ERROR")
+                internalScriptingRunSuspend {
+                    var i = 1
+                    listOf(
+                        """
+                        import kotlinx.serialization.*
+                        import kotlinx.serialization.json.*
+                        
+                        @Serializable class Test(val x: Int)
                     """
-                    import kotlinx.serialization.*
-                    import kotlinx.serialization.json.*
-                    
-                    @Serializable class Test(val x: Int)
-                """
-                ).mapSuccess { snippet ->
-                    compiler.compile(snippet.toScriptSource("s${i++}.repl.kts"), snippetCompilationConfiguration).onSuccess {
-                        evaluator.eval(it, baseEvaluationConfiguration)
+                    ).mapSuccess { snippet ->
+                        compiler.compile(snippet.toScriptSource("s${i++}.repl.kts"), snippetCompilationConfiguration).onSuccess {
+                            evaluator.eval(it, baseEvaluationConfiguration)
+                        }
                     }
                 }
             }
@@ -641,34 +650,36 @@ class CustomK2ReplTest {
     fun testSnippetMemoryConsumption() {
         if (!isK2) return
 
-        val results = withMessageCollectorAndDisposable { messageCollector, disposable ->
-            val compiler = K2ReplCompiler(K2ReplCompiler.createCompilationState(messageCollector, disposable, baseCompilationConfiguration))
-            val evaluator = K2ReplEvaluator()
+        val results = withMessageCollector { messageCollector ->
+            K2ReplCompiler.createCompilationState(messageCollector, baseCompilationConfiguration).use { state ->
+                val compiler = K2ReplCompiler(state)
+                val evaluator = K2ReplEvaluator()
 
-            val snippetCompilationConfiguration = baseCompilationConfiguration.with {
-                updateClasspath(
-                    runBlocking {
-                        dependenciesResolver.resolve("org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.1")
-                    }.valueOrThrow()
-                )
-            }
-
-            @Suppress("DEPRECATION_ERROR")
-            internalScriptingRunSuspend {
-                val snippets = buildList {
-                    add(
-                        """
-                        import kotlinx.serialization.*
-                        import kotlinx.serialization.json.*
-                        """
+                val snippetCompilationConfiguration = baseCompilationConfiguration.with {
+                    updateClasspath(
+                        runBlocking {
+                            dependenciesResolver.resolve("org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.1")
+                        }.valueOrThrow()
                     )
-                    repeat(50) { add("@Serializable class Test(val x: Int)") }
                 }
 
-                var i = 1
-                snippets.mapSuccess { snippet ->
-                    compiler.compile(snippet.toScriptSource("s${i++}.repl.kts"), snippetCompilationConfiguration)
-                        .onSuccess { evaluator.eval(it, baseEvaluationConfiguration) }
+                @Suppress("DEPRECATION_ERROR")
+                internalScriptingRunSuspend {
+                    val snippets = buildList {
+                        add(
+                            """
+                            import kotlinx.serialization.*
+                            import kotlinx.serialization.json.*
+                            """
+                        )
+                        repeat(50) { add("@Serializable class Test(val x: Int)") }
+                    }
+
+                    var i = 1
+                    snippets.mapSuccess { snippet ->
+                        compiler.compile(snippet.toScriptSource("s${i++}.repl.kts"), snippetCompilationConfiguration)
+                            .onSuccess { evaluator.eval(it, baseEvaluationConfiguration) }
+                    }
                 }
             }
         }
@@ -735,23 +746,25 @@ class CustomK2ReplTest {
                 onAnnotations(DependsOn::class) { it.compilationConfiguration.asSuccess() }
             }
         }
-        withMessageCollectorAndDisposable { messageCollector, disposable ->
-            val compiler = K2ReplCompiler(K2ReplCompiler.createCompilationState(messageCollector, disposable, compilationConfiguration))
-            @Suppress("DEPRECATION_ERROR")
-            internalScriptingRunSuspend {
-                var i = 0
-                suspend fun assertFails(text: String, expectIncomplete: Boolean) {
-                    val res = compiler.compile(text.toScriptSource("s${i++}.repl.kts"))
-                    if (res !is ResultWithDiagnostics.Failure) fail("Compilation of '$text' should fail: $res")
-                    assertEquals(
-                        expectIncomplete, res.reports.any { it.code == ScriptDiagnostic.incompleteCode },
-                        "Unexpected incomplete code classification of '$text': ${res.reports}"
-                    )
-                    messageCollector.clear()
+        withMessageCollector { messageCollector ->
+            K2ReplCompiler.createCompilationState(messageCollector, compilationConfiguration).use { state ->
+                val compiler = K2ReplCompiler(state)
+                @Suppress("DEPRECATION_ERROR")
+                internalScriptingRunSuspend {
+                    var i = 0
+                    suspend fun assertFails(text: String, expectIncomplete: Boolean) {
+                        val res = compiler.compile(text.toScriptSource("s${i++}.repl.kts"))
+                        if (res !is ResultWithDiagnostics.Failure) fail("Compilation of '$text' should fail: $res")
+                        assertEquals(
+                            expectIncomplete, res.reports.any { it.code == ScriptDiagnostic.incompleteCode },
+                            "Unexpected incomplete code classification of '$text': ${res.reports}"
+                        )
+                        messageCollector.clear()
+                    }
+                    assertFails("val x = listOf(1,", expectIncomplete = true)
+                    assertFails("val x = )\nval y = 1", expectIncomplete = false)
+                    compiler.compile("val x = listOf(1, 2)\nx.size".toScriptSource("s${i++}.repl.kts"))
                 }
-                assertFails("val x = listOf(1,", expectIncomplete = true)
-                assertFails("val x = )\nval y = 1", expectIncomplete = false)
-                compiler.compile("val x = listOf(1, 2)\nx.size".toScriptSource("s${i++}.repl.kts"))
             }
         }.valueOrThrow()
     }
@@ -859,12 +872,12 @@ private fun compileSnippet(
     hostConfiguration: ScriptingHostConfiguration,
     snippet: String,
 ): ResultWithDiagnostics<LinkedSnippet<CompiledSnippet>> =
-    withMessageCollectorAndDisposable { messageCollector, disposable ->
-        val compiler = K2ReplCompiler(
-            K2ReplCompiler.createCompilationState(messageCollector, disposable, compilationConfiguration, hostConfiguration)
-        )
-        @Suppress("DEPRECATION_ERROR")
-        internalScriptingRunSuspend { compiler.compile(snippet.toScriptSource("snippet.repl.kts")) }
+    withMessageCollector { messageCollector ->
+        K2ReplCompiler.createCompilationState(messageCollector, compilationConfiguration, hostConfiguration).use { state ->
+            val compiler = K2ReplCompiler(state)
+            @Suppress("DEPRECATION_ERROR")
+            internalScriptingRunSuspend { compiler.compile(snippet.toScriptSource("snippet.repl.kts")) }
+        }
     }
 
 private val baseCompilationConfiguration: ScriptCompilationConfiguration =
@@ -883,18 +896,20 @@ private fun compileEvalAndCheckSnippetsSequence(
     evaluationConfiguration: ScriptEvaluationConfiguration,
     expectedResultCheckers: Sequence<(ResultWithDiagnostics<LinkedSnippet<KJvmEvaluatedSnippet>>) -> ResultWithDiagnostics<LinkedSnippet<KJvmEvaluatedSnippet>>>
 ): ResultWithDiagnostics<List<LinkedSnippet<KJvmEvaluatedSnippet>>> =
-    withMessageCollectorAndDisposable { messageCollector, disposable ->
-        val compiler = K2ReplCompiler(K2ReplCompiler.createCompilationState(messageCollector, disposable, compilationConfiguration))
-        val evaluator = K2ReplEvaluator()
-        val filenameExtension = compilationConfiguration[ScriptCompilationConfiguration.fileExtension] ?: "repl.kts"
-        var snippetNo = 1
-        val checkersIterator = expectedResultCheckers.iterator()
-        @Suppress("DEPRECATION_ERROR")
-        internalScriptingRunSuspend {
-            snippets.asIterable().mapSuccess { snippet ->
-                val checker = if (checkersIterator.hasNext()) checkersIterator.next() else null
-                compiler.compile(snippet.toScriptSource("s${snippetNo++}.$filenameExtension")).onSuccess { snippet ->
-                    evaluator.eval(snippet, evaluationConfiguration).let { checker?.invoke(it) ?: it }
+    withMessageCollector { messageCollector ->
+        K2ReplCompiler.createCompilationState(messageCollector, compilationConfiguration).use { state ->
+            val compiler = K2ReplCompiler(state)
+            val evaluator = K2ReplEvaluator()
+            val filenameExtension = compilationConfiguration[ScriptCompilationConfiguration.fileExtension] ?: "repl.kts"
+            var snippetNo = 1
+            val checkersIterator = expectedResultCheckers.iterator()
+            @Suppress("DEPRECATION_ERROR")
+            internalScriptingRunSuspend {
+                snippets.asIterable().mapSuccess { snippet ->
+                    val checker = if (checkersIterator.hasNext()) checkersIterator.next() else null
+                    compiler.compile(snippet.toScriptSource("s${snippetNo++}.$filenameExtension")).onSuccess { snippet ->
+                        evaluator.eval(snippet, evaluationConfiguration).let { checker?.invoke(it) ?: it }
+                    }
                 }
             }
         }

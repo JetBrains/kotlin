@@ -17,6 +17,7 @@ import utils.name
 import utils.text
 import kotlin.test.Test
 import org.jetbrains.kotlin.testFederation.MustRunOnChangesInAnalysisApi
+import kotlin.test.assertNull
 
 @MustRunOnChangesInAnalysisApi
 class FunctionTest : AbstractModelTest("/src/main/kotlin/function/Test.kt", "function") {
@@ -152,14 +153,7 @@ class FunctionTest : AbstractModelTest("/src/main/kotlin/function/Test.kt", "fun
         """
         ) {
             with((this / "function" / "f").cast<DFunction>()) {
-                with(extra[Annotations]!!.directAnnotations.entries.single().value.assertNotNull("Annotations")) {
-                    this counts 1
-                    with(first()) {
-                        dri.classNames equals "Suppress"
-                        params.entries counts 1
-                        (params["names"].assertNotNull("param") as ArrayValue).value equals listOf(StringValue("FOO"))
-                    }
-                }
+                assertNull(extra[Annotations], "Annotations should be null")
             }
         }
     }
@@ -244,6 +238,7 @@ class FunctionTest : AbstractModelTest("/src/main/kotlin/function/Test.kt", "fun
     fun functionWithAnnotatedParam() {
         inlineModelTest(
             """
+                |import kotlin.annotation.MustBeDocumented
                 |@Target(AnnotationTarget.VALUE_PARAMETER)
                 |@Retention(AnnotationRetention.SOURCE)
                 |@MustBeDocumented
@@ -253,8 +248,8 @@ class FunctionTest : AbstractModelTest("/src/main/kotlin/function/Test.kt", "fun
         """
         ) {
             with((this / "function" / "Fancy").cast<DAnnotation>()) {
-                with(extra[Annotations]!!.directAnnotations.entries.single().value.assertNotNull("Annotations")) {
-                    this counts 3
+                with(extra[Annotations]!!.annotations.entries.single().value.assertNotNull("Annotations")) {
+                    this counts 1
                     with(associate { it.dri.classNames to it }) {
                         with(this["Target"].assertNotNull("Target")) {
                             (params["allowedTargets"].assertNotNull("allowedTargets") as ArrayValue).value equals listOf(
@@ -270,25 +265,12 @@ class FunctionTest : AbstractModelTest("/src/main/kotlin/function/Test.kt", "fun
                                 )
                             )
                         }
-                        with(this["Retention"].assertNotNull("Retention")) {
-                            (params["value"].assertNotNull("value") as EnumValue) equals EnumValue(
-                                "AnnotationRetention.SOURCE",
-                                DRI(
-                                    "kotlin.annotation",
-                                    "AnnotationRetention.SOURCE",
-                                    null,
-                                    PointingToDeclaration,
-                                    DRIExtraContainer().also { it[EnumEntryDRIExtra] = EnumEntryDRIExtra }.encode()
-                                )
-                            )
-                        }
-                        this["MustBeDocumented"].assertNotNull("MustBeDocumented").params.entries counts 0
                     }
                 }
 
             }
             with((this / "function" / "function" / "notInlined").cast<DParameter>()) {
-                with(this.extra[Annotations]!!.directAnnotations.entries.single().value.assertNotNull("Annotations")) {
+                with(this.extra[Annotations]!!.annotations.entries.single().value.assertNotNull("Annotations")) {
                     this counts 1
                     with(first()) {
                         dri.classNames equals "Fancy"
@@ -317,6 +299,7 @@ class FunctionTest : AbstractModelTest("/src/main/kotlin/function/Test.kt", "fun
     fun annotatedFunctionWithAnnotationParameters() {
         inlineModelTest(
             """
+                |import kotlin.annotation.MustBeDocumented
                 |@Target(AnnotationTarget.VALUE_PARAMETER)
                 |@Retention(AnnotationRetention.SOURCE)
                 |@MustBeDocumented
@@ -335,8 +318,8 @@ class FunctionTest : AbstractModelTest("/src/main/kotlin/function/Test.kt", "fun
                     }
                 }
 
-                with(extra[Annotations]!!.directAnnotations.entries.single().value.assertNotNull("Annotations")) {
-                    this counts 3
+                with(extra[Annotations]!!.annotations.entries.single().value.assertNotNull("Annotations")) {
+                    this counts 1
                     with(associate { it.dri.classNames to it }) {
                         with(this["Target"].assertNotNull("Target")) {
                             (params["allowedTargets"].assertNotNull("allowedTargets") as ArrayValue).value equals listOf(
@@ -352,25 +335,12 @@ class FunctionTest : AbstractModelTest("/src/main/kotlin/function/Test.kt", "fun
                                 )
                             )
                         }
-                        with(this["Retention"].assertNotNull("Retention")) {
-                            (params["value"].assertNotNull("value") as EnumValue) equals EnumValue(
-                                "AnnotationRetention.SOURCE",
-                                DRI(
-                                    "kotlin.annotation",
-                                    "AnnotationRetention.SOURCE",
-                                    null,
-                                    PointingToDeclaration,
-                                    DRIExtraContainer().also { it[EnumEntryDRIExtra] = EnumEntryDRIExtra }.encode()
-                                )
-                            )
-                        }
-                        this["MustBeDocumented"].assertNotNull("MustBeDocumented").params.entries counts 0
                     }
                 }
 
             }
             with((this / "function" / "f").cast<DFunction>()) {
-                with(this.extra[Annotations]!!.directAnnotations.entries.single().value.assertNotNull("Annotations")) {
+                with(this.extra[Annotations]!!.annotations.entries.single().value.assertNotNull("Annotations")) {
                     this counts 1
                     with(this.first()) {
                         dri.classNames equals "Fancy"
@@ -454,7 +424,7 @@ class FunctionTest : AbstractModelTest("/src/main/kotlin/function/Test.kt", "fun
                 """
         ) {
             with((this / "function" / "f").cast<DFunction>()) {
-                with(extra[Annotations]!!.directAnnotations.entries.single().value.assertNotNull("Annotations")) {
+                with(extra[Annotations]!!.annotations.entries.single().value.assertNotNull("Annotations")) {
                     this counts 1
                     with(first()) {
                         dri.classNames equals "SinceKotlin"

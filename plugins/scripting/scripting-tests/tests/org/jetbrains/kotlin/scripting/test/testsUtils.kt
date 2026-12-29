@@ -5,24 +5,47 @@
 
 package org.jetbrains.kotlin.scripting.test
 
+import com.intellij.openapi.project.Project
+import com.intellij.psi.PsiFileFactory
+import com.intellij.psi.impl.PsiFileFactoryImpl
 import kotlinx.coroutines.runBlocking
 import org.jetbrains.kotlin.cli.common.ExitCode
-import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreEnvironment
+import org.jetbrains.kotlin.cli.common.messages.MessageCollector
+import org.jetbrains.kotlin.cli.pipeline.jvm.JvmCompilerEnvironmentFactory
 import org.jetbrains.kotlin.compiler.plugin.getCompilerExtensions
+import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.config.MessageCollectorAccess
 import org.jetbrains.kotlin.config.messageCollector
-import org.jetbrains.kotlin.scripting.compiler.plugin.impl.ScriptJvmCompilerFromEnvironment
+import org.jetbrains.kotlin.idea.KotlinLanguage
+import org.jetbrains.kotlin.psi.KtFile
+import org.jetbrains.kotlin.psi.KtScript
+import org.jetbrains.kotlin.scripting.compiler.plugin.impl.ScriptDiagnosticsMessageCollector
+import org.jetbrains.kotlin.scripting.compiler.plugin.impl.ScriptJvmK2CompilerIsolated
+import org.jetbrains.kotlin.scripting.compiler.plugin.impl.ScriptJvmK2CompilerWithEnvironmentFactory
+import org.jetbrains.kotlin.scripting.compiler.plugin.impl.failure
 import org.jetbrains.kotlin.scripting.compiler.plugin.impl.reporter
+import org.jetbrains.kotlin.scripting.definitions.ScriptDefinition
 import org.jetbrains.kotlin.scripting.definitions.ScriptDefinitionProvider
+import org.jetbrains.kotlin.scripting.resolve.ScriptLightVirtualFile
+import org.jetbrains.kotlin.scripting.scriptFileName
+import org.jetbrains.kotlin.utils.addToStdlib.firstIsInstanceOrNull
 import org.jetbrains.kotlin.utils.tryConstructClassFromStringArgs
 import java.io.ByteArrayOutputStream
 import java.io.PrintStream
 import kotlin.reflect.KClass
+import kotlin.script.experimental.api.CompiledScript
+import kotlin.script.experimental.api.ResultWithDiagnostics
+import kotlin.script.experimental.api.ScriptCompilationConfiguration
 import kotlin.script.experimental.api.SourceCode
+import kotlin.script.experimental.api.asSuccess
 import kotlin.script.experimental.api.onSuccess
 import kotlin.script.experimental.api.valueOr
 import kotlin.script.experimental.api.with
+import kotlin.script.experimental.host.FileBasedScriptSource
+import kotlin.script.experimental.host.ScriptingHostConfiguration
+import kotlin.script.experimental.host.getMergedScriptText
 import kotlin.script.experimental.jvm.baseClassLoader
+import kotlin.script.experimental.jvm.defaultJvmScriptingHostConfiguration
 import kotlin.script.experimental.jvm.jvm
 import kotlin.test.assertEquals
 
@@ -63,21 +86,47 @@ fun assertEqualsTrimmed(expected: String, actual: String) =
 // TODO: rewrite tests to avoid emulated old behavior
 fun compileScript(
     script: SourceCode,
-    environment: KotlinCoreEnvironment,
-    parentClassLoader: ClassLoader? = null
+    scriptDefinition: ScriptDefinition,
+    hostConfiguration: ScriptingHostConfiguration = defaultJvmScriptingHostConfiguration,
+    parentClassLoader: ClassLoader? = null,
+    messageCollector: MessageCollector? = null,
 ): Pair<KClass<*>?, ExitCode> {
-    val scriptCompiler = ScriptJvmCompilerFromEnvironment(environment)
-    val scriptDefinition =
-        environment.configuration.getCompilerExtensions(ScriptDefinitionProvider).firstOrNull()?.findDefinition(script)
-            ?: return null to ExitCode.COMPILATION_ERROR
+    val compileResult =
+        ScriptJvmK2CompilerIsolated(hostConfiguration).compile(script, scriptDefinition.compilationConfiguration)
+    for (report in compileResult.reports) {
+        messageCollector?.reporter(report.severity, report.render(withSeverity = false))
+    }
 
-    val compileResult = scriptCompiler.compile(script, scriptDefinition.compilationConfiguration)
+    return loadScriptClass(compileResult, scriptDefinition, parentClassLoader)
+}
+
+/**
+ * Compiles the [script] as the CLI does: with the script definitions and the classpath of the [configuration], to which the scripting
+ * plugin must be loaded.
+ */
+fun compileScript(
+    script: SourceCode,
+    configuration: CompilerConfiguration,
+    parentClassLoader: ClassLoader? = null,
+): Pair<KClass<*>?, ExitCode> {
+    val scriptDefinition = configuration.getCompilerExtensions(ScriptDefinitionProvider).firstOrNull()?.findDefinition(script)
+        ?: return null to ExitCode.COMPILATION_ERROR
+    val compileResult = JvmCompilerEnvironmentFactory(configuration).use {
+        ScriptJvmK2CompilerWithEnvironmentFactory(it).compile(script, scriptDefinition.compilationConfiguration)
+    }
     @OptIn(MessageCollectorAccess::class)
-    val messageCollector = environment.configuration.messageCollector
+    val messageCollector = configuration.messageCollector
     for (report in compileResult.reports) {
         messageCollector.reporter(report.severity, report.render(withSeverity = false))
     }
+    return loadScriptClass(compileResult, scriptDefinition, parentClassLoader)
+}
 
+private fun loadScriptClass(
+    compileResult: ResultWithDiagnostics<CompiledScript>,
+    scriptDefinition: ScriptDefinition,
+    parentClassLoader: ClassLoader?,
+): Pair<KClass<*>?, ExitCode> {
     val compiledScript = compileResult.onSuccess {
         runBlocking {
             it.getClass(scriptDefinition.evaluationConfiguration.with {
@@ -95,10 +144,14 @@ fun compileScript(
 // TODO: rewrite tests to avoid emulated old behavior
 fun compileAndExecuteScript(
     script: SourceCode,
-    environment: KotlinCoreEnvironment,
-    scriptArgs: List<String>
+    scriptDefinition: ScriptDefinition,
+    scriptArgs: List<String>,
+    hostConfiguration: ScriptingHostConfiguration = defaultJvmScriptingHostConfiguration,
+    messageCollector: MessageCollector? = null,
 ): ExitCode {
-    val [compiled, code] = compileScript(script, environment)
+    val compileResult = compileScript(script, scriptDefinition, hostConfiguration, messageCollector = messageCollector)
+    val compiled = compileResult.first
+    val code = compileResult.second
 
     if (compiled == null || code != ExitCode.OK) return code
 
@@ -107,4 +160,29 @@ fun compileAndExecuteScript(
         else -> null
     }
     return if (instance != null) ExitCode.OK else ExitCode.INTERNAL_ERROR
+}
+
+/**
+ * Makes a PSI [KtFile] of the [script] on the [project], reporting a failure to the [messageCollector] if the script
+ * text cannot be represented as a PSI file containing a script.
+ */
+fun makeScriptKtFile(
+    script: SourceCode,
+    scriptCompilationConfiguration: ScriptCompilationConfiguration,
+    project: Project,
+    messageCollector: ScriptDiagnosticsMessageCollector,
+): ResultWithDiagnostics<KtFile> {
+    val psiFileFactory: PsiFileFactoryImpl = PsiFileFactory.getInstance(project) as PsiFileFactoryImpl
+    val scriptText = getMergedScriptText(script, scriptCompilationConfiguration)
+    val virtualFile = ScriptLightVirtualFile(
+        script.scriptFileName(script, scriptCompilationConfiguration),
+        (script as? FileBasedScriptSource)?.file?.path,
+        scriptText
+    )
+    val ktFile = psiFileFactory.trySetupPsiForFile(virtualFile, KotlinLanguage.INSTANCE, true, false) as KtFile?
+    return when {
+        ktFile == null -> failure(script, messageCollector, "Unable to make PSI file from script")
+        ktFile.declarations.firstIsInstanceOrNull<KtScript>() == null -> failure(script, messageCollector, "Not a script file")
+        else -> ktFile.asSuccess()
+    }
 }

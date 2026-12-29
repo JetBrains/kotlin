@@ -30,7 +30,7 @@ class JavaAnnotationsForParametersTest : AbstractModelTest("/src/main/kotlin/jav
             with((this / "java" / "Test").cast<DClass>()) {
                 with((this / "fn").cast<DFunction>()) {
                     val dri =
-                        parameters.first().extra[Annotations]?.directAnnotations?.flatMap { it.value }?.map { it.dri }
+                        parameters.first().extra[Annotations]?.annotations?.flatMap { it.value }?.map { it.dri }
                     assertEquals(listOf(DRI("java.lang", "Deprecated")), dri)
                 }
             }
@@ -41,8 +41,11 @@ class JavaAnnotationsForParametersTest : AbstractModelTest("/src/main/kotlin/jav
     fun `function with parameter that has custom annotation`() {
         inlineModelTest(
             """
+            |import java.util.List;
+            |import java.lang.annotation.Documented;
             |@Retention(RetentionPolicy.RUNTIME)
             |@Target(ElementType.PARAMETER)
+            |@Documented
             |public @interface Hello {
             |    public String bar() default "";
             |}
@@ -54,7 +57,7 @@ class JavaAnnotationsForParametersTest : AbstractModelTest("/src/main/kotlin/jav
             with((this / "java" / "Test").cast<DClass>()) {
                 with((this / "foo").cast<DFunction>()) {
                     val annotations =
-                        parameters.first().extra[Annotations]?.directAnnotations?.flatMap { it.value }
+                        parameters.first().extra[Annotations]?.annotations?.flatMap { it.value }
                     val driOfHello = DRI("java", "Hello")
                     val annotationsValues = annotations?.flatMap { it.params.values }?.map { it.toString() }?.toList()
 
@@ -69,8 +72,11 @@ class JavaAnnotationsForParametersTest : AbstractModelTest("/src/main/kotlin/jav
     fun `function with annotated generic parameter`() {
         inlineModelTest(
             """
+            |import java.util.List;
+            |import java.lang.annotation.Documented;
             |@Retention(RetentionPolicy.RUNTIME)
             |@Target(ElementType.TYPE_PARAMETER)
+            |@Documented
             |@interface Hello {
             |    public String bar() default "";
             |}
@@ -83,7 +89,7 @@ class JavaAnnotationsForParametersTest : AbstractModelTest("/src/main/kotlin/jav
         ) {
             with((this / "java" / "Test").cast<DClass>()) {
                 with((this / "foo").cast<DFunction>()) {
-                    val annotations = generics.first().extra[Annotations]?.directAnnotations?.flatMap { it.value }
+                    val annotations = generics.first().extra[Annotations]?.annotations?.flatMap { it.value }
                     val driOfHello = DRI("java", "Hello")
                     val annotationsValues = annotations?.flatMap { it.params.values }?.map { it.toString() }?.toList()
 
@@ -98,8 +104,12 @@ class JavaAnnotationsForParametersTest : AbstractModelTest("/src/main/kotlin/jav
     fun `function with generic parameter that has annotated bounds`() {
         inlineModelTest(
             """
+            |import java.util.List;
+            |import kotlin.annotation.MustBeDocumented;
+            |
             |@Retention(RetentionPolicy.RUNTIME)
             |@Target({ElementType.TYPE_USE})
+            |@MustBeDocumented
             |@interface Hello {
             |    public String bar() default "";
             |}
@@ -113,7 +123,7 @@ class JavaAnnotationsForParametersTest : AbstractModelTest("/src/main/kotlin/jav
             with((this / "java" / "Test").cast<DClass>()) {
                 with((this / "foo").cast<DFunction>()) {
                     val annotations = (generics.first().bounds.first().lowerBoundIfFlexible as GenericTypeConstructor)
-                        .extra[Annotations]?.directAnnotations?.flatMap { it.value }
+                        .extra[Annotations]?.annotations?.flatMap { it.value }
                     val driOfHello = DRI("java", "Hello")
                     val annotationsValues = annotations?.flatMap { it.params.values }?.map { it.toString() }?.toList()
 
@@ -128,8 +138,12 @@ class JavaAnnotationsForParametersTest : AbstractModelTest("/src/main/kotlin/jav
     fun `type parameter annotations should be visible even if type declaration has none`() {
         inlineModelTest(
             """
+            |import java.util.List;
+            |import kotlin.annotation.MustBeDocumented;
+            |
             |@Retention(RetentionPolicy.RUNTIME)
             |@Target(ElementType.PARAMETER)
+            |@MustBeDocumented
             |public @interface Hello {
             |    public String bar() default "";
             |}

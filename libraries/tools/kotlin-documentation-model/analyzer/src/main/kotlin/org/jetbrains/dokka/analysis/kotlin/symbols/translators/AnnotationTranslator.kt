@@ -23,6 +23,7 @@ import org.jetbrains.kotlin.builtins.StandardNames
 import org.jetbrains.kotlin.descriptors.annotations.AnnotationUseSiteTarget
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
+import org.jetbrains.kotlin.name.JvmStandardClassIds
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.psi.KtAnnotationEntry
 import org.jetbrains.kotlin.psi.KtFile
@@ -32,38 +33,25 @@ import org.jetbrains.kotlin.psi.KtFile
  */
 internal class AnnotationTranslator(private val logger: DokkaLogger) {
     context(_: KaSession)
-    private fun getFileLevelAnnotationsFrom(symbol: KaSymbol) =
-        if (symbol.origin != KaSymbolOrigin.SOURCE)
-            null
-        else
-            (symbol.psi?.containingFile as? KtFile)?.symbol?.annotations
-                ?.map { toDokkaAnnotation(it) }
-
-    context(_: KaSession)
     private fun getDirectAnnotationsFrom(annotated: KaAnnotated) =
-        annotated.annotations.map { toDokkaAnnotation(it) }
+        annotated.annotations
+            .filter { mustBeDocumented(it) }
+            .map { toDokkaAnnotation(it) }
 
     /**
      * The examples of annotations from backing field are [JvmField], [JvmSynthetic].
      *
-     * @return direct annotations, annotations from backing field and file-level annotations
+     * @return direct annotations and annotations from backing field
      */
     context(_: KaSession)
     fun getAllAnnotationsFrom(annotated: KaAnnotated): List<Annotations.Annotation> {
         val directAnnotations = getDirectAnnotationsFrom(annotated)
         val backingFieldAnnotations =
             (annotated as? KaPropertySymbol)?.backingFieldSymbol?.let { getDirectAnnotationsFrom(it) }.orEmpty()
-        val fileLevelAnnotations = (annotated as? KaSymbol)?.let { getFileLevelAnnotationsFrom(it) }.orEmpty()
-        return directAnnotations + backingFieldAnnotations + fileLevelAnnotations
+        return directAnnotations + backingFieldAnnotations
     }
 
     private fun KaAnnotation.isNoExistedInKotlinSource() = psi == null
-    private fun AnnotationUseSiteTarget.toDokkaAnnotationScope(): Annotations.AnnotationScope = when (this) {
-        AnnotationUseSiteTarget.PROPERTY_GETTER -> Annotations.AnnotationScope.DIRECT // due to compatibility with Dokka K1
-        AnnotationUseSiteTarget.PROPERTY_SETTER -> Annotations.AnnotationScope.DIRECT // due to compatibility with Dokka K1
-        AnnotationUseSiteTarget.FILE -> Annotations.AnnotationScope.FILE
-        else -> Annotations.AnnotationScope.DIRECT
-    }
 
     context(_: KaSession)
     private fun mustBeDocumented(annotation: KaAnnotation): Boolean {
@@ -74,6 +62,11 @@ internal class AnnotationTranslator(private val logger: DokkaLogger) {
          * @see ParameterName
          */
         if (annotation.classId == StandardNames.FqNames.parameterNameClassId && annotation.isNoExistedInKotlinSource()) return false
+        /**
+         * Because of the bug in stdlib `Throws` annotation is not marked as `MustBeDocumented`. We forcefully preserve it here for now.
+         * TODO: remove this workaround after KT-93146 is fixed
+         */
+        if (annotation.classId == JvmStandardClassIds.Annotations.ThrowsAlias || annotation.classId == JvmStandardClassIds.Annotations.Throws) return true
 
         val annotationClass = findClass(annotation.classId ?: return false)
         return annotationClass?.let { mustBeDocumentedAnnotation in it.annotations } == true
@@ -105,9 +98,6 @@ internal class AnnotationTranslator(private val logger: DokkaLogger) {
                     annotation
                 )
             },
-            mustBeDocumented = mustBeDocumented(annotation),
-            scope = (annotation.psi as? KtAnnotationEntry)?.useSiteTarget?.getAnnotationUseSiteTarget()
-                ?.toDokkaAnnotationScope() ?: Annotations.AnnotationScope.DIRECT
         )
 
     @OptIn(ExperimentalUnsignedTypes::class)

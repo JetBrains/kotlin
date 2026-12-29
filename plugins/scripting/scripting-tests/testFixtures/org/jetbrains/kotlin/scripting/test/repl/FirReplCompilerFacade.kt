@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.scripting.test.repl
 
+import com.intellij.openapi.util.Disposer
 import org.jetbrains.kotlin.codeMetaInfo.model.CodeMetaInfo
 import org.jetbrains.kotlin.codeMetaInfo.renderConfigurations.AbstractCodeMetaInfoRenderConfiguration
 import org.jetbrains.kotlin.config.LanguageFeature
@@ -91,9 +92,10 @@ class FirReplCompilerFacade(
                 K2ReplCompiler(
                     K2ReplCompiler.createCompilationState(
                         messageCollector,
-                        testServices.compilerConfigurationProvider.testRootDisposable,
                         baseScriptCompilationConfiguration
-                    )
+                    ).also { state ->
+                        Disposer.register(testServices.compilerConfigurationProvider.testRootDisposable) { state.close() }
+                    }
                 )
             }.also { replCompiler = it }
 

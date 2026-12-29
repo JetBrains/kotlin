@@ -71,9 +71,9 @@ class Fir2IrLazyField(
     override var visibility: DescriptorVisibility = c.visibilityConverter.convertToDescriptorVisibility(fir.visibility)
         set(_) = mutationNotSupported()
 
-    override var type: IrType
-        get() = fir.returnTypeRef.toIrType()
-        set(_) = mutationNotSupported()
+    override var type: IrType by lazyVar(lock) {
+        fir.returnTypeRef.toIrType()
+    }
 
     override var initializer: IrExpressionBody? by lazyVar(lock) {
         val field = fir.unwrapFakeOverrides()

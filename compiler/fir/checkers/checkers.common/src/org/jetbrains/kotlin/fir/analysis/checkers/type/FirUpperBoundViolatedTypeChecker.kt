@@ -11,6 +11,7 @@ import org.jetbrains.kotlin.fir.FirFunctionTypeParameter
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.analysis.checkers.checkUpperBoundViolated
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
+import org.jetbrains.kotlin.fir.analysis.checkers.nthLastContainer
 import org.jetbrains.kotlin.fir.declarations.FirCallableDeclaration
 import org.jetbrains.kotlin.fir.declarations.FirClass
 import org.jetbrains.kotlin.fir.declarations.FirTypeParameter
@@ -25,13 +26,13 @@ import org.jetbrains.kotlin.fir.types.lowerBoundIfFlexible
 object FirUpperBoundViolatedTypeChecker : FirResolvedTypeRefChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(typeRef: FirResolvedTypeRef) {
-        val container = context.containingElements.dropLast(1).lastOrNull()
+        // The last containing element is the type ref itself
+        val container = context.nthLastContainer(2)
         val isUserTypeWithoutArguments = (typeRef.delegatedTypeRef as? FirUserTypeRef)?.qualifier?.lastOrNull()
             .let { it != null && it.typeArgumentList.typeArguments.isEmpty() }
-        val isInTypeOperatorCall = context.containingElements.dropLast(1).lastOrNull() is FirTypeOperatorCall
+        val isInTypeOperatorCall = container is FirTypeOperatorCall
         val isBareType = isInTypeOperatorCall && isUserTypeWithoutArguments
-        val isInParameterBoundsOfNonClass = context.containingElements.dropLast(1).lastOrNull() is FirTypeParameter
-                && context.containingElements.dropLast(2).lastOrNull() !is FirClass
+        val isInParameterBoundsOfNonClass = container is FirTypeParameter && context.nthLastContainer(3) !is FirClass
 
         if (
             container is FirCallableDeclaration && typeRef.source?.kind is KtFakeSourceElementKind ||

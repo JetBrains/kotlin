@@ -28,7 +28,9 @@ internal class PsiHelper(
         referenceElements.mapNotNull { it?.resolve()?.let { resolved -> DRI.from(resolved) } }
 
     fun convertAnnotations(annotations: Collection<PsiAnnotation>): List<Annotations.Annotation> =
-        annotations.filter { !lightMethodChecker.isLightAnnotation(it) }.mapNotNull { convertAnnotation(it) }
+        annotations.filter { !lightMethodChecker.isLightAnnotation(it) }
+            .filter { mustBeDocumented(it) }
+            .mapNotNull { convertAnnotation(it) }
 
     private fun JvmAnnotationAttribute.toValue(): AnnotationParameterValue = when (this) {
         is PsiNameValuePair -> value?.toValue() ?: attributeValue?.toValue() ?: StringValue("")
@@ -94,19 +96,6 @@ internal class PsiHelper(
     }
 
     fun convertAnnotation(annotation: PsiAnnotation): Annotations.Annotation? {
-        // TODO Mitigating workaround for issue https://github.com/Kotlin/dokka/issues/1341
-        //  Tracking https://youtrack.jetbrains.com/issue/KT-41234
-        //  Needs to be removed once this issue is fixed in light classes
-        fun PsiElement.getAnnotationsOrNull(): Array<PsiAnnotation>? {
-            this as PsiClass
-            return try {
-                this.annotations
-            } catch (_: Exception) {
-                logger.warn("Failed to get annotations from ${this.qualifiedName}")
-                null
-            }
-        }
-
         return annotation.psiReference?.let { psiElement ->
             Annotations.Annotation(
                 dri = DRI.from(psiElement),
@@ -114,11 +103,12 @@ internal class PsiHelper(
                     .filter { !lightMethodChecker.isLightAnnotationAttribute(it) }
                     .mapNotNull { it.attributeName to it.toValue() }
                     .toMap(),
-                mustBeDocumented = psiElement.getAnnotationsOrNull().orEmpty().any { annotation ->
-                    annotation.hasQualifiedName("java.lang.annotation.Documented")
-                }
             )
         }
+    }
+
+    private fun mustBeDocumented(annotation: PsiAnnotation): Boolean = (annotation.psiReference as? PsiClass)?.annotations.orEmpty().any {
+        it.hasQualifiedName("java.lang.annotation.Documented")
     }
 
     private val PsiElement.psiReference

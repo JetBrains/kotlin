@@ -511,7 +511,7 @@ private fun TypeStatement.toMutable(): MutableTypeStatement = when (this) {
 private fun MutableMap<DataFlowVariable, PersistentTypeStatement>.replaceVariable(from: DataFlowVariable, to: DataFlowVariable?) {
     val existing = remove(from) ?: return
     if (to != null) {
-        put(to, existing.copy(variable = to))
+        put(to, existing.withVariable(newVariable = to))
     }
 }
 
@@ -557,7 +557,7 @@ private fun Statement.replaceVariable(from: RealVariable, to: RealVariable): Sta
     if (variable != from) return this
     return when (this) {
         is OperationStatement -> copy(variable = to)
-        is PersistentTypeStatement -> copy(variable = to)
+        is PersistentTypeStatement -> withVariable(newVariable = to)
         is MutableTypeStatement -> MutableTypeStatement(to, upperTypes, lowerTypes)
     }
 }

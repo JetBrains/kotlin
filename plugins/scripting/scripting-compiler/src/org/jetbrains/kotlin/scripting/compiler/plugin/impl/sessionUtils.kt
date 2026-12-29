@@ -227,7 +227,7 @@ internal fun configureLibrarySessionIfNeeded(
 ): FirSession? {
     // needed for class finders for now anyway
     compilerConfiguration.addJvmClasspathRoots(classpath)
-    state.projectEnvironment.updateClasspath(classpath)
+    state.environment.updateClasspath(classpath)
     val [libModuleData, _] = state.moduleDataProvider.addNewLibraryModuleDataIfNeeded(classpath.map(File::toPath))
     return libModuleData?.let {
         createScriptingAdditionalLibrariesSession(

@@ -41,8 +41,10 @@ class JavaAnnotationsTest : BaseAbstractTest() {
             |
             |/src/main/java/annotation/SimpleAnnotation.java
             |package annotation;
+            |import java.lang.annotation.Documented;
             |@Retention(RetentionPolicy.RUNTIME)
             |@Target(ElementType.METHOD)
+            |@Documented
             |public @interface SimpleAnnotation {
             |    Class<?> clazz();
             |}
@@ -55,7 +57,7 @@ class JavaAnnotationsTest : BaseAbstractTest() {
 
                 val annotatedFunction = testClass.functions.single { it.name == "simpleAnnotation" }
                 val annotation =
-                    annotatedFunction.extra[Annotations]?.directAnnotations?.entries?.single()?.value?.single()
+                    annotatedFunction.extra[Annotations]?.annotations?.entries?.single()?.value?.single()
                 assertNotNull(annotation, "Expected to find an annotation on simpleAnnotation function, found none")
                 assertEquals("annotation", annotation.dri.packageName)
                 assertEquals("SimpleAnnotation", annotation.dri.classNames)
@@ -87,12 +89,16 @@ class JavaAnnotationsTest : BaseAbstractTest() {
             |
             |/src/main/java/annotation/XmlElementRefs.java
             |package annotation;
+            |import java.lang.annotation.Documented;
+            |@Documented
             |public @interface XmlElementRefs {
             |    XmlElementRef[] value();
             |}
             |
             |/src/main/java/annotation/XmlElementRef.java
             |package annotation;
+            |import java.lang.annotation.Documented;
+            |@Documented
             |public @interface XmlElementRef {
             |    String name();
             |
@@ -105,6 +111,8 @@ class JavaAnnotationsTest : BaseAbstractTest() {
             |
             |/src/main/java/annotation/JAXBElement.java
             |package annotation;
+            |import java.lang.annotation.Documented;
+            |@Documented
             |public class JAXBElement<T> {
             |}
             """.trimIndent(),
@@ -117,7 +125,7 @@ class JavaAnnotationsTest : BaseAbstractTest() {
                 val contentField = testClass.properties.find { it.name == "content" }
                 assertNotNull(contentField)
 
-                val annotation = contentField.extra[Annotations]?.directAnnotations?.entries?.single()?.value?.single()
+                val annotation = contentField.extra[Annotations]?.annotations?.entries?.single()?.value?.single()
                 assertNotNull(annotation, "Expected to find an annotation on content field, found none")
                 assertEquals("XmlElementRefs", annotation.dri.classNames)
                 assertEquals(1, annotation.params.size)
@@ -167,6 +175,8 @@ class JavaAnnotationsTest : BaseAbstractTest() {
             |
             |/src/main/java/annotation/TestAnnotate.java
             |package annotation;
+            |import java.lang.annotation.Documented;
+            |@Documented
             |public @interface TestAnnotate {
             |    Class<?> value();
             |}
@@ -183,7 +193,7 @@ class JavaAnnotationsTest : BaseAbstractTest() {
                 val testClass = module.findClasslike("annotation", "TestClass") as DClass
                 assertNotNull(testClass)
 
-                val annotation = testClass.extra[Annotations]?.directAnnotations?.entries?.single()?.value?.single()
+                val annotation = testClass.extra[Annotations]?.annotations?.entries?.single()?.value?.single()
                 assertNotNull(annotation, "Expected to find an annotation on TestClass, found none")
 
                 assertEquals("TestAnnotate", annotation.dri.classNames)
@@ -234,23 +244,21 @@ class JavaAnnotationsTest : BaseAbstractTest() {
                 val testClass = module.findClasslike("annotation", "A") as DClass
                 val setter = testClass.properties.find{  it.name == "context" }?.setter
                 assertNotNull(setter)
-                val annotation = setter.extra[Annotations]?.directAnnotations?.values?.single()?.single()
+                val annotation = setter.extra[Annotations]?.annotations?.values?.single()?.single()
                 assertEquals(
                     Annotations.Annotation(
                         dri = DRI("javax.management", "DescriptorKey"),
                         params = mapOf("value" to StringValue("")),
-                        mustBeDocumented = true
                     ), annotation
                 )
 
                 val member = testClass.functions.find{  it.name == "foo" }
                 assertNotNull(member)
-                val annotation2 = member.extra[Annotations]?.directAnnotations?.values?.single()?.single()
+                val annotation2 = member.extra[Annotations]?.annotations?.values?.single()?.single()
                 assertEquals(
                     Annotations.Annotation(
                         dri = DRI("javax.management", "DescriptorKey"),
                         params = mapOf("value" to StringValue("")),
-                        mustBeDocumented = true
                     ), annotation2
                 )
             }
@@ -276,7 +284,7 @@ class JavaAnnotationsTest : BaseAbstractTest() {
                 assertNotNull(pkg)
                 val pkgAnnotations = pkg.extra[Annotations]
                 assertNotNull(pkgAnnotations)
-                val sourceSetPkgAnnotations = pkgAnnotations.directAnnotations.values.single()
+                val sourceSetPkgAnnotations = pkgAnnotations.annotations.values.single()
                 assertEquals(sourceSetPkgAnnotations.size, 1)
                 assertEquals(sourceSetPkgAnnotations.single().dri.classNames, "Deprecated")
             }
@@ -306,7 +314,7 @@ class JavaAnnotationsTest : BaseAbstractTest() {
                 assertNotNull(pkg)
                 val pkgAnnotations = pkg.extra[Annotations]
                 assertNotNull(pkgAnnotations)
-                val sourceSetPkgAnnotations = pkgAnnotations.directAnnotations.values.single()
+                val sourceSetPkgAnnotations = pkgAnnotations.annotations.values.single()
                 assertEquals(sourceSetPkgAnnotations.size, 1)
                 assertEquals(sourceSetPkgAnnotations.single().dri.classNames, "Deprecated")
             }

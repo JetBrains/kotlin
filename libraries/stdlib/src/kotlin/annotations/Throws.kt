@@ -17,4 +17,5 @@ import kotlin.reflect.KClass
 @Target(AnnotationTarget.FUNCTION, AnnotationTarget.PROPERTY_GETTER, AnnotationTarget.PROPERTY_SETTER, AnnotationTarget.CONSTRUCTOR)
 @Retention(AnnotationRetention.BINARY)
 @OptionalExpectation
+@MustBeDocumented
 public expect annotation class Throws(vararg val exceptionClasses: KClass<out Throwable>)

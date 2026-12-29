@@ -5,8 +5,6 @@
 
 package org.jetbrains.dokka.analysis.kotlin.symbols.utils
 
-import org.jetbrains.kotlin.analysis.api.symbols.KaCallableSymbol
-import org.jetbrains.kotlin.analysis.api.symbols.KaClassLikeSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaDeclarationSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaSymbolOrigin
@@ -18,13 +16,6 @@ import org.jetbrains.kotlin.documentation.KdVisibility.PACKAGE_PROTECTED
 import org.jetbrains.kotlin.documentation.KdVisibility.PRIVATE
 import org.jetbrains.kotlin.documentation.KdVisibility.PROTECTED
 import org.jetbrains.kotlin.documentation.KdVisibility.PUBLIC
-import org.jetbrains.kotlin.name.FqName
-
-internal fun KaDeclarationSymbol?.packageFqName(): FqName? = when (this) {
-    is KaClassLikeSymbol -> classId?.packageFqName
-    is KaCallableSymbol -> callableId?.packageName
-    else -> null
-}
 
 internal fun KaDeclarationSymbol.kdVisibility(): KdVisibility = visibility.toKdVisibility()
 

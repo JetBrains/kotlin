@@ -24,6 +24,7 @@ import org.jetbrains.dokka.analysis.kotlin.documentable.ExternalDocumentableProv
 import org.jetbrains.kotlin.analysis.api.symbols.KaDeclarationSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.containingSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.findClass
+import org.jetbrains.kotlin.documentation.analyzer.KdAnalyzerFilters
 
 internal class SymbolExternalDocumentablesProvider(val context: DokkaContext) : ExternalDocumentableProvider {
     private val kotlinAnalysis = context.plugin<SymbolsAnalysisPlugin>().querySingle { kotlinAnalysis }
@@ -48,7 +49,8 @@ internal class SymbolExternalDocumentablesProvider(val context: DokkaContext) : 
                 logger = context.logger,
                 javadocParser = javadocParser,
                 lightMethodChecker = lightMethodChecker,
-                filters = context.configuration.filters,
+                // only filter external symbols by visibility, include/exclude filters are not applied
+                filters = KdAnalyzerFilters(visibilities = context.configuration.filters.visibilities),
             )
 
 

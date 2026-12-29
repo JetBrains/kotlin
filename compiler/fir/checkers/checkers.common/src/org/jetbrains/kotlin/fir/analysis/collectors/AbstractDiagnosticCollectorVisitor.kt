@@ -358,7 +358,7 @@ abstract class AbstractDiagnosticCollectorVisitor(
         return try {
             if (isInline) {
                 val bodyContext = createInlineFunctionBodyContext(function, oldBodyContext)
-                val parameterContext = createInlinableParameterContext(function)
+                val parameterContext = createInlinableParameterContext(function, context.session)
                 context = context.setInlineFunctionBodyContext(bodyContext).setInlinableParameterContext(parameterContext)
             }
             block()

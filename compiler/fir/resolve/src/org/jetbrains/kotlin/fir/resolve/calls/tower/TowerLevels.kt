@@ -408,14 +408,15 @@ internal class ScopeBasedTowerLevel(
         if (scope !is FirDefaultStarImportingScope || !areThereExtensionReceiverOptions()) return false
 
         val declarationReceiverType = candidate.resolvedReceiverType as? ConeClassLikeType ?: return false
-        val starProjectedDeclarationReceiverType = declarationReceiverType.lookupTag.constructClassType(
-            declarationReceiverType.typeArguments.map { ConeStarProjection }.toTypedArray(),
-            isMarkedNullable = true
-        )
 
         val extensionReceiverType = givenExtensionReceiver?.resolvedType
         // If some receiver is non class like, we should not skip it
         if (extensionReceiverType !is ConeClassLikeType) return false
+
+        val starProjectedDeclarationReceiverType = declarationReceiverType.lookupTag.constructClassType(
+            Array(declarationReceiverType.typeArguments.size) { ConeStarProjection },
+            isMarkedNullable = true
+        )
 
         return !AbstractTypeChecker.isSubtypeOf(
             session.typeContext,

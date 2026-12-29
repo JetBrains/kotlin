@@ -3,36 +3,25 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
-@file:Suppress("DEPRECATION_ERROR")
-
 package org.jetbrains.kotlin.scripting.compiler.plugin.impl
 
 import com.intellij.openapi.Disposable
-import org.jetbrains.kotlin.CoreEnvironmentDeprecation
-import org.jetbrains.kotlin.cli.common.arguments.K2JVMCompilerArguments
-import org.jetbrains.kotlin.cli.common.arguments.getFatalDiagnosticsMessage
-import org.jetbrains.kotlin.cli.common.arguments.hasFatalError
-import org.jetbrains.kotlin.cli.common.arguments.parseCommandLineArguments
-import org.jetbrains.kotlin.cli.common.arguments.reportCliArgumentFatalDiagnostics
+import com.intellij.openapi.util.Disposer
+import org.jetbrains.kotlin.cli.common.arguments.*
 import org.jetbrains.kotlin.cli.common.checkPluginsArguments
 import org.jetbrains.kotlin.cli.common.messages.CompilerMessageSeverity
 import org.jetbrains.kotlin.cli.common.messages.MessageCollector
 import org.jetbrains.kotlin.cli.common.setupCommonArguments
 import org.jetbrains.kotlin.cli.create
 import org.jetbrains.kotlin.cli.jvm.*
-import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreEnvironment
-import org.jetbrains.kotlin.cli.jvm.compiler.VfsBasedProjectEnvironment
-import org.jetbrains.kotlin.cli.jvm.compiler.toVfsBasedProjectEnvironment
 import org.jetbrains.kotlin.cli.jvm.config.*
 import org.jetbrains.kotlin.cli.jvm.plugins.PluginCliParser
+import org.jetbrains.kotlin.cli.pipeline.jvm.JvmCompilerEnvironmentFactory
 import org.jetbrains.kotlin.compiler.plugin.CompilerPluginRegistrar
-import org.jetbrains.kotlin.compiler.plugin.getCompilerExtensions
+import org.jetbrains.kotlin.compiler.plugin.tryApplyPluginConfigurationUpdates
 import org.jetbrains.kotlin.config.*
 import org.jetbrains.kotlin.scripting.compiler.plugin.ScriptingK2CompilerPluginRegistrar
 import org.jetbrains.kotlin.scripting.compiler.plugin.requiresLegacyScriptRuntime
-import org.jetbrains.kotlin.scripting.compiler.plugin.dependencies.ScriptsCompilationDependencies
-import org.jetbrains.kotlin.scripting.compiler.plugin.dependencies.collectScriptsCompilationDependencies
-import org.jetbrains.kotlin.scripting.definitions.ScriptConfigurationsProvider
 import kotlin.script.experimental.api.*
 import kotlin.script.experimental.host.ScriptingHostConfiguration
 import kotlin.script.experimental.jvm.*
@@ -40,66 +29,51 @@ import kotlin.script.experimental.jvm.util.KotlinJars
 
 const val SCRIPT_BASE_COMPILER_ARGUMENTS_PROPERTY = "kotlin.script.base.compiler.arguments"
 
-class SharedScriptCompilationContext(
-    val disposable: Disposable?,
-    val baseScriptCompilationConfiguration: ScriptCompilationConfiguration,
-    val environment: KotlinCoreEnvironment,
-    val ignoredOptionsReportingState: IgnoredOptionsReportingState,
-    val scriptConfigurationsProvider: ScriptConfigurationsProvider?
-)
-
 /**
- * Creates the compiler configuration and the project environment of an isolated K2 compilation and passes them to [createState]
- * together with the initial script compilation configuration.
+ * Creates the compiler configuration and the JVM environments of an isolated K2 compilation and passes them to [createState]
+ * together with the initial script compilation configuration. The project environment is created only if a compiler plugin updates the
+ * configuration through the project, or on request (see [ScriptingCompilerEnvironment]). The environments, and the class loaders of the
+ * compiler plugins, are released when the state is closed.
  */
 internal fun <S : AbstractScriptingCompilerState<*>> createIsolatedScriptingState(
     baseScriptCompilationConfiguration: ScriptCompilationConfiguration,
     hostConfiguration: ScriptingHostConfiguration,
     messageCollector: ScriptDiagnosticsMessageCollector,
-    parentDisposable: Disposable,
     configureCompiler: CompilerConfiguration.() -> Unit,
     createState: (
         initialConfiguration: ScriptCompilationConfiguration,
         compilerConfiguration: CompilerConfiguration,
-        projectEnvironment: VfsBasedProjectEnvironment,
+        environment: ScriptingCompilerEnvironment,
         ignoredOptionsReportingState: IgnoredOptionsReportingState,
     ) -> S,
 ): S {
     val ignoredOptionsReportingState = IgnoredOptionsReportingState()
+    val disposable = Disposer.newDisposable("Scripting compiler state")
+    try {
+        val [initialScriptCompilationConfiguration, kotlinCompilerConfiguration] =
+            createInitialConfigurations(
+                baseScriptCompilationConfiguration,
+                hostConfiguration,
+                messageCollector,
+                ignoredOptionsReportingState,
+                disposable,
+            )
+        kotlinCompilerConfiguration.configureCompiler()
+        val environmentFactory = JvmCompilerEnvironmentFactory(kotlinCompilerConfiguration, disposable)
+        if (!kotlinCompilerConfiguration.tryApplyPluginConfigurationUpdates()) {
+            // the project environment updates the configuration, so it must exist before the classpath is built from the configuration
+            environmentFactory.coreProjectEnvironment
+        }
 
-    val [initialScriptCompilationConfiguration, kotlinCompilerConfiguration] =
-        createInitialConfigurations(
-            baseScriptCompilationConfiguration,
-            hostConfiguration,
-            messageCollector,
+        return createState(
+            initialScriptCompilationConfiguration, kotlinCompilerConfiguration,
+            environmentFactory.toScriptingCompilerEnvironment { Disposer.dispose(disposable) },
             ignoredOptionsReportingState,
-            parentDisposable,
         )
-    kotlinCompilerConfiguration.configureCompiler()
-    @OptIn(CoreEnvironmentDeprecation::class)
-    val environment = KotlinCoreEnvironment.create(parentDisposable, kotlinCompilerConfiguration)
-
-    return createState(
-        initialScriptCompilationConfiguration, kotlinCompilerConfiguration, environment.toVfsBasedProjectEnvironment(),
-        ignoredOptionsReportingState,
-    )
-}
-
-fun createCompilationContextFromEnvironment(
-    baseScriptCompilationConfiguration: ScriptCompilationConfiguration,
-    environment: KotlinCoreEnvironment,
-    messageCollector: ScriptDiagnosticsMessageCollector
-): SharedScriptCompilationContext {
-    val ignoredOptionsReportingState = IgnoredOptionsReportingState()
-
-    val initialScriptCompilationConfiguration = environment.configuration.applyScriptCompilationConfiguration(
-        baseScriptCompilationConfiguration, messageCollector, ignoredOptionsReportingState
-    )
-
-    return SharedScriptCompilationContext(
-        null, initialScriptCompilationConfiguration, environment, ignoredOptionsReportingState,
-        environment.configuration.getCompilerExtensions(ScriptConfigurationsProvider).firstOrNull()
-    )
+    } catch (e: Throwable) {
+        Disposer.dispose(disposable)
+        throw e
+    }
 }
 
 /**
@@ -308,36 +282,6 @@ private fun createInitialCompilerConfiguration(
             loadPluginsFromClassloader(CompilerConfiguration::class.java.classLoader)
         }
     }
-}
-
-internal fun collectRefinedSourcesAndUpdateEnvironment(
-    context: SharedScriptCompilationContext,
-    mainSource: SourceCode,
-    messageCollector: ScriptDiagnosticsMessageCollector,
-    @Suppress("DEPRECATION")
-    getScriptCompilationConfiguration: (SourceCode) -> org.jetbrains.kotlin.scripting.resolve.ScriptCompilationConfigurationResult?
-): Pair<List<SourceCode>, List<ScriptsCompilationDependencies.SourceDependencies>> {
-    val sourceFiles = arrayListOf(mainSource)
-    (
-        val classpath, val newSources = sources, val sourceDependencies
-    ) =
-        @Suppress("DEPRECATION")
-        collectScriptsCompilationDependencies(sourceFiles, getScriptCompilationConfiguration)
-
-    context.environment.updateClasspath(classpath.map(::JvmClasspathRoot))
-
-    sourceFiles.addAll(newSources)
-
-    // collectScriptsCompilationDependencies calls resolver for every file, so at this point all updated configurations are collected in the ScriptDependenciesProvider
-    context.environment.configuration.applyRefinedCompilerOptions(
-        context.baseScriptCompilationConfiguration[ScriptCompilationConfiguration.compilerOptions].orEmpty(),
-        context.ignoredOptionsReportingState,
-        sourceFiles,
-        messageCollector,
-    ) {
-        getScriptCompilationConfiguration(it)?.valueOrNull()?.configuration
-    }
-    return sourceFiles to sourceDependencies
 }
 
 /**

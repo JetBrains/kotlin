@@ -10,6 +10,7 @@ import utils.AbstractModelTest
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 @MustRunOnChangesInAnalysisApi
@@ -94,7 +95,7 @@ class KMPTest : AbstractModelTest("/src/main/kotlin/kmp/Test.kt", "kmp") {
             configuration = configuration
         ) {
             with((this / "example" / "f").cast<DFunction>()) {
-                val annotation = extra[Annotations]?.directAnnotations?.values?.first()?.first().notNull("annotation")
+                val annotation = extra[Annotations]?.annotations?.values?.first()?.first().notNull("annotation")
                 assertEquals("ExperimentalWasmInterop", annotation.dri.classNames)
                 assertEquals("kotlin.wasm", annotation.dri.packageName)
                 assertEquals(0, logger.warnMessages.size)
@@ -111,7 +112,6 @@ class KMPTest : AbstractModelTest("/src/main/kotlin/kmp/Test.kt", "kmp") {
                     analysisPlatform = "wasmJs"
                     classpath = listOf(getResourceAbsolutePath("stdlib/kotlin-stdlib-wasm-wasi-2.2.21.klib"))
                 }
-
             }
         }
         inlineModelTest(
@@ -125,9 +125,7 @@ class KMPTest : AbstractModelTest("/src/main/kotlin/kmp/Test.kt", "kmp") {
             configuration = configuration
         ) {
             with((this / "example" / "f").cast<DFunction>()) {
-                val annotation = extra[Annotations]?.directAnnotations?.values?.first()?.first().notNull("annotation")
-                assertEquals("<ERROR CLASS>", annotation.dri.classNames)
-                assertEquals(1, logger.warnMessages.size)
+                assertNull(extra[Annotations]?.annotations?.values?.first()?.first(), "annotation should be null")
             }
         }
     }

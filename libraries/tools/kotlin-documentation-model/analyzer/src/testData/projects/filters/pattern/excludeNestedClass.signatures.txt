@@ -1,0 +1,7 @@
+main:
+  class Outer (declared)
+    class OtherInner (declared)
+      constructor() (declared)
+      fun otherInnerFunction(): Unit (declared)
+    constructor() (declared)
+    fun outerFunction(): Unit (declared)

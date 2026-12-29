@@ -97,11 +97,7 @@ class KotlinCoreProjectEnvironment(
                 return "The provided plugin ${extension.javaClass.name} is not compatible with this version of compiler"
             }
 
-            val extensionStorage = configuration.extensionsStorage ?: return
-            for (registrar in configuration.getList(CompilerPluginRegistrar.COMPILER_PLUGIN_REGISTRARS)) {
-                with(registrar) { extensionStorage.registerExtensions(configuration) }
-            }
-            configuration[TEST_ONLY_PLUGIN_REGISTRATION_CALLBACK]?.invoke(extensionStorage)
+            val extensionStorage = configuration.registerCompilerPluginExtensions() ?: return
             configuration[TEST_ONLY_PROJECT_CONFIGURATION_CALLBACK]?.invoke(project)
             extensionStorage.registerInProject(project) { createErrorMessage(it) }
             extensionRegistered = true
@@ -117,8 +113,11 @@ class KotlinCoreProjectEnvironment(
 
         registerProjectServices()
 
-        for (extension in configuration.getCompilerExtensions(CompilerConfigurationExtension)) {
-            extension.updateConfiguration(project, configuration)
+        if (!configuration.arePluginConfigurationUpdatesApplied) {
+            for (extension in configuration.getCompilerExtensions(CompilerConfigurationExtension)) {
+                extension.updateConfiguration(project, configuration)
+            }
+            configuration.markPluginConfigurationUpdatesApplied()
         }
     }
 

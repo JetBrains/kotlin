@@ -165,16 +165,30 @@ fun FirDeclarationCollector<FirBasedSymbol<*>>.collectClassMembers(klass: FirCla
     val declaredMemberScope = klass.declaredMemberScope()
     val unsubstitutedScope = klass.unsubstitutedScope()
 
+    // All the members with the same name are processed while handling the first declared member with this name,
+    // so each name is looked up in the scope only once, and each symbol is represented only once.
+    // Otherwise, the work becomes quadratic in the number of overloads.
+    val processedFunctionNames = mutableSetOf<Name>()
+    val collectedFunctions = mutableSetOf<FirNamedFunctionSymbol>()
+    fun collectFunction(function: FirNamedFunctionSymbol) {
+        if (collectedFunctions.add(function)) {
+            collect(function, FirRedeclarationPresenter.represent(function), functionDeclarations)
+        }
+    }
+
     declaredMemberScope.processAllFunctions { declaredFunction ->
         if (!declaredFunction.isCollectable()) {
             return@processAllFunctions
         }
 
-        collect(declaredFunction, FirRedeclarationPresenter.represent(declaredFunction), functionDeclarations)
+        collectFunction(declaredFunction)
+        if (!processedFunctionNames.add(declaredFunction.name)) {
+            return@processAllFunctions
+        }
 
         unsubstitutedScope.processFunctionsByName(declaredFunction.name) { anotherFunction ->
             if (anotherFunction != declaredFunction && anotherFunction.isCollectable() && anotherFunction.isVisibleInClass(klass)) {
-                collect(anotherFunction, FirRedeclarationPresenter.represent(anotherFunction), functionDeclarations)
+                collectFunction(anotherFunction)
             }
         }
     }
@@ -192,16 +206,27 @@ fun FirDeclarationCollector<FirBasedSymbol<*>>.collectClassMembers(klass: FirCla
         }
     }
 
+    val processedPropertyNames = mutableSetOf<Name>()
+    val collectedProperties = mutableSetOf<FirVariableSymbol<*>>()
+    fun collectProperty(property: FirVariableSymbol<*>) {
+        if (collectedProperties.add(property)) {
+            collect(property, FirRedeclarationPresenter.represent(property), otherDeclarations)
+        }
+    }
+
     declaredMemberScope.processAllProperties { declaredProperty ->
         if (!declaredProperty.isCollectable()) {
             return@processAllProperties
         }
 
-        collect(declaredProperty, FirRedeclarationPresenter.represent(declaredProperty), otherDeclarations)
+        collectProperty(declaredProperty)
+        if (!processedPropertyNames.add(declaredProperty.name)) {
+            return@processAllProperties
+        }
 
         unsubstitutedScope.processPropertiesByName(declaredProperty.name) { anotherProperty ->
             if (anotherProperty != declaredProperty && anotherProperty.isCollectable() && anotherProperty.isVisibleInClass(klass)) {
-                collect(anotherProperty, FirRedeclarationPresenter.represent(anotherProperty), otherDeclarations)
+                collectProperty(anotherProperty)
             }
         }
     }

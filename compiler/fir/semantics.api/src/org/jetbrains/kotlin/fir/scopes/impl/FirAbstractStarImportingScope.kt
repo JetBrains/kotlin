@@ -28,11 +28,14 @@ abstract class FirAbstractStarImportingScope(
     // TODO try to hide this
     abstract val starImports: List<FirResolvedImport>
 
+    /**
+     * Short names of [excludedImportNames]; allows to check most of the names without creating a [FqName] for them
+     */
+    private val excludedImportShortNames: Set<Name> = excludedImportNames.mapTo(HashSet()) { it.shortName() }
+
     override fun isExcluded(import: FirResolvedImport, name: Name): Boolean {
-        if (excludedImportNames.isNotEmpty()) {
-            return import.importedFqName!!.child(name) in excludedImportNames
-        }
-        return false
+        if (name !in excludedImportShortNames) return false
+        return import.importedFqName!!.child(name) in excludedImportNames
     }
 
     private val absentClassifierNames = mutableSetOf<Name>()

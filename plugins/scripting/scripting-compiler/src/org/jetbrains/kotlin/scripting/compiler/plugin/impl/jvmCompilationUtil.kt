@@ -5,32 +5,18 @@
 
 package org.jetbrains.kotlin.scripting.compiler.plugin.impl
 
-import com.intellij.openapi.Disposable
-import com.intellij.openapi.project.Project
-import com.intellij.openapi.util.Disposer
-import com.intellij.psi.PsiFileFactory
-import com.intellij.psi.impl.PsiFileFactoryImpl
 import org.jetbrains.kotlin.*
 import org.jetbrains.kotlin.backend.jvm.JvmIrCodegenFactory
-import org.jetbrains.kotlin.cli.common.environment.setIdeaIoUseFallback
 import org.jetbrains.kotlin.cli.common.messages.MessageCollector
-import org.jetbrains.kotlin.idea.KotlinLanguage
 import org.jetbrains.kotlin.name.FqName
-import org.jetbrains.kotlin.psi.KtFile
-import org.jetbrains.kotlin.psi.KtScript
 import org.jetbrains.kotlin.scripting.compiler.plugin.dependencies.ScriptsCompilationDependencies
 import org.jetbrains.kotlin.scripting.compiler.plugin.irLowerings.ScriptResultFieldData
 import org.jetbrains.kotlin.scripting.resolve.KtFileScriptSource
-import org.jetbrains.kotlin.scripting.resolve.ScriptLightVirtualFile
 import org.jetbrains.kotlin.scripting.resolve.VirtualFileScriptSource
-import org.jetbrains.kotlin.scripting.scriptFileName
-import org.jetbrains.kotlin.utils.addToStdlib.firstIsInstanceOrNull
 import java.util.*
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.script.experimental.api.*
-import kotlin.script.experimental.host.FileBasedScriptSource
 import kotlin.script.experimental.host.FileScriptSource
-import kotlin.script.experimental.host.getMergedScriptText
 import kotlin.script.experimental.jvm.impl.KJvmCompiledScript
 
 internal fun makeCompiledModule(backendOutput: JvmIrCodegenFactory.BackendOutput) =
@@ -39,37 +25,13 @@ internal fun makeCompiledModule(backendOutput: JvmIrCodegenFactory.BackendOutput
             .associateTo(sortedMapOf<String, ByteArray>()) { it.relativePath to it.asByteArray() }
     )
 
-inline fun <T> withMessageCollectorAndDisposable(
-    script: SourceCode? = null,
-    parentMessageCollector: MessageCollector? = null,
-    disposable: Disposable = Disposer.newDisposable("Default disposable for scripting compiler"),
-    disposeOnSuccess: Boolean = true,
-    body: (ScriptDiagnosticsMessageCollector, Disposable) -> ResultWithDiagnostics<T>
-): ResultWithDiagnostics<T> {
-    var failed = false
-    val messageCollector = ScriptDiagnosticsMessageCollector(parentMessageCollector)
-    return try {
-        setIdeaIoUseFallback()
-        body(messageCollector, disposable).also {
-            failed = it is ResultWithDiagnostics.Failure
-        }
-    } catch (ex: Throwable) {
-        failed = true
-        failure(messageCollector, ex.asDiagnostics(path = script?.locationId))
-    } finally {
-        if (disposeOnSuccess || failed) {
-            Disposer.dispose(disposable)
-        }
-    }
-}
+fun closeOnFinalization(closeable: AutoCloseable): AutoCloseable = FinalizingCloseableHolder(closeable)
 
-fun disposeOnFinalization(disposable: Disposable): AutoCloseable = FinalizingDisposableHolder(disposable)
-
-private class FinalizingDisposableHolder(disposable: Disposable) : AutoCloseable {
-    private val disposableRef = AtomicReference<Disposable?>(disposable)
+private class FinalizingCloseableHolder(closeable: AutoCloseable) : AutoCloseable {
+    private val closeableRef = AtomicReference<AutoCloseable?>(closeable)
 
     override fun close() {
-        disposableRef.getAndSet(null)?.let { Disposer.dispose(it) }
+        closeableRef.getAndSet(null)?.close()
     }
 
     protected fun finalize() {
@@ -90,35 +52,6 @@ inline fun <T> withMessageCollector(
         body(messageCollector)
     } catch (ex: Throwable) {
         failure(messageCollector, ex.asDiagnostics(path = script?.locationId))
-    }
-}
-
-fun getScriptKtFile(
-    script: SourceCode,
-    scriptCompilationConfiguration: ScriptCompilationConfiguration,
-    project: Project,
-    messageCollector: ScriptDiagnosticsMessageCollector
-): ResultWithDiagnostics<KtFile> {
-    val psiFileFactory: PsiFileFactoryImpl = PsiFileFactory.getInstance(project) as PsiFileFactoryImpl
-    val scriptText = getMergedScriptText(script, scriptCompilationConfiguration)
-    val virtualFile = ScriptLightVirtualFile(
-        script.scriptFileName(script, scriptCompilationConfiguration),
-        (script as? FileBasedScriptSource)?.file?.path, // TODO: should be absolute path here
-        scriptText
-    )
-    val ktFile = psiFileFactory.trySetupPsiForFile(virtualFile, KotlinLanguage.INSTANCE, true, false) as KtFile?
-    return when {
-        ktFile == null -> failure(
-            script,
-            messageCollector,
-            "Unable to make PSI file from script"
-        )
-        ktFile.declarations.firstIsInstanceOrNull<KtScript>() == null -> failure(
-            script,
-            messageCollector,
-            "Not a script file"
-        )
-        else -> ktFile.asSuccess()
     }
 }
 

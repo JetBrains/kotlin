@@ -37,6 +37,7 @@ import org.jetbrains.kotlin.serialization.deserialization.getClassId
 import org.jetbrains.kotlin.serialization.deserialization.getName
 import org.jetbrains.kotlin.types.Variance
 import org.jetbrains.kotlin.utils.exceptions.rethrowIntellijPlatformExceptionIfNeeded
+import java.util.concurrent.ConcurrentHashMap
 
 class FirTypeDeserializer(
     private val moduleData: FirModuleData,
@@ -55,6 +56,11 @@ class FirTypeDeserializer(
     }
 
     private val typeParameterNames: Map<String, FirTypeParameterSymbol>
+
+    // Cache of lookup tags by the index in the qualified names table of [nameResolver].
+    // The cache is shared between all nested deserializers with the same [nameResolver] (i.e., within one class or package part).
+    private val classifierCache: ConcurrentHashMap<Int, ConeClassLikeLookupTag> =
+        parent?.takeIf { it.nameResolver === nameResolver }?.classifierCache ?: ConcurrentHashMap()
 
     val ownTypeParameters: List<FirTypeParameterSymbol>
         get() = typeParameterDescriptors.values.toList()
@@ -116,15 +122,17 @@ class FirTypeDeserializer(
     )
 
     private fun computeClassifier(fqNameIndex: Int): ConeClassLikeLookupTag {
-        try {
-            // We can't just load local types as is, because later we will get an exception
-            // while trying to get corresponding FIR class
-            @OptIn(ClassIdBasedLocality::class)
-            val id = nameResolver.getClassId(fqNameIndex).takeIf { !it.isLocal } ?: StandardClassIds.Any
-            return id.toLookupTag()
-        } catch (e: Throwable) {
-            rethrowIntellijPlatformExceptionIfNeeded(e)
-            throw RuntimeException("Looking up for ${nameResolver.getClassId(fqNameIndex)}", e)
+        return classifierCache.getOrPut(fqNameIndex) {
+            try {
+                // We can't just load local types as is, because later we will get an exception
+                // while trying to get corresponding FIR class
+                @OptIn(ClassIdBasedLocality::class)
+                val id = nameResolver.getClassId(fqNameIndex).takeIf { !it.isLocal } ?: StandardClassIds.Any
+                id.toLookupTag()
+            } catch (e: Throwable) {
+                rethrowIntellijPlatformExceptionIfNeeded(e)
+                throw RuntimeException("Looking up for ${nameResolver.getClassId(fqNameIndex)}", e)
+            }
         }
     }
 

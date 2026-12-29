@@ -5,18 +5,12 @@
 
 package org.jetbrains.kotlin.scripting.compiler.plugin
 
-import org.jetbrains.kotlin.CoreEnvironmentDeprecation
-import org.jetbrains.kotlin.K1Deprecation
 import org.jetbrains.kotlin.cli.common.arguments.CommonCompilerArguments
 import org.jetbrains.kotlin.cli.common.arguments.K2JVMCompilerArguments
-import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreEnvironment
-import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreProjectEnvironment
-import org.jetbrains.kotlin.cli.parseTreeKind
+import org.jetbrains.kotlin.cli.pipeline.jvm.JvmCompilerEnvironmentFactory
 import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.config.scriptingHostConfiguration
-import org.jetbrains.kotlin.config.useFir
-import org.jetbrains.kotlin.scripting.compiler.plugin.impl.ScriptJvmCompilerFromEnvironment
-import org.jetbrains.kotlin.scripting.compiler.plugin.impl.ScriptJvmK2CompilerFromEnvironment
+import org.jetbrains.kotlin.scripting.compiler.plugin.impl.ScriptJvmK2CompilerWithEnvironmentFactory
 import org.jetbrains.kotlin.scripting.configuration.ScriptingConfigurationKeys
 import kotlin.script.experimental.api.ScriptCompilationConfiguration
 import kotlin.script.experimental.api.ScriptEvaluationConfiguration
@@ -40,49 +34,26 @@ class JvmCliScriptEvaluationExtension : AbstractScriptEvaluationExtension() {
     override fun setupScriptConfiguration(configuration: CompilerConfiguration) {
     }
 
-    @K1Deprecation
-    override fun createEnvironment(
-        projectEnvironment: KotlinCoreProjectEnvironment,
-        configuration: CompilerConfiguration
-    ): KotlinCoreEnvironment {
-        @OptIn(CoreEnvironmentDeprecation::class)
-        return KotlinCoreEnvironment.create(projectEnvironment, configuration)
-    }
-
     override fun createScriptEvaluator(): ScriptEvaluator {
         return BasicJvmScriptEvaluator()
     }
 
-    @Deprecated("Use and implement createScriptCompiler(KotlinCoreEnvironment, ScriptCompilationConfiguration) method instead")
-    override fun createScriptCompiler(environment: KotlinCoreEnvironment): ScriptCompilerProxy {
-        return ScriptJvmCompilerFromEnvironment(environment)
-    }
-
     override fun createScriptCompiler(
-        environment: KotlinCoreEnvironment,
+        environmentFactory: JvmCompilerEnvironmentFactory,
         scriptCompilationConfiguration: ScriptCompilationConfiguration,
-    ): ScriptCompilerProxy {
-        val configuration = environment.configuration
-        return if (configuration.useFir && !configuration.parseTreeKind.isPsi) {
-            ScriptJvmK2CompilerFromEnvironment(
-                environment,
-                ((configuration.scriptingHostConfiguration as? ScriptingHostConfiguration) ?: defaultJvmScriptingHostConfiguration).with {
-                    jvm {
-                        disableCompilationCache.replaceOnlyDefault(
-                            configuration[ScriptingConfigurationKeys.DISABLE_SCRIPT_COMPILATION_CACHE] ?: false
-                        )
-                    }
-                }
-            )
-        } else {
-            @Suppress("DEPRECATION")
-            createScriptCompiler(environment)
-        }
-    }
+    ): ScriptCompilerProxy =
+        ScriptJvmK2CompilerWithEnvironmentFactory(environmentFactory)
 
     override fun isAccepted(arguments: CommonCompilerArguments): Boolean =
         arguments is K2JVMCompilerArguments && (arguments.script || arguments.expression != null)
 }
+
+internal fun CompilerConfiguration.scriptCompilerHostConfiguration(): ScriptingHostConfiguration =
+    ((scriptingHostConfiguration as? ScriptingHostConfiguration) ?: defaultJvmScriptingHostConfiguration).with {
+        jvm {
+            disableCompilationCache.replaceOnlyDefault(get(ScriptingConfigurationKeys.DISABLE_SCRIPT_COMPILATION_CACHE) ?: false)
+        }
+    }
 
 private fun getPlatformClassLoader(): ClassLoader? =
     try {

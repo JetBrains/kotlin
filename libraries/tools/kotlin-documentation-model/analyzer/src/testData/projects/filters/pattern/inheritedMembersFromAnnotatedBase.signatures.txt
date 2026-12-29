@@ -1,0 +1,7 @@
+main:
+  annotation class HiddenApi (declared)
+    constructor() (declared)
+  class Child (declared)
+    constructor() (declared)
+    fun inherited(): Int (external)
+    fun own(): Int (declared)

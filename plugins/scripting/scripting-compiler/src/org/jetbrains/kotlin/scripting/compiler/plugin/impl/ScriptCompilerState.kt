@@ -5,10 +5,7 @@
 
 package org.jetbrains.kotlin.scripting.compiler.plugin.impl
 
-import com.intellij.openapi.Disposable
-import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreEnvironment
-import org.jetbrains.kotlin.cli.jvm.compiler.VfsBasedProjectEnvironment
-import org.jetbrains.kotlin.cli.jvm.compiler.toVfsBasedProjectEnvironment
+import org.jetbrains.kotlin.cli.pipeline.jvm.JvmCompilerEnvironmentFactory
 import org.jetbrains.kotlin.config.CommonConfigurationKeys
 import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.fir.FirBinaryDependenciesModuleData
@@ -29,14 +26,14 @@ import kotlin.script.experimental.jvm.util.toClassPathOrEmpty
 class ScriptCompilerState internal constructor(
     baseScriptCompilationConfiguration: ScriptCompilationConfiguration,
     compilerConfiguration: CompilerConfiguration,
-    projectEnvironment: VfsBasedProjectEnvironment,
+    environment: ScriptingCompilerEnvironment,
     ignoredOptionsReportingState: IgnoredOptionsReportingState,
     messageCollector: ScriptDiagnosticsMessageCollector,
     hostConfiguration: ScriptingHostConfiguration,
 ) : AbstractScriptingCompilerState<ScriptingModuleDataProvider>(
     baseScriptCompilationConfiguration,
     compilerConfiguration,
-    projectEnvironment,
+    environment,
     ignoredOptionsReportingState,
     messageCollector,
     hostConfiguration,
@@ -112,18 +109,17 @@ open class ScriptingModuleDataProvider(private val baseName: String, baseLibrary
 
 fun createIsolatedCompilerState(
     messageCollector: ScriptDiagnosticsMessageCollector,
-    rootDisposable: Disposable,
     baseScriptCompilationConfiguration: ScriptCompilationConfiguration,
     hostConfiguration: ScriptingHostConfiguration,
     configureCompiler: CompilerConfiguration.() -> Unit = {},
 ): ScriptCompilerState =
     createIsolatedScriptingState(
-        baseScriptCompilationConfiguration, hostConfiguration, messageCollector, rootDisposable, configureCompiler
-    ) { initialConfiguration, compilerConfiguration, projectEnvironment, ignoredOptionsReportingState ->
+        baseScriptCompilationConfiguration, hostConfiguration, messageCollector, configureCompiler
+    ) { initialConfiguration, compilerConfiguration, environment, ignoredOptionsReportingState ->
         ScriptCompilerState(
             initialConfiguration,
             compilerConfiguration,
-            projectEnvironment,
+            environment,
             ignoredOptionsReportingState,
             messageCollector,
             hostConfiguration,
@@ -131,22 +127,22 @@ fun createIsolatedCompilerState(
     }
 
 /**
- * The scripting compiler plugin should be already registered in the [environment].
+ * The scripting compiler plugin should be already registered in the configuration of the [environmentFactory].
  */
-fun createCompilerStateFromEnvironment(
-    environment: KotlinCoreEnvironment,
+internal fun createCompilerState(
+    environmentFactory: JvmCompilerEnvironmentFactory,
     messageCollector: ScriptDiagnosticsMessageCollector,
     baseScriptCompilationConfiguration: ScriptCompilationConfiguration,
     hostConfiguration: ScriptingHostConfiguration,
 ): ScriptCompilerState {
     val ignoredOptionsReportingState = IgnoredOptionsReportingState()
-    val initialConfiguration = environment.configuration.applyScriptCompilationConfiguration(
+    val initialConfiguration = environmentFactory.configuration.applyScriptCompilationConfiguration(
         baseScriptCompilationConfiguration, messageCollector, ignoredOptionsReportingState
     )
     return ScriptCompilerState(
         initialConfiguration,
-        environment.configuration,
-        environment.toVfsBasedProjectEnvironment(),
+        environmentFactory.configuration,
+        environmentFactory.toScriptingCompilerEnvironment(),
         ignoredOptionsReportingState,
         messageCollector,
         hostConfiguration,

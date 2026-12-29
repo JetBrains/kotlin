@@ -26,7 +26,9 @@ class DefaultPsiToDocumentableTranslatorTest : BaseAbstractTest() {
             """
             |/src/main/java/sample/PackageAnnotation.java
             |package sample;
+            |import java.lang.annotation.Documented;
             |@java.lang.annotation.Target(java.lang.annotation.ElementType.PACKAGE)
+            |@Documented
             |public @interface PackageAnnotation {
             |}
             |
@@ -39,7 +41,7 @@ class DefaultPsiToDocumentableTranslatorTest : BaseAbstractTest() {
             documentablesMergingStage = { module ->
                 assertEquals(
                     Annotations.Annotation(DRI("sample", "PackageAnnotation"), emptyMap()),
-                    module.packages.single().extra[Annotations]?.directAnnotations?.values?.single()?.single()
+                    module.packages.single().extra[Annotations]?.annotations?.values?.single()?.single()
                 )
             }
         }
@@ -116,6 +118,7 @@ class DefaultPsiToDocumentableTranslatorTest : BaseAbstractTest() {
             |
             |/src/main/java/test/JavaAnnotation.java
             |package test;
+            |import java.lang.annotation.Documented;
             |@Documented
             |public @interface JavaAnnotation {
             |    byte byteValue();
@@ -148,7 +151,7 @@ class DefaultPsiToDocumentableTranslatorTest : BaseAbstractTest() {
             documentablesMergingStage = { module ->
                 val testedClass = module.packages.single().classlikes.single { it.name == "JavaClassUsingAnnotation" }
 
-                val annotation = (testedClass as DClass).extra[Annotations]?.directAnnotations?.values?.single()?.single()
+                val annotation = (testedClass as DClass).extra[Annotations]?.annotations?.values?.single()?.single()
                 assertNotNull(annotation)
 
                 assertEquals("JavaAnnotation", annotation.dri.classNames)
