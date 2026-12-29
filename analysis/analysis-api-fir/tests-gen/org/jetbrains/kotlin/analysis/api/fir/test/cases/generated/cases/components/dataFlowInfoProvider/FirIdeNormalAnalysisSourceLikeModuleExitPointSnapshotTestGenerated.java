@@ -88,6 +88,12 @@ public class FirIdeNormalAnalysisSourceLikeModuleExitPointSnapshotTestGenerated 
     }
 
     @Test
+    @TestMetadata("catchParameterDefaultValue.kt")
+    public void testCatchParameterDefaultValue() {
+      run("catchParameterDefaultValue.kt");
+    }
+
+    @Test
     @TestMetadata("continueReturn.kt")
     public void testContinueReturn() {
       run("continueReturn.kt");
@@ -109,6 +115,12 @@ public class FirIdeNormalAnalysisSourceLikeModuleExitPointSnapshotTestGenerated 
     @TestMetadata("defaultTryCatch2.kt")
     public void testDefaultTryCatch2() {
       run("defaultTryCatch2.kt");
+    }
+
+    @Test
+    @TestMetadata("insideCatchParameterDefaultValue.kt")
+    public void testInsideCatchParameterDefaultValue() {
+      run("insideCatchParameterDefaultValue.kt");
     }
 
     @Test
