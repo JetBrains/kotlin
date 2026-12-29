@@ -9,23 +9,17 @@ plugins {
 }
 
 dependencies {
-    implementation(project(":generators"))
     implementation(project(":core:util.runtime"))
     implementation(project(":core:names"))
-    implementation(project(":core:language.version-settings"))
-    implementation(project(":core:language.targets.jvm"))
     implementation(project(":kotlin-stdlib"))
     implementation(project(":compiler:arguments"))
-    implementation(project(":compiler:arguments.common"))
-    implementation(project(":compiler:cli-arguments"))
-    implementation(project(":compiler:cli:cli-arguments-generator"))
-    implementation(project(":compiler:config.jvm"))
     implementation(project(":kotlin-gradle-compiler-types"))
     implementation(commonDependency("org.jetbrains.kotlin:kotlin-reflect")) { isTransitive = false }
 
+    // 'LanguageFeature' is referenced by the compiler arguments description
+    runtimeOnly(project(":core:language.version-settings"))
     // BTA arguments classes are loaded by name via reflection
     runtimeOnly(project(":compiler:build-tools:kotlin-build-tools-api"))
-    runtimeOnly(project(":compiler:cli-base"))
 
     testImplementation(kotlinTest("junit5"))
 }

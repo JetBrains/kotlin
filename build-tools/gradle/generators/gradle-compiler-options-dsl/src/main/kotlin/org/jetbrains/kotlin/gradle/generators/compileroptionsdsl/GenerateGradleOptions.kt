@@ -9,10 +9,8 @@ import org.jetbrains.kotlin.arguments.description.*
 import org.jetbrains.kotlin.arguments.dsl.base.*
 import org.jetbrains.kotlin.arguments.dsl.defaultNull
 import org.jetbrains.kotlin.arguments.dsl.types.KotlinArgumentValueType
+import org.jetbrains.kotlin.arguments.dsl.types.KotlinVersion
 import org.jetbrains.kotlin.arguments.dsl.types.StringArrayType
-import org.jetbrains.kotlin.cli.arguments.generator.calculateName
-import org.jetbrains.kotlin.cli.common.arguments.*
-import org.jetbrains.kotlin.config.LanguageVersion
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.util.capitalizeDecapitalize.capitalizeAsciiOnly
 import org.jetbrains.kotlin.utils.Printer
@@ -49,6 +47,8 @@ private data class GeneratedImplOptions(
 private const val OPTIONS_PACKAGE_PREFIX = "org.jetbrains.kotlin.gradle.dsl"
 internal const val BTA_KOTLIN_VERSION = "org.jetbrains.kotlin.buildtools.api.arguments.enums.KotlinVersion"
 private const val GRADLE_KOTLIN_VERSION = "org.jetbrains.kotlin.gradle.dsl.KotlinVersion"
+// Compiler arguments classes are referenced by name: the generator must not depend on the compiler modules
+private const val COMPILER_ARGUMENTS_PACKAGE = "org.jetbrains.kotlin.cli.common.arguments"
 private const val IMPLEMENTATION_SUFFIX = "Default"
 private const val IMPLEMENTATION_HELPERS_SUFFIX = "Helper"
 
@@ -190,7 +190,7 @@ private fun generateKotlinCommonToolOptionsImpl(
         )
     }
 
-    val k2CommonToolCompilerArgumentsFqName = FqName(CommonToolArguments::class.qualifiedName!!)
+    val k2CommonToolCompilerArgumentsFqName = FqName("$COMPILER_ARGUMENTS_PACKAGE.CommonToolArguments")
     val commonToolCompilerArgsImplFqName = FqName(
         "${commonToolOptionsInterfaceFqName.asString()}$IMPLEMENTATION_HELPERS_SUFFIX"
     )
@@ -260,7 +260,7 @@ private fun generateKotlinCommonOptionsImpl(
         )
     }
 
-    val k2CommonCompilerArgumentsFqName = FqName(CommonCompilerArguments::class.qualifiedName!!)
+    val k2CommonCompilerArgumentsFqName = FqName("$COMPILER_ARGUMENTS_PACKAGE.CommonCompilerArguments")
     val commonCompilerHelperFqName = FqName(
         "${commonOptionsInterfaceFqName.asString()}$IMPLEMENTATION_HELPERS_SUFFIX"
     )
@@ -329,7 +329,7 @@ private fun generateKotlinJvmOptionsImpl(
         )
     }
 
-    val k2JvmCompilerArgumentsFqName = FqName(K2JVMCompilerArguments::class.qualifiedName!!)
+    val k2JvmCompilerArgumentsFqName = FqName("$COMPILER_ARGUMENTS_PACKAGE.K2JVMCompilerArguments")
     val jvmCompilerOptionsHelperFqName = FqName(
         "${jvmInterfaceFqName.asString()}$IMPLEMENTATION_HELPERS_SUFFIX"
     )
@@ -396,7 +396,7 @@ private fun generateKotlinJsOptionsImpl(
         )
     }
 
-    val k2JsCompilerArgumentsFqName = FqName(K2JSCompilerArguments::class.qualifiedName!!)
+    val k2JsCompilerArgumentsFqName = FqName("$COMPILER_ARGUMENTS_PACKAGE.K2JSCompilerArguments")
     val jsCompilerOptionsHelperFqName = FqName(
         "${jsInterfaceFqName.asString()}$IMPLEMENTATION_HELPERS_SUFFIX"
     )
@@ -451,7 +451,7 @@ private fun generateKotlinNativeOptionsImpl(
         )
     }
 
-    val k2NativeCompilerArgumentsFqName = FqName(K2NativeCompilerArguments::class.qualifiedName!!)
+    val k2NativeCompilerArgumentsFqName = FqName("$COMPILER_ARGUMENTS_PACKAGE.K2NativeCompilerArguments")
     val nativeCompilerOptionsHelperFqName = FqName(
         "${nativeInterfaceFqName.asString()}$IMPLEMENTATION_HELPERS_SUFFIX"
     )
@@ -522,7 +522,7 @@ private fun generateMultiplatformCommonOptionsImpl(
         )
     }
 
-    val k2metadataCompilerArgumentsFqName = FqName(K2MetadataCompilerArguments::class.qualifiedName!!)
+    val k2metadataCompilerArgumentsFqName = FqName("$COMPILER_ARGUMENTS_PACKAGE.K2MetadataCompilerArguments")
     val metadataCompilerHelperFqName = FqName(
         "${multiplatformCommonInterfaceFqName.asString()}$IMPLEMENTATION_HELPERS_SUFFIX"
     )
@@ -540,7 +540,7 @@ private fun generateMultiplatformCommonOptionsImpl(
 context(_: KotlinCompilerArgumentsLevel)
 private fun List<KotlinCompilerArgument>.filterToBeDeleted() = filter { prop ->
     prop.gradleDeprecatedOptionOrNull()
-        ?.let { it.removeAfter >= LanguageVersion.LATEST_STABLE }
+        ?.let { it.removeAfter >= latestStableKotlinVersion() }
         ?: true
 }
 
@@ -1197,7 +1197,7 @@ private inline fun <reified T> KotlinCompilerArgument.findMetadata(): T? =
         else -> null
     }
 
-object DeprecatedOptionAnnotator {
+internal object DeprecatedOptionAnnotator {
     fun generateOptionAnnotation(annotation: GradleDeprecatedOption): String {
         val message = annotation.message.takeIf { it.isNotEmpty() }?.let { "message = \"$it\"" }
         val level = "level = DeprecationLevel.${annotation.level.name}"
@@ -1235,7 +1235,7 @@ private val additionalMetadata = mapOf(
             GradleDeprecatedOption(
                 message = "Compiler flag -Xuse-k2 is deprecated; please use language version 2.0 instead",
                 level = DeprecationLevel.HIDDEN,
-                removeAfter = LanguageVersion.KOTLIN_2_2,
+                removeAfter = KotlinVersion.v2_2,
             )
         ),
     ),
@@ -1320,7 +1320,7 @@ private val additionalMetadata = mapOf(
             GradleDeprecatedOption(
                 message = "Only for legacy backend.",
                 level = DeprecationLevel.ERROR,
-                removeAfter = LanguageVersion.KOTLIN_2_2,
+                removeAfter = KotlinVersion.v2_2,
             ),
         ),
         "Xfriend-modules-disabled" to GradleOption(
@@ -1363,3 +1363,8 @@ private val additionalMetadata = mapOf(
         )
     ),
 )
+
+private fun KotlinCompilerArgument.calculateName(): String = compilerName ?: name
+    .removePrefix("X").removePrefix("X")
+    .split("-").joinToString("") { it.replaceFirstChar(Char::uppercaseChar) }
+    .replaceFirstChar(Char::lowercaseChar)
