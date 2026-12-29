@@ -241,7 +241,8 @@ public abstract class KotlinCompileMojoBase<A extends CommonCompilerArguments> e
         getLog().debug("Kotlin version " + KotlinCompilerVersion.VERSION +
                 " (JRE " + System.getProperty("java.runtime.version") + ")");
 
-        if (!hasKotlinFilesInSources()) {
+        boolean hasSourcesToProcess = hasKotlinFilesInSources() || (shouldProcessJavaOnlySources() && hasJavaFilesInSources());
+        if (!hasSourcesToProcess) {
             getLog().info("No sources to compile");
             return;
         }
@@ -278,11 +279,27 @@ public abstract class KotlinCompileMojoBase<A extends CommonCompilerArguments> e
         return compiler.exec(messageCollector, Services.EMPTY, arguments);
     }
 
+    protected boolean shouldProcessJavaOnlySources() {
+        return false;
+    }
+
     private boolean hasKotlinFilesInSources() throws MojoExecutionException {
+        return hasFilesInSources(".kt", ".kts");
+    }
+
+    private boolean hasJavaFilesInSources() throws MojoExecutionException {
+        return hasFilesInSources(".java");
+    }
+
+    private boolean hasFilesInSources(String... extensions) throws MojoExecutionException {
         for (File root : getSourceDirs()) {
             if (root.exists()) {
-                boolean sourcesExists =
-                        !FileUtil.processFilesRecursively(root, file -> !file.getName().endsWith(".kt") && !file.getName().endsWith(".kts"));
+                boolean sourcesExists = !FileUtil.processFilesRecursively(root, file -> {
+                    for (String extension : extensions) {
+                        if (file.getName().endsWith(extension)) return false;
+                    }
+                    return true;
+                });
                 if (sourcesExists) return true;
             }
         }
