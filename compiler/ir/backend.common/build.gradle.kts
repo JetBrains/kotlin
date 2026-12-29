@@ -17,6 +17,7 @@ dependencies {
     compileOnly(intellijCore())
 
     testImplementation(kotlinTest("junit5"))
+    testImplementation(intellijCore()) // required by :compiler:util and :core:error.handling
 
     testFixturesImplementation(kotlinTest("junit5"))
 }

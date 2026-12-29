@@ -16,8 +16,8 @@
 
 package org.jetbrains.kotlin.codegen.inline
 
-import com.intellij.util.containers.SLRUMap
 import org.jetbrains.kotlin.codegen.state.CompiledCodeProvider
+import org.jetbrains.kotlin.utils.SegmentedLruMap
 import org.jetbrains.org.objectweb.asm.commons.Method
 
 data class MethodId(val ownerInternalName: String, val method: Method)
@@ -29,8 +29,8 @@ data class MethodId(val ownerInternalName: String, val method: Method)
  * @param provider A code provider to use if the class is not in the cache.
  */
 class InlineCache(val provider: CompiledCodeProvider) : CompiledCodeProvider {
-    private val classBytes: SLRUMap<String, ByteArray> = SLRUMap(30, 20)
-    private val methodNodeById: SLRUMap<MethodId, SMAPAndMethodNode> = SLRUMap(60, 50)
+    private val classBytes: SegmentedLruMap<String, ByteArray> = SegmentedLruMap(protectedSize = 30, probationalSize = 20)
+    private val methodNodeById: SegmentedLruMap<MethodId, SMAPAndMethodNode> = SegmentedLruMap(protectedSize = 60, probationalSize = 50)
 
     override fun getClassBytes(className: String): ByteArray? {
         return provider.getClassBytes(className)
@@ -63,7 +63,7 @@ class InlineCache(val provider: CompiledCodeProvider) : CompiledCodeProvider {
     }
 }
 
-private inline fun <K, V : Any> SLRUMap<K, V>.getOrPut(key: K, defaultValue: () -> V): V {
+private inline fun <K : Any, V : Any> SegmentedLruMap<K, V>.getOrPut(key: K, defaultValue: () -> V): V {
     synchronized(this) {
         val value = get(key)
         return if (value == null) {

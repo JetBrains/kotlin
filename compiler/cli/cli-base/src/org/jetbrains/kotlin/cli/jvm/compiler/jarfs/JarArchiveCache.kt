@@ -6,6 +6,7 @@ package org.jetbrains.kotlin.cli.jvm.compiler.jarfs
 
 import org.jetbrains.annotations.TestOnly
 import org.jetbrains.kotlin.jvm.environment.toAbsoluteRootPath
+import org.jetbrains.kotlin.utils.SegmentedLruMap
 import java.nio.ByteOrder
 import java.nio.MappedByteBuffer
 import java.nio.channels.FileChannel
@@ -143,67 +144,5 @@ class JarArchiveCache(
             buffer.unmap()
             inflater?.end()
         }
-    }
-}
-
-/**
- * A segmented LRU map, as the IntelliJ `SLRUMap` behind the `FileAccessorCache`: a new value goes to the probational queue,
- * and moves to the protected queue when it is requested again. A value dropped from the protected queue goes back to the
- * probational one, and only a value dropped from the probational queue, replaced or cleared, is passed to [onDrop].
- * So values requested once cannot push the values requested repeatedly out of the map.
- *
- * Not thread-safe.
- */
-private class SegmentedLruMap<K : Any, V : Any>(
-    private val protectedSize: Int,
-    private val probationalSize: Int,
-    private val onDrop: (V) -> Unit,
-) {
-    // The implementation avoids subclassing `LinkedHashMap` to override `removeEldestEntry`, which would be a straightforward SLRU
-    // implementation: the measurements shown that this approach blocks JIT from inlining HashMap.putVal, that affects all code
-    // across the whole app.
-    // The eldest entries are removed by using putToProtected and putToProbational directly instead.
-    private val probationalQueue = LinkedHashMap<K, V>(probationalSize, 0.75f, true)
-    private val protectedQueue = LinkedHashMap<K, V>(protectedSize, 0.75f, true)
-
-    operator fun get(key: K): V? =
-        protectedQueue[key] ?: probationalQueue.remove(key)?.also { putToProtected(key, it) }
-
-    /** Unlike [get], does not count as a request. */
-    @TestOnly
-    fun containsKey(key: K): Boolean = protectedQueue.containsKey(key) || probationalQueue.containsKey(key)
-
-    fun put(key: K, value: V) {
-        protectedQueue.remove(key)?.let(onDrop)
-        putToProbational(key, value)
-    }
-
-    private fun putToProtected(key: K, value: V) {
-        protectedQueue[key] = value
-        if (protectedQueue.size <= protectedSize) return
-
-        val iterator = protectedQueue.entries.iterator()
-        val eldest = iterator.next()
-        val eldestKey = eldest.key
-        val eldestValue = eldest.value
-        iterator.remove()
-        putToProbational(eldestKey, eldestValue)
-    }
-
-    private fun putToProbational(key: K, value: V) {
-        probationalQueue.put(key, value)?.let(onDrop)
-        if (probationalQueue.size <= probationalSize) return
-
-        val iterator = probationalQueue.entries.iterator()
-        val eldestValue = iterator.next().value
-        iterator.remove()
-        onDrop(eldestValue)
-    }
-
-    fun clear() {
-        protectedQueue.values.forEach(onDrop)
-        probationalQueue.values.forEach(onDrop)
-        protectedQueue.clear()
-        probationalQueue.clear()
     }
 }
