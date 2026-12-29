@@ -15,6 +15,11 @@ import org.jetbrains.kotlin.analysis.api.annotations.KaAnnotation
 import org.jetbrains.kotlin.analysis.api.internals.KaInternalsObsoleteRendererImplementationProvider
 import org.jetbrains.kotlin.name.FqName
 
+/**
+ * Decides which annotations are rendered.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
+ */
 @KaSpi
 @KaExperimentalApi
 public interface KaRendererAnnotationsFilter {

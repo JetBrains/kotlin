@@ -34,4 +34,5 @@ internal object TestDataManagerOption {
     const val ROOT_DIR = "$testDataManagerOptionsPrefix.rootDir"
     const val REPORT_DIR = "$testDataManagerOptionsPrefix.reportDir"
     const val TEST_CLASSES_DIRS = "$testDataManagerOptionsPrefix.testClassesDirs"
+    const val CANDIDATE_CLASS_PATTERN = "$testDataManagerOptionsPrefix.candidateClassPattern"
 }

@@ -15,6 +15,12 @@ import org.jetbrains.kotlin.analysis.api.symbols.KaTypeAliasSymbol
 import org.jetbrains.kotlin.analysis.api.types.*
 import org.jetbrains.kotlin.analysis.utils.printer.PrettyPrinter
 
+/**
+ * Renders types from the configured renderers of each kind of type,
+ * see [org.jetbrains.kotlin.analysis.api.renderer.types.impl.KaTypeRendererForSource] for ready-made configurations.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
+ */
 @KaExperimentalApi
 public class KaTypeRenderer private constructor(
     public val expandedTypeRenderingMode: KaExpandedTypeRenderingMode,

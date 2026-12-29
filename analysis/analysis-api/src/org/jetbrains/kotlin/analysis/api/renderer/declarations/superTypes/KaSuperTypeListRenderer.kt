@@ -12,6 +12,11 @@ import org.jetbrains.kotlin.analysis.api.renderer.declarations.KaDeclarationRend
 import org.jetbrains.kotlin.analysis.api.symbols.KaClassSymbol
 import org.jetbrains.kotlin.analysis.utils.printer.PrettyPrinter
 
+/**
+ * Renders the supertype list of a class.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
+ */
 @KaSpi
 @KaExperimentalApi
 public interface KaSuperTypeListRenderer {

@@ -10,6 +10,8 @@ import org.jetbrains.kotlin.name.StandardClassIds
 
 /**
  * The object contains [ClassId]s of well known Kotlin types.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 public object KaStandardTypeClassIds {
     /** The [Unit] class ID. */

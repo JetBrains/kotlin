@@ -13,6 +13,8 @@ import kotlin.reflect.KClass
 
 /**
  * The severity of a [KaDiagnostic].
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 public enum class KaSeverity {
     ERROR,
@@ -22,6 +24,8 @@ public enum class KaSeverity {
 
 /**
  * A diagnostic message reported by the compiler checker.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaDiagnostic : KaLifetimeOwner {
@@ -70,6 +74,8 @@ public interface KaDiagnostic : KaLifetimeOwner {
      * ```
      *
      * The `UNUSED_VARIABLE` diagnostic reported on `unused` is suppressed.
+     *
+     * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
      */
     public val isSuppressed: Boolean
 
@@ -81,6 +87,8 @@ public interface KaDiagnostic : KaLifetimeOwner {
 
 /**
  * A [KaDiagnostic] reported on a [PsiElement] of type [PSI].
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaDiagnosticWithPsi<out PSI : PsiElement> : KaDiagnostic {
@@ -99,6 +107,8 @@ public interface KaDiagnosticWithPsi<out PSI : PsiElement> : KaDiagnostic {
 
 /**
  * Returns a formatted string of the diagnostic's [factory name][KaDiagnostic.factoryName] and [default message][KaDiagnostic.defaultMessage].
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 public fun KaDiagnostic.getDefaultMessageWithFactoryName(): String {
     return "[$factoryName] $defaultMessage"

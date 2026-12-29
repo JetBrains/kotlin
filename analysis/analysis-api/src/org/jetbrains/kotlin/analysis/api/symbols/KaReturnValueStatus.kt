@@ -10,6 +10,8 @@ import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 /**
  * The return value status of the function (should it be used, or can it be ignored).
  * @see returnValueStatus
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaExperimentalApi
 public sealed class KaReturnValueStatus(public val name: String) {

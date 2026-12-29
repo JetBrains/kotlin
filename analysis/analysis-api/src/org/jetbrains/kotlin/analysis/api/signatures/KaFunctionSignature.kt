@@ -13,6 +13,8 @@ import org.jetbrains.kotlin.analysis.api.types.KaSubstitutor
 
 /**
  * A [callable signature][KaCallableSignature] of a [function symbol][KaFunctionSymbol].
+ *
+ * @since Kotlin 2.1 and IntelliJ IDEA 2024.2
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaFunctionSignature<out S : KaFunctionSymbol> : KaCallableSignature<S> {

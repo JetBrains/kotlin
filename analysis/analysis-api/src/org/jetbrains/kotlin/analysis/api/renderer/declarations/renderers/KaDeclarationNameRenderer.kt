@@ -17,6 +17,11 @@ import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.SpecialNames
 import org.jetbrains.kotlin.name.render
 
+/**
+ * Renders the name of a declaration.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
+ */
 @KaSpi
 @KaExperimentalApi
 public interface KaDeclarationNameRenderer {

@@ -20,6 +20,8 @@ import org.jetbrains.kotlin.types.Variance
 
 /**
  * Provides services for rendering [declaration symbols][KaDeclarationSymbol] and [types][KaType] to strings.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @Deprecated(
     message = "Session components are an implementation detail of the legacy 'KaSession' API. Use the context-parameter API instead.",

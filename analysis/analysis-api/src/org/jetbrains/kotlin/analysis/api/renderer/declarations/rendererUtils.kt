@@ -13,6 +13,11 @@ import org.jetbrains.kotlin.analysis.api.symbols.KaDeclarationSymbol
 import org.jetbrains.kotlin.analysis.utils.printer.PrettyPrinter
 import org.jetbrains.kotlin.lexer.KtKeywordToken
 
+/**
+ * Renders the context parameters, annotations, and modifiers of [symbol], followed by the given [keyword].
+ *
+ * @since Kotlin 2.5.20 and IntelliJ IDEA 2027.1
+ */
 @KaExperimentalApi
 public fun <S> renderAnnotationsModifiersAndContextParameters(
     analysisSession: KaSession,
@@ -24,6 +29,11 @@ public fun <S> renderAnnotationsModifiersAndContextParameters(
     renderAnnotationsModifiersAndContextParameters(analysisSession, symbol, declarationRenderer, printer, listOf(keyword))
 }
 
+/**
+ * Renders the context parameters, annotations, and modifiers of [symbol], followed by the given [keywords].
+ *
+ * @since Kotlin 2.5.20 and IntelliJ IDEA 2027.1
+ */
 @KaExperimentalApi
 public fun <S> renderAnnotationsModifiersAndContextParameters(
     analysisSession: KaSession,
@@ -53,6 +63,11 @@ public fun <S> renderAnnotationsModifiersAndContextParameters(
     }
 }
 
+/**
+ * Renders the context parameters, annotations, and modifiers of [symbol].
+ *
+ * @since Kotlin 2.5.20 and IntelliJ IDEA 2027.1
+ */
 @KaExperimentalApi
 public fun <S> renderAnnotationsModifiersAndContextParameters(
     analysisSession: KaSession,

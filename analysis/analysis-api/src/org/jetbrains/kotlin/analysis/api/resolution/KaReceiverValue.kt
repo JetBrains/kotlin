@@ -14,6 +14,8 @@ import org.jetbrains.kotlin.psi.KtExpression
 /**
  * A [receiver](https://kotlin.github.io/analysis-api/receivers.html) value of a call, which represents either an
  * [explicit][KaExplicitReceiverValue], [implicit][KaImplicitReceiverValue], or [smart-casted][KaSmartCastedReceiverValue] receiver.
+ *
+ * @since Kotlin 2.1 and IntelliJ IDEA 2024.2
  */
 public sealed interface KaReceiverValue : KaLifetimeOwner {
     /**
@@ -30,6 +32,8 @@ public sealed interface KaReceiverValue : KaLifetimeOwner {
  * ```
  * "".length    // explicit receiver `""`
  * ```
+ *
+ * @since Kotlin 2.1 and IntelliJ IDEA 2024.2
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaExplicitReceiverValue : KaReceiverValue {
@@ -70,6 +74,8 @@ public interface KaExplicitReceiverValue : KaReceiverValue {
  *   length // The implicit receiver of type `String` is bound to the `KaReceiverParameterSymbol` for the extension receiver of `test`.
  * }
  * ```
+ *
+ * @since Kotlin 2.1 and IntelliJ IDEA 2024.2
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaImplicitReceiverValue : KaReceiverValue {
@@ -94,6 +100,8 @@ public interface KaImplicitReceiverValue : KaReceiverValue {
  *
  * `length` has a smart-casted receiver value of type `String`. Its [original] is an implicit receiver which is bound to the
  * [KaReceiverParameterSymbol][org.jetbrains.kotlin.analysis.api.symbols.KaReceiverParameterSymbol] for the extension receiver of `test`.
+ *
+ * @since Kotlin 2.1 and IntelliJ IDEA 2024.2
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaSmartCastedReceiverValue : KaReceiverValue {

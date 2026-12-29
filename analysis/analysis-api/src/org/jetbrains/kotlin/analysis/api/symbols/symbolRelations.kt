@@ -21,6 +21,8 @@ import org.jetbrains.kotlin.platform.TargetPlatform
  *  - For [KaScriptSymbol]s, a [KaFileSymbol].
  *  - For class members, the containing class symbol.
  *  - For local declarations, the symbol of the containing declaration.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public val KaSymbol.containingSymbol: KaSymbol?
@@ -36,6 +38,8 @@ public val KaSymbol.containingSymbol: KaSymbol?
  *  - For class members, the containing class symbol.
  *  - For property members, the corresponding property.
  *  - For local declarations, the symbol of the containing declaration.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public val KaSymbol.containingDeclaration: KaDeclarationSymbol?
@@ -47,6 +51,8 @@ public val KaSymbol.containingDeclaration: KaDeclarationSymbol?
 /**
  * The [KaFileSymbol] which contains this symbol, or `null` if this symbol is already a [KaFileSymbol], since it has no containing file.
  * Also `null` for Java and library declarations.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public val KaSymbol.containingFile: KaFileSymbol?
@@ -58,6 +64,8 @@ public val KaSymbol.containingFile: KaFileSymbol?
 
 /**
  * The [KaModule] which contains this symbol.
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 context(session: KaSession)
 public val KaSymbol.containingModule: KaModule
@@ -82,6 +90,8 @@ public val KaSymbol.containingModule: KaModule
  *
  * For `MyPredicate`, [samConstructor] is the symbol for the synthetic SAM constructor
  * that enables the `MyPredicate { ... }` lambda syntax.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public val KaClassLikeSymbol.samConstructor: KaSamConstructorSymbol?
@@ -109,6 +119,8 @@ public val KaClassLikeSymbol.samConstructor: KaSamConstructorSymbol?
  *
  * @see KaNamedClassSymbol.isFun
  * @see samConstructor
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaExperimentalApi
 context(session: KaSession)
@@ -132,6 +144,8 @@ public val KaClassLikeSymbol.functionalInterfaceFunction: KaNamedFunctionSymbol?
  * ```
  *
  * For the `MyPredicate` SAM constructor symbol, [functionalInterface] is the symbol for the `MyPredicate` interface.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public val KaSamConstructorSymbol.functionalInterface: KaClassLikeSymbol
@@ -157,6 +171,8 @@ public val KaSamConstructorSymbol.functionalInterface: KaClassLikeSymbol
  *
  * @see KaClassLikeSymbol.functionalInterfaceFunction
  * @see functionalInterface
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaExperimentalApi
 context(session: KaSession)
@@ -170,6 +186,8 @@ public val KaSamConstructorSymbol.functionalInterfaceFunction: KaNamedFunctionSy
  * The original [KaConstructorSymbol] for a [type-aliased constructor][KaSymbolOrigin.TYPEALIASED_CONSTRUCTOR], or `null` otherwise.
  *
  * Currently, this property is marked as experimental because it might be joined with [fakeOverrideOriginal] in the future.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaExperimentalApi
 context(session: KaSession)
@@ -222,6 +240,8 @@ public val KaConstructorSymbol.originalConstructorIfTypeAliased: KaConstructorSy
  *
  * @see directlyOverriddenSymbols
  * @see fakeOverrideOriginal
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public val KaCallableSymbol.allOverriddenSymbols: Sequence<KaCallableSymbol>
@@ -263,6 +283,8 @@ public val KaCallableSymbol.allOverriddenSymbols: Sequence<KaCallableSymbol>
  *
  * @see allOverriddenSymbols
  * @see fakeOverrideOriginal
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public val KaCallableSymbol.directlyOverriddenSymbols: Sequence<KaCallableSymbol>
@@ -275,6 +297,8 @@ public val KaCallableSymbol.directlyOverriddenSymbols: Sequence<KaCallableSymbol
  * Checks if [this] class has [superClass] as its superclass somewhere in the inheritance hierarchy.
  *
  * The class is not considered to be a subclass of itself, so `myClass.isSubClassOf(myClass)` is always `false`.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public fun KaClassSymbol.isSubClassOf(superClass: KaClassSymbol): Boolean {
@@ -286,6 +310,8 @@ public fun KaClassSymbol.isSubClassOf(superClass: KaClassSymbol): Boolean {
  * Checks if [this] class has [superClass] listed as its direct superclass.
  *
  * The class is not considered to be a direct subclass of itself, so `myClass.isDirectSubClassOf(myClass)` is always `false`.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public fun KaClassSymbol.isDirectSubClassOf(superClass: KaClassSymbol): Boolean {
@@ -318,6 +344,8 @@ public fun KaClassSymbol.isDirectSubClassOf(superClass: KaClassSymbol): Boolean 
  * is a list of two *unsubstituted* symbols: `Foo.foo(T)` and `Bar.foo(String)`.
  *
  * @see KaSymbolOrigin.INTERSECTION_OVERRIDE
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public val KaCallableSymbol.intersectionOverriddenSymbols: List<KaCallableSymbol>
@@ -338,6 +366,8 @@ public val KaCallableSymbol.intersectionOverriddenSymbols: List<KaCallableSymbol
  * implementation, can be overridden, or must be explicitly overridden in the given class.
  *
  * @see KaCallableImplementationState
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaExperimentalApi
 context(session: KaSession)
@@ -370,6 +400,8 @@ public fun KaCallableSymbol.implementationState(implementerClassSymbol: KaClassS
  * @see KaSymbolOrigin.INTERSECTION_OVERRIDE
  * @see KaSymbolOrigin.SUBSTITUTION_OVERRIDE
  * @see KaSymbolOrigin.DELEGATED
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public val KaCallableSymbol.fakeOverrideOriginal: KaCallableSymbol
@@ -381,6 +413,8 @@ public val KaCallableSymbol.fakeOverrideOriginal: KaCallableSymbol
 /**
  * Returns an `expect` symbol for the given `actual` symbol, if it is available. The function may return multiple `expect` symbols in
  * case of ambiguity errors.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  **/
 @KaExperimentalApi
 context(session: KaSession)
@@ -398,6 +432,8 @@ public fun KaDeclarationSymbol.getExpectsForActual(): List<KaDeclarationSymbol> 
  * platform source set, [sealedClassInheritors] will not include those additional platform sealed inheritors.
  *
  * @throws IllegalArgumentException if the given class is not a sealed class.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public val KaNamedClassSymbol.sealedClassInheritors: List<KaNamedClassSymbol>
@@ -431,6 +467,8 @@ public val KaNamedClassSymbol.sealedClassInheritors: List<KaNamedClassSymbol>
  * ```
  *
  * These two functions `foo` and `bar` have signatures, which are conflicting on every platform.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaIdeApi
 context(session: KaSession)
@@ -443,6 +481,8 @@ public fun KaFunctionSymbol.hasConflictingSignatureWith(other: KaFunctionSymbol,
  * The declaration's type parameters provided it can have them. Otherwise, an empty list.
  *
  * See [Generics](https://kotlinlang.org/docs/generics.html)
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 public val KaDeclarationSymbol.typeParameters: List<KaTypeParameterSymbol>
     get() = when (this) {

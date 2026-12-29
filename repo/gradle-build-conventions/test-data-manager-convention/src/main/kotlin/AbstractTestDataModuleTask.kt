@@ -96,6 +96,14 @@ abstract class AbstractTestDataModuleTask : JavaExec() {
     abstract val testClassesDirs: ConfigurableFileCollection
 
     /**
+     * The regex for the names of the classes that the runner discovers as managed tests.
+     * If it is not set, the runner discovers only the generated classes.
+     * A setting of the module ([TestDataManagerExtension.candidateClassPattern]), not an option of a run.
+     */
+    @get:[Input Optional]
+    abstract val candidateClassPattern: Property<String>
+
+    /**
      * Id of the run, the name of the report `build/test-data-manager/<runId>.json`. A caller running several modules
      * passes one id to all of them; without it, the runner generates a UUIDv7 at execution time.
      */
@@ -168,6 +176,7 @@ abstract class AbstractTestDataModuleTask : JavaExec() {
         forwardOption(TestDataManagerOption.OUTPUT, output)
         systemProperty(TestDataManagerOption.REPORT_DIR, reportDirectory.get().asFile.absolutePath)
         systemProperty(TestDataManagerOption.TEST_CLASSES_DIRS, testClassesDirs.files.joinToString(File.pathSeparator) { it.absolutePath })
+        forwardOption(TestDataManagerOption.CANDIDATE_CLASS_PATTERN, candidateClassPattern)
         if (ideIntegration.getOrElse(false)) standardOutput = IjLogLineOutputStream(System.out)
         super.exec()
     }

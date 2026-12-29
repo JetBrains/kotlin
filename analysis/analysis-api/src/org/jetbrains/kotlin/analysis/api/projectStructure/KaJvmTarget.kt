@@ -15,6 +15,8 @@ import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
  *
  * @property name The human-readable version string (e.g., `"1.8"`, `"17"`).
  * @property bytecodeMajorVersion The class file major version number (e.g., `52` for Java 8, `61` for Java 17).
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaExperimentalApi
 public class KaJvmTarget private constructor(public val name: String, public val bytecodeMajorVersion: Int) {
@@ -100,7 +102,11 @@ public class KaJvmTarget private constructor(public val name: String, public val
         @JvmField
         public val JVM_27: KaJvmTarget = KaJvmTarget("27", 71)
 
-        /** Java 28. */
+        /**
+         * Java 28.
+         *
+         * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
+         */
         @JvmField
         public val JVM_28: KaJvmTarget = KaJvmTarget("28", 72)
 

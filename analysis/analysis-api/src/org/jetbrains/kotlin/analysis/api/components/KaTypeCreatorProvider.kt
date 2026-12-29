@@ -17,6 +17,8 @@ import org.jetbrains.kotlin.analysis.api.types.typeCreation.KaTypeParameterTypeB
 
 /**
  * Provides an instance of [KaTypeCreator] to create various [types][org.jetbrains.kotlin.analysis.api.types.KaType].
+ *
+ * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
  */
 @Deprecated(
     message = "Session components are an implementation detail of the legacy 'KaSession' API. Use the context-parameter API instead.",
@@ -57,6 +59,8 @@ public interface KaTypeCreatorProvider : KaLifetimeOwner {
      * ```
      *
      * @see KaTypeCreator.classType
+     *
+     * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.types.typeCreation.copy' from the context-parameter API instead.",
@@ -86,6 +90,8 @@ public interface KaTypeCreatorProvider : KaLifetimeOwner {
      * ```
      *
      * @see KaTypeCreator.classType
+     *
+     * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.types.typeCreation.copy' from the context-parameter API instead.",
@@ -119,6 +125,8 @@ public interface KaTypeCreatorProvider : KaLifetimeOwner {
      * kind (see [KaFunctionTypeFamily.maxArity][org.jetbrains.kotlin.analysis.api.types.KaFunctionTypeFamily.maxArity]).
      *
      * @see KaTypeCreator.functionType
+     *
+     * @since Kotlin 2.5.20 and IntelliJ IDEA 2027.1
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.types.typeCreation.copy' from the context-parameter API instead.",
@@ -148,6 +156,8 @@ public interface KaTypeCreatorProvider : KaLifetimeOwner {
      * ```
      *
      * @see KaTypeCreator.typeParameterType
+     *
+     * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.types.typeCreation.copy' from the context-parameter API instead.",

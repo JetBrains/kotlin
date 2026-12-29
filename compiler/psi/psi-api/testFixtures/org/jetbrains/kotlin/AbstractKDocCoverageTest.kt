@@ -80,7 +80,16 @@ abstract class AbstractKDocCoverageTest : AbstractAnalysisApiCodebaseDumpFileCom
             this.hasModifier(KtTokens.OVERRIDE_KEYWORD) -> false
             this is KtProperty && this.name in ignoredPropertyNames -> false
             this is KtNamedFunction && this.name in ignoredFunctionNames -> false
-            else -> this.docComment == null
+            else -> !this.isDocumented
+        }
+
+    private val KtDeclaration.isDocumented: Boolean
+        get() {
+            val kdoc = docComment ?: return false
+            // A KDoc comment holding only the `@since` tag doesn't count as documentation.
+            return kdoc.text.lines()
+                .map { it.trim().removePrefix("/**").removeSuffix("*/").trim().removePrefix("*").trim() }
+                .any { it.isNotEmpty() && !it.startsWith("@since") }
         }
 
     private fun PsiElement.shouldBeRendered(): Boolean =

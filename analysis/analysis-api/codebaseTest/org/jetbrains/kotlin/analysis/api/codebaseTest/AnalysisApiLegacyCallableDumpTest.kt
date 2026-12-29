@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.analysis.api.codebaseTest
 import com.intellij.psi.PsiFile
 import org.jetbrains.kotlin.AbstractAnalysisApiCodebaseDumpFileComparisonTest
 import org.jetbrains.kotlin.analysis.api.codebaseTest.AnalysisApiSurfaceNames.IMPLEMENTATION_DETAIL
+import org.jetbrains.kotlin.hasAnnotation
 import org.jetbrains.kotlin.isPubliclyVisible
 import org.jetbrains.kotlin.psi.KtClassOrObject
 import org.jetbrains.kotlin.psi.KtDeclaration

@@ -17,6 +17,8 @@ import org.jetbrains.kotlin.analysis.api.types.KaUsualClassType
 
 /**
  * A single entry point for the type building infrastructure.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaExperimentalApi
 context(session: KaSession)
@@ -41,6 +43,8 @@ public val typeCreator: KaTypeCreator
  * ```
  *
  * @see KaTypeCreator.classType
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaExperimentalApi
 context(session: KaSession)
@@ -64,6 +68,8 @@ public fun <T : KaClassType> T.copy(init: KaClassTypeBuilder.() -> Unit): KaClas
  * ```
  *
  * @see KaTypeCreator.classType
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaExperimentalApi
 context(session: KaSession)
@@ -91,6 +97,8 @@ public fun KaUsualClassType.copy(init: KaClassTypeBuilder.() -> Unit): KaUsualCl
  * kind (see [KaFunctionTypeFamily.maxArity][org.jetbrains.kotlin.analysis.api.types.KaFunctionTypeFamily.maxArity]).
  *
  * @see KaTypeCreator.functionType
+ *
+ * @since Kotlin 2.5.20 and IntelliJ IDEA 2027.1
  */
 @KaExperimentalApi
 context(session: KaSession)
@@ -114,6 +122,8 @@ public fun KaFunctionType.copy(init: KaFunctionTypeBuilder.() -> Unit): KaType {
  * ```
  *
  * @see KaTypeCreator.typeParameterType
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaExperimentalApi
 context(session: KaSession)

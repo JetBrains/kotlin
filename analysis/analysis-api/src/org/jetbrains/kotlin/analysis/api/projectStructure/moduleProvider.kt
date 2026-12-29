@@ -13,6 +13,8 @@ import org.jetbrains.kotlin.analysis.api.session.useSiteModule
  * Returns a [KaModule] for a given [this] in the context of the [useSiteModule].
  *
  * @see KaModuleProvider.module
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 public fun PsiElement.kaModule(useSiteModule: KaModule?): KaModule {
     return KaModuleProvider.getInstance(project).module(this, useSiteModule)
@@ -22,6 +24,8 @@ public fun PsiElement.kaModule(useSiteModule: KaModule?): KaModule {
  * A [KaModule] for a given [this] in the context of the session's [useSiteModule].
  *
  * @see KaModuleProvider.module
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public val PsiElement.kaModule: KaModule

@@ -16,6 +16,8 @@ import org.jetbrains.kotlin.psi.KtExpression
 /**
  * Attempts to evaluate the given [KtExpression] to a [compile-time constant value][KaConstantValue], or returns `null` if this is not
  * possible.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public fun KtExpression.evaluate(): KaConstantValue? {
@@ -26,6 +28,8 @@ public fun KtExpression.evaluate(): KaConstantValue? {
 /**
  * Attempts to evaluate the given [KtExpression] to an [annotation value][KaAnnotationValue] (a constant value which can be used as an
  * annotation argument), or returns `null` if this is not possible.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaExperimentalApi
 context(session: KaSession)

@@ -12,12 +12,16 @@ import org.jetbrains.kotlin.analysis.api.lifetime.KaLifetimeOwner
 
 /**
  * Represents [kotlin.contracts.Effect].
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @KaExperimentalApi
 public sealed interface KaContractEffectDeclaration : KaLifetimeOwner
 
 /**
  * Represents [kotlin.contracts.ContractBuilder.callsInPlace].
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @KaExperimentalApi
 @SubclassOptInRequired(KaImplementationDetail::class)
@@ -28,12 +32,16 @@ public interface KaContractCallsInPlaceContractEffectDeclaration : KaContractEff
      * Describes how many times the [valueParameterReference] is invoked by a function.
      *
      * @see KaContractInvocationKind
+     *
+     * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
      */
     public val invocationKind: KaContractInvocationKind
 }
 
 /**
  * Describes how many times a callable parameter is invoked by a function with a `callsInPlace` contract.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaExperimentalApi
 public enum class KaContractInvocationKind {
@@ -58,6 +66,8 @@ public enum class KaContractInvocationKind {
 
 /**
  * Represents [kotlin.contracts.SimpleEffect.implies].
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @KaExperimentalApi
 @SubclassOptInRequired(KaImplementationDetail::class)
@@ -68,6 +78,8 @@ public interface KaContractConditionalContractEffectDeclaration : KaContractEffe
 
 /**
  * Represents [kotlin.contracts.ContractBuilder.holdsIn].
+ *
+ * @since Kotlin 2.3.20 and IntelliJ IDEA 2025.3
  */
 @KaExperimentalApi
 @SubclassOptInRequired(KaImplementationDetail::class)
@@ -78,6 +90,8 @@ public interface KaContractHoldsInEffectDeclaration : KaContractEffectDeclaratio
 
 /**
  * Represents [kotlin.contracts.ContractBuilder.returnsResultOf].
+ *
+ * @since Kotlin 2.4 and IntelliJ IDEA 2026.2
  */
 @KaExperimentalApi
 @SubclassOptInRequired(KaImplementationDetail::class)
@@ -87,6 +101,8 @@ public interface KaContractReturnsResultOfEffectDeclaration : KaContractEffectDe
 
 /**
  * Represents [kotlin.contracts.ContractBuilder.returnsParameter].
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 @KaExperimentalApi
 @SubclassOptInRequired(KaImplementationDetail::class)
@@ -96,6 +112,8 @@ public interface KaContractReturnsParameterEffectDeclaration : KaContractEffectD
 
 /**
  * Represents [kotlin.contracts.ContractBuilder.returnsNotNull] & [kotlin.contracts.ContractBuilder.returns].
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @KaExperimentalApi
 public sealed interface KaContractReturnsContractEffectDeclaration : KaContractEffectDeclaration {

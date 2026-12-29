@@ -34,6 +34,8 @@ import org.jetbrains.kotlin.psi.KtFunction
  *
  * The expected type represents the type that is expected for an expression at a specific location in the code. This is determined by
  * the context in which the expression appears, such as a variable type for its initializer, or a parameter type for a function call.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public val KtExpression.expressionType: KaType?
@@ -75,6 +77,8 @@ public val KtExpression.expressionType: KaType?
  * Apart from `vararg` parameters, the result is the same as the return type of the declaration's
  * [KaCallableSymbol][org.jetbrains.kotlin.analysis.api.symbols.KaCallableSymbol] if there is one (function type parameters have no symbol,
  * and destructuring declarations have a non-callable symbol).
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 context(session: KaSession)
 public val KtDeclarationWithReturnType.returnType: KaType
@@ -94,6 +98,8 @@ public val KtDeclarationWithReturnType.returnType: KaType
  *
  * Depending on the function's attributes, such as `suspend` or reflective access, a different functional type such as
  * `SuspendFunction`, `KFunction`, or `KSuspendFunction` will be constructed.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public val KtFunction.functionType: KaType
@@ -107,6 +113,8 @@ public val KtFunction.functionType: KaType
  * The expected type represents the type that is expected for an expression at a specific location in the code.
  *
  * See [expressionType] for a discussion about the expression type vs. the expected type.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public val PsiElement.expectedType: KaType?
@@ -129,6 +137,8 @@ public val PsiElement.expectedType: KaType?
  * reporting what the fully resolved code demands.
  *
  * See [expressionType] for a discussion about the expression type vs. the expected type.
+ *
+ * @since Kotlin 2.5.20 and IntelliJ IDEA 2027.1
  */
 @KaExperimentalApi
 context(session: KaSession)
@@ -163,6 +173,8 @@ public val PsiElement.inferredExpectedType: KaType?
  *     ns!!  // From this point on: ns.isDefinitelyNull() == false && ns.isDefinitelyNotNull() == true
  *   }
  * ```
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public val KtExpression.isDefinitelyNull: Boolean
@@ -175,6 +187,8 @@ public val KtExpression.isDefinitelyNull: Boolean
  * Whether this expression is *definitely not null*.
  *
  * @see isDefinitelyNull
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public val KtExpression.isDefinitelyNotNull: Boolean

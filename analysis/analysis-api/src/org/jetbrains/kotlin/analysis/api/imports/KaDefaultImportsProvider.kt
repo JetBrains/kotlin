@@ -13,6 +13,8 @@ import org.jetbrains.kotlin.platform.TargetPlatform
 
 /**
  * Provides a list of default imports for a specific [TargetPlatform].
+ *
+ * @since Kotlin 2.1.20 and IntelliJ IDEA 2025.1
  */
 @KaIdeApi
 @SubclassOptInRequired(KaImplementationDetail::class)
@@ -36,6 +38,8 @@ public interface KaDefaultImportsProvider {
  * See the [documentation page](https://kotlinlang.org/docs/packages.html#default-imports) for details.
  *
  * Some declarations imported by default are excluded; see [KaDefaultImports.excludedFromDefaultImports].
+ *
+ * @since Kotlin 2.1.20 and IntelliJ IDEA 2025.1
  */
 @KaIdeApi
 public fun TargetPlatform.getDefaultImports(project: Project): KaDefaultImports =

@@ -23,6 +23,8 @@ import kotlin.contracts.contract
  *
  * @see tryResolveCall
  * @see resolveSuccessfulCall
+ *
+ * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
  **/
 public sealed interface KaCallResolutionAttempt : KaLifetimeOwner
 
@@ -31,6 +33,8 @@ public sealed interface KaCallResolutionAttempt : KaLifetimeOwner
  * which is either a [success][KaSimpleCallResolutionSuccess] or an [error][KaSimpleCallResolutionError].
  *
  * Both [KaSimpleCallResolutionSuccess.call] and [KaSimpleCallResolutionError.candidateCalls] always contain [KaSimpleCall]s.
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 public sealed interface KaSimpleCallResolutionAttempt : KaCallResolutionAttempt
 
@@ -57,6 +61,8 @@ public sealed interface KaSimpleCallResolutionAttempt : KaCallResolutionAttempt
  *
  * @see errors
  * @see tryResolveCall
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaSimpleCallResolutionError : KaSimpleCallResolutionAttempt {
@@ -82,6 +88,8 @@ public interface KaSimpleCallResolutionError : KaSimpleCallResolutionAttempt {
  *
  * @see tryResolveCall
  * @see resolveSuccessfulCall
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaSimpleCallResolutionSuccess : KaSimpleCallResolutionAttempt {
@@ -97,6 +105,8 @@ public interface KaSimpleCallResolutionSuccess : KaSimpleCallResolutionAttempt {
  *
  * Contains individual [KaSimpleCallResolutionAttempt]s for each sub-call, preserving resolution results
  * independently — even if one sub-call fails, the results of other sub-calls are still available.
+ *
+ * @since Kotlin 2.4 and IntelliJ IDEA 2026.2
  */
 public sealed interface KaMultiCallResolutionAttempt : KaCallResolutionAttempt {
     /**
@@ -111,6 +121,8 @@ public sealed interface KaMultiCallResolutionAttempt : KaCallResolutionAttempt {
 
     /**
      * The list of individual resolution attempts for each sub-call.
+     *
+     * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
      */
     public val simpleAttempts: List<KaSimpleCallResolutionAttempt>
 
@@ -124,6 +136,8 @@ public sealed interface KaMultiCallResolutionAttempt : KaCallResolutionAttempt {
  * When any sub-call fails, [call] is `null` but individual attempts still contain their resolution results.
  *
  * @see KaForLoopCall
+ *
+ * @since Kotlin 2.4 and IntelliJ IDEA 2026.2
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaForLoopCallResolutionAttempt : KaMultiCallResolutionAttempt {
@@ -134,6 +148,8 @@ public interface KaForLoopCallResolutionAttempt : KaMultiCallResolutionAttempt {
      * The resolution attempt for the `iterator()` call.
      *
      * @see KaForLoopCall.iteratorCall
+     *
+     * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
      */
     public val iteratorCallAttempt: KaSimpleCallResolutionAttempt
 
@@ -141,6 +157,8 @@ public interface KaForLoopCallResolutionAttempt : KaMultiCallResolutionAttempt {
      * The resolution attempt for the `hasNext()` call.
      *
      * @see KaForLoopCall.hasNextCall
+     *
+     * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
      */
     public val hasNextCallAttempt: KaSimpleCallResolutionAttempt
 
@@ -148,6 +166,8 @@ public interface KaForLoopCallResolutionAttempt : KaMultiCallResolutionAttempt {
      * The resolution attempt for the `next()` call.
      *
      * @see KaForLoopCall.nextCall
+     *
+     * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
      */
     public val nextCallAttempt: KaSimpleCallResolutionAttempt
 }
@@ -160,6 +180,8 @@ public interface KaForLoopCallResolutionAttempt : KaMultiCallResolutionAttempt {
  * When any sub-call fails, [call] is `null` but individual attempts still contain their resolution results.
  *
  * @see KaDelegatedPropertyCall
+ *
+ * @since Kotlin 2.4 and IntelliJ IDEA 2026.2
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaDelegatedPropertyCallResolutionAttempt : KaMultiCallResolutionAttempt {
@@ -170,6 +192,8 @@ public interface KaDelegatedPropertyCallResolutionAttempt : KaMultiCallResolutio
      * The resolution attempt for the `getValue()` call.
      *
      * @see KaDelegatedPropertyCall.valueGetterCall
+     *
+     * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
      */
     public val valueGetterCallAttempt: KaSimpleCallResolutionAttempt
 
@@ -177,6 +201,8 @@ public interface KaDelegatedPropertyCallResolutionAttempt : KaMultiCallResolutio
      * The resolution attempt for the `setValue()` call. `null` for `val` properties.
      *
      * @see KaDelegatedPropertyCall.valueSetterCall
+     *
+     * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
      */
     public val valueSetterCallAttempt: KaSimpleCallResolutionAttempt?
 
@@ -184,6 +210,8 @@ public interface KaDelegatedPropertyCallResolutionAttempt : KaMultiCallResolutio
      * The resolution attempt for the `provideDelegate()` call. `null` if not applicable.
      *
      * @see KaDelegatedPropertyCall.provideDelegateCall
+     *
+     * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
      */
     public val provideDelegateCallAttempt: KaSimpleCallResolutionAttempt?
 }
@@ -195,6 +223,8 @@ public interface KaDelegatedPropertyCallResolutionAttempt : KaMultiCallResolutio
  * When any sub-call fails, [call] is `null` but individual attempts still contain their resolution results.
  *
  * @see KaCompoundVariableAccessCall
+ *
+ * @since Kotlin 2.4 and IntelliJ IDEA 2026.2
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaCompoundVariableAccessCallResolutionAttempt : KaMultiCallResolutionAttempt {
@@ -209,6 +239,8 @@ public interface KaCompoundVariableAccessCallResolutionAttempt : KaMultiCallReso
      * The resolution attempt for the variable access.
      *
      * @see KaCompoundVariableAccessCall.variableCall
+     *
+     * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
      */
     public val variableCallAttempt: KaSimpleCallResolutionAttempt
 
@@ -216,6 +248,8 @@ public interface KaCompoundVariableAccessCallResolutionAttempt : KaMultiCallReso
      * The resolution attempt for the operation call (e.g. `plus`, `inc`).
      *
      * @see KaCompoundAccessCall.operationCall
+     *
+     * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
      */
     public val operationCallAttempt: KaSimpleCallResolutionAttempt
 }
@@ -227,6 +261,8 @@ public interface KaCompoundVariableAccessCallResolutionAttempt : KaMultiCallReso
  * When any sub-call fails, [call] is `null` but individual attempts still contain their resolution results.
  *
  * @see KaCompoundArrayAccessCall
+ *
+ * @since Kotlin 2.4 and IntelliJ IDEA 2026.2
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaCompoundArrayAccessCallResolutionAttempt : KaMultiCallResolutionAttempt {
@@ -241,6 +277,8 @@ public interface KaCompoundArrayAccessCallResolutionAttempt : KaMultiCallResolut
      * The resolution attempt for the `get()` call.
      *
      * @see KaCompoundArrayAccessCall.getterCall
+     *
+     * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
      */
     public val getterCallAttempt: KaSimpleCallResolutionAttempt
 
@@ -248,6 +286,8 @@ public interface KaCompoundArrayAccessCallResolutionAttempt : KaMultiCallResolut
      * The resolution attempt for the operation call (e.g. `plus`, `inc`).
      *
      * @see KaCompoundAccessCall.operationCall
+     *
+     * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
      */
     public val operationCallAttempt: KaSimpleCallResolutionAttempt
 
@@ -255,6 +295,8 @@ public interface KaCompoundArrayAccessCallResolutionAttempt : KaMultiCallResolut
      * The resolution attempt for the `set()` call.
      *
      * @see KaCompoundArrayAccessCall.setterCall
+     *
+     * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
      */
     public val setterCallAttempt: KaSimpleCallResolutionAttempt
 }
@@ -276,6 +318,8 @@ private interface KaMultiUnknownCallResolutionAttempt : KaMultiCallResolutionAtt
  * - [KaSimpleCallResolutionError]: the [candidate calls][KaSimpleCallResolutionError.candidateCalls].
  * - [KaMultiCallResolutionAttempt]: the assembled [call][KaMultiCallResolutionAttempt.call] if all sub-calls
  *   succeeded, or the combined calls from individual [simpleAttempts][KaMultiCallResolutionAttempt.simpleAttempts] otherwise.
+ *
+ * @since Kotlin 2.4 and IntelliJ IDEA 2026.1
  */
 public val KaCallResolutionAttempt.calls: List<KaSimpleOrMultiCall>
     get() = when (this) {
@@ -311,6 +355,8 @@ public val KaCallResolutionAttempt.calls: List<KaSimpleOrMultiCall>
  *
  * @see calls
  * @see successful
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 public val KaCallResolutionAttempt.single: KaSimpleOrMultiCall?
     get() = calls.singleOrNull()
@@ -322,6 +368,8 @@ public val KaCallResolutionAttempt.single: KaSimpleOrMultiCall?
  * - [KaMultiCallResolutionAttempt]: the individual [sub-attempts][KaMultiCallResolutionAttempt.simpleAttempts].
  *
  * The list is never empty.
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 public val KaCallResolutionAttempt.simpleAttempts: List<KaSimpleCallResolutionAttempt>
     get() = when (this) {
@@ -343,6 +391,8 @@ public val KaCallResolutionAttempt.simpleAttempts: List<KaSimpleCallResolutionAt
  *
  * @see simpleAttempts
  * @see successful
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 public val KaCallResolutionAttempt.errors: List<KaSimpleCallResolutionError>
     get() = when (this) {
@@ -358,6 +408,8 @@ public val KaCallResolutionAttempt.errors: List<KaSimpleCallResolutionError>
  * - [KaSimpleCallResolutionError]: `null`.
  * - [KaMultiCallResolutionAttempt]: the assembled [call][KaMultiCallResolutionAttempt.call]
  *   if all sub-calls succeeded, or `null` otherwise.
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 public val KaCallResolutionAttempt.successful: KaSimpleOrMultiCall?
     get() {
@@ -381,6 +433,8 @@ public val KaCallResolutionAttempt.successful: KaSimpleOrMultiCall?
  *
  * @see successful
  * @see errors
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 public val KaCallResolutionAttempt.isSuccessful: Boolean
     get() {
@@ -398,6 +452,8 @@ public val KaCallResolutionAttempt.isSuccessful: Boolean
  * - [KaMultiCallResolutionAttempt]: if all sub-calls succeeded, invokes [onSuccess] with the assembled
  *   [call][KaMultiCallResolutionAttempt.call]; otherwise invokes [onFailure] with the [errors] of the failed
  *   sub-calls. The successful sub-calls are not passed to [onFailure]; use [simpleAttempts] to reach them.
+ *
+ * @since Kotlin 2.4 and IntelliJ IDEA 2026.2
  */
 @OptIn(ExperimentalContracts::class)
 public inline fun <T> KaCallResolutionAttempt.fold(

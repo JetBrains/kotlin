@@ -14,6 +14,8 @@ import org.jetbrains.kotlin.analysis.api.KaPlatformInterface
  *
  * See the documentation for [KaSession][org.jetbrains.kotlin.analysis.api.KaSession] and [KaLifetimeOwner] to find out more about lifetime
  * management.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @SubclassOptInRequired(KaPlatformInterface::class)
 public abstract class KaLifetimeToken {
@@ -42,12 +44,22 @@ public abstract class KaLifetimeToken {
     public abstract fun getInaccessibilityReason(): String
 }
 
+/**
+ * Throws if the token is no longer [valid][assertIsValid] or not [accessible][assertIsAccessible].
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
+ */
 @Suppress("NOTHING_TO_INLINE")
 public inline fun KaLifetimeToken.assertIsValidAndAccessible() {
     assertIsValid()
     assertIsAccessible()
 }
 
+/**
+ * Throws [KaInvalidLifetimeOwnerAccessException] if the token is no longer [valid][KaLifetimeToken.isValid].
+ *
+ * @since Kotlin 2.1.20 and IntelliJ IDEA 2025.1
+ */
 @OptIn(KaImplementationDetail::class)
 @Suppress("NOTHING_TO_INLINE")
 public inline fun KaLifetimeToken.assertIsValid() {
@@ -56,6 +68,12 @@ public inline fun KaLifetimeToken.assertIsValid() {
     }
 }
 
+/**
+ * Throws [KaInaccessibleLifetimeOwnerAccessException]
+ * if the token is not [accessible][KaLifetimeToken.isAccessible] in the current context.
+ *
+ * @since Kotlin 2.1.20 and IntelliJ IDEA 2025.1
+ */
 @OptIn(KaImplementationDetail::class)
 @Suppress("NOTHING_TO_INLINE")
 public inline fun KaLifetimeToken.assertIsAccessible() {

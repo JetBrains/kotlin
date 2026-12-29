@@ -19,6 +19,8 @@ import org.jetbrains.kotlin.psi.KtNonPublicApi
  *
  * This is part of a non-public API intended for use only by IDE and Dokka. Current implementation
  * is based on the original `findKDoc` logic from Kotlin IDE Plugin.
+ *
+ * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
  */
 @Deprecated(
     message = "Session components are an implementation detail of the legacy 'KaSession' API. Use the context-parameter API instead.",

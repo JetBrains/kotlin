@@ -20,6 +20,8 @@ import org.jetbrains.kotlin.psi.KtExpression
 
 /**
  * A call to a function, a simple/compound access to a property, or a simple/compound access through `get` and `set` convention.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @Deprecated(
     message = "Use 'org.jetbrains.kotlin.analysis.api.resolution.KaSimpleOrMultiCall' instead." +
@@ -30,6 +32,8 @@ public sealed interface KaCall : KaLifetimeOwner
 
 /**
  * A call to a function, or a simple/compound access to a property.
+ *
+ * @since Kotlin 2.1 and IntelliJ IDEA 2024.2
  */
 @Deprecated(
     message = "Use 'org.jetbrains.kotlin.analysis.api.resolution.KaSimpleCall' instead." +
@@ -59,6 +63,8 @@ public sealed interface KaCallableMemberCall<S : KaCallableSymbol, C : KaCallabl
 
 /**
  * The [KaCallableSymbol] of the [KaCallableMemberCall]'s callee.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @Deprecated(
     message = "Use the 'symbol' of 'org.jetbrains.kotlin.analysis.api.resolution.KaSimpleCall' instead." +
@@ -73,6 +79,8 @@ public val <S : KaCallableSymbol, C : KaCallableSignature<S>> KaCallableMemberCa
 /**
  * A call to a function within Kotlin code. This includes calls to regular functions, constructors, constructors of superclasses, and
  * annotations.
+ *
+ * @since Kotlin 2.1 and IntelliJ IDEA 2024.2
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaFunctionCall<S : KaFunctionSymbol> : KaSimpleCall<S, KaFunctionSignature<S>>,
@@ -84,6 +92,8 @@ public interface KaFunctionCall<S : KaFunctionSymbol> : KaSimpleCall<S, KaFuncti
      *
      * @see contextArgumentMapping
      * @see combinedArgumentMapping
+     *
+     * @since Kotlin 2.4 and IntelliJ IDEA 2026.1
      */
     public val valueArgumentMapping: Map<KtExpression, KaVariableSignature<KaValueParameterSymbol>>
 
@@ -109,6 +119,8 @@ public interface KaFunctionCall<S : KaFunctionSymbol> : KaSimpleCall<S, KaFuncti
      *
      * @see valueArgumentMapping
      * @see combinedArgumentMapping
+     *
+     * @since Kotlin 2.4 and IntelliJ IDEA 2026.1
      */
     public val contextArgumentMapping: Map<KtExpression, KaVariableSignature<KaContextParameterSymbol>>
 
@@ -120,6 +132,8 @@ public interface KaFunctionCall<S : KaFunctionSymbol> : KaSimpleCall<S, KaFuncti
      *
      * @see valueArgumentMapping
      * @see contextArgumentMapping
+     *
+     * @since Kotlin 2.4 and IntelliJ IDEA 2026.1
      */
     public val combinedArgumentMapping: Map<KtExpression, KaVariableSignature<KaParameterSymbol>>
 
@@ -141,6 +155,8 @@ public interface KaFunctionCall<S : KaFunctionSymbol> : KaSimpleCall<S, KaFuncti
 
 /**
  * A simple, direct call to a function, without any delegation or special syntax involved.
+ *
+ * @since Kotlin 2.1 and IntelliJ IDEA 2024.2
  */
 @Deprecated(
     message = "Use 'KaFunctionCall' instead",
@@ -184,6 +200,8 @@ public interface KaSimpleFunctionCall : KaFunctionCall<KaFunctionSymbol> {
  * ```
  *
  * `f("str")` is the implicit form of `f.invoke("")`
+ *
+ * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaImplicitInvokeCall : KaFunctionCall<KaNamedFunctionSymbol>
@@ -197,6 +215,8 @@ public interface KaImplicitInvokeCall : KaFunctionCall<KaNamedFunctionSymbol>
  * @Deprecated("foo") // call to the annotation constructor `Foo` with single argument `"foo"`
  * fun foo() {}
  * ```
+ *
+ * @since Kotlin 2.1 and IntelliJ IDEA 2024.2
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaAnnotationCall : KaFunctionCall<KaConstructorSymbol>
@@ -217,6 +237,8 @@ public interface KaAnnotationCall : KaFunctionCall<KaConstructorSymbol>
  *   constructor() : this(2) {}         // a call to the constructor of `SubClass2` with a single argument `2`
  * }
  * ```
+ *
+ * @since Kotlin 2.1 and IntelliJ IDEA 2024.2
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaDelegatedConstructorCall : KaFunctionCall<KaConstructorSymbol> {
@@ -240,6 +262,8 @@ public interface KaDelegatedConstructorCall : KaFunctionCall<KaConstructorSymbol
 
 /**
  * Access to variables (including properties).
+ *
+ * @since Kotlin 2.1 and IntelliJ IDEA 2024.2
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaVariableAccessCall : KaSimpleCall<KaVariableSymbol, KaVariableSignature<KaVariableSymbol>>,
@@ -250,12 +274,16 @@ public interface KaVariableAccessCall : KaSimpleCall<KaVariableSymbol, KaVariabl
 
     /**
      * Whether the call was resolved using the [context-sensitive resolution](https://github.com/Kotlin/KEEP/issues/379) feature
+     *
+     * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
      */
     @KaExperimentalApi
     public val isContextSensitive: Boolean
 
     /**
      * The kind of access to the variable (read or write), alongside additional information
+     *
+     * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
      */
     public val kind: Kind
 
@@ -263,6 +291,8 @@ public interface KaVariableAccessCall : KaSimpleCall<KaVariableSymbol, KaVariabl
      * Determines the kind of access to the [variable][KaVariableAccessCall] (read or write), alongside additional information
      *
      * @see KaVariableAccessCall
+     *
+     * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
      */
     public sealed interface Kind {
         /**
@@ -287,6 +317,8 @@ public interface KaVariableAccessCall : KaSimpleCall<KaVariableSymbol, KaVariabl
 
 /**
  * A simple read or write to a variable or property.
+ *
+ * @since Kotlin 2.1 and IntelliJ IDEA 2024.2
  */
 @Deprecated(
     message = "Use 'KaVariableAccessCall' instead",
@@ -330,22 +362,30 @@ public interface KaSimpleVariableAccessCall : KaVariableAccessCall {
  * receivers, and the [type-argument mapping][KaSimpleCall.typeArgumentsMapping].
  *
  * @see KtCallableReferenceExpression.resolveSuccessfulCall
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaCallableReferenceCall<S : KaCallableSymbol, C : KaCallableSignature<S>> : KaSimpleCall<S, C>
 
 /**
  * A compound access of a [variable][KaCompoundVariableAccessCall] or an [array][KaCompoundArrayAccessCall].
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaCompoundAccessCall {
     /**
      * The corresponding [compound operation][KaCompoundOperation].
+     *
+     * @since Kotlin 2.1 and IntelliJ IDEA 2024.2
      */
     public val compoundOperation: KaCompoundOperation
 
     /**
      * Represents a call of the operator
+     *
+     * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
      */
     public val operationCall: KaFunctionCall<KaNamedFunctionSymbol>
         get() = compoundOperation.operationCall
@@ -399,6 +439,8 @@ public interface KaCompoundAccessCall {
  *
  * `m += "a"` is a simple `KaFunctionCall` to `MutableList.plusAssign`, not a `KaCompoundVariableAccessCall`. However, the dispatch receiver
  * of this call, `m`, is a simple read access represented as a `KaVariableAccessCall`.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaCompoundVariableAccessCall : KaMultiCall, KaCall, KaCompoundAccessCall {
@@ -410,6 +452,8 @@ public interface KaCompoundVariableAccessCall : KaMultiCall, KaCall, KaCompoundA
 
     /**
      * Represents a call of the mutated variable
+     *
+     * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
      */
     public val variableCall: KaVariableAccessCall
 }
@@ -460,6 +504,8 @@ public interface KaCompoundVariableAccessCall : KaMultiCall, KaCall, KaCompoundA
  *
  * The above call is represented as a simple `KaFunctionCall` to `MutableList.plusAssign`, with the dispatch receiver referencing the
  * expression `m["a"]`, which is again a simple `KaFunctionCall` to `ThrowingMap.get`.
+ *
+ * @since Kotlin 2.1 and IntelliJ IDEA 2024.2
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaCompoundArrayAccessCall : KaMultiCall, KaCall, KaCompoundAccessCall {
@@ -484,6 +530,8 @@ public interface KaCompoundArrayAccessCall : KaMultiCall, KaCall, KaCompoundAcce
 
     /**
      * A call of the `get` function that's invoked when reading values corresponding to the given [indexArguments].
+     *
+     * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
      */
     public val getterCall: KaFunctionCall<KaNamedFunctionSymbol>
 
@@ -497,6 +545,8 @@ public interface KaCompoundArrayAccessCall : KaMultiCall, KaCall, KaCompoundAcce
     /**
      * A call of the `set` function that's invoked when writing values corresponding to the given [indexArguments] and the computed value from the
      * operation
+     *
+     * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
      */
     public val setterCall: KaFunctionCall<KaNamedFunctionSymbol>
 }

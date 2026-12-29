@@ -14,6 +14,8 @@ import org.jetbrains.kotlin.analysis.api.KaSpiExtensionPoint
  * A handler which is called whenever a new class file is produced, when compiling sources to the JVM target.
  *
  * @see KaCompilationTarget.JVM
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaSpi
 @KaExperimentalApi

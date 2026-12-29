@@ -13,6 +13,8 @@ import java.io.File
  * A single file produced by an in-memory compilation performed by [compile].
  *
  * @see KaCompilationResult.Success
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaExperimentalApi
 @SubclassOptInRequired(KaImplementationDetail::class)
@@ -35,6 +37,8 @@ public interface KaCompiledFile {
 
 /**
  * Whether the compiled file is a Java class file.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaExperimentalApi
 public val KaCompiledFile.isClassFile: Boolean

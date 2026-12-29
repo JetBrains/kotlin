@@ -16,6 +16,8 @@ import org.jetbrains.kotlin.name.StandardClassIds
 /**
  * Whether the [KaType] is denotable. A [denotable type](https://kotlinlang.org/spec/type-system.html#type-kinds) can be expressed in
  * Kotlin code, as opposed to being only constructible via compiler type operations (such as type inference).
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public val KaType.isDenotable: Boolean
@@ -27,6 +29,8 @@ public val KaType.isDenotable: Boolean
 /**
  * Whether the [KaType] is a [functional interface type](https://kotlinlang.org/docs/fun-interfaces.html), such as [Runnable]. Such
  * types are also known as SAM types.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public val KaType.isFunctionalInterface: Boolean
@@ -45,6 +49,8 @@ public val KaType.isFunctionalInterface: Boolean
  * a [KaFunctionType] (e.g., for a type alias of a function type).
  *
  * @see KaBuiltinFunctionTypeFamilies
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public val KaType.functionTypeFamily: KaFunctionTypeFamily?
@@ -55,6 +61,8 @@ public val KaType.functionTypeFamily: KaFunctionTypeFamily?
 
 /**
  * Whether the [KaType] is a [kotlin.Function] type.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @Deprecated(
     message = "This property is obsolete. Use 'functionTypeFamily' instead.",
@@ -72,6 +80,8 @@ public val KaType.isFunctionType: Boolean
 
 /**
  * Whether the [KaType] is a [kotlin.reflect.KFunction] type.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @Deprecated(
     message = "This property is obsolete. Use 'functionTypeFamily' instead.",
@@ -90,6 +100,8 @@ public val KaType.isKFunctionType: Boolean
 /**
  * Whether the [KaType] is a [suspend function](https://kotlinlang.org/spec/asynchronous-programming-with-coroutines.html#suspending-functions)
  * type.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @Deprecated(
     message = "This property is obsolete. Use 'functionTypeFamily' instead.",
@@ -107,6 +119,8 @@ public val KaType.isSuspendFunctionType: Boolean
 
 /**
  * Whether the [KaType] is a `KSuspendFunction` type.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @Deprecated(
     message = "This property is obsolete. Use 'functionTypeFamily' instead.",
@@ -132,6 +146,8 @@ public val KaType.isKSuspendFunctionType: Boolean
  *
  * A public value of type `T : Any?` can potentially be `null`. But one cannot assign `null` to such a variable because the instantiated
  * type may not be nullable.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public val KaType.isNullable: Boolean
@@ -157,6 +173,8 @@ public val KaType.isNullable: Boolean
  * The type of `x` is `NonMarkedNullableAlias`, which is not marked as nullable. However, it still represents a nullable type and can hold `null` and can be assigned with that.
  *
  * To explicitly check whether a type can potentially hold `null`, use [isNullable].
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public val KaType.isMarkedNullable: Boolean
@@ -171,6 +189,8 @@ public val KaType.isMarkedNullable: Boolean
  *
  * Note that a flexible / dynamic type has a flexible nullability when the lower bound is non-nullable and the upper bound is nullable.
  * E.g. `T!` has `T` as the lower bound and `T?` as the upper bound, hence it has a flexible nullability.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public val KaType.hasFlexibleNullability: Boolean
@@ -181,6 +201,8 @@ public val KaType.hasFlexibleNullability: Boolean
 
 /**
  * Whether the [KaType] is a [Unit] type.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @Deprecated(
     message = "This property is obsolete. Use 'classId` instead.",
@@ -199,6 +221,8 @@ public val KaType.isUnitType: Boolean
 
 /**
  * Whether the [KaType] is an [Int] type.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @Deprecated(
     message = "This property is obsolete. Use 'classId` instead.",
@@ -217,6 +241,8 @@ public val KaType.isIntType: Boolean
 
 /**
  * Whether the [KaType] is a [Long] type.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @Deprecated(
     message = "This property is obsolete. Use 'classId` instead.",
@@ -235,6 +261,8 @@ public val KaType.isLongType: Boolean
 
 /**
  * Whether the [KaType] is a [Short] type.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @Deprecated(
     message = "This property is obsolete. Use 'classId` instead.",
@@ -253,6 +281,8 @@ public val KaType.isShortType: Boolean
 
 /**
  * Whether the [KaType] is a [Byte] type.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @Deprecated(
     message = "This property is obsolete. Use 'classId` instead.",
@@ -271,6 +301,8 @@ public val KaType.isByteType: Boolean
 
 /**
  * Whether the [KaType] is a [Float] type.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @Deprecated(
     message = "This property is obsolete. Use 'classId` instead.",
@@ -289,6 +321,8 @@ public val KaType.isFloatType: Boolean
 
 /**
  * Whether the [KaType] is a [Double] type.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @Deprecated(
     message = "This property is obsolete. Use 'classId` instead.",
@@ -307,6 +341,8 @@ public val KaType.isDoubleType: Boolean
 
 /**
  * Whether the [KaType] is a [Char] type.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @Deprecated(
     message = "This property is obsolete. Use 'classId` instead.",
@@ -325,6 +361,8 @@ public val KaType.isCharType: Boolean
 
 /**
  * Whether the [KaType] is a [Boolean] type.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @Deprecated(
     message = "This property is obsolete. Use 'classId` instead.",
@@ -343,6 +381,8 @@ public val KaType.isBooleanType: Boolean
 
 /**
  * Whether the [KaType] is a [String] type.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @Deprecated(
     message = "This property is obsolete. Use 'classId` instead.",
@@ -361,6 +401,8 @@ public val KaType.isStringType: Boolean
 
 /**
  * Whether the [KaType] is a [CharSequence] type.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @Deprecated(
     message = "This property is obsolete. Use 'classId` instead.",
@@ -379,6 +421,8 @@ public val KaType.isCharSequenceType: Boolean
 
 /**
  * Whether the [KaType] is an [Any] type.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @Deprecated(
     message = "This property is obsolete. Use 'classId` instead.",
@@ -397,6 +441,8 @@ public val KaType.isAnyType: Boolean
 
 /**
  * Whether the [KaType] is a [Nothing] type.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @Deprecated(
     message = "This property is obsolete. Use 'classId` instead.",
@@ -415,6 +461,8 @@ public val KaType.isNothingType: Boolean
 
 /**
  * Whether the [KaType] is a [UInt] type.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @Deprecated(
     message = "This property is obsolete. Use 'classId` instead.",
@@ -433,6 +481,8 @@ public val KaType.isUIntType: Boolean
 
 /**
  * Whether the [KaType] is a [ULong] type.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @Deprecated(
     message = "This property is obsolete. Use 'classId` instead.",
@@ -451,6 +501,8 @@ public val KaType.isULongType: Boolean
 
 /**
  * Whether the [KaType] is a [UShort] type.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @Deprecated(
     message = "This property is obsolete. Use 'classId` instead.",
@@ -469,6 +521,8 @@ public val KaType.isUShortType: Boolean
 
 /**
  * Whether the [KaType] is a [UByte] type.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @Deprecated(
     message = "This property is obsolete. Use 'classId` instead.",
@@ -487,6 +541,8 @@ public val KaType.isUByteType: Boolean
 
 /**
  * The class symbol backing the given [KaType], if available.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public val KaType.expandedSymbol: KaClassSymbol?
@@ -516,6 +572,8 @@ public val KaType.expandedSymbol: KaClassSymbol?
  * The return type of `foo()` will be `@Anno3 @Anno2 @Anno1 Base` instead of `@Anno3 SecondAlias`
  *
  * @see KaType.abbreviation
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public val KaType.fullyExpandedType: KaType
@@ -526,6 +584,8 @@ public val KaType.fullyExpandedType: KaType
 
 /**
  * Whether the [KaType] is an array or a primitive array type.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public val KaType.isArrayOrPrimitiveArray: Boolean
@@ -536,6 +596,8 @@ public val KaType.isArrayOrPrimitiveArray: Boolean
 
 /**
  * Whether the [KaType] is an array or a primitive array type, and its element is also an array type.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public val KaType.isNestedArray: Boolean
@@ -546,6 +608,8 @@ public val KaType.isNestedArray: Boolean
 
 /**
  * Whether the [KaType] is a primitive type.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @Deprecated(
     message = "This property is obsolete. Use 'classId` instead.",
@@ -564,6 +628,8 @@ public val KaType.isPrimitive: Boolean
 
 /**
  * The default initializer for the given [KaType], or `null` if the type is neither nullable, a primitive, nor a string.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaExperimentalApi
 context(session: KaSession)
@@ -575,6 +641,8 @@ public val KaType.defaultInitializer: String?
 
 /**
  * Provides access to the built-in [function type families][KaFunctionTypeFamily].
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public val builtinFunctionTypeFamilies: KaBuiltinFunctionTypeFamilies
@@ -585,6 +653,8 @@ public val builtinFunctionTypeFamilies: KaBuiltinFunctionTypeFamilies
 
 /**
  * The [ClassId] provided the type exposes any (it is the case for [KaClassType]).
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 context(session: KaSession)
 public val KaType.classId: ClassId?

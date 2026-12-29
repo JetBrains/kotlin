@@ -16,6 +16,8 @@ import org.jetbrains.kotlin.analysis.api.symbols.pointers.KaSymbolPointer
  *
  * - `val (a, _) = Pair(1, 2)` leads to `KaDestructuringDeclarationSymbol(entries = [a, _])`
  * - `Pair(1, _).let { (a, b) -> }` leads to `KaDestructuringDeclarationSymbol(entries = [a, _])`
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public abstract class KaDestructuringDeclarationSymbol : KaDeclarationSymbol {
@@ -53,6 +55,10 @@ public abstract class KaDestructuringDeclarationSymbol : KaDeclarationSymbol {
 
     final override val isActual: Boolean get() = withValidityAssertion { false }
     final override val isExpect: Boolean get() = withValidityAssertion { false }
+
+    /**
+     * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
+     */
     final override val isExternal: Boolean get() = withValidityAssertion { false }
     //endregion
 }

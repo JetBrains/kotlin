@@ -46,7 +46,8 @@ The reasons behind them and the design principles are in
 
 Golden files of the `*Generated` tests implementing `ManagedTest`, in the modules applying `id("test-data-manager")`
 (most of `analysis/`, `compiler/psi/psi-impl`, and the diagnostic tests of the compiler and its plugins), variants
-(`.knm.*`, `.js.*`, `.ll.kt`, …) included, are checked and updated with one command. Don't use `:test`,
+(`.knm.*`, `.js.*`, `.ll.kt`, …) included, are checked and updated with one command, and so are the shape changelogs of
+the Analysis API (`analysis/analysis-api/api`), together with the `@since` tags of its sources. Don't use `:test`,
 `-Pkotlin.test.update.test.data=true` or the Gradle tasks directly for them: a plain test run doesn't order the variant
 chains and never writes a variant file. Diagnostic test data has its own variant scheme:
 [compiler/testData/diagnostics/AGENTS.md](../compiler/testData/diagnostics/AGENTS.md#variant-files).

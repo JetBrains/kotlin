@@ -15,6 +15,8 @@ import org.jetbrains.kotlin.analysis.api.KaImplementationDetail
  * implementation, can be overridden, or must be explicitly overridden.
  *
  * @see implementationState
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaExperimentalApi
 public sealed interface KaCallableImplementationState {

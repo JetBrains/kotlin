@@ -23,6 +23,8 @@ import org.jetbrains.kotlin.name.Name
  *
  * The annotation application `@Foo(bar = "abc")` has a single [KaNamedAnnotationValue] `bar = "abc"`, with the name "bar" and a
  * [KaAnnotationValue.ConstantValue] representing the [String] constant `"abc"`.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaNamedAnnotationValue : KaLifetimeOwner {

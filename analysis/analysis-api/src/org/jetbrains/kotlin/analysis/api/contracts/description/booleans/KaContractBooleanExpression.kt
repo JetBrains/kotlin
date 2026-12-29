@@ -16,22 +16,33 @@ import org.jetbrains.kotlin.analysis.api.lifetime.KaLifetimeOwner
  * `booleanExpression` forms a boolean condition for
  * [org.jetbrains.kotlin.analysis.api.contracts.description.KaContractConditionalContractEffectDeclaration]. See
  * [org.jetbrains.kotlin.analysis.api.contracts.description.KaContractConditionalContractEffectDeclaration.condition]
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @KaExperimentalApi
 public sealed interface KaContractBooleanExpression : KaLifetimeOwner
 
 /**
  * Represents boolean parameter reference passed to `booleanExpression` argument of [kotlin.contracts.SimpleEffect.implies].
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @KaExperimentalApi
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaContractBooleanValueParameterExpression : KaContractBooleanExpression {
+    /**
+     * The parameter whose boolean value the expression refers to.
+     *
+     * @since Kotlin 2.2 and IntelliJ IDEA 2025.1
+     */
     public val parameterSymbol: KaContractParameterValue
 }
 
 /**
  * Represents boolean constant reference. The boolean constant can be passed to `booleanExpression` argument of
  * [kotlin.contracts.SimpleEffect.implies].
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @KaExperimentalApi
 @SubclassOptInRequired(KaImplementationDetail::class)

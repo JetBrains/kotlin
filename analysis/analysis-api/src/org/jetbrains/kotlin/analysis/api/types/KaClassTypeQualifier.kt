@@ -30,6 +30,8 @@ import org.jetbrains.kotlin.name.Name
  * ```
  *
  * The type `Foo<Int>.Bar<String>` consists of two qualifiers, `Foo<Int>` and `Bar<String>`.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 public sealed interface KaClassTypeQualifier : KaLifetimeOwner {
     public val name: Name
@@ -38,6 +40,8 @@ public sealed interface KaClassTypeQualifier : KaLifetimeOwner {
 
 /**
  * A *successfully resolved* [KaClassTypeQualifier].
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaResolvedClassTypeQualifier : KaClassTypeQualifier {
@@ -46,6 +50,8 @@ public interface KaResolvedClassTypeQualifier : KaClassTypeQualifier {
 
 /**
  * An *unresolved* [KaClassTypeQualifier] due to a type error.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaUnresolvedClassTypeQualifier : KaClassTypeQualifier

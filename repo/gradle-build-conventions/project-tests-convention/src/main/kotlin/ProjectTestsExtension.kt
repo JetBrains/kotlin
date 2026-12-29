@@ -183,10 +183,17 @@ abstract class ProjectTestsExtension(val project: Project) {
             defineJDKEnvVariables,
             enableGroupingTestEngine,
             skipInLocalBuild = false,
-            body
+            body = body,
         ) as TaskProvider<Test>
     }
 
+    /**
+     * Registers the test task [taskName].
+     *
+     * [mirroredByTestDataManager] makes it the task whose configuration the tasks of the `test-data-manager` plugin reuse
+     * to run the managed tests of the module.
+     * At most one task of a project can be mirrored.
+     */
     fun testTask(
         taskName: String,
         javaLauncher: JdkMajorVersion = DEFAULT_JAVA_LAUNCHER_FOR_TESTS,
@@ -198,6 +205,7 @@ abstract class ProjectTestsExtension(val project: Project) {
         defineJDKEnvVariables: List<JdkMajorVersion> = emptyList(),
         enableGroupingTestEngine: Boolean = false,
         skipInLocalBuild: Boolean,
+        mirroredByTestDataManager: Boolean = taskName == "test",
         body: Test.() -> Unit = {},
     ): TaskProvider<out Task> {
         if (skipInLocalBuild && !project.kotlinBuildProperties.isTeamcityBuild.get()) {
@@ -221,6 +229,7 @@ abstract class ProjectTestsExtension(val project: Project) {
             reservedCodeCacheSize,
             garbageCollector,
             defineJDKEnvVariables,
+            mirroredByTestDataManager,
         ) {
             useJUnitPlatform()
             body()

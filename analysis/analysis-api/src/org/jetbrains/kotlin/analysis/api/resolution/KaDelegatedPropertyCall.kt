@@ -28,6 +28,8 @@ import org.jetbrains.kotlin.analysis.api.symbols.KaNamedFunctionSymbol
  * If the delegate expression defines a `provideDelegate` operator, it is called first.
  *
  * @see KaMultiCall
+ *
+ * @since Kotlin 2.4 and IntelliJ IDEA 2026.2
  */
 @Suppress("DEPRECATION")
 @SubclassOptInRequired(KaImplementationDetail::class)

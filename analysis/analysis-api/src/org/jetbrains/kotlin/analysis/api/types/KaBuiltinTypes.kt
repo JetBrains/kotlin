@@ -10,6 +10,8 @@ import org.jetbrains.kotlin.analysis.api.lifetime.KaLifetimeOwner
 
 /**
  * [KaType] instances for built-in types.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaBuiltinTypes : KaLifetimeOwner {

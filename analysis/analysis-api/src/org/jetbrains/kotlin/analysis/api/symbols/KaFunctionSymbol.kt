@@ -16,6 +16,8 @@ import org.jetbrains.kotlin.name.ClassId
 
 /**
  * [KaFunctionSymbol] represents a function-like declaration, including named and anonymous functions, constructors, and property accessors.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 public sealed class KaFunctionSymbol : KaCallableSymbol() {
     /**
@@ -42,6 +44,8 @@ public sealed class KaFunctionSymbol : KaCallableSymbol() {
  * [KaAnonymousFunctionSymbol] represents a [lambda or anonymous function declaration](https://kotlinlang.org/docs/lambdas.html#lambda-expressions-and-anonymous-functions).
  *
  * Anonymous functions are always [local][KaSymbolLocation.LOCAL] and have no [callableId] (`null`).
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @OptIn(KaExperimentalApi::class)
 @SubclassOptInRequired(KaImplementationDetail::class)
@@ -49,6 +53,9 @@ public abstract class KaAnonymousFunctionSymbol : KaFunctionSymbol() {
     abstract override fun createPointer(): KaSymbolPointer<KaAnonymousFunctionSymbol>
 
     //region Implementation details
+    /**
+     * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
+     */
     final override val typeParameters: List<KaTypeParameterSymbol> get() = withValidityAssertion { emptyList() }
 
     final override val visibility: KaSymbolVisibility get() = withValidityAssertion { KaSymbolVisibility.PUBLIC }
@@ -57,10 +64,17 @@ public abstract class KaAnonymousFunctionSymbol : KaFunctionSymbol() {
     final override val callableId: CallableId? get() = withValidityAssertion { null }
     final override val isActual: Boolean get() = withValidityAssertion { false }
     final override val isExpect: Boolean get() = withValidityAssertion { false }
+
+    /**
+     * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
+     */
     final override val isExternal: Boolean get() = withValidityAssertion { false }
     final override val hasStableParameterNames: Boolean get() = withValidityAssertion { true }
     final override val modality: KaSymbolModality get() = withValidityAssertion { KaSymbolModality.FINAL }
 
+    /**
+     * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
+     */
     @KaExperimentalApi
     final override val isCompanion: Boolean get() = withValidityAssertion { false }
     //endregion
@@ -87,6 +101,8 @@ public abstract class KaAnonymousFunctionSymbol : KaFunctionSymbol() {
  * ```
  *
  * @see KaSymbolOrigin.SAM_CONSTRUCTOR
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @OptIn(KaImplementationDetail::class)
 @SubclassOptInRequired(KaImplementationDetail::class)
@@ -97,10 +113,19 @@ public abstract class KaSamConstructorSymbol : KaFunctionSymbol(), KaNamedSymbol
     final override val location: KaSymbolLocation get() = withValidityAssertion { KaSymbolLocation.TOP_LEVEL }
     final override val receiverParameter: KaReceiverParameterSymbol? get() = withValidityAssertion { null }
 
+    /**
+     * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.3
+     */
     final override val contextParameters: List<KaContextParameterSymbol> get() = withValidityAssertion { emptyList() }
 
+    /**
+     * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
+     */
     final override val isExternal: Boolean get() = withValidityAssertion { false }
 
+    /**
+     * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
+     */
     @KaExperimentalApi
     final override val isCompanion: Boolean get() = withValidityAssertion { false }
     //endregion
@@ -109,6 +134,8 @@ public abstract class KaSamConstructorSymbol : KaFunctionSymbol(), KaNamedSymbol
 /**
  * [KaNamedFunctionSymbol] represents a named [function declaration](https://kotlinlang.org/docs/functions.html), such as a top-level
  * function, a class method, or a named local function.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @OptIn(KaImplementationDetail::class, KaExperimentalApi::class)
 @SubclassOptInRequired(KaImplementationDetail::class)
@@ -175,6 +202,8 @@ public abstract class KaNamedFunctionSymbol : KaFunctionSymbol(), KaNamedSymbol 
  * [KaConstructorSymbol] represents a class [constructor declaration](https://kotlinlang.org/docs/classes.html#constructors).
  *
  * Constructors do not have a [callableId] (`null`) and cannot have a [receiverParameter] or [contextParameters].
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public abstract class KaConstructorSymbol : KaFunctionSymbol() {
@@ -197,8 +226,14 @@ public abstract class KaConstructorSymbol : KaFunctionSymbol() {
     final override val isExtension: Boolean get() = withValidityAssertion { false }
     final override val receiverParameter: KaReceiverParameterSymbol? get() = withValidityAssertion { null }
 
+    /**
+     * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.3
+     */
     final override val contextParameters: List<KaContextParameterSymbol> get() = withValidityAssertion { emptyList() }
 
+    /**
+     * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
+     */
     @KaExperimentalApi
     final override val isCompanion: Boolean get() = withValidityAssertion { false }
 

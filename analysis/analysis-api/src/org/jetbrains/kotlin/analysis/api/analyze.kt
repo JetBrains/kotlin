@@ -20,6 +20,8 @@ import org.jetbrains.kotlin.psi.KtElement
  *
  * Neither the analysis session nor any other [lifetime owners][org.jetbrains.kotlin.analysis.api.lifetime.KaLifetimeOwner] may be leaked
  * outside the [analyze] block. Please consult the documentation of [KaSession] for important information about lifetime management.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.session.analyze' endpoint instead.",
@@ -41,6 +43,8 @@ public inline fun <R> analyze(
  *
  * Neither the analysis session nor any other [lifetime owners][org.jetbrains.kotlin.analysis.api.lifetime.KaLifetimeOwner] may be leaked
  * outside the [analyze] block. Please consult the documentation of [KaSession] for important information about lifetime management.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.session.analyze' endpoint instead.",
@@ -65,6 +69,8 @@ public inline fun <R> analyze(
  *
  * Neither the analysis session nor any other [lifetime owners][org.jetbrains.kotlin.analysis.api.lifetime.KaLifetimeOwner] may be leaked
  * outside the [analyze] block. Please consult the documentation of [KaSession] for important information about lifetime management.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.session.analyzeCopy' endpoint instead.",

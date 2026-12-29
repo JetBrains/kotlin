@@ -14,6 +14,8 @@ import org.jetbrains.kotlin.psi.KtElement
  *
  * [KaConstantValue] can also represent evaluated values. For example, the constant expression `1 + 2` can be represented as an [IntValue]
  * with a value `3`.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 public sealed interface KaConstantValue {
     /**

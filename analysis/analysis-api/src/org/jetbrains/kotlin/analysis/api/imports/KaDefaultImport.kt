@@ -14,6 +14,8 @@ import org.jetbrains.kotlin.resolve.ImportPath
  *
  * See [Kotlin Language Specification](https://kotlinlang.org/spec/packages-and-imports.html).
  * @see [KaDefaultImportsProvider]
+ *
+ * @since Kotlin 2.1.20 and IntelliJ IDEA 2025.1
  */
 @KaIdeApi
 @SubclassOptInRequired(KaImplementationDetail::class)
@@ -37,6 +39,8 @@ public interface KaDefaultImport {
  * Represents the priority of a default import.
  *
  * In the case of name conflicts, higher priority wins during resolution.
+ *
+ * @since Kotlin 2.1.20 and IntelliJ IDEA 2025.1
  */
 @KaIdeApi
 public enum class KaDefaultImportPriority {

@@ -10,6 +10,8 @@ import org.jetbrains.kotlin.analysis.api.KaIdeApi
 /**
  * [KaUnificationSubstitutorPolicy] determines the way unification [KaSubstitutor]s are created in [createSubtypingUnificationSubstitutor].
  * Note that the policy only affects the construction when at least one of the involved types is generic, i.e., depends on a type parameter.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.3
  */
 @KaIdeApi
 public enum class KaUnificationSubstitutorPolicy {

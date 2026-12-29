@@ -41,6 +41,8 @@ import org.jetbrains.kotlin.psi.KtElement
  * ```
  *
  * The extension point name is `org.jetbrains.kotlin.kaAdditionalKDocResolutionProvider`.
+ *
+ * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
  */
 @KaSpi
 public interface KaAdditionalKDocResolutionProvider {
@@ -50,6 +52,9 @@ public interface KaAdditionalKDocResolutionProvider {
     @KaSpiExtensionPoint
     public fun resolveKdocFqName(analysisSession: KaSession, fqName: FqName, contextElement: KtElement): Collection<KaSymbol>
 
+    /**
+     * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
+     */
     public companion object {
         /**
          * This [ExtensionPointName] can be used to register the provider in the type-safe manner

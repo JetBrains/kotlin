@@ -24,6 +24,8 @@ import org.jetbrains.kotlin.name.FqName
  * A typed configuration flag that influences rendering. Its [defaultValue] is used unless overridden via [KaRendererBuilder.set].
  *
  * The available options are defined as properties of the companion object.
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 @KaExperimentalApi
 public class KaRenderingOption<T> private constructor(public val defaultValue: T) {
@@ -230,7 +232,11 @@ public class KaRenderingOption<T> private constructor(public val defaultValue: T
     }
 }
 
-/** Controls how qualified the name of a class type is rendered. */
+/**
+ * Controls how qualified the name of a class type is rendered.
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
+ */
 @KaExperimentalApi
 public enum class KaClassTypeQualification {
     /** The fully qualified name, including the package, e.g. `org.example.Foo.Nested`. */
@@ -251,6 +257,8 @@ public enum class KaClassTypeQualification {
  * type whose symbol is a [KaTypeAliasSymbol]). All modes render the same output for any other type.
  *
  * @see KaRenderingOption.ClassTypeRenderingMode
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 @KaExperimentalApi
 public enum class KaClassTypeRenderingMode {
@@ -277,6 +285,8 @@ public enum class KaClassTypeRenderingMode {
  * parameter type) requires a subtype.
  *
  * @see KaRenderingOption.TypeApproximation
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 @KaExperimentalApi
 public enum class KaTypeApproximation {

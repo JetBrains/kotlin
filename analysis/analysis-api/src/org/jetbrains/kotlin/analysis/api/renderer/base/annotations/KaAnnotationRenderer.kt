@@ -14,6 +14,12 @@ import org.jetbrains.kotlin.analysis.api.renderer.base.annotations.renderers.KaA
 import org.jetbrains.kotlin.analysis.api.renderer.base.annotations.renderers.KaAnnotationUseSiteTargetRenderer
 import org.jetbrains.kotlin.analysis.utils.printer.PrettyPrinter
 
+/**
+ * Renders the annotations of a symbol or type,
+ * combining the configured renderers of the annotation parts with the [annotation filter][annotationFilter].
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
+ */
 @KaExperimentalApi
 public class KaAnnotationRenderer internal constructor(
     public val annotationListRenderer: KaAnnotationListRenderer,

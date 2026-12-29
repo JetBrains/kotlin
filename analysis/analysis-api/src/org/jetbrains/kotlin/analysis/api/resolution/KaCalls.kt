@@ -42,6 +42,8 @@ import kotlin.contracts.contract
  *
  * @see KaSimpleCall
  * @see KaMultiCall
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 public sealed interface KaSimpleOrMultiCall : KaLifetimeOwner
 
@@ -63,6 +65,8 @@ public sealed interface KaSimpleOrMultiCall : KaLifetimeOwner
  *
  * @see tryResolveCall
  * @see resolveSuccessfulCall
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaSimpleCall<S : KaCallableSymbol, C : KaCallableSignature<S>> : KaSimpleOrMultiCall {
@@ -115,6 +119,8 @@ public interface KaSimpleCall<S : KaCallableSymbol, C : KaCallableSignature<S>> 
  *
  * @see tryResolveCall
  * @see resolveSuccessfulCall
+ *
+ * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
  */
 public sealed interface KaMultiCall : KaSimpleOrMultiCall {
     /**
@@ -138,6 +144,8 @@ private interface KaMultiUnknownCall : KaMultiCall
  *
  * - If [this] is an instance of [KaSimpleCall], the list will contain only [this] call
  * - If [this] is an instance of [KaMultiCall], the list will contain [KaMultiCall.calls]
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 public val KaSimpleOrMultiCall.calls: List<KaSimpleCall<*, *>>
     get() = when (this) {
@@ -150,6 +158,8 @@ public val KaSimpleOrMultiCall.calls: List<KaSimpleCall<*, *>>
  *
  * - If [this] is an instance of [KaSimpleCall], the list will contain only the [KaSimpleCall.signature]'s symbol
  * - If [this] is an instance of [KaMultiCall], the list will contain symbols from all [KaMultiCall.calls]
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 public val KaSimpleOrMultiCall.symbols: List<KaSymbol>
     get() = when (this) {
@@ -173,6 +183,8 @@ public val KaSimpleOrMultiCall.symbols: List<KaSymbol>
  * For `int = 2`, [simple] is the write access to `int`. For `int++`, which is a [KaMultiCall], [simple] is `null`.
  *
  * @see KaSimpleCall
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 public val KaSimpleOrMultiCall.simple: KaSimpleCall<*, *>?
     get() {
@@ -202,6 +214,8 @@ public val KaSimpleOrMultiCall.simple: KaSimpleCall<*, *>?
  *
  * @see KaFunctionCall
  * @see variable
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 public val KaSimpleOrMultiCall.function: KaFunctionCall<*>?
     get() {
@@ -231,6 +245,8 @@ public val KaSimpleOrMultiCall.function: KaFunctionCall<*>?
  *
  * @see KaVariableAccessCall
  * @see function
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 public val KaSimpleOrMultiCall.variable: KaVariableAccessCall?
     get() {
@@ -259,6 +275,8 @@ public val KaSimpleOrMultiCall.variable: KaVariableAccessCall?
  *
  * @see KaConstructorSymbol
  * @see function
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 public val KaSimpleOrMultiCall.constructor: KaFunctionCall<KaConstructorSymbol>?
     get() {
@@ -276,6 +294,8 @@ public val KaSimpleOrMultiCall.constructor: KaFunctionCall<KaConstructorSymbol>?
  * The resolved [KaCallableSymbol] of the [KaSimpleCall].
  *
  * This is a short-cut for [KaCallableSignature.symbol].
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 public val <S : KaCallableSymbol, C : KaCallableSignature<S>> KaSimpleCall<S, C>.symbol: S
     get() = signature.symbol

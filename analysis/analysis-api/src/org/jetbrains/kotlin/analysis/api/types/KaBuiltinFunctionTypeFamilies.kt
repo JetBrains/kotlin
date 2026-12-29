@@ -11,6 +11,8 @@ import org.jetbrains.kotlin.analysis.api.KaImplementationDetail
  * Provides access to the four built-in [function type families][KaFunctionTypeFamily].
  *
  * @see builtinFunctionTypeFamilies
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaBuiltinFunctionTypeFamilies {

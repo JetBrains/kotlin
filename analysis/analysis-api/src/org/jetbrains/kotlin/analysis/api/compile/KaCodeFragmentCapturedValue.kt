@@ -11,6 +11,11 @@ import org.jetbrains.kotlin.analysis.api.KaPlatformInterface
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
 
+/**
+ * A value which a compiled code fragment captures from its context, such as a local variable, a receiver, or the containing class.
+ *
+ * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
+ */
 @KaExperimentalApi
 public sealed class KaCodeFragmentCapturedValue(
     public val name: String,

@@ -25,6 +25,8 @@ import org.jetbrains.kotlin.name.FqName
  *
  * The two top-level entry points are [Symbol] (renders any [org.jetbrains.kotlin.analysis.api.symbols.KaSymbol]) and [Type]
  * (renders any [org.jetbrains.kotlin.analysis.api.types.KaType]).
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 @KaExperimentalApi
 public class KaPiece<T> private constructor() {
@@ -401,6 +403,8 @@ public class KaPiece<T> private constructor() {
         /**
          * A single supertype. A class supertype includes the constructor call parentheses, e.g. `Base()`, unless the class which lists
          * it does not call the constructor in its header.
+         *
+         * @since Kotlin 2.5.20 and IntelliJ IDEA 2027.1
          */
         public val Supertype: KaPiece<Pair<KaType, KaClassSymbol>> = create()
 

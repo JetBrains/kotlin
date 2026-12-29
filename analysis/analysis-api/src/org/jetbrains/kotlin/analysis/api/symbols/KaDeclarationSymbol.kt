@@ -14,6 +14,8 @@ import org.jetbrains.kotlin.analysis.api.symbols.pointers.KaSymbolPointer
  *
  * Files and packages are not considered [KaDeclarationSymbol]s, as they cannot be declared explicitly in one place. For example, a
  * [KaPackageSymbol] is the semantic representation of a package made up of possibly multiple Kotlin source files.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @OptIn(KaImplementationDetail::class)
 public sealed interface KaDeclarationSymbol : KaSymbol, KaAnnotatedSymbol {
@@ -105,6 +107,8 @@ public sealed interface KaDeclarationSymbol : KaSymbol, KaAnnotatedSymbol {
      * ```
      *
      * In this example (which is legal on the JS target), `C`, `Nested`, `foo`, `bar`, and `baz` are all `external`.
+     *
+     * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
      */
     public val isExternal: Boolean
 

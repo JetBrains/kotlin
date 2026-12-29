@@ -14,6 +14,8 @@ import org.jetbrains.kotlin.psi.KtElement
 
 /**
  * A view on Kotlin [KtElement]s from Java perspective.
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 @KaExperimentalApi
 @SubclassOptInRequired(KaImplementationDetail::class)
@@ -29,6 +31,8 @@ public interface KaElementJavaView {
 
 /**
  * A view on Kotlin [KaSymbol]s from Java perspective.
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 @KaExperimentalApi
 @SubclassOptInRequired(KaImplementationDetail::class)

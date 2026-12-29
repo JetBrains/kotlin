@@ -14,6 +14,8 @@ import org.jetbrains.kotlin.analysis.api.symbols.KaSymbol
  * [KaSymbol]s cannot be shared past the boundaries of the [KaSession] they were created in, as they are valid only there.
  *
  * @see org.jetbrains.kotlin.analysis.api.lifetime.KaLifetimeToken
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public abstract class KaSymbolPointer<out S : KaSymbol> {

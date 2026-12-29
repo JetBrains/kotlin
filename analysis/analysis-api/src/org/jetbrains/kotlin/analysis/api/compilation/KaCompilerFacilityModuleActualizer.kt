@@ -21,6 +21,8 @@ import org.jetbrains.kotlin.analysis.api.projectStructure.KaModule
  * common module – that way, it can pass all the required information to the compiler. However, there might be multiple platform modules
  * (e.g., Android and JVM); in that case, the facility chooses the first matching one. [KaCompilerFacilityModuleActualizer] is a way to
  * override the default behavior by offering a closer match – e.g., a module with an Android target.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaExperimentalApi
 @KaSpi

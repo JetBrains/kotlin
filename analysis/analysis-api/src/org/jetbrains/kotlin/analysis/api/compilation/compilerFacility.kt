@@ -25,6 +25,8 @@ import org.jetbrains.kotlin.psi.KtFile
  * @param options The compilation options created via [createCompilationOptions].
  *
  * @see createCompilationOptions
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaExperimentalApi
 @Throws(KaCodeCompilationException::class)
@@ -48,6 +50,8 @@ public fun compile(file: KtFile, options: KaCompilationOptions): KaCompilationRe
  * ```
  *
  * @param init A lambda that configures the [KaCompilationOptionsBuilder].
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaExperimentalApi
 context(session: KaSession)
@@ -62,6 +66,8 @@ public fun createCompilationOptions(init: KaCompilationOptionsBuilder.() -> Unit
  * Options not explicitly overridden in [init] retain their original values.
  *
  * @param init A lambda that configures the [KaCompilationOptionsBuilder] with modifications to apply.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaExperimentalApi
 context(session: KaSession)

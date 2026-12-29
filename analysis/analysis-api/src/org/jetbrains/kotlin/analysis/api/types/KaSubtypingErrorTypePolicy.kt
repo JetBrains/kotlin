@@ -7,6 +7,8 @@ package org.jetbrains.kotlin.analysis.api.types
 
 /**
  * [KaSubtypingErrorTypePolicy] determines the treatment of error types in type equality and subtyping checks.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 public enum class KaSubtypingErrorTypePolicy {
     /**

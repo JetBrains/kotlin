@@ -16,6 +16,8 @@ import org.jetbrains.kotlin.analysis.api.KaSpi
  * emit nested pieces via the top-level [render] function and fall back to the renderer beneath it by invoking its `next` callback.
  *
  * @param piece the piece this renderer is responsible for.
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 @KaSpi
 @KaExperimentalApi

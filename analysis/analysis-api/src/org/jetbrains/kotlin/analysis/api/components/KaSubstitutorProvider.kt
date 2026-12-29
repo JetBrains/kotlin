@@ -19,6 +19,11 @@ import org.jetbrains.kotlin.analysis.api.symbols.KaTypeParameterSymbol
 import org.jetbrains.kotlin.analysis.api.types.KaSubstitutor
 import org.jetbrains.kotlin.analysis.api.types.KaType
 
+/**
+ * The session component which creates [substitutors][KaSubstitutor].
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
+ */
 @Deprecated(
     message = "Session components are an implementation detail of the legacy 'KaSession' API. Use the context-parameter API instead.",
     level = DeprecationLevel.WARNING,
@@ -101,6 +106,8 @@ public interface KaSubstitutorProvider : KaLifetimeOwner {
      * Only affects the construction when at least one of the involved types is generic, i.e., depends on a type parameter.
      * The constraint system will only adjust the values of these free type parameters,
      * and the produced substitutor will only contain mappings for these parameters.
+     *
+     * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.3
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.types.createSubtypingUnificationSubstitutor'" +
@@ -165,6 +172,8 @@ public interface KaSubstitutorProvider : KaLifetimeOwner {
      * @see KaUnificationSubstitutorPolicy.ASSIGN_LEFT
      * @see KaUnificationSubstitutorPolicy.ASSIGN_RIGHT
      * @see KaUnificationSubstitutorPolicy.ASSIGN_ALL
+     *
+     * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.3
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.types.createSubtypingUnificationSubstitutor'" +
@@ -216,6 +225,8 @@ public interface KaSubstitutorProvider : KaLifetimeOwner {
      * @see KaUnificationSubstitutorPolicy.ASSIGN_LEFT
      * @see KaUnificationSubstitutorPolicy.ASSIGN_RIGHT
      * @see KaUnificationSubstitutorPolicy.ASSIGN_ALL
+     *
+     * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.3
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.types.createSubtypingUnificationSubstitutor'" +
@@ -235,6 +246,8 @@ public interface KaSubstitutorProvider : KaLifetimeOwner {
  *
  * [KaUnificationSubstitutorPolicy] determines the way unification [KaSubstitutor]s are created in [KaSubstitutorProvider.createSubtypingUnificationSubstitutor].
  * Note that the policy only affects the construction when at least one of the involved types is generic, i.e., depends on a type parameter.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @Deprecated(
     message = "Use 'org.jetbrains.kotlin.analysis.api.types.KaUnificationSubstitutorPolicy' instead.",
@@ -283,6 +296,8 @@ public enum class KaUnificationSubstitutorPolicy {
      * There are no free type parameters as the left type `Number` is concrete.
      * `T` is not guaranteed to be exactly `Number` to satisfy the constraint (e.g., with `{ T -> kotlin/Int }`),
      * so [ASSIGN_LEFT] produces no substitutor.
+     *
+     * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.3
      */
     ASSIGN_LEFT,
 
@@ -315,6 +330,8 @@ public enum class KaUnificationSubstitutorPolicy {
      *
      * Since `List<T>` is not guaranteed to be a subtype of `List<R>` for all possible instantiations of `T` (consider `{ T -> kotlin/Number }`),
      * [ASSIGN_RIGHT] unification fails and no substitutor is constructed.
+     *
+     * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.3
      */
     ASSIGN_RIGHT,
 
@@ -336,6 +353,8 @@ public enum class KaUnificationSubstitutorPolicy {
      * Both [ASSIGN_RIGHT] and [ASSIGN_LEFT] here return no substitutor, as these pairs are inverses of each other.
      * However, [ASSIGN_ALL] is able to freely assign all type parameters, so `{ A -> kotlin/Int, B -> kotlin/Int }` is produced.
      * With this substitution, both constraints are satisfied.
+     *
+     * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.3
      */
     ASSIGN_ALL,
 }
@@ -346,6 +365,8 @@ public enum class KaUnificationSubstitutorPolicy {
  * A DSL builder for [KaSubstitutor].
  *
  * @see KaSubstitutor
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @Deprecated(
     message = "Use 'org.jetbrains.kotlin.analysis.api.types.KaSubstitutorBuilder' instead.",

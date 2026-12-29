@@ -11,6 +11,8 @@ import org.jetbrains.kotlin.analysis.api.internals.internals
 
 /**
  * Combines a list of [KaScope]s into a single composite [KaScope]. The resulting scope contains all members of its constituent scopes.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public fun List<KaScope>.asCompositeScope(): KaScope {

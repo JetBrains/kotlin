@@ -23,14 +23,16 @@ private val CODEBASE_CHECKING_TASK_NAME_PREFIXES = setOf(
 )
 
 /**
- * Registers a JUnit 5 test task that runs tests from the `codebaseTest` source set.
+ * Registers a JUnit 5 test task that runs tests from the [sourceSetName] source set, `codebaseTest` by default.
  *
  * Codebase tests validate the project's source code itself (e.g., API surface checks,
  * documentation requirements, coding conventions). They depend on `src/` and [dumpDirs] directories as inputs.
  *
- * The `codebaseTest` source set is created automatically and inherits
+ * The source set is created automatically from the directory of the same name and inherits
  * `testCompileClasspath`/`testRuntimeClasspath` dependencies.
  * The task is added to the `check` lifecycle.
+ * With [mirroredByTestDataManager],
+ * the `test-data-manager` plugin runs the managed tests of the task (see [ProjectTestsExtension.testTask]).
  *
  * Usage:
  * ```kotlin
@@ -43,15 +45,17 @@ fun ProjectTestsExtension.testCodebaseTask(
     taskName: String = "testCodebase",
     dumpDirs: List<String> = listOf("api"),
     sourceSetName: String = "codebaseTest",
+    mirroredByTestDataManager: Boolean = false,
     body: Test.() -> Unit = {},
 ): TaskProvider<out Task> {
     val codebaseTest = project.sourceSets.maybeCreate(sourceSetName).apply {
-        projectDefault(project)
+        codebaseTestDir(project, sourceSetName)
     }
 
     return testTask(
         taskName = taskName,
         skipInLocalBuild = false,
+        mirroredByTestDataManager = mirroredByTestDataManager,
     ) {
         group = "verification"
         classpath += codebaseTest.runtimeClasspath

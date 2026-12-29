@@ -19,6 +19,8 @@ import org.jetbrains.kotlin.psi.KtDeclaration
  *
  * This considers deprecation annotations applied to the symbol itself and, for property-related
  * symbols, deprecation annotations with appropriate use-site targets.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaExperimentalApi
 context(session: KaSession)
@@ -32,6 +34,8 @@ public val KaSymbol.deprecation: KaDeprecation?
  * Whether the symbol is deprecated at any level.
  *
  * This is a convenience property equivalent to `deprecation != null`.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaExperimentalApi
 context(session: KaSession)
@@ -63,6 +67,8 @@ public val KaSymbol.isDeprecated: Boolean
  *
  * fun A.minus(): A = A() // canBeOperator = false, as `minus` is a binary operator and should have one parameter.
  * ```
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaExperimentalApi
 context(session: KaSession)
@@ -127,6 +133,8 @@ public val KaNamedFunctionSymbol.canBeOperator: Boolean
  * // equalityBound = Data<*>, generated together with the 'equals' of the generic data class.
  * data class Data<T>(val value: T)
  * ```
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 @KaExperimentalApi
 context(session: KaSession)
@@ -138,6 +146,8 @@ public val KaNamedFunctionSymbol.equalityBound: KaType?
 
 /**
  * A set of applicable targets for an annotation class symbol, or `null` if the symbol is not an annotation class.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaExperimentalApi
 context(session: KaSession)
@@ -151,6 +161,8 @@ public val KaClassSymbol.applicableAnnotationTargets: Set<KaAnnotationTarget>?
  * Whether the property is an [inline property](https://kotlinlang.org/docs/inline-functions.html#inline-properties).
  * A property is considered `inline` when both of its accessors are `inline` or when it has the `inline` keyword.
  * The `inline` keyword on a property is syntactic sugar for marking both accessors as `inline`.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaExperimentalApi
 context(session: KaSession)
@@ -197,6 +209,8 @@ public val KaVariableSymbol.foreignValueDescriptor: KaJvmForeignValueDescriptor?
 
 /**
  * A [FqName] which can be used to import the given symbol, or `null` if the symbol cannot be imported.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaIdeApi
 context(session: KaSession)
@@ -216,6 +230,8 @@ public val KaSymbol.importableFqName: FqName?
  *
  * Check the [Annotation use-site targets](https://kotlinlang.org/docs/annotations.html#annotation-use-site-targets) documentation
  * for additional information.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaIdeApi
 @KaExperimentalApi
@@ -229,6 +245,8 @@ public val KaSymbol.defaultAnnotationTargets: Set<KaAnnotationTarget>?
 /**
  * The return value status of the function (should it be used, or can it be ignored).
  * See the [KEEP](https://github.com/Kotlin/KEEP/blob/main/proposals/KEEP-0412-unused-return-value-checker.md) for details.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaExperimentalApi
 context(session: KaSession)
@@ -243,6 +261,8 @@ public val KaNamedFunctionSymbol.returnValueStatus: KaReturnValueStatus
  * or `null` for a nested declaration.
  *
  * This API is only intended to be used by the TypeScript export utility.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaNonPublicApi
 context(session: KaSession)
@@ -255,6 +275,8 @@ public val KaDeclarationSymbol.containingFileAnnotations: KaAnnotationList?
 /**
  * The source file name for the given [KtDeclaration] located in a Kotlin library (klib), or `null` if the declaration is not located in
  * a klib, or when the source file name is not available.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaNonPublicApi
 context(session: KaSession)

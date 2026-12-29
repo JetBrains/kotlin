@@ -13,6 +13,8 @@ import org.jetbrains.kotlin.analysis.api.types.KaType
 /**
  * Represents type information about an implicit receiver which has been smart-cast to a more specific type. An implicit smart cast is
  * applied to an implicit receiver, such as `substring()` called on an implicit `this` given an earlier smart cast `this is String`.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaNonPublicApi
 @SubclassOptInRequired(KaImplementationDetail::class)

@@ -18,6 +18,8 @@ import org.jetbrains.kotlin.analysis.api.symbols.KaCallableSymbol
  * A callable symbol partially applied with receivers and type arguments. Essentially, this is a call that misses some information. For
  * properties, the missing information is the type of access (read, write, or compound access) to this property. For functions, the missing
  * information is the value arguments for the call.
+ *
+ * @since Kotlin 2.1 and IntelliJ IDEA 2024.2
  */
 @Deprecated(
     message = "Use 'signature' and other members of 'org.jetbrains.kotlin.analysis.api.resolution.KaSimpleCall' instead." +
@@ -46,6 +48,8 @@ public interface KaPartiallyAppliedSymbol<out S : KaCallableSymbol, out C : KaCa
     /**
      * The list of [context parameters](https://github.com/Kotlin/KEEP/issues/367) for this symbol access.
      * The list is available if the callable is declared with context parameters.
+     *
+     * @since Kotlin 2.2 and IntelliJ IDEA 2025.1
      */
     public val contextArguments: List<KaReceiverValue>
 }
@@ -54,6 +58,8 @@ public interface KaPartiallyAppliedSymbol<out S : KaCallableSymbol, out C : KaCa
  * The [callable symbol][KaCallableSymbol] which the [KaPartiallyAppliedSymbol] represents. While the information contained in a partially
  * applied symbol is not exhaustive (e.g. applied functions are missing value arguments), the symbol of the callable which is called is
  * definite.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @Deprecated(
     message = "Use the 'symbol' of 'org.jetbrains.kotlin.analysis.api.resolution.KaSimpleCall' instead." +
@@ -62,6 +68,11 @@ public interface KaPartiallyAppliedSymbol<out S : KaCallableSymbol, out C : KaCa
 )
 public val <S : KaCallableSymbol, C : KaCallableSignature<S>> KaPartiallyAppliedSymbol<S, C>.symbol: S get() = signature.symbol
 
+/**
+ * A [KaPartiallyAppliedSymbol] of a function symbol with its [KaFunctionSignature].
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
+ */
 @Deprecated(
     message = "Use 'signature' and other members of 'org.jetbrains.kotlin.analysis.api.resolution.KaSimpleCall' instead." +
             " See https://analysis-api.kotlinlang.org/topics/Migrating-Resolution-API/.",
@@ -69,6 +80,11 @@ public val <S : KaCallableSymbol, C : KaCallableSignature<S>> KaPartiallyApplied
 )
 public typealias KaPartiallyAppliedFunctionSymbol<S> = KaPartiallyAppliedSymbol<S, KaFunctionSignature<S>>
 
+/**
+ * A [KaPartiallyAppliedSymbol] of a variable symbol with its [KaVariableSignature].
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
+ */
 @Deprecated(
     message = "Use 'signature' and other members of 'org.jetbrains.kotlin.analysis.api.resolution.KaSimpleCall' instead." +
             " See https://analysis-api.kotlinlang.org/topics/Migrating-Resolution-API/.",

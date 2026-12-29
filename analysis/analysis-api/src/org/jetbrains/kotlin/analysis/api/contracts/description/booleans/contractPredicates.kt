@@ -12,6 +12,8 @@ import org.jetbrains.kotlin.analysis.api.types.KaType
 
 /**
  * See: [KaContractBooleanExpression].
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @KaExperimentalApi
 @SubclassOptInRequired(KaImplementationDetail::class)
@@ -27,6 +29,8 @@ public interface KaContractIsInstancePredicateExpression : KaContractBooleanExpr
 
 /**
  * See: [KaContractBooleanExpression].
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @KaExperimentalApi
 @SubclassOptInRequired(KaImplementationDetail::class)

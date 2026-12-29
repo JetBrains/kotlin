@@ -11,6 +11,8 @@ import org.jetbrains.kotlin.psi.KtExpression
 /**
  * For a [variable access][KaSimpleVariableAccessCall], [KaSimpleVariableAccess] determines the kind of access to the variable (read or
  * write), alongside additional information.
+ *
+ * @since Kotlin 2.1 and IntelliJ IDEA 2024.2
  */
 @Deprecated(
     message = "Use 'KaVariableAccessCall.Kind' instead",

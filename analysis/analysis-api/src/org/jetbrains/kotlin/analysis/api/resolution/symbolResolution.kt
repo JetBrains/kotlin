@@ -56,6 +56,8 @@ import org.jetbrains.kotlin.resolution.KtResolvable
  *
  * @see KaSimpleSymbolResolutionSuccess
  * @see KaSimpleSymbolResolutionError
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public fun KtResolvable.tryResolveSymbols(): KaSymbolResolutionAttempt? {
@@ -84,6 +86,8 @@ public fun KtResolvable.tryResolveSymbols(): KaSymbolResolutionAttempt? {
  * @see tryResolveSymbols
  * @see resolveSuccessfulSymbol
  * @see KaSimpleSymbolResolutionSuccess
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 context(session: KaSession)
 public fun KtResolvable.resolveSuccessfulSymbols(): Collection<KaSymbol> {
@@ -111,6 +115,8 @@ public fun KtResolvable.resolveSuccessfulSymbols(): Collection<KaSymbol> {
  * @see tryResolveSymbols
  * @see resolveSuccessfulSymbols
  * @see KaSimpleSymbolResolutionSuccess
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 context(session: KaSession)
 public fun KtResolvable.resolveSuccessfulSymbol(): KaSymbol? {
@@ -137,6 +143,8 @@ public fun KtResolvable.resolveSuccessfulSymbol(): KaSymbol? {
  *
  * @see tryResolveSymbols
  * @see KtResolvable.resolveSuccessfulSymbol
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 context(session: KaSession)
 public fun KtAnnotationEntry.resolveSuccessfulSymbol(): KaConstructorSymbol? {
@@ -163,6 +171,8 @@ public fun KtAnnotationEntry.resolveSuccessfulSymbol(): KaConstructorSymbol? {
  *
  * @see tryResolveSymbols
  * @see KtResolvable.resolveSuccessfulSymbol
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 context(session: KaSession)
 public fun KtSuperTypeCallEntry.resolveSuccessfulSymbol(): KaConstructorSymbol? {
@@ -195,6 +205,8 @@ public fun KtSuperTypeCallEntry.resolveSuccessfulSymbol(): KaConstructorSymbol? 
  *
  * @see tryResolveSymbols
  * @see KtResolvable.resolveSuccessfulSymbol
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 context(session: KaSession)
 public fun KtConstructorDelegationCall.resolveSuccessfulSymbol(): KaConstructorSymbol? {
@@ -227,6 +239,8 @@ public fun KtConstructorDelegationCall.resolveSuccessfulSymbol(): KaConstructorS
  *
  * @see tryResolveSymbols
  * @see KtResolvable.resolveSuccessfulSymbol
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 context(session: KaSession)
 public fun KtConstructorDelegationReferenceExpression.resolveSuccessfulSymbol(): KaConstructorSymbol? {
@@ -255,6 +269,8 @@ public fun KtConstructorDelegationReferenceExpression.resolveSuccessfulSymbol():
  *
  * @see tryResolveSymbols
  * @see KtResolvable.resolveSuccessfulSymbol
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 context(session: KaSession)
 public fun KtCallElement.resolveSuccessfulSymbol(): KaFunctionSymbol? {
@@ -281,6 +297,8 @@ public fun KtCallElement.resolveSuccessfulSymbol(): KaFunctionSymbol? {
  *
  * @see tryResolveSymbols
  * @see KtResolvable.resolveSuccessfulSymbol
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 context(session: KaSession)
 public fun KtCallableReferenceExpression.resolveSuccessfulSymbol(): KaCallableSymbol? {
@@ -323,6 +341,8 @@ public fun KtCallableReferenceExpression.resolveSuccessfulSymbol(): KaCallableSy
  *
  * @see tryResolveSymbols
  * @see KtResolvable.resolveSuccessfulSymbol
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 context(session: KaSession)
 public fun KtArrayAccessExpression.resolveSuccessfulSymbol(): KaNamedFunctionSymbol? {
@@ -351,6 +371,8 @@ public fun KtArrayAccessExpression.resolveSuccessfulSymbol(): KaNamedFunctionSym
  *
  * @see tryResolveSymbols
  * @see KtResolvable.resolveSuccessfulSymbol
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 context(session: KaSession)
 public fun KtCollectionLiteralExpression.resolveSuccessfulSymbol(): KaNamedFunctionSymbol? {
@@ -380,6 +402,8 @@ public fun KtCollectionLiteralExpression.resolveSuccessfulSymbol(): KaNamedFunct
  *
  * @see tryResolveSymbols
  * @see KtResolvable.resolveSuccessfulSymbol
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 context(session: KaSession)
 public fun KtEnumEntrySuperclassReferenceExpression.resolveSuccessfulSymbol(): KaNamedClassSymbol? {
@@ -412,6 +436,8 @@ public fun KtEnumEntrySuperclassReferenceExpression.resolveSuccessfulSymbol(): K
  *
  * @see tryResolveSymbols
  * @see KtResolvable.resolveSuccessfulSymbol
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 context(session: KaSession)
 public fun KtLabelReferenceExpression.resolveSuccessfulSymbol(): KaDeclarationSymbol? {
@@ -446,6 +472,8 @@ public fun KtLabelReferenceExpression.resolveSuccessfulSymbol(): KaDeclarationSy
  *
  * @see tryResolveSymbols
  * @see KtResolvable.resolveSuccessfulSymbol
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 context(session: KaSession)
 public fun KtReturnExpression.resolveSuccessfulSymbol(): KaFunctionSymbol? {
@@ -478,6 +506,8 @@ public fun KtReturnExpression.resolveSuccessfulSymbol(): KaFunctionSymbol? {
  *
  * @see tryResolveSymbols
  * @see KtResolvable.resolveSuccessfulSymbol
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 context(session: KaSession)
 public fun KtWhenConditionInRange.resolveSuccessfulSymbol(): KaNamedFunctionSymbol? {
@@ -508,6 +538,8 @@ public fun KtWhenConditionInRange.resolveSuccessfulSymbol(): KaNamedFunctionSymb
  *
  * @see tryResolveSymbols
  * @see KtResolvable.resolveSuccessfulSymbol
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 context(session: KaSession)
 public fun KtDestructuringDeclarationEntry.resolveSuccessfulSymbol(): KaCallableSymbol? {
@@ -532,6 +564,8 @@ public fun KtDestructuringDeclarationEntry.resolveSuccessfulSymbol(): KaCallable
  *
  * @see tryResolveSymbols
  * @see KtResolvable.resolveSuccessfulSymbol
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 context(session: KaSession)
 public fun KtQualifiedExpression.resolveSuccessfulSymbol(): KaCallableSymbol? {
@@ -558,6 +592,8 @@ public fun KtQualifiedExpression.resolveSuccessfulSymbol(): KaCallableSymbol? {
  *
  * @see tryResolveSymbols
  * @see KtResolvable.resolveSuccessfulSymbol
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 context(session: KaSession)
 public fun KtConstructorCalleeExpression.resolveSuccessfulSymbol(): KaConstructorSymbol? {
@@ -599,6 +635,8 @@ public fun KtConstructorCalleeExpression.resolveSuccessfulSymbol(): KaConstructo
  *
  * @see tryResolveSymbols
  * @see KtResolvable.resolveSuccessfulSymbol
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 context(session: KaSession)
 public fun KtInstanceExpressionWithLabel.resolveSuccessfulSymbol(): KaDeclarationSymbol? {
@@ -627,6 +665,8 @@ public fun KtInstanceExpressionWithLabel.resolveSuccessfulSymbol(): KaDeclaratio
  *
  * @see tryResolveSymbols
  * @see KtResolvable.resolveSuccessfulSymbol
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 context(session: KaSession)
 public fun KtNullableType.resolveSuccessfulSymbol(): KaClassifierSymbol? {
@@ -654,6 +694,8 @@ public fun KtNullableType.resolveSuccessfulSymbol(): KaClassifierSymbol? {
  *
  * @see tryResolveSymbols
  * @see KtResolvable.resolveSuccessfulSymbol
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 context(session: KaSession)
 public fun KtFunctionType.resolveSuccessfulSymbol(): KaClassSymbol? {
@@ -689,6 +731,8 @@ public fun KtFunctionType.resolveSuccessfulSymbol(): KaClassSymbol? {
  *
  * @see tryResolveSymbols
  * @see KtResolvable.resolveSuccessfulSymbol
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 context(session: KaSession)
 public fun KtTypeReference.resolveSuccessfulSymbol(): KaClassifierSymbol? {
@@ -717,6 +761,8 @@ public fun KtTypeReference.resolveSuccessfulSymbol(): KaClassifierSymbol? {
  *
  * @see tryResolveSymbols
  * @see KtResolvable.resolveSuccessfulSymbol
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 context(session: KaSession)
 public fun KtClassLiteralExpression.resolveSuccessfulSymbol(): KaClassifierSymbol? {
@@ -744,6 +790,8 @@ public fun KtClassLiteralExpression.resolveSuccessfulSymbol(): KaClassifierSymbo
  *
  * @see tryResolveSymbols
  * @see KtResolvable.resolveSuccessfulSymbol
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 context(session: KaSession)
 public fun KtSuperTypeEntry.resolveSuccessfulSymbol(): KaClassifierSymbol? {
@@ -769,6 +817,8 @@ public fun KtSuperTypeEntry.resolveSuccessfulSymbol(): KaClassifierSymbol? {
  *
  * @see tryResolveSymbols
  * @see KtResolvable.resolveSuccessfulSymbol
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 context(session: KaSession)
 public fun KtDelegatedSuperTypeEntry.resolveSuccessfulSymbol(): KaClassifierSymbol? {

@@ -16,6 +16,8 @@ import org.jetbrains.kotlin.analysis.api.symbols.KaSymbol
  * Represents constant reference that can be passed to `value` argument of [kotlin.contracts.ContractBuilder.returns].
  *
  * See: [org.jetbrains.kotlin.analysis.api.contracts.description.KaContractReturnsContractEffectDeclaration.KaContractReturnsSpecificValueEffectDeclaration.value]
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @KaExperimentalApi
 @SubclassOptInRequired(KaImplementationDetail::class)
@@ -32,11 +34,15 @@ public interface KaContractConstantValue : KaLifetimeOwner {
 
 /**
  * Represents parameter that can be passed to `value` argument of [kotlin.contracts.ContractBuilder.callsInPlace] or [kotlin.contracts.ContractBuilder.holdsIn].
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @KaExperimentalApi
 public sealed interface KaContractParameterValue : KaLifetimeOwner {
     /**
      * A symbol to which this parameter points.
+     *
+     * @since Kotlin 2.2 and IntelliJ IDEA 2025.1
      */
     public val symbol: KaSymbol
 }
@@ -44,6 +50,8 @@ public sealed interface KaContractParameterValue : KaLifetimeOwner {
 /**
  * Represents an explicit parameter which is declared on the corresponding contract owner.
  * Examples: all [KaParameterSymbol] hierarchy.
+ *
+ * @since Kotlin 2.2 and IntelliJ IDEA 2025.1
  */
 @KaExperimentalApi
 @SubclassOptInRequired(KaImplementationDetail::class)
@@ -70,6 +78,8 @@ public interface KaContractExplicitParameterValue : KaContractParameterValue {
  * ```
  *
  * `this` is represented by this value.
+ *
+ * @since Kotlin 2.2 and IntelliJ IDEA 2025.1
  */
 @KaExperimentalApi
 @SubclassOptInRequired(KaImplementationDetail::class)

@@ -79,7 +79,7 @@ tasks.register<UpdateTestDataModuleTask>(updateTestDataTaskName) {
 }
 
 /**
- * Wires a test-data manager-style [JavaExec] task to mirror the module's regular `test` task
+ * Wires a test-data manager-style [JavaExec] task to mirror the test task that the module chooses for the manager, `test` by default,
  * so tests run the same way under the manager as they do normally.
  *
  * Shared by both [CheckTestDataModuleTask] and [UpdateTestDataModuleTask] registrations.
@@ -96,9 +96,10 @@ private fun AbstractTestDataModuleTask.wireOptions(extension: TestDataManagerExt
     runId.convention(project.providers.gradleProperty(TestDataManagerOption.RUN_ID))
     rerunId.convention(project.providers.gradleProperty(TestDataManagerOption.RERUN_ID))
     output.convention(project.providers.gradleProperty(TestDataManagerOption.OUTPUT))
+    candidateClassPattern.convention(extension.candidateClassPattern)
 
     /**
-     * The `Test` task configured exactly like the module's `test`, but never executed (see `createGeneralTestTask`).
+     * The `Test` task configured exactly like the mirrored test task, but never executed (see `createGeneralTestTask`).
      *
      * All options below are mapped lazily from it. With the configuration cache (on by default in this repository),
      * the mapped providers are evaluated once, when the cache entry is stored, i.e., after all configuration
@@ -123,7 +124,7 @@ private fun AbstractTestDataModuleTask.wireOptions(extension: TestDataManagerExt
     // `Test.classpath` is a plain `FileCollection` that may be replaced later, so a provider of it is used.
     classpath(carrier.map { it.classpath })
 
-    // Where `test` finds its tests
+    // Where the mirrored test task finds its tests
     testClassesDirs.from(carrier.map { it.testClassesDirs })
 
     // `JavaExec` parses `-ea`, `-Xms`, `-Xmx` and `-D` from `jvmArguments` back into the corresponding options
@@ -166,9 +167,9 @@ private fun AbstractTestDataModuleTask.wireOptions(extension: TestDataManagerExt
 
     // The test federation convention gives these to a `Test` task only in its `doFirst`, which the carrier never runs.
     // Without them, the test runtime rejects every test of a declared subset. The manager runs the tests without the
-    // JUnit Platform options of the carrier, so the tags of `test` are applied only by the runtime, which then skips the
-    // tests `test` excludes before checking their subsets. The system properties take precedence over the environment,
-    // so a subset or tags requested there don't select tests: the manager runs all managed tests that `test` runs.
+    // JUnit Platform options of the carrier, so the tags of the mirrored task are applied only by the runtime, which then skips
+    // the tests the task excludes before checking their subsets. The system properties take precedence over the environment,
+    // so a subset or tags requested there don't select tests: the manager runs all managed tests that the task runs.
     systemProperty(TEST_FEDERATION_TASK_PATH_KEY, path)
     systemProperty(TEST_FEDERATION_SUBSETS_KEY, TestSubset.AllTests.name)
     jvmArguments.addAll(carrier.map { test ->

@@ -15,6 +15,8 @@ import org.jetbrains.kotlin.psi.*
  *
  * There are more specific `symbol` endpoints, such as [KtNamedFunction.symbol] and [KtClassOrObject.classSymbol], which can be used
  * when more specific PSI elements are available.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public val KtDeclaration.symbol: KaDeclarationSymbol
@@ -40,6 +42,8 @@ public val KtDeclaration.symbol: KaDeclarationSymbol
  * [KaContextParameterSymbol].
  *
  * Otherwise, the symbol is [KaValueParameterSymbol].
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public val KtParameter.symbol: KaVariableSymbol
@@ -52,6 +56,8 @@ public val KtParameter.symbol: KaVariableSymbol
  * A [KaFunctionSymbol] for the given [KtNamedFunction].
  *
  * If [KtNamedFunction.getName] is `null`, the symbol is a [KaAnonymousFunctionSymbol], and otherwise a [KaNamedFunctionSymbol].
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public val KtNamedFunction.symbol: KaFunctionSymbol
@@ -62,6 +68,8 @@ public val KtNamedFunction.symbol: KaFunctionSymbol
 
 /**
  * A [KaConstructorSymbol] for the given [KtConstructor].
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public val KtConstructor<*>.symbol: KaConstructorSymbol
@@ -72,6 +80,8 @@ public val KtConstructor<*>.symbol: KaConstructorSymbol
 
 /**
  * A [KaTypeParameterSymbol] for the given [KtTypeParameter].
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public val KtTypeParameter.symbol: KaTypeParameterSymbol
@@ -82,6 +92,8 @@ public val KtTypeParameter.symbol: KaTypeParameterSymbol
 
 /**
  * A [KaTypeAliasSymbol] for the given [KtTypeAlias].
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public val KtTypeAlias.symbol: KaTypeAliasSymbol
@@ -92,6 +104,8 @@ public val KtTypeAlias.symbol: KaTypeAliasSymbol
 
 /**
  * A [KaEnumEntrySymbol] for the given [KtEnumEntry].
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public val KtEnumEntry.symbol: KaEnumEntrySymbol
@@ -102,6 +116,8 @@ public val KtEnumEntry.symbol: KaEnumEntrySymbol
 
 /**
  * A [KaAnonymousFunctionSymbol] for the given [KtFunctionLiteral].
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public val KtFunctionLiteral.symbol: KaAnonymousFunctionSymbol
@@ -114,6 +130,8 @@ public val KtFunctionLiteral.symbol: KaAnonymousFunctionSymbol
  * A [KaVariableSymbol] for the given [KtProperty].
  *
  * The symbol is a [KaKotlinPropertySymbol] for non-local properties, and a [KaLocalVariableSymbol] for local ones.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public val KtProperty.symbol: KaVariableSymbol
@@ -124,6 +142,8 @@ public val KtProperty.symbol: KaVariableSymbol
 
 /**
  * A [KaBackingFieldSymbol] for the given [KtBackingField].
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public val KtBackingField.symbol: KaBackingFieldSymbol
@@ -134,6 +154,8 @@ public val KtBackingField.symbol: KaBackingFieldSymbol
 
 /**
  * A [KaAnonymousObjectSymbol] for the given [KtObjectLiteralExpression].
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public val KtObjectLiteralExpression.symbol: KaAnonymousObjectSymbol
@@ -147,6 +169,8 @@ public val KtObjectLiteralExpression.symbol: KaAnonymousObjectSymbol
  *
  * The symbol may either be a [KaAnonymousObjectSymbol] if the given declaration is an [object expression](https://kotlinlang.org/docs/object-declarations.html#object-expressions),
  * or a [KaNamedClassSymbol] if it is a named object declaration.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public val KtObjectDeclaration.symbol: KaClassSymbol
@@ -159,6 +183,8 @@ public val KtObjectDeclaration.symbol: KaClassSymbol
  * A [KaClassSymbol] for the given [KtClassOrObject], or `null` for [KtEnumEntry] declarations.
  *
  * To retrieve a [KaEnumEntrySymbol], please refer to [KtEnumEntry.symbol].
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public val KtClassOrObject.classSymbol: KaClassSymbol?
@@ -169,6 +195,8 @@ public val KtClassOrObject.classSymbol: KaClassSymbol?
 
 /**
  * A [KaNamedClassSymbol] for the given named [KtClassOrObject], or `null` for [KtEnumEntry] declarations and object literals.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public val KtClassOrObject.namedClassSymbol: KaNamedClassSymbol?
@@ -179,6 +207,8 @@ public val KtClassOrObject.namedClassSymbol: KaNamedClassSymbol?
 
 /**
  * A [KaPropertyAccessorSymbol] for the given [KtPropertyAccessor].
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public val KtPropertyAccessor.symbol: KaPropertyAccessorSymbol
@@ -189,6 +219,8 @@ public val KtPropertyAccessor.symbol: KaPropertyAccessorSymbol
 
 /**
  * A [KaClassInitializerSymbol] for the given [KtClassInitializer].
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public val KtClassInitializer.symbol: KaClassInitializerSymbol
@@ -211,6 +243,8 @@ public val KtClassInitializer.symbol: KaClassInitializerSymbol
  *
  * The destructuring declaration above has two entries, one corresponding to `x` and another to `y`. For both of these entries, we can
  * retrieve a [KaVariableSymbol] which describes the entry.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public val KtDestructuringDeclarationEntry.symbol: KaVariableSymbol
@@ -221,6 +255,8 @@ public val KtDestructuringDeclarationEntry.symbol: KaVariableSymbol
 
 /**
  * A [KaDestructuringDeclarationSymbol] for the given [KtDestructuringDeclaration].
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public val KtDestructuringDeclaration.symbol: KaDestructuringDeclarationSymbol
@@ -231,6 +267,8 @@ public val KtDestructuringDeclaration.symbol: KaDestructuringDeclarationSymbol
 
 /**
  * A [KaFileSymbol] for a [KtFile].
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public val KtFile.symbol: KaFileSymbol
@@ -241,6 +279,8 @@ public val KtFile.symbol: KaFileSymbol
 
 /**
  * A [KaScriptSymbol] for a [KtScript].
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public val KtScript.symbol: KaScriptSymbol

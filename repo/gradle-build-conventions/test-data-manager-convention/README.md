@@ -44,6 +44,24 @@ applicable module.
 The tasks discover the managed tests in the test classes directories where the module's `test` finds its tests, so a managed test
 in any package is found.
 
+A module whose managed tests run in a test task of their own makes the manager mirror that task instead of `test`; a project
+mirrors at most one task:
+
+```kotlin
+projectTests {
+    testTask(taskName = "testDumps", skipInLocalBuild = false, mirroredByTestDataManager = true) { ... }
+}
+```
+
+Only the classes whose names end with `Generated` are candidates by default. A module can set another pattern for the names
+of its candidate classes, e.g., a module whose managed tests are written by hand:
+
+```kotlin
+testDataManager {
+    candidateClassPattern = ".*"
+}
+```
+
 ## Usage
 
 ### Per-Module Execution
@@ -117,9 +135,9 @@ system properties at execution time.
 
 `testDataPath` entries are relative to the repository root, as in `@TestMetadata`, or absolute paths inside the
 repository. A path matches whole names only (`dir`, `dir/file.kt`, or `dir/file` without the extension), and a path that
-does not exist fails the run instead of silently matching nothing. Only `*Generated` classes implementing `ManagedTest`
-are managed. A module where nothing matches the filters passes, since in a multi-module run most modules have nothing to
-run.
+does not exist fails the run instead of silently matching nothing. Only the candidate classes of the module (see
+[Test discovery](#test-discovery)) implementing `ManagedTest` are managed. A module where nothing matches the filters passes,
+since in a multi-module run most modules have nothing to run.
 
 ## Reports
 

@@ -12,6 +12,8 @@ import org.jetbrains.kotlin.name.FqName
 
 /**
  * [KaPackageSymbol] represents a package as a symbol.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public abstract class KaPackageSymbol : KaSymbol {

@@ -9,6 +9,8 @@ import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 
 /**
  * The target platform of the compilation performed by [compile].
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaExperimentalApi
 public enum class KaCompilationTarget {

@@ -20,6 +20,8 @@ import org.jetbrains.kotlin.types.Variance
  * An entry point for type building facilities.
  *
  * Must only be accessed via [org.jetbrains.kotlin.analysis.api.components.KaTypeCreatorProvider].
+ *
+ * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
  */
 @KaExperimentalApi
 @KaTypeCreatorDslMarker
@@ -123,6 +125,8 @@ public interface KaTypeCreator : KaLifetimeOwner {
      *
      * Captured types are only intended to capture non-invariant projections.
      * If [projection] is [KaTypeArgumentWithVariance] with [Variance.INVARIANT] variance, `null` is returned.
+     *
+     * @since Kotlin 2.5.20 and IntelliJ IDEA 2027.1
      */
     @KaExperimentalApi
     public fun capturedType(projection: KaTypeProjection, init: KaCapturedTypeBuilder.() -> Unit = {}): KaCapturedType?
@@ -225,6 +229,8 @@ public interface KaTypeCreator : KaLifetimeOwner {
      * Returns a [KaErrorType][org.jetbrains.kotlin.analysis.api.types.KaErrorType] if the arity of the function type, i.e., the
      * total number of its context parameters, receiver, and value parameters, exceeds the maximum arity of its function type
      * kind (see [KaFunctionTypeFamily.maxArity][org.jetbrains.kotlin.analysis.api.types.KaFunctionTypeFamily.maxArity]).
+     *
+     * @since Kotlin 2.5.20 and IntelliJ IDEA 2027.1
      */
     @KaExperimentalApi
     public fun functionType(init: KaFunctionTypeBuilder.() -> Unit = {}): KaType
@@ -250,6 +256,8 @@ public interface KaTypeCreator : KaLifetimeOwner {
 
 /**
  * A DSL marker used to annotate entities related to the type building infrastructure in [KaTypeCreator].
+ *
+ * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
  */
 @DslMarker
 @KaExperimentalApi
@@ -260,6 +268,8 @@ public annotation class KaTypeCreatorDslMarker
  *
  * [KaTypeBuilder] is derived from [KaTypeCreator] to extend its type building API
  * while keeping all base endpoints accessible.
+ *
+ * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
  */
 @KaExperimentalApi
 @SubclassOptInRequired(KaImplementationDetail::class)
@@ -271,6 +281,8 @@ public interface KaTypeBuilder : KaTypeCreator
  * At the moment, the builder only supports annotations that accept no value arguments.
  *
  * Should only be used for types, for which constructing annotations makes sense.
+ *
+ * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
  */
 @KaExperimentalApi
 @SubclassOptInRequired(KaImplementationDetail::class)
@@ -333,6 +345,8 @@ public interface KaTypeBuilderWithAnnotations : KaTypeBuilder {
  *
  * @see KaClassTypeBuilder
  * @see KaTypeQualifierBuilder
+ *
+ * @since Kotlin 2.5.20 and IntelliJ IDEA 2027.1
  */
 @KaExperimentalApi
 @SubclassOptInRequired(KaImplementationDetail::class)
@@ -387,6 +401,8 @@ public interface KaTypeArgumentsBuilder : KaTypeCreator {
  * A builder for an outer [qualifier][KaClassType.qualifiers] of a class type. Only the type arguments of the qualifier can be registered.
  *
  * @see KaClassTypeBuilder.outerClasses
+ *
+ * @since Kotlin 2.5.20 and IntelliJ IDEA 2027.1
  */
 @KaExperimentalApi
 @SubclassOptInRequired(KaImplementationDetail::class)
@@ -405,6 +421,8 @@ public interface KaTypeQualifierBuilder : KaTypeArgumentsBuilder
  * If there are more type arguments than required for some qualifier, extra arguments are ignored.
  *
  * @see KaTypeCreator.classType
+ *
+ * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
  */
 @KaExperimentalApi
 @SubclassOptInRequired(KaImplementationDetail::class)
@@ -445,6 +463,8 @@ public interface KaClassTypeBuilder : KaTypeBuilderWithAnnotations, KaTypeArgume
      *     }
      * }
      * ```
+     *
+     * @since Kotlin 2.5.20 and IntelliJ IDEA 2027.1
      */
     public fun outerClasses(init: KaTypeQualifierBuilder.(index: Int, symbol: KaClassLikeSymbol) -> Unit)
 }
@@ -453,6 +473,8 @@ public interface KaClassTypeBuilder : KaTypeBuilderWithAnnotations, KaTypeArgume
  * A builder for [KaTypeParameterType].
  *
  * @see KaTypeCreator.typeParameterType
+ *
+ * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
  */
 @KaExperimentalApi
 @SubclassOptInRequired(KaImplementationDetail::class)
@@ -471,6 +493,8 @@ public interface KaTypeParameterTypeBuilder : KaTypeBuilderWithAnnotations {
  * A builder for array types.
  *
  * @see KaTypeCreator.arrayType
+ *
+ * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
  */
 @KaExperimentalApi
 @SubclassOptInRequired(KaImplementationDetail::class)
@@ -508,6 +532,8 @@ public interface KaArrayTypeBuilder : KaTypeBuilderWithAnnotations {
  * A builder for [KaCapturedType].
  *
  * @see KaTypeCreator.capturedType
+ *
+ * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
  */
 @KaExperimentalApi
 @SubclassOptInRequired(KaImplementationDetail::class)
@@ -526,6 +552,8 @@ public interface KaCapturedTypeBuilder : KaTypeBuilderWithAnnotations {
  * A builder for [KaDefinitelyNotNullType].
  *
  * @see KaTypeCreator.definitelyNotNullType
+ *
+ * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
  */
 @KaExperimentalApi
 @SubclassOptInRequired(KaImplementationDetail::class)
@@ -535,6 +563,8 @@ public interface KaDefinitelyNotNullTypeBuilder : KaTypeBuilderWithAnnotations
  * A builder for [KaFlexibleType].
  *
  * @see KaTypeCreator.flexibleType
+ *
+ * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
  */
 @KaExperimentalApi
 @SubclassOptInRequired(KaImplementationDetail::class)
@@ -562,6 +592,8 @@ public interface KaFlexibleTypeBuilder : KaTypeBuilderWithAnnotations {
  * A builder for [KaIntersectionType].
  *
  * @see KaTypeCreator.intersectionType
+ *
+ * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
  */
 @KaExperimentalApi
 @SubclassOptInRequired(KaImplementationDetail::class)
@@ -603,6 +635,8 @@ public interface KaIntersectionTypeBuilder : KaTypeBuilder {
  * A builder for [KaDynamicType].
  *
  * @see KaTypeCreator.dynamicType
+ *
+ * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
  */
 @KaExperimentalApi
 @SubclassOptInRequired(KaImplementationDetail::class)
@@ -612,6 +646,8 @@ public interface KaDynamicTypeBuilder : KaTypeBuilderWithAnnotations
  * A builder for [KaFunctionType].
  *
  * @see KaTypeCreator.functionType
+ *
+ * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
  */
 @KaExperimentalApi
 @SubclassOptInRequired(KaImplementationDetail::class)

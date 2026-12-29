@@ -35,6 +35,8 @@ import org.jetbrains.kotlin.resolution.*
  * See [References and Calls](https://kotlin.github.io/analysis-api/references-and-calls.html) for a top-level overview.
  *
  * @see resolveSuccessfulCall
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public fun KtResolvableCall.tryResolveCall(): KaCallResolutionAttempt? {
@@ -50,6 +52,8 @@ public fun KtResolvableCall.tryResolveCall(): KaCallResolutionAttempt? {
  *
  * @see KtForExpression.resolveSuccessfulCall
  * @see KtResolvableCall.tryResolveCall
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public fun KtForExpression.tryResolveCall(): KaForLoopCallResolutionAttempt? {
@@ -65,6 +69,8 @@ public fun KtForExpression.tryResolveCall(): KaForLoopCallResolutionAttempt? {
  *
  * @see KtPropertyDelegate.resolveSuccessfulCall
  * @see KtResolvableCall.tryResolveCall
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public fun KtPropertyDelegate.tryResolveCall(): KaDelegatedPropertyCallResolutionAttempt? {
@@ -87,6 +93,8 @@ public fun KtPropertyDelegate.tryResolveCall(): KaDelegatedPropertyCallResolutio
  *
  * @see tryResolveCall
  * @see collectCallCandidates
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 context(session: KaSession)
 public fun KtResolvableCall.resolveSuccessfulCall(): KaSimpleOrMultiCall? {
@@ -113,6 +121,8 @@ public fun KtResolvableCall.resolveSuccessfulCall(): KaSimpleOrMultiCall? {
  *
  * @see tryResolveCall
  * @see KtResolvableCall.resolveSuccessfulCall
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 context(session: KaSession)
 public fun KtAnnotationEntry.resolveSuccessfulCall(): KaAnnotationCall? {
@@ -139,6 +149,8 @@ public fun KtAnnotationEntry.resolveSuccessfulCall(): KaAnnotationCall? {
  *
  * @see tryResolveCall
  * @see KtResolvableCall.resolveSuccessfulCall
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 context(session: KaSession)
 public fun KtSuperTypeCallEntry.resolveSuccessfulCall(): KaFunctionCall<KaConstructorSymbol>? {
@@ -170,6 +182,8 @@ public fun KtSuperTypeCallEntry.resolveSuccessfulCall(): KaFunctionCall<KaConstr
  *
  * @see tryResolveCall
  * @see KtResolvableCall.resolveSuccessfulCall
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 context(session: KaSession)
 public fun KtConstructorDelegationCall.resolveSuccessfulCall(): KaDelegatedConstructorCall? {
@@ -201,6 +215,8 @@ public fun KtConstructorDelegationCall.resolveSuccessfulCall(): KaDelegatedConst
  *
  * @see tryResolveCall
  * @see KtResolvableCall.resolveSuccessfulCall
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 context(session: KaSession)
 public fun KtConstructorDelegationReferenceExpression.resolveSuccessfulCall(): KaDelegatedConstructorCall? {
@@ -229,6 +245,8 @@ public fun KtConstructorDelegationReferenceExpression.resolveSuccessfulCall(): K
  *
  * @see tryResolveCall
  * @see KtResolvableCall.resolveSuccessfulCall
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 context(session: KaSession)
 public fun KtCallElement.resolveSuccessfulCall(): KaFunctionCall<*>? {
@@ -255,6 +273,8 @@ public fun KtCallElement.resolveSuccessfulCall(): KaFunctionCall<*>? {
  *
  * @see tryResolveCall
  * @see KtResolvableCall.resolveSuccessfulCall
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 context(session: KaSession)
 public fun KtCallableReferenceExpression.resolveSuccessfulCall(): KaCallableReferenceCall<*, *>? {
@@ -297,6 +317,8 @@ public fun KtCallableReferenceExpression.resolveSuccessfulCall(): KaCallableRefe
  *
  * @see tryResolveCall
  * @see KtResolvableCall.resolveSuccessfulCall
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 context(session: KaSession)
 public fun KtArrayAccessExpression.resolveSuccessfulCall(): KaFunctionCall<KaNamedFunctionSymbol>? {
@@ -325,6 +347,8 @@ public fun KtArrayAccessExpression.resolveSuccessfulCall(): KaFunctionCall<KaNam
  *
  * @see tryResolveCall
  * @see KtResolvableCall.resolveSuccessfulCall
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 context(session: KaSession)
 public fun KtCollectionLiteralExpression.resolveSuccessfulCall(): KaFunctionCall<KaNamedFunctionSymbol>? {
@@ -351,6 +375,8 @@ public fun KtCollectionLiteralExpression.resolveSuccessfulCall(): KaFunctionCall
  *
  * @see tryResolveCall
  * @see KtResolvableCall.resolveSuccessfulCall
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 context(session: KaSession)
 public fun KtEnumEntrySuperclassReferenceExpression.resolveSuccessfulCall(): KaDelegatedConstructorCall? {
@@ -384,6 +410,8 @@ public fun KtEnumEntrySuperclassReferenceExpression.resolveSuccessfulCall(): KaD
  *
  * @see tryResolveCall
  * @see KtResolvableCall.resolveSuccessfulCall
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 context(session: KaSession)
 public fun KtWhenConditionInRange.resolveSuccessfulCall(): KaFunctionCall<KaNamedFunctionSymbol>? {
@@ -414,6 +442,8 @@ public fun KtWhenConditionInRange.resolveSuccessfulCall(): KaFunctionCall<KaName
  *
  * @see tryResolveCall
  * @see KtResolvableCall.resolveSuccessfulCall
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 context(session: KaSession)
 public fun KtDestructuringDeclarationEntry.resolveSuccessfulCall(): KaSimpleCall<*, *>? {
@@ -438,6 +468,8 @@ public fun KtDestructuringDeclarationEntry.resolveSuccessfulCall(): KaSimpleCall
  *
  * @see tryResolveCall
  * @see KtResolvableCall.resolveSuccessfulCall
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 context(session: KaSession)
 public fun KtQualifiedExpression.resolveSuccessfulCall(): KaSimpleCall<*, *>? {
@@ -469,6 +501,8 @@ public fun KtQualifiedExpression.resolveSuccessfulCall(): KaSimpleCall<*, *>? {
  *
  * @see tryResolveCall
  * @see KtResolvableCall.resolveSuccessfulCall
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 context(session: KaSession)
 public fun KtForExpression.resolveSuccessfulCall(): KaForLoopCall? {
@@ -499,6 +533,8 @@ public fun KtForExpression.resolveSuccessfulCall(): KaForLoopCall? {
  *
  * @see tryResolveCall
  * @see KtResolvableCall.resolveSuccessfulCall
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 context(session: KaSession)
 public fun KtPropertyDelegate.resolveSuccessfulCall(): KaDelegatedPropertyCall? {
@@ -525,6 +561,8 @@ public fun KtPropertyDelegate.resolveSuccessfulCall(): KaDelegatedPropertyCall? 
  *
  * @see tryResolveCall
  * @see KtResolvableCall.resolveSuccessfulCall
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 context(session: KaSession)
 public fun KtConstructorCalleeExpression.resolveSuccessfulCall(): KaFunctionCall<KaConstructorSymbol>? {
@@ -551,6 +589,8 @@ public fun KtConstructorCalleeExpression.resolveSuccessfulCall(): KaFunctionCall
  *
  * @see tryResolveCall
  * @see KtResolvableCall.resolveSuccessfulCall
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 context(session: KaSession)
 public fun KtNameReferenceExpression.resolveSuccessfulCall(): KaSimpleCall<*, *>? {
@@ -566,6 +606,8 @@ public fun KtNameReferenceExpression.resolveSuccessfulCall(): KaSimpleCall<*, *>
  * compatibility checks.
  *
  * @see resolveSuccessfulCall
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public fun KtResolvableCall.collectCallCandidates(): List<KaCallCandidate> {

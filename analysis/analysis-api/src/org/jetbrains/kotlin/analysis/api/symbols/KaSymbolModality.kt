@@ -7,6 +7,8 @@ package org.jetbrains.kotlin.analysis.api.symbols
 
 /**
  * A symbol's modality defines its ability to be [inherited](https://kotlinlang.org/docs/inheritance.html).
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 public enum class KaSymbolModality {
     /**
