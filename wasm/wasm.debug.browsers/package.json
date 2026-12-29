@@ -4,7 +4,6 @@
   "description": "Simple Kotlin/Wasm devtools formatters",
   "license": "Apache-2.0",
   "devDependencies": {
-    "rollup": "^4.8.0",
-    "@rollup/plugin-terser": "^0.4.4"
+    "@rollup/wasm-node": "^4.62.0"
   }
 }

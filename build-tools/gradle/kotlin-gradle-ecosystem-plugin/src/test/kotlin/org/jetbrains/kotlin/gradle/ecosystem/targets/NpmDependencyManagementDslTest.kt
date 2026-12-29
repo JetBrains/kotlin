@@ -41,7 +41,7 @@ class NpmDependencyManagementDslTest {
                         assertEquals(SharedNpmDependenciesMode.SHARED_IN_ROOT_PROJECT, target.sharedNpmDependenciesMode.orNull)
                     },
                     dynamicTest("nodeJsVersionForDependencyResolution") {
-                        assertEquals("24.22.1", target.nodeJsVersionForDependencyResolution.orNull?.version)
+                        assertEquals("26.15.1", target.nodeJsVersionForDependencyResolution.orNull?.version)
                     },
                     dynamicTest("overrides are empty") {
                         assertEquals(emptyMap(), target.overrides.versions.orNull)
