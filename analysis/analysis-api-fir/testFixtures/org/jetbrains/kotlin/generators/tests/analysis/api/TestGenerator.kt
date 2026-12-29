@@ -472,6 +472,10 @@ private fun AnalysisApiTestGroup.generateAnalysisApiComponentsTestsForSourceLike
         test<AbstractContainingModuleByFileTest>(filter = analysisSessionModeIs(AnalysisSessionMode.Normal)) {
             model(it, "containingModuleByFile")
         }
+
+        test<AbstractContainingSymbolByFileTest> {
+            model(it, "containingSymbolByFile")
+        }
     }
 
     component("inheritorsProvider", filter = analysisSessionModeIs(AnalysisSessionMode.Normal)) {
