@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.fir.resolve.dfa
 
 import org.jetbrains.kotlin.KtFakeSourceElementKind
+import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.contracts.description.isInPlace
 import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.FirSession
@@ -106,7 +107,9 @@ class FirLocalVariableAssignmentAnalyzer private constructor(
     private fun assignmentCopier(withTypes: Boolean): (Assignment) -> Assignment {
         val copies = IdentityHashMap<Assignment, Assignment>()
         return { assignment ->
-            copies.getOrPut(assignment) { Assignment(assignment.operatorAssignment, assignment.type.takeIf { withTypes }) }
+            copies.getOrPut(assignment) {
+                Assignment(assignment.operatorAssignment, assignment.anchor, assignment.type.takeIf { withTypes })
+            }
         }
     }
 
@@ -349,10 +352,19 @@ class FirLocalVariableAssignmentAnalyzer private constructor(
         return info?.assignedInside?.getAssignedProperties().orEmpty()
     }
 
-    fun visitAssignment(property: FirProperty, type: ConeKotlinType) {
+    /**
+     * Records the [type] that the assignment [element] gives to the [property].
+     *
+     * The assignment is matched by its [AssignmentAnchor], so the order in which the assignments are visited doesn't matter.
+     * If the [MiniCfgBuilder] recorded no assignment with this anchor, the [type] goes to the first assignment without a recorded type.
+     */
+    fun visitAssignment(element: FirVariableAssignment, property: FirProperty, type: ConeKotlinType) {
         buildInfoForRoot(rootSymbol ?: return)
         val assignments = variableAssignments?.get(property) ?: return
-        val assignment = assignments.firstOrNull { it.type == null } ?: return
+        val anchor = AssignmentAnchor.of(element)
+        val assignment = assignments.firstOrNull { it.anchor == anchor }
+            ?: assignments.firstOrNull { it.type == null }
+            ?: return
         assignment.type = type
     }
 
@@ -448,8 +460,28 @@ class FirLocalVariableAssignmentAnalyzer private constructor(
 
     private class Assignment(
         val operatorAssignment: Boolean,
+        val anchor: AssignmentAnchor,
         var type: ConeKotlinType? = null,
     )
+
+    /**
+     * Identifies an assignment across the resolution of its body:
+     * by its real source, which a desugared assignment shares with its original,
+     * or, for an assignment without a source, by the identity of its FIR node.
+     */
+    private sealed class AssignmentAnchor {
+        private data class Source(val source: KtSourceElement) : AssignmentAnchor()
+
+        private class Element(val element: FirStatement) : AssignmentAnchor() {
+            override fun equals(other: Any?): Boolean = other is Element && element === other.element
+            override fun hashCode(): Int = System.identityHashCode(element)
+        }
+
+        companion object {
+            fun of(element: FirStatement): AssignmentAnchor =
+                element.source?.realElement()?.let(::Source) ?: Element(element)
+        }
+    }
 
     private class VariableAssignments {
         private val assignments: MutableMap<FirProperty, MutableSet<Assignment>> = mutableMapOf()
@@ -662,7 +694,7 @@ class FirLocalVariableAssignmentAnalyzer private constructor(
             if (variableAssignment.explicitReceiver != null) return
             variableAssignment.calleeReference?.let {
                 val operatorAssignment = variableAssignment.source?.kind is KtFakeSourceElementKind.DesugaredIncrementOrDecrement
-                data.recordAssignment(it, operatorAssignment)
+                data.recordAssignment(it, variableAssignment, operatorAssignment)
             }
         }
 
@@ -670,14 +702,14 @@ class FirLocalVariableAssignmentAnalyzer private constructor(
             visitElement(augmentedAssignment, data)
             val lhs = augmentedAssignment.leftArgument as? FirQualifiedAccessExpression ?: return
             if (lhs.explicitReceiver != null) return
-            data.recordAssignment(lhs.calleeReference, operatorAssignment = true)
+            data.recordAssignment(lhs.calleeReference, augmentedAssignment, operatorAssignment = true)
         }
 
-        private fun MiniCfgData.recordAssignment(reference: FirReference, operatorAssignment: Boolean) {
+        private fun MiniCfgData.recordAssignment(reference: FirReference, element: FirStatement, operatorAssignment: Boolean) {
             val name = (reference as? FirNamedReference)?.name ?: return
             val property = variableDeclarations.lastOrNull { name in it }?.get(name) ?: return
 
-            val assignment = Assignment(operatorAssignment)
+            val assignment = Assignment(operatorAssignment, AssignmentAnchor.of(element))
             assignments.getOrPut(property) { mutableListOf() }.add(assignment)
             flow.recordAssignment(property, assignment)
         }
