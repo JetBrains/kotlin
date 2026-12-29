@@ -117,6 +117,10 @@ public class KaptJVMCompilerMojo extends K2JVMCompileMojo {
     @Parameter(property = "kapt.include.compile.classpath")
     private Boolean includeCompileClasspath;
 
+    /** Run kapt in modules with only Java sources. Skipped by default. */
+    @Parameter(property = "kapt.process.java.only.sources", defaultValue = "false")
+    private boolean processJavaOnlySources;
+
     // Components for AnnotationProcessingManager
 
     @Component
@@ -252,8 +256,17 @@ public class KaptJVMCompilerMojo extends K2JVMCompileMojo {
     }
 
     @Override
+    protected boolean shouldProcessJavaOnlySources() {
+        return processJavaOnlySources;
+    }
+
+    @Override
     protected void configureSpecificCompilerArguments(@NotNull K2JVMCompilerArguments arguments, @NotNull List<File> sourceRoots) throws MojoExecutionException {
         super.configureSpecificCompilerArguments(arguments, sourceRoots);
+
+        if (processJavaOnlySources) {
+            arguments.setAllowNoSourceFiles(true);
+        }
 
         AnnotationProcessingManager.ResolvedArtifacts resolvedArtifacts;
 
