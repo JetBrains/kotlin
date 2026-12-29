@@ -5,7 +5,6 @@ plugins {
 }
 
 dependencies {
-    compileOnly(intellijCore())
     implementation(project(":compiler:ir.backend.common"))
     implementation(project(":compiler:ir.objcinterop"))
     implementation(project(":compiler:ir.tree"))

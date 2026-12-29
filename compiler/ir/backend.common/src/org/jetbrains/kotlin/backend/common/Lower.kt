@@ -27,7 +27,6 @@ import org.jetbrains.kotlin.ir.visitors.IrVisitor
 import org.jetbrains.kotlin.ir.visitors.IrVisitorVoid
 import org.jetbrains.kotlin.ir.visitors.acceptChildrenVoid
 import org.jetbrains.kotlin.ir.visitors.acceptVoid
-import org.jetbrains.kotlin.utils.KotlinExceptionWithAttachments
 
 interface ModuleLoweringPass {
     fun lower(irModule: IrModuleFragment)
@@ -43,7 +42,7 @@ interface FileLoweringPass : ModuleLoweringPass {
             } catch (e: CompilationException) {
                 e.initializeFileDetails(file)
                 throw e
-            } catch (e: KotlinExceptionWithAttachments) {
+            } catch (e: BackendExceptionWithContext) {
                 throw e
             } catch (e: Throwable) {
                 throw e.wrapWithCompilationException("Internal error in file lowering", file, null)

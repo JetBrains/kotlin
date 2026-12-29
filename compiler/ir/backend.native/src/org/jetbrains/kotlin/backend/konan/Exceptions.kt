@@ -5,7 +5,7 @@
 
 package org.jetbrains.kotlin.backend.konan
 
-import org.jetbrains.kotlin.utils.KotlinExceptionWithAttachments
+import org.jetbrains.kotlin.backend.common.BackendExceptionWithContext
 
 /**
  * Represents a compilation error caused by mistakes in an input file, e.g. undefined reference.
@@ -13,4 +13,4 @@ import org.jetbrains.kotlin.utils.KotlinExceptionWithAttachments
 class KonanCompilationException(
         message: String = "",
         cause: Throwable? = null
-) : KotlinExceptionWithAttachments(message, cause)
+) : BackendExceptionWithContext(message, cause)

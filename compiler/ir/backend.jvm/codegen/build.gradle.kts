@@ -13,7 +13,6 @@ dependencies {
     implementation(project(":core:descriptors"))
     implementation(project(":core:descriptors.jvm"))
     implementation(libs.intellij.asm)
-    compileOnly(intellijCore())
 }
 
 optInToUnsafeDuringIrConstructionAPI()

@@ -7,7 +7,6 @@ package org.jetbrains.kotlin.backend.common
 
 import org.jetbrains.kotlin.util.SourceCodeAnalysisException
 import org.jetbrains.kotlin.utils.exceptions.getExceptionMessage
-import org.jetbrains.kotlin.utils.KotlinExceptionWithAttachments
 import org.jetbrains.kotlin.utils.exceptions.rethrowIntellijPlatformExceptionIfNeeded
 
 class BackendException(message: String, cause: Throwable?) : IllegalStateException(message, cause) {
@@ -19,9 +18,7 @@ class BackendException(message: String, cause: Throwable?) : IllegalStateExcepti
             additionalMessage: String? = null,
             linesMapping: (Int) -> Pair<Int, Int>? = { _ -> null },
         ): Nothing {
-            // CompilationException (the only KotlinExceptionWithAttachments possible here) is already supposed
-            // to have all information about the context.
-            if (exception is KotlinExceptionWithAttachments) throw exception
+            if (exception is BackendExceptionWithContext) throw exception
             rethrowIntellijPlatformExceptionIfNeeded(exception)
             val locationWithLineAndOffset = location
                 ?.let { exception as? SourceCodeAnalysisException }
