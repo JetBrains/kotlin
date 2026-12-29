@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.java.direct.resolution
 import org.jetbrains.kotlin.java.direct.model.JavaClassOverAst
 import org.jetbrains.kotlin.load.java.structure.JavaClass
 import org.jetbrains.kotlin.load.java.structure.JavaTypeParameter
+import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
 
 /**
@@ -37,13 +38,15 @@ internal fun findInheritedTypeParameter(name: String): JavaTypeParameter? =
  *
  * Returns a structural [JavaClass] (not a bare `ClassId`) because callers need its AST-side
  * outer-class chain for further navigation and outer-class type-argument substitution.
+ *
+ * [activeWalks] are the supertype walks this lookup is a part of, see [SupertypeWalk].
  */
 context(c: JavaResolutionContext)
-internal fun findClassInCurrentScope(name: Name): JavaClass? {
+internal fun findClassInCurrentScope(name: Name, activeWalks: Set<SupertypeWalk> = emptySet()): JavaClass? {
     val scope = c.scopeContext
     var current = scope.containingClass
     while (current != null) {
-        declaredOrFullyInherited(current, name)?.let { return it }
+        declaredOrFullyInherited(current, name, activeWalks)?.let { return it }
         current = current.outerClass
     }
     return scope.sameFileTopLevelClassProvider(name)
@@ -53,13 +56,26 @@ context(c: JavaResolutionContext)
 internal fun findClassInCurrentScope(name: String): JavaClass? = findClassInCurrentScope(Name.identifier(name))
 
 /**
+ * A search for the member type [name] in the same-file supertypes of the class [classFqName].
+ *
+ * To resolve a supertype reference, a walk looks names up in scope, which can start further walks. If one of
+ * them repeats an active walk, the inheritance is cyclic (`interface In extends In.Q { interface Q extends In {} }`),
+ * and the repeated walk finds nothing. javac rejects such code, but the Kotlin compiler sees it first.
+ */
+internal data class SupertypeWalk(val classFqName: FqName, val name: Name)
+
+/**
  * Declared lookup first, then the same-file inherited-member-type walk. [JavaClass.findInnerClass]
  * is declared-only (matching the PSI / binary implementations); callers that need inherited member
  * types in scope invoke this explicitly.
  */
-internal fun JavaClass.declaredOrSameFileInherited(name: Name): JavaClass? =
-    findInnerClass(name)
-        ?: (this as? JavaClassOverAst)?.let { findInnerClassInSameFileSupertypes(it, name, mutableSetOf()) }
+internal fun JavaClass.declaredOrSameFileInherited(name: Name, activeWalks: Set<SupertypeWalk> = emptySet()): JavaClass? {
+    findInnerClass(name)?.let { return it }
+    val astClass = this as? JavaClassOverAst ?: return null
+    val walk = SupertypeWalk(astClass.fqName, name)
+    if (walk in activeWalks) return null
+    return findInnerClassInSameFileSupertypes(astClass, name, mutableSetOf(), activeWalks + walk)
+}
 
 /**
  * [declaredOrSameFileInherited] extended with cross-file Java source, binary Java, and Kotlin
@@ -67,8 +83,8 @@ internal fun JavaClass.declaredOrSameFileInherited(name: Name): JavaClass? =
  * containing-class chain.
  */
 context(c: JavaResolutionContext)
-internal fun declaredOrFullyInherited(cls: JavaClass, name: Name): JavaClass? {
-    cls.declaredOrSameFileInherited(name)?.let { return it }
+internal fun declaredOrFullyInherited(cls: JavaClass, name: Name, activeWalks: Set<SupertypeWalk> = emptySet()): JavaClass? {
+    cls.declaredOrSameFileInherited(name, activeWalks)?.let { return it }
     val astClass = cls as? JavaClassOverAst ?: return null
     return findInnerClassFromSupertypes(name, astClass)
 }
@@ -87,13 +103,14 @@ internal fun findInnerClassInSameFileSupertypes(
     cls: JavaClassOverAst,
     name: Name,
     visited: MutableSet<String>,
+    activeWalks: Set<SupertypeWalk>,
 ): JavaClass? {
     if (!visited.add(cls.fqName.asString())) return null
     for (supertypeRef in cls.directSupertypeRefNames) {
-        val supertypeClass = resolveSameFileSupertypeRefToClass(supertypeRef, c = cls.resolutionContext) ?: continue
+        val supertypeClass = resolveSameFileSupertypeRefToClass(supertypeRef, activeWalks, c = cls.resolutionContext) ?: continue
         // Declared-only probe; supertype inheritance is handled by the recursive call below.
         supertypeClass.findInnerClass(name)?.let { return it }
-        findInnerClassInSameFileSupertypes(supertypeClass, name, visited)?.let { return it }
+        findInnerClassInSameFileSupertypes(supertypeClass, name, visited, activeWalks)?.let { return it }
     }
     return null
 }
@@ -106,9 +123,9 @@ internal fun findInnerClassInSameFileSupertypes(
  * `null` here and is picked up by the cross-file / `ClassId` paths instead.
  */
 context(c: JavaResolutionContext)
-private fun resolveSameFileSupertypeRefToClass(supertypeRef: String): JavaClassOverAst? {
+private fun resolveSameFileSupertypeRefToClass(supertypeRef: String, activeWalks: Set<SupertypeWalk>): JavaClassOverAst? {
     val parts = supertypeRef.split('.')
-    var current = findClassInCurrentScope(parts[0]) as? JavaClassOverAst ?: return null
+    var current = findClassInCurrentScope(Name.identifier(parts[0]), activeWalks) as? JavaClassOverAst ?: return null
     for (i in 1 until parts.size) {
         current = current.findInnerClass(Name.identifier(parts[i])) as? JavaClassOverAst ?: return null
     }
