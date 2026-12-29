@@ -3,7 +3,6 @@
 // CHECK_OPTIMIZED_JS
 // ENABLE_UNUSED_PROPERTY_DCE
 // RUN_PLAIN_BOX_FUNCTION
-// INFER_MAIN_MODULE
 
 // MODULE: probe_dynamic_write
 // FILE: lib.kt
@@ -20,6 +19,13 @@ class Sink(value: dynamic) {
 
 @JsExport
 fun createSink(value: dynamic): Any = Sink(value)
+
+// FUNCTION_HAS_EFFECTS: function=invokeMethod WRITE
+@JsExport
+fun invokeMethod(value: dynamic): Int {
+    value.touch()
+    return 0
+}
 
 // FILE: test.js
 
