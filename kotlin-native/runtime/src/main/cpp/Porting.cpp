@@ -23,12 +23,17 @@
 #include <stdarg.h>
 #include <stdint.h>
 #include <string.h>
+#if KONAN_MSVC
+#include <io.h>
+#else
 #include <pthread.h>
 #include <unistd.h>
+#endif
 #if KONAN_WINDOWS
 #include <windows.h>
 #endif
 
+#include <atomic>
 #include <chrono>
 #include <vector>
 
@@ -62,6 +67,8 @@ void consoleWriteUtf8(const char* utf8, uint32_t sizeBytes) {
   } else {
     ::write(STDOUT_FILENO, utf8, sizeBytes);
   }
+#elif KONAN_MSVC
+  ::_write(::_fileno(stdout), utf8, sizeBytes);
 #else
   ::write(STDOUT_FILENO, utf8, sizeBytes);
 #endif
@@ -75,6 +82,8 @@ void consoleErrorUtf8(const char* utf8, uint32_t sizeBytes) {
   } else {
     ::write(STDERR_FILENO, utf8, sizeBytes);
   }
+#elif KONAN_MSVC
+  ::_write(::_fileno(stderr), utf8, sizeBytes);
 #else
   ::write(STDERR_FILENO, utf8, sizeBytes);
 #endif
@@ -118,7 +127,11 @@ int32_t consoleReadUtf8(void* utf8, uint32_t maxSizeBytes) {
       consoleErrorf("Console read failure: %d %s", errCode, msg);
     }
   } else {
+#if KONAN_MSVC
+    length = ::_read(::_fileno(stdin), utf8, maxSizeBytes - 1);
+#else
     length = ::read(STDIN_FILENO, utf8, maxSizeBytes - 1);
+#endif
   }
 #else
   auto length = ::read(STDIN_FILENO, utf8, maxSizeBytes - 1);
@@ -171,8 +184,21 @@ void consoleFlush() {
   ::fflush(stderr);
 }
 
+#if KONAN_MSVC
+static void NTAPI onThreadExitCallback(void* value);
+static INIT_ONCE terminationKeyOnceControl = INIT_ONCE_STATIC_INIT;
+static std::atomic<DWORD> terminationKey = FLS_OUT_OF_INDEXES;
+
+static BOOL CALLBACK onThreadExitInit(PINIT_ONCE, PVOID, PVOID*) {
+  DWORD key = FlsAlloc(onThreadExitCallback);
+  RuntimeCheck(key != FLS_OUT_OF_INDEXES, "Cannot allocate the thread exit key");
+  terminationKey.store(key, std::memory_order_release);
+  return TRUE;
+}
+#else
 pthread_key_t terminationKey;
 pthread_once_t terminationKeyOnceControl = PTHREAD_ONCE_INIT;
+#endif
 
 typedef void (*destructor_t)(void*);
 
@@ -182,9 +208,26 @@ struct DestructorRecord {
   void* destructorParameter;
 };
 
-static void onThreadExitCallback(void* value) {
+#if KONAN_MSVC
+static void NTAPI onThreadExitCallback(void* value) {
+  constexpr int kMaxIterations = 4;
+  const DWORD key = terminationKey.load(std::memory_order_acquire);
   DestructorRecord* record = reinterpret_cast<DestructorRecord*>(value);
+  for (int iteration = 0; record != nullptr && iteration < kMaxIterations; ++iteration) {
+    FlsSetValue(key, nullptr);
+    while (record != nullptr) {
+      record->destructor(record->destructorParameter);
+      auto next = record->next;
+      std::free(record);
+      record = next;
+    }
+    record = static_cast<DestructorRecord*>(FlsGetValue(key));
+  }
+}
+#else
+static void onThreadExitCallback(void* value) {
   pthread_setspecific(terminationKey, nullptr);
+  DestructorRecord* record = reinterpret_cast<DestructorRecord*>(value);
   while (record != nullptr) {
     record->destructor(record->destructorParameter);
     auto next = record->next;
@@ -192,11 +235,18 @@ static void onThreadExitCallback(void* value) {
     record = next;
   }
 }
+#endif
 
 NO_EXTERNAL_CALLS_CHECK bool isOnThreadExitNotSetOrAlreadyStarted() {
+#if KONAN_MSVC
+    const DWORD key = terminationKey.load(std::memory_order_acquire);
+    return key != FLS_OUT_OF_INDEXES && FlsGetValue(key) == nullptr;
+#else
     return terminationKey != 0 && pthread_getspecific(terminationKey) == nullptr;
+#endif
 }
 
+#if !KONAN_MSVC
 #if KONAN_LINUX
 static pthread_key_t dummyKey;
 #endif
@@ -212,16 +262,28 @@ static void onThreadExitInit() {
 #endif
   pthread_key_create(&terminationKey, onThreadExitCallback);
 }
+#endif
 
 void onThreadExit(void (*destructor)(void*), void* destructorParameter) {
+#if KONAN_MSVC
+  RuntimeCheck(InitOnceExecuteOnce(&terminationKeyOnceControl, onThreadExitInit, nullptr, nullptr),
+               "Cannot initialize the thread exit key");
+  const DWORD key = terminationKey.load(std::memory_order_acquire);
+#else
   // We cannot use pthread_cleanup_push() as it is lexical scope bound.
   pthread_once(&terminationKeyOnceControl, onThreadExitInit);
+#endif
   DestructorRecord* destructorRecord = (DestructorRecord*)std::calloc(1, sizeof(DestructorRecord));
   destructorRecord->destructor = destructor;
   destructorRecord->destructorParameter = destructorParameter;
+#if KONAN_MSVC
+  destructorRecord->next = static_cast<DestructorRecord*>(FlsGetValue(key));
+  RuntimeCheck(FlsSetValue(key, destructorRecord), "Cannot register the thread exit callback");
+#else
   destructorRecord->next =
       reinterpret_cast<DestructorRecord*>(pthread_getspecific(terminationKey));
   pthread_setspecific(terminationKey, destructorRecord);
+#endif
 }
 
 #if KONAN_LINUX

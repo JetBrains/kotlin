@@ -6,6 +6,7 @@
 #ifndef RUNTIME_MM_GLOBAL_DATA_H
 #define RUNTIME_MM_GLOBAL_DATA_H
 
+#include "Common.h"
 #include "alloc/Allocator.hpp"
 #include "mm/AppStateTracking.hpp"
 #include "CallsChecker.hpp"
@@ -44,7 +45,7 @@ private:
     GlobalData() noexcept;
     ~GlobalData() = delete;
 
-    [[no_unique_address]] CallsChecker callsChecker_;
+    KONAN_NO_UNIQUE_ADDRESS CallsChecker callsChecker_;
     ThreadRegistry threadRegistry_;
     AppStateTracking appStateTracking_;
     GlobalsRegistry globalsRegistry_;

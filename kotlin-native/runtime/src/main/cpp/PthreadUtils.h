@@ -7,13 +7,23 @@
 #define RUNTIME_PTHREAD_UTILS_H
 
 #include <cstdint>
+#if KONAN_MSVC
+#include <windows.h>
+
+using WorkerMutex = SRWLOCK;
+using WorkerCondition = CONDITION_VARIABLE;
+#else
 #include <pthread.h>
+
+using WorkerMutex = pthread_mutex_t;
+using WorkerCondition = pthread_cond_t;
+#endif
 
 // Releases mutex and waits on cond for timeoutNanoseconds.
 // Returns ETIMEDOUT if timeoutNanoseconds has passed.
 int WaitOnCondVar(
-    pthread_cond_t* cond,
-    pthread_mutex_t* mutex,
+    WorkerCondition* cond,
+    WorkerMutex* mutex,
     uint64_t timeoutNanoseconds,
     uint64_t* microsecondsPassed = nullptr);
 

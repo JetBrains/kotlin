@@ -18,7 +18,7 @@
 #include "Porting.h"
 #include "Common.h"
 
-#if KONAN_LINUX || KONAN_WINDOWS
+#if KONAN_LINUX || (KONAN_WINDOWS && !KONAN_MSVC)
 // This function replaces `__cxa_demangle` defined in GNU libstdc++
 // by adding `--defsym` flag in `konan.properties`.
 // This allows to avoid linking `__cxa_demangle` and its dependencies, thus reducing binary size.

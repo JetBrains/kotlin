@@ -148,6 +148,80 @@ extern "C" bool AddressToSymbol(const void* address, char* resultBuffer, size_t 
   }
 }
 
+#elif KONAN_MSVC
+
+#include <windows.h>
+#include <dbghelp.h>
+#include <cstring>
+#include <mutex>
+
+namespace {
+
+class DbgHelpSymbols {
+ public:
+  bool resolve(const void* address, char* resultBuffer, size_t resultBufferSize, ptrdiff_t& resultOffset) {
+    if (address == nullptr || resultBuffer == nullptr || resultBufferSize == 0) {
+      return false;
+    }
+    std::lock_guard<std::mutex> guard(mutex_);
+    if (!ensureInitialized()) {
+      return false;
+    }
+    alignas(SYMBOL_INFO) unsigned char buffer[sizeof(SYMBOL_INFO) + MAX_SYM_NAME];
+    auto* symbolInfo = reinterpret_cast<SYMBOL_INFO*>(buffer);
+    std::memset(symbolInfo, 0, sizeof(SYMBOL_INFO));
+    symbolInfo->SizeOfStruct = sizeof(SYMBOL_INFO);
+    symbolInfo->MaxNameLen = MAX_SYM_NAME;
+    DWORD64 displacement = 0;
+    if (!symFromAddr_(process_, reinterpret_cast<DWORD64>(address), &displacement, symbolInfo)) {
+      return false;
+    }
+    resultOffset = static_cast<ptrdiff_t>(displacement);
+    std::strncpy(resultBuffer, symbolInfo->Name, resultBufferSize);
+    resultBuffer[resultBufferSize - 1] = '\0';
+    return true;
+  }
+
+ private:
+  using SymSetOptionsFn = DWORD(WINAPI*)(DWORD);
+  using SymInitializeFn = BOOL(WINAPI*)(HANDLE, PCSTR, BOOL);
+  using SymFromAddrFn = BOOL(WINAPI*)(HANDLE, DWORD64, PDWORD64, PSYMBOL_INFO);
+
+  bool ensureInitialized() {
+    if (initialized_) {
+      return available_;
+    }
+    initialized_ = true;
+    HMODULE module = LoadLibraryW(L"dbghelp.dll");
+    if (module == nullptr) {
+      return false;
+    }
+    auto symSetOptions = reinterpret_cast<SymSetOptionsFn>(GetProcAddress(module, "SymSetOptions"));
+    auto symInitialize = reinterpret_cast<SymInitializeFn>(GetProcAddress(module, "SymInitialize"));
+    symFromAddr_ = reinterpret_cast<SymFromAddrFn>(GetProcAddress(module, "SymFromAddr"));
+    if (symSetOptions == nullptr || symInitialize == nullptr || symFromAddr_ == nullptr) {
+      return false;
+    }
+    process_ = GetCurrentProcess();
+    symSetOptions(SYMOPT_UNDNAME | SYMOPT_DEFERRED_LOADS);
+    available_ = symInitialize(process_, nullptr, TRUE) != FALSE;
+    return available_;
+  }
+
+  std::mutex mutex_;
+  bool initialized_ = false;
+  bool available_ = false;
+  HANDLE process_ = nullptr;
+  SymFromAddrFn symFromAddr_ = nullptr;
+};
+
+}  // namespace
+
+extern "C" bool AddressToSymbol(const void* address, char* resultBuffer, size_t resultBufferSize, ptrdiff_t& resultOffset) {
+  [[clang::no_destroy]] static DbgHelpSymbols symbols;
+  return symbols.resolve(address, resultBuffer, resultBufferSize, resultOffset);
+}
+
 #elif USE_PE_COFF_SYMBOLS
 
 #include <windows.h>

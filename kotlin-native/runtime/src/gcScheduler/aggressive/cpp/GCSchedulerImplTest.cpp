@@ -13,7 +13,7 @@ using namespace kotlin;
 // These tests require a stack trace to contain call site addresses but
 // on Windows a trace contains function addresses instead.
 // So skip these tests on Windows.
-#if (__MINGW32__ || __MINGW64__)
+#if KONAN_WINDOWS
 #define SKIP_ON_WINDOWS() \
     do { \
         GTEST_SKIP() << "Skip on Windows"; \
