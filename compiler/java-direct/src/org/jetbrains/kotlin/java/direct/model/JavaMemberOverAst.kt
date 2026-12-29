@@ -160,7 +160,9 @@ class JavaFieldOverAst(
         val typeSourceNode = leadingFieldNode ?: node
         // TYPE_USE annotations (e.g. JSpecify `@Nullable`/`@NonNull`) written in the field's
         // modifier list belong to the field type, matching PSI's `PsiField.type.annotations`.
-        return createJavaTypeWithAnnotations(typeSourceNode, modifierList, tree, resolutionContext)
+        val declaredType = createJavaTypeWithAnnotations(typeSourceNode, modifierList, tree, resolutionContext)
+        // Unlike the type, the brackets after the name are not shared: only `a` is an array in `int a[], b`.
+        return wrapInDeclaratorArrays(declaredType, node, tree, resolutionContext)
     }
 
     /**
@@ -354,7 +356,8 @@ class JavaMethodOverAst(
         val typeNode = tree.findChildByType(node, JavaSyntaxElementType.TYPE)
         if (typeNode != null) {
             // TYPE_USE annotations appear in the method modifier list but belong to the return type
-            createJavaTypeWithAnnotations(typeNode, modifierList, tree, resolutionContext)
+            val declaredType = createJavaTypeWithAnnotations(typeNode, modifierList, tree, resolutionContext)
+            wrapInDeclaratorArrays(declaredType, node, tree, resolutionContext)
         } else {
             JavaPrimitiveTypeOverAst(node, tree, resolutionContext)
         }
@@ -425,7 +428,8 @@ class JavaValueParameterOverAst(
     override val type: JavaType
         get() {
             val typeNode = tree.findChildByType(node, JavaSyntaxElementType.TYPE) ?: node
-            return createJavaTypeWithAnnotations(typeNode, modifierList, tree, resolutionContext)
+            val declaredType = createJavaTypeWithAnnotations(typeNode, modifierList, tree, resolutionContext)
+            return wrapInDeclaratorArrays(declaredType, node, tree, resolutionContext)
         }
 
     override val isVararg: Boolean
