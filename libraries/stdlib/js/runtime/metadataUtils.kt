@@ -1,10 +1,17 @@
 /*
- * Copyright 2010-2023 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 package kotlin.js
 
 import kotlin.internal.UsedFromCompilerGeneratedCode
+
+/**
+ * Disables generation of runtime metadata for the annotated class.
+ */
+@Retention(AnnotationRetention.BINARY)
+@Target(AnnotationTarget.CLASS)
+internal annotation class JsNoMetadata
 
 // There was a problem with per-module compilation (KT-55758) when the top-level state (globalInterfaceId) was reinitialized during stdlib module initialization
 // As a result we miss already incremented globalInterfaceId and had the same interfaceIds in two different modules

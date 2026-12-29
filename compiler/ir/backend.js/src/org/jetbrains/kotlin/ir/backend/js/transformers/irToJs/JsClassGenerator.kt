@@ -31,6 +31,7 @@ import org.jetbrains.kotlin.ir.util.*
 import org.jetbrains.kotlin.js.backend.ast.*
 import org.jetbrains.kotlin.js.backend.ast.JsVars.JsVar
 import org.jetbrains.kotlin.js.common.isValidES5Identifier
+import org.jetbrains.kotlin.name.JsStandardClassIds
 import org.jetbrains.kotlin.name.SpecialNames
 import org.jetbrains.kotlin.utils.*
 import org.jetbrains.kotlin.utils.addToStdlib.butIf
@@ -310,7 +311,9 @@ class JsClassGenerator(
 
         val metadataPlace = if (es6mode) classModel.postDeclarationBlock else classModel.preDeclarationBlock
 
-        metadataPlace.statements += generateInitMetadataCall()
+        if (!irClass.hasAnnotation(JsStandardClassIds.Annotations.JsNoMetadata)) {
+            metadataPlace.statements += generateInitMetadataCall()
+        }
         if (dynamicBaseClassRef == null) {
             context.staticContext.classModels[irClass.symbol] = classModel
         }

@@ -294,7 +294,7 @@ internal fun <reified T : Any> createExternalThis(
     val selfCtor = if (box === VOID) {
         ctor
     } else {
-        val newCtor: dynamic = (object : JsDynamicSuperclass(ctor) {})::class.js
+        val newCtor: dynamic = (@JsNoMetadata object : JsDynamicSuperclass(ctor) {})::class.js
         js("Object.assign(newCtor.prototype, box)")
         newCtor.constructor = ctor
         newCtor
