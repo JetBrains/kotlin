@@ -1,5 +1,5 @@
 /*
- * Copyright 2010-2020 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
@@ -21,7 +21,6 @@ import org.jetbrains.kotlin.ir.symbols.IrConstructorSymbol
 import org.jetbrains.kotlin.ir.symbols.IrFunctionSymbol
 import org.jetbrains.kotlin.ir.symbols.IrSimpleFunctionSymbol
 import org.jetbrains.kotlin.ir.symbols.IrSymbol
-import org.jetbrains.kotlin.ir.types.classifierOrFail
 import org.jetbrains.kotlin.ir.types.*
 import org.jetbrains.kotlin.ir.util.getInlineClassBackingField
 import org.jetbrains.kotlin.ir.util.isFunctionOrKFunction
@@ -127,7 +126,7 @@ class JsIntrinsicTransformers(backendContext: JsIrBackendContext) {
 
             add(symbols.jsObjectCreateSymbol) { call, context ->
                 val classToCreate = call.typeArguments[0]!!.classifierOrFail.owner as IrClass
-                val className = classToCreate.getClassRef(context.staticContext)
+                val className = classToCreate.getClassRef(context)
                 objectCreate(prototypeOf(className, context.staticContext), context.staticContext)
             }
 
@@ -208,12 +207,10 @@ class JsIntrinsicTransformers(backendContext: JsIrBackendContext) {
                 }
             }
 
-            for ([type, prefix] in symbols.primitiveToTypedArrayMap) {
-                add(symbols.primitiveToSizeConstructor[type]!!) { call, context ->
-                    JsNew(JsNameRef("${prefix}Array"), translateCallArguments(call, context))
-                }
-                add(symbols.primitiveToLiteralConstructor[type]!!) { call, context ->
-                    JsNew(JsNameRef("${prefix}Array"), translateCallArguments(call, context))
+            for ([type, constructor] in symbols.primitiveToSizeConstructor.asSequence() + symbols.primitiveToLiteralConstructor.asSequence()) {
+                val name = symbols.nativeJsNameIfSupported(type) ?: continue
+                add(constructor) { call, context ->
+                    JsNew(JsNameRef(name), translateCallArguments(call, context))
                 }
             }
 
@@ -229,7 +226,7 @@ class JsIntrinsicTransformers(backendContext: JsIrBackendContext) {
 
                 val constructor = inlineClass.declarations.filterIsInstance<IrConstructor>().single { it.isPrimary }
 
-                JsNew(constructor.getConstructorRef(context.staticContext), listOf(arg))
+                JsNew(constructor.getConstructorRef(context), listOf(arg))
                     .apply { isInlineClassBoxing = true }
             }
 
@@ -258,7 +255,7 @@ class JsIntrinsicTransformers(backendContext: JsIrBackendContext) {
                     is IrFunctionReference -> {
                         val superClass = call.superQualifierSymbol!!
                         val functionName = context.getNameForMemberFunction(target.symbol.owner as IrSimpleFunction)
-                        val superName = superClass.owner.getClassRef(context.staticContext)
+                        val superName = superClass.owner.getClassRef(context)
                         JsNameRef(functionName, prototypeOf(superName, context.staticContext))
                     }
                     is IrFunctionExpression -> target.accept(IrElementToJsExpressionTransformer(), context)
@@ -329,9 +326,21 @@ class JsIntrinsicTransformers(backendContext: JsIrBackendContext) {
 
             add(symbols.jsArguments) { _, _ -> Namer.ARGUMENTS }
 
-            add(symbols.jsNewAnonymousClass) { call, context ->
-                val baseClass = translateCallArguments(call, context).single() as JsNameRef
-                JsClass(baseClass = baseClass)
+            add(symbols.jsAssignMethodReference) { call, context ->
+                val dispatchReceiver = call.arguments[0]!!
+                val rawFunctionReference = call.arguments[1] as? IrRawFunctionReference ?: compilationException(
+                    "Second argument is empty or not an instance of IrRawFunctionReference",
+                    call
+                )
+                val assignedValue = call.arguments[2]!!
+
+                JsAssignmentOperation.Simple(
+                    JsNameRef(
+                        context.getNameForMemberFunction(rawFunctionReference.symbol.owner as IrSimpleFunction),
+                        dispatchReceiver.accept(IrElementToJsExpressionTransformer(), context),
+                    ),
+                    assignedValue.accept(IrElementToJsExpressionTransformer(), context),
+                )
             }
 
             add(symbols.jsMethodReference) { call, context ->
@@ -395,7 +404,7 @@ class JsIntrinsicTransformers(backendContext: JsIrBackendContext) {
                             typeArgument.isFloat() ||
                             typeArgument.isDouble() -> JsNameRef("Number")
                     typeArgument.isFunctionOrKFunction() -> JsNameRef("Function")
-                    else -> typeArgument.getClassRef(context.staticContext)
+                    else -> typeArgument.getClassRef(context)
                 }
             }
         }

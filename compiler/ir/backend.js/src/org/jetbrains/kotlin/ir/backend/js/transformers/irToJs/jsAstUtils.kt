@@ -362,7 +362,7 @@ fun translateCall(
             val nameForStaticDeclaration = context.getNameForStaticDeclaration(target)
             JsNameRef(Namer.CALL_FUNCTION, JsNameRef(nameForStaticDeclaration))
         } else {
-            val qualifierName = klass.getClassRef(staticContext)
+            val qualifierName = klass.getClassRef(context)
             val targetName = context.getNameForMemberFunction(target)
             val qPrototype = jsElementAccess(targetName, symbolKey, prototypeOf(qualifierName, staticContext))
             JsNameRef(Namer.CALL_FUNCTION, qPrototype)

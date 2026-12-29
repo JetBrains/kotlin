@@ -1,5 +1,5 @@
 /*
- * Copyright 2010-2021 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
@@ -9,11 +9,14 @@ import org.jetbrains.kotlin.ir.IrElement
 import org.jetbrains.kotlin.ir.IrFileEntry
 import org.jetbrains.kotlin.ir.backend.js.transformers.irToJs.getJsCode
 import org.jetbrains.kotlin.ir.backend.js.transformers.irToJs.getSourceLocation
+import org.jetbrains.kotlin.ir.declarations.IrClass
+import org.jetbrains.kotlin.ir.declarations.IrConstructor
 import org.jetbrains.kotlin.ir.declarations.IrDeclarationWithName
 import org.jetbrains.kotlin.ir.declarations.IrFunction
 import org.jetbrains.kotlin.ir.expressions.IrLoop
 import org.jetbrains.kotlin.ir.expressions.IrReturnableBlock
 import org.jetbrains.kotlin.ir.symbols.IrFunctionSymbol
+import org.jetbrains.kotlin.ir.util.constructedClass
 import org.jetbrains.kotlin.ir.util.irError
 import org.jetbrains.kotlin.js.backend.ast.JsLocation
 import org.jetbrains.kotlin.js.backend.ast.JsName
@@ -80,6 +83,23 @@ class JsGenerationContext(
                     }
                 JsName(name, true)
             }
+        }
+    }
+
+    override fun getNameForClass(klass: IrClass): JsName {
+        return if (klass.hasDynamicSuperclass(staticContext.backendContext)) {
+            getNameForValueDeclaration(klass)
+        } else {
+            staticContext.getNameForClass(klass)
+        }
+    }
+
+    override fun getNameForConstructor(constructor: IrConstructor): JsName {
+        val klass = constructor.constructedClass
+        return if (klass.hasDynamicSuperclass(staticContext.backendContext)) {
+            getNameForValueDeclaration(klass)
+        } else {
+            staticContext.getNameForConstructor(constructor)
         }
     }
 

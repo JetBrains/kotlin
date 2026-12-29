@@ -113,6 +113,9 @@ object JsStandardClassIds {
         val JsNoRuntime = "JsNoRuntime".jsId()
 
         @JvmField
+        val JsNoMetadata = "JsNoMetadata".jsId()
+
+        @JvmField
         val JsFileName = "JsFileName".jsId()
     }
 

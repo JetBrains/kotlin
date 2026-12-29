@@ -5,5 +5,9 @@ fun box(): String {
         if (x.next() != i) return "Fail $i"
         i++
     }
+
+    val any: Any = x
+    if (any !is Iterator<*>) return "Fail: unsuccessful cast to Iterator"
+
     return "OK"
 }

@@ -1,5 +1,5 @@
 /*
- * Copyright 2010-2020 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
@@ -8,7 +8,10 @@ package kotlin.js
 import kotlin.internal.Effects
 import kotlin.internal.EffectsKind
 import kotlin.internal.UsedFromCompilerGeneratedCode
-import kotlin.js.internal.*
+import kotlin.js.internal.BigInt
+import kotlin.js.internal.and
+import kotlin.js.internal.shr
+import kotlin.js.internal.toNumber
 
 @UsedFromCompilerGeneratedCode
 internal fun equals(obj1: dynamic, obj2: dynamic): Boolean {
@@ -279,7 +282,7 @@ internal fun boxApply(self: dynamic, box: dynamic) {
     if (box !== VOID) js("Object.assign(self, box)")
 }
 
-@OptIn(JsIntrinsic::class)
+@OptIn(JsDynamicSuperclassIntrinsic::class)
 @Suppress("UNUSED_PARAMETER", "UNUSED_VARIABLE", "REIFIED_TYPE_PARAMETER_NO_INLINE")
 @UsedFromCompilerGeneratedCode
 internal fun <reified T : Any> createExternalThis(
@@ -291,7 +294,7 @@ internal fun <reified T : Any> createExternalThis(
     val selfCtor = if (box === VOID) {
         ctor
     } else {
-        val newCtor: dynamic = jsNewAnonymousClass(ctor)
+        val newCtor: dynamic = (@JsNoMetadata object : JsDynamicSuperclass(ctor) {})::class.js
         js("Object.assign(newCtor.prototype, box)")
         newCtor.constructor = ctor
         newCtor

@@ -1,5 +1,5 @@
 /*
- * Copyright 2010-2021 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
@@ -261,10 +261,17 @@ internal fun float32Array(a: Any?): Any?
 @Effects(EffectsKind.PURE)
 internal fun float64Array(a: Any?): Any?
 
+// TODO: Drop this intrinsic when the LV is bumped to 2.6.0
+@Deprecated("", ReplaceWith("bigInt64Array"), DeprecationLevel.HIDDEN)
 @JsIntrinsic
 @UsedFromCompilerGeneratedCode
 @Effects(EffectsKind.PURE)
 internal fun bigint64Array(a: Any?): Any?
+
+@JsIntrinsic
+@UsedFromCompilerGeneratedCode
+@Effects(EffectsKind.PURE)
+internal fun bigInt64Array(a: Any?): Any?
 
 @JsIntrinsic
 @UsedFromCompilerGeneratedCode
@@ -291,10 +298,17 @@ internal fun float32ArrayOf(a: Any?): Any?
 @Effects(EffectsKind.PURE)
 internal fun float64ArrayOf(a: Any?): Any?
 
+// TODO: Drop this intrinsic when the LV is bumped to 2.6.0
+@Deprecated("", ReplaceWith("bigInt64ArrayOf"), DeprecationLevel.HIDDEN)
 @JsIntrinsic
 @UsedFromCompilerGeneratedCode
 @Effects(EffectsKind.PURE)
 internal fun bigint64ArrayOf(a: Any?): Any?
+
+@JsIntrinsic
+@UsedFromCompilerGeneratedCode
+@Effects(EffectsKind.PURE)
+internal fun bigInt64ArrayOf(a: Any?): Any?
 
 @JsIntrinsic
 internal fun <T> DefaultType(): T
@@ -339,6 +353,7 @@ internal fun unreachable(): Nothing
 @Effects(EffectsKind.READ)
 internal fun jsArguments(): Any?
 
+// TODO(KT-93819): Drop in 2.6.0
 @JsIntrinsic
 @Suppress("REIFIED_TYPE_PARAMETER_NO_INLINE")
 @UsedFromCompilerGeneratedCode
@@ -398,6 +413,11 @@ internal fun signatureId(signatureString: String): dynamic
 @UsedFromCompilerGeneratedCode
 @Effects(EffectsKind.PURE)
 internal fun jsMethodReference(dispatchReceiver: Any, rawFunctionRef: dynamic): dynamic
+
+@JsIntrinsic
+@UsedFromCompilerGeneratedCode
+@Effects(EffectsKind.WRITE)
+internal fun jsAssignMethodReference(dispatchReceiver: Any, rawFunctionRef: dynamic, value: Any?)
 
 /**
  * Depending on the target ES edition, calls transforms either

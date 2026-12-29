@@ -1,5 +1,5 @@
 /*
- * Copyright 2010-2019 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
@@ -15,11 +15,11 @@ import org.jetbrains.kotlin.ir.declarations.*
 /**
  * Moves local classes from field initializers and anonymous init blocks into the containing class.
  */
-internal class JvmLocalDeclarationPopupLowering(context: JvmBackendContext) : LocalDeclarationPopupLowering(context) {
+internal class JvmLocalDeclarationPopupLowering(context: JvmBackendContext) : LocalDeclarationPopupLowering<JvmBackendContext>(context) {
     private val inlineLambdaToScope = mutableMapOf<IrFunction, IrDeclaration>()
 
     override fun lower(irFile: IrFile) {
-        irFile.findRichInlineLambdas(context as JvmBackendContext) { argument, _, _, scope ->
+        irFile.findRichInlineLambdas(context) { argument, _, _, scope ->
             inlineLambdaToScope[argument.invokeFunction] = scope
         }
         super.lower(irFile)

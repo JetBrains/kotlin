@@ -11,7 +11,6 @@ import org.jetbrains.kotlin.backend.common.ir.PreSerializationWebSymbols
 import org.jetbrains.kotlin.builtins.PrimitiveType
 import org.jetbrains.kotlin.builtins.StandardNames
 import org.jetbrains.kotlin.ir.*
-import org.jetbrains.kotlin.ir.declarations.StageController
 import org.jetbrains.kotlin.ir.expressions.IrCall
 import org.jetbrains.kotlin.ir.symbols.IrClassSymbol
 import org.jetbrains.kotlin.ir.symbols.IrPropertySymbol
@@ -21,8 +20,7 @@ import org.jetbrains.kotlin.ir.util.hasShape
 import org.jetbrains.kotlin.ir.util.isFunctionOrKFunction
 import org.jetbrains.kotlin.ir.util.kotlinPackageFqn
 import org.jetbrains.kotlin.name.*
-import org.jetbrains.kotlin.util.capitalizeDecapitalize.toLowerCaseAsciiOnly
-import java.util.*
+import org.jetbrains.kotlin.util.capitalizeDecapitalize.decapitalizeAsciiOnly
 
 abstract class BackendWebSymbols(
     irBuiltIns: IrBuiltIns,
@@ -51,7 +49,6 @@ abstract class BackendWebSymbols(
 
 class BackendJsSymbols(
     irBuiltIns: IrBuiltIns,
-    private val stageController: StageController,
     private val compileLongAsBigint: Boolean
 ) : PreSerializationJsSymbols by PreSerializationJsSymbols.Impl(irBuiltIns), BackendWebSymbols(irBuiltIns) {
     val noWhenBranchMatchedException by CallableIds.noWhenBranchMatchedException.functionSymbol()
@@ -133,6 +130,7 @@ class BackendJsSymbols(
     val longUnaryMinus by CallableIds.negate(compileLongAsBigint).functionSymbol()
 
     // Binary operations:
+    val jsAssign by CallableIds.jsAssign.functionSymbol()
 
     val jsPlus by CallableIds.jsPlus.functionSymbol()
     val jsMinus by CallableIds.jsMinus.functionSymbol()
@@ -186,6 +184,7 @@ class BackendJsSymbols(
 
     val jsIsFunction by CallableIds.jsIsFunction.functionSymbol()
     val jsMethodReference by CallableIds.jsMethodReference.functionSymbol()
+    val jsAssignMethodReference by CallableIds.jsAssignMethodReference.functionSymbol()
 
     // Number conversions:
 
@@ -266,26 +265,12 @@ class BackendJsSymbols(
 
     val longCopyOfRangeForBoxedLong by CallableIds.longCopyOfRange(compileLongAsBigint).functionSymbolOrNull()
 
-    val isPrimitiveArray by run {
-        val isBooleanArray by CallableIds.isBooleanArray.functionSymbol()
-        val isByteArray by CallableIds.isByteArray.functionSymbol()
-        val isShortArray by CallableIds.isShortArray.functionSymbol()
-        val isCharArray by CallableIds.isCharArray.functionSymbol()
-        val isIntArray by CallableIds.isIntArray.functionSymbol()
-        val isFloatArray by CallableIds.isFloatArray.functionSymbol()
-        val isLongArray by CallableIds.isLongArray(compileLongAsBigint).functionSymbolOrNull()
-        val isDoubleArray by CallableIds.isDoubleArray.functionSymbol()
-        lazy {
-            mapOf(
-                PrimitiveType.BOOLEAN to isBooleanArray,
-                PrimitiveType.BYTE to isByteArray,
-                PrimitiveType.SHORT to isShortArray,
-                PrimitiveType.CHAR to isCharArray,
-                PrimitiveType.INT to isIntArray,
-                PrimitiveType.FLOAT to isFloatArray,
-                PrimitiveType.LONG to isLongArray,
-                PrimitiveType.DOUBLE to isDoubleArray,
-            )
+    val isPrimitiveArray: Map<JsPrimitiveArrayType, IrSimpleFunctionSymbol> by primitiveArrayFunctions {
+        val name = "is${it.kotlinName}"
+        if (it.requiresBigInt) {
+            name.jsLongId(compileLongAsBigint)
+        } else {
+            name.jsCallableId
         }
     }
 
@@ -323,7 +308,7 @@ class BackendJsSymbols(
     val jsBooleanInExternalLog by CallableIds.booleanInExternalLog.functionSymbol()
     val jsBooleanInExternalException by CallableIds.booleanInExternalException.functionSymbol()
 
-    val jsNewAnonymousClass by CallableIds.jsNewAnonymousClass.functionSymbol()
+    val jsDynamicSuperclass: IrClassSymbol = ClassIds.JsDynamicSuperclass.classSymbol()
 
     val longBoxedOne by CallableIds.longBoxedOne.propertySymbol()
 
@@ -408,11 +393,10 @@ class BackendJsSymbols(
     val jsArrayGet by CallableIds.jsArrayGet.functionSymbol()
     val jsArraySet by CallableIds.jsArraySet.functionSymbol()
 
-    val jsArrayIteratorFunction by CallableIds.arrayIterator.functionSymbol()
+    val jsArrayIteratorFunction by CallableIds.makeArrayIterator.functionSymbol()
 
-    val jsPrimitiveArrayIteratorFunctions: Map<PrimitiveType, IrSimpleFunctionSymbol> by run {
-        val lazyValues = PrimitiveType.entries.map { "${it.typeName.asString().toLowerCaseAsciiOnly()}ArrayIterator".jsCallableId.functionSymbol() }
-        lazy { PrimitiveType.entries.zip(lazyValues) { type, lazy -> type to lazy.value }.toMap() }
+    val jsPrimitiveArrayIteratorFunctions: Map<JsPrimitiveArrayType, IrSimpleFunctionSymbol> by primitiveArrayFunctions {
+        "make${it.kotlinName}Iterator".jsCallableId
     }
 
     val jsClass by CallableIds.jsClassIntrinsic.functionSymbol()
@@ -444,33 +428,37 @@ class BackendJsSymbols(
 
     internal val reflectionSymbols: JsReflectionSymbols = JsReflectionSymbols()
 
-    val primitiveToTypedArrayMap = EnumMap(
-        buildMap<PrimitiveType, String> {
-            set(PrimitiveType.BYTE, "Int8")
-            set(PrimitiveType.SHORT, "Int16")
-            set(PrimitiveType.INT, "Int32")
-            set(PrimitiveType.FLOAT, "Float32")
-            set(PrimitiveType.DOUBLE, "Float64")
-            if (compileLongAsBigint) {
-                set(PrimitiveType.LONG, "BigInt64")
+    val primitiveArraysToPrimitiveTypes: Map<IrClassSymbol, JsPrimitiveArrayType> = buildMap {
+        for ([klass, primitive] in irBuiltIns.primitiveArraysToPrimitiveTypes) {
+            this[klass] = primitive.toJsPrimitiveArrayType()
+        }
+        if (false /* TODO(KT-58867): transparentUnsignedTypes */) {
+            for ([unsigned, klass] in irBuiltIns.unsignedTypesToUnsignedArrays) {
+                this[klass] = unsigned.toJsPrimitiveArrayType()
             }
         }
-    )
-
-    val primitiveToSizeConstructor: Map<PrimitiveType, IrSimpleFunctionSymbol> by run {
-        val lazyValues = PrimitiveType.entries.map { type ->
-            (primitiveToTypedArrayMap[type]?.let { "${it.toLowerCaseAsciiOnly()}Array".jsCallableId.functionSymbol() }
-                ?: "${type.typeName.asString().toLowerCaseAsciiOnly()}Array".jsCallableId.functionSymbol())
-        }
-        lazy { PrimitiveType.entries.zip(lazyValues) { type, lazy -> type to lazy.value }.toMap() }
     }
 
-    val primitiveToLiteralConstructor: Map<PrimitiveType, IrSimpleFunctionSymbol> by run {
-        val lazyValues = PrimitiveType.entries.map { type ->
-            (primitiveToTypedArrayMap[type]?.let { "${it.toLowerCaseAsciiOnly()}ArrayOf".jsCallableId.functionSymbol() }
-                ?: "${type.typeName.asString().toLowerCaseAsciiOnly()}ArrayOf".jsCallableId.functionSymbol())
+    internal fun nativeJsNameIfSupported(type: JsPrimitiveArrayType): String? = when {
+        type.requiresBigInt && !compileLongAsBigint -> null
+        type.isUnsigned /* TODO(KT-58867): && !transparentUnsignedTypes */ -> null
+        else -> type.jsName
+    }
+
+    private inline fun primitiveArrayFunctions(name: (JsPrimitiveArrayType) -> CallableId): Lazy<Map<JsPrimitiveArrayType, IrSimpleFunctionSymbol>> {
+        val lazyValues = JsPrimitiveArrayType.entries.mapNotNull {
+            if (it.isUnsigned /* TODO(KT-58867): && !transparentUnsignedTypes */) return@mapNotNull null
+            it to name(it).functionSymbol()
         }
-        lazy { PrimitiveType.entries.zip(lazyValues) { type, lazy -> type to lazy.value }.toMap() }
+        return lazy { lazyValues.associate { [type, lazy] -> type to lazy.value } }
+    }
+
+    val primitiveToSizeConstructor: Map<JsPrimitiveArrayType, IrSimpleFunctionSymbol> by primitiveArrayFunctions {
+        (nativeJsNameIfSupported(it) ?: it.kotlinName).decapitalizeAsciiOnly().jsCallableId
+    }
+
+    val primitiveToLiteralConstructor: Map<JsPrimitiveArrayType, IrSimpleFunctionSymbol> by primitiveArrayFunctions {
+        "${(nativeJsNameIfSupported(it) ?: it.kotlinName).decapitalizeAsciiOnly()}Of".jsCallableId
     }
 
     val arrayConcat: IrSimpleFunctionSymbol by CallableIds.arrayConcat.functionSymbol()
@@ -562,9 +550,13 @@ private object ClassIds {
     val PrimitiveClasses = ClassId(JsStandardClassIds.BASE_REFLECT_JS_INTERNAL_PACKAGE, Name.identifier("PrimitiveClasses"))
     val EnumEntries = ClassId(StandardClassIds.BASE_ENUMS_PACKAGE, Name.identifier("EnumEntries"))
     val StringBuilder = ClassId(StandardClassIds.BASE_TEXT_PACKAGE, Name.identifier("StringBuilder"))
+    val JsDynamicSuperclass = "JsDynamicSuperclass".jsClassId
 }
 
 private val String.jsCallableId get() = CallableId(JsStandardClassIds.BASE_JS_PACKAGE, Name.identifier(this))
+private val String.jsBoxedLongId get() = CallableId(JsStandardClassIds.BOXED_LONG_PACKAGE, Name.identifier(this))
+private val String.jsLongAsBigIntId get() = CallableId(JsStandardClassIds.LONG_AS_BIGINT_PACKAGE, Name.identifier(this))
+private fun String.jsLongId(compileLongAsBigint: Boolean) = if (compileLongAsBigint) this.jsLongAsBigIntId else this.jsBoxedLongId
 
 private object CallableIds {
     // Kotlin functions
@@ -604,6 +596,7 @@ private object CallableIds {
     val jsPrefixDec = "jsPrefixDec".jsCallableId
     val jsPostfixDec = "jsPostfixDec".jsCallableId
     val jsDelete = "jsDelete".jsCallableId
+    val jsAssign = "jsAssign".jsCallableId
     val jsPlus = "jsPlus".jsCallableId
     val jsMinus = "jsMinus".jsCallableId
     val jsMult = "jsMult".jsCallableId
@@ -629,6 +622,7 @@ private object CallableIds {
     val jsInstanceOfIntrinsic = "jsInstanceOfIntrinsic".jsCallableId
     val jsTypeOf = "jsTypeOf".jsCallableId
     val jsMethodReference = "jsMethodReference".jsCallableId
+    val jsAssignMethodReference = "jsAssignMethodReference".jsCallableId
     val jsIsFunction = "jsIsFunction".jsCallableId
     val isExternalObject = "isExternalObject".jsCallableId
     val numberToByte = "numberToByte".jsCallableId
@@ -648,13 +642,6 @@ private object CallableIds {
     val isCharSequence = "isCharSequence".jsCallableId
     val longCopyOfRange = "longCopyOfRange".jsCallableId
     val isLongCompiledToBigInt = "isLongCompiledToBigInt".jsCallableId
-    val isBooleanArray = "isBooleanArray".jsCallableId
-    val isByteArray = "isByteArray".jsCallableId
-    val isShortArray = "isShortArray".jsCallableId
-    val isCharArray = "isCharArray".jsCallableId
-    val isIntArray = "isIntArray".jsCallableId
-    val isFloatArray = "isFloatArray".jsCallableId
-    val isDoubleArray = "isDoubleArray".jsCallableId
     val enumValueOfIntrinsic = "enumValueOfIntrinsic".jsCallableId
     val enumValuesIntrinsic = "enumValuesIntrinsic".jsCallableId
     val js = "js".jsCallableId
@@ -677,7 +664,6 @@ private object CallableIds {
     val nativeBoolean = "nativeBoolean".jsCallableId
     val booleanInExternalLog = "booleanInExternalLog".jsCallableId
     val booleanInExternalException = "booleanInExternalException".jsCallableId
-    val jsNewAnonymousClass = "jsNewAnonymousClass".jsCallableId
     val jsYield = "jsYield".jsCallableId
     val jsYieldStar = "jsYieldStar".jsCallableId
     val generateInterfaceSymbolById = "generateInterfaceSymbolById".jsCallableId
@@ -692,7 +678,7 @@ private object CallableIds {
     val jsArrayLength = "jsArrayLength".jsCallableId
     val jsArrayGet = "jsArrayGet".jsCallableId
     val jsArraySet = "jsArraySet".jsCallableId
-    val arrayIterator = "arrayIterator".jsCallableId
+    val makeArrayIterator = "makeArrayIterator".jsCallableId
     val jsClassIntrinsic = "jsClassIntrinsic".jsCallableId
     val arrayLiteral = "arrayLiteral".jsCallableId
     val jsArrayLike2Array = "jsArrayLike2Array".jsCallableId
@@ -725,9 +711,6 @@ private object CallableIds {
     val constructCallableReference = "constructCallableReference".jsCallableId
 
     // JS Long functions
-    private val String.jsBoxedLongId get() = CallableId(JsStandardClassIds.BOXED_LONG_PACKAGE, Name.identifier(this))
-    private val String.jsLongAsBigIntId get() = CallableId(JsStandardClassIds.LONG_AS_BIGINT_PACKAGE, Name.identifier(this))
-    private fun String.jsLongId(compileLongAsBigint: Boolean) = if (compileLongAsBigint) this.jsLongAsBigIntId else this.jsBoxedLongId
 
     val longBoxedOne = "ONE".jsBoxedLongId
 
@@ -761,7 +744,6 @@ private object CallableIds {
     fun lowBits(compileLongAsBigint: Boolean) = "lowBits".jsLongId(compileLongAsBigint)
     fun highBits(compileLongAsBigint: Boolean) = "highBits".jsLongId(compileLongAsBigint)
     fun longCopyOfRange(compileLongAsBigint: Boolean) = "longCopyOfRange".jsLongId(compileLongAsBigint)
-    fun isLongArray(compileLongAsBigint: Boolean) = "isLongArray".jsLongId(compileLongAsBigint)
     fun equalsLong(compileLongAsBigint: Boolean) = "equalsLong".jsLongId(compileLongAsBigint)
     fun compare(compileLongAsBigint: Boolean) = "compare".jsLongId(compileLongAsBigint)
     fun toStringImpl(compileLongAsBigint: Boolean) = "toStringImpl".jsLongId(compileLongAsBigint)
