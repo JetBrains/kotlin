@@ -256,8 +256,9 @@ internal object JavaLiteralParser {
     /**
      * Evaluates a numeric binary operation with Java-ish promotion
      * (`Double → Float → Long → Int`). Supports the full set of numeric operators plus
-     * shifts, bitwise ops, equality, and comparisons. Returns `null` for an operator that
-     * doesn't produce a numeric/boolean result on two numeric operands.
+     * shifts, bitwise ops, equality, and comparisons. A shift has the promoted type of its left
+     * operand only (JLS 15.19). Returns `null` for an operator that doesn't produce a
+     * numeric/boolean result on two numeric operands.
      *
      * Callers that need special cases (e.g. `String + x`) handle those before delegating here.
      */
@@ -299,9 +300,21 @@ internal object JavaLiteralParser {
                 isLong -> lhs.toLong() % rhs.toLong()
                 else -> lhs.toInt() % rhs.toInt()
             }
-            JavaSyntaxTokenType.GTGT -> if (isLong) lhs.toLong() shr rhs.toInt() else lhs.toInt() shr rhs.toInt()
-            JavaSyntaxTokenType.LTLT -> if (isLong) lhs.toLong() shl rhs.toInt() else lhs.toInt() shl rhs.toInt()
-            JavaSyntaxTokenType.GTGTGT -> if (isLong) lhs.toLong() ushr rhs.toInt() else lhs.toInt() ushr rhs.toInt()
+            JavaSyntaxTokenType.GTGT -> when {
+                isFloat -> null
+                lhs is Long -> lhs shr rhs.toInt()
+                else -> lhs.toInt() shr rhs.toInt()
+            }
+            JavaSyntaxTokenType.LTLT -> when {
+                isFloat -> null
+                lhs is Long -> lhs shl rhs.toInt()
+                else -> lhs.toInt() shl rhs.toInt()
+            }
+            JavaSyntaxTokenType.GTGTGT -> when {
+                isFloat -> null
+                lhs is Long -> lhs ushr rhs.toInt()
+                else -> lhs.toInt() ushr rhs.toInt()
+            }
             JavaSyntaxTokenType.AND -> if (isLong) lhs.toLong() and rhs.toLong() else lhs.toInt() and rhs.toInt()
             JavaSyntaxTokenType.OR -> if (isLong) lhs.toLong() or rhs.toLong() else lhs.toInt() or rhs.toInt()
             JavaSyntaxTokenType.XOR -> if (isLong) lhs.toLong() xor rhs.toLong() else lhs.toInt() xor rhs.toInt()
