@@ -23,9 +23,9 @@ abstract class AbstractParent {
       return <this>
     }
 
-    protected open var x: Int
-      protected open get
-      protected open set
+    open var x: Int
+      open get
+      open set
 
   }
 
@@ -115,21 +115,21 @@ open class Parent {
       return <this>
     }
 
-    protected open var a: String
-      protected open get
-      protected open set
+    open var a: String
+      open get
+      open set
 
-    protected open var defaulted: Int
-      protected open get
-      protected open set
+    open var defaulted: Int
+      open get
+      open set
 
-    protected open var defaulted$set: Boolean
-      protected open get
-      protected open set
+    open var defaulted$set: Boolean
+      open get
+      open set
 
-    protected open var tags: MutableList<String>?
-      protected open get
-      protected open set
+    open var tags: MutableList<String>?
+      open get
+      open set
 
   }
 
@@ -252,9 +252,9 @@ class Child : Parent {
 
     protected abstract override fun self(): B
 
-    protected open var b: Int
-      protected open get
-      protected open set
+    open var b: Int
+      open get
+      open set
 
   }
 
@@ -340,9 +340,9 @@ class ConcreteChild : AbstractParent {
       return <this>
     }
 
-    protected open var y: Int
-      protected open get
-      protected open set
+    open var y: Int
+      open get
+      open set
 
   }
 

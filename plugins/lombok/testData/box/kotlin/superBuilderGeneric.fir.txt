@@ -25,9 +25,9 @@ FILE: superBuilderGeneric.kt
 
             public open fun value(value: R|BT|): R|B|
 
-            protected open var value: R|BT|
-                protected get(): R|BT|
-                protected set(value: R|BT|): R|kotlin/Unit|
+            public open var value: R|BT|
+                public get(): R|BT|
+                public set(value: R|BT|): R|kotlin/Unit|
 
             public constructor<BT, C : R|Box<BT>|, B : R|Box.BoxBuilder<BT, C, B>|>(): R|Box.BoxBuilder<BT, C, B>| {
                 super<R|kotlin/Any|>()
@@ -73,9 +73,9 @@ FILE: superBuilderGeneric.kt
 
             public open fun name(name: R|kotlin/String|): R|B|
 
-            protected open var name: R|kotlin/String|
-                protected get(): R|kotlin/String|
-                protected set(value: R|kotlin/String|): R|kotlin/Unit|
+            public open var name: R|kotlin/String|
+                public get(): R|kotlin/String|
+                public set(value: R|kotlin/String|): R|kotlin/Unit|
 
             public constructor<NT, C : R|NamedBox<NT>|, B : R|NamedBox.NamedBoxBuilder<NT, C, B>|>(): R|NamedBox.NamedBoxBuilder<NT, C, B>| {
                 super<R|Box.BoxBuilder<NT, C, B>|>()
@@ -121,9 +121,9 @@ FILE: superBuilderGeneric.kt
 
             public open fun doubled(doubled: R|kotlin/Int|): R|B|
 
-            protected open var doubled: R|kotlin/Int|
-                protected get(): R|kotlin/Int|
-                protected set(value: R|kotlin/Int|): R|kotlin/Unit|
+            public open var doubled: R|kotlin/Int|
+                public get(): R|kotlin/Int|
+                public set(value: R|kotlin/Int|): R|kotlin/Unit|
 
             public constructor<C : R|IntBox|, B : R|IntBox.IntBoxBuilder<C, B>|>(): R|IntBox.IntBoxBuilder<C, B>| {
                 super<R|Box.BoxBuilder<kotlin/Int, C, B>|>()
@@ -169,9 +169,9 @@ FILE: superBuilderGeneric.kt
 
             public open fun second(second: R|U|): R|B|
 
-            protected open var second: R|U|
-                protected get(): R|U|
-                protected set(value: R|U|): R|kotlin/Unit|
+            public open var second: R|U|
+                public get(): R|U|
+                public set(value: R|U|): R|kotlin/Unit|
 
             public constructor<T, U, C : R|PairBox<T, U>|, B : R|PairBox.PairBoxBuilder<T, U, C, B>|>(): R|PairBox.PairBoxBuilder<T, U, C, B>| {
                 super<R|NamedBox.NamedBoxBuilder<T, C, B>|>()
@@ -217,9 +217,9 @@ FILE: superBuilderGeneric.kt
 
             public open fun number(number: R|N|): R|B|
 
-            protected open var number: R|N|
-                protected get(): R|N|
-                protected set(value: R|N|): R|kotlin/Unit|
+            public open var number: R|N|
+                public get(): R|N|
+                public set(value: R|N|): R|kotlin/Unit|
 
             public constructor<N : R|kotlin/Number|, C : R|NumberHolder<N>|, B : R|NumberHolder.NumberHolderBuilder<N, C, B>|>(): R|NumberHolder.NumberHolderBuilder<N, C, B>| {
                 super<R|kotlin/Any|>()
@@ -265,9 +265,9 @@ FILE: superBuilderGeneric.kt
 
             public open fun limit(limit: R|N|): R|B|
 
-            protected open var limit: R|N|
-                protected get(): R|N|
-                protected set(value: R|N|): R|kotlin/Unit|
+            public open var limit: R|N|
+                public get(): R|N|
+                public set(value: R|N|): R|kotlin/Unit|
 
             public constructor<N : R|kotlin/Number|, R|kotlin/Comparable<N>|, C : R|ComparableNumberHolder<N>|, B : R|ComparableNumberHolder.ComparableNumberHolderBuilder<N, C, B>|>(): R|ComparableNumberHolder.ComparableNumberHolderBuilder<N, C, B>| {
                 super<R|NumberHolder.NumberHolderBuilder<N, C, B>|>()

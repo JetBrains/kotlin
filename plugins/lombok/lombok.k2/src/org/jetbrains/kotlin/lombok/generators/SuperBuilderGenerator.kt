@@ -168,7 +168,7 @@ class SuperBuilderGenerator(session: FirSession) : AbstractBuilderGenerator<Supe
         get() = Modality.OPEN
 
     override val builderItemFieldVisibility: Visibility
-        get() = Visibilities.Protected
+        get() = Visibilities.Public
 
     override val builderItemFieldModality: Modality
         get() = Modality.OPEN

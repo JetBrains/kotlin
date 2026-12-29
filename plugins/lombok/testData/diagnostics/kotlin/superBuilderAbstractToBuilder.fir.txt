@@ -25,9 +25,9 @@ FILE: superBuilderAbstractToBuilder.kt
 
             public open fun a(a: R|kotlin/String|): R|B|
 
-            protected open var a: R|kotlin/String|
-                protected get(): R|kotlin/String|
-                protected set(value: R|kotlin/String|): R|kotlin/Unit|
+            public open var a: R|kotlin/String|
+                public get(): R|kotlin/String|
+                public set(value: R|kotlin/String|): R|kotlin/Unit|
 
             public constructor<C : R|AbstractBase|, B : R|AbstractBase.AbstractBaseBuilder<C, B>|>(): R|AbstractBase.AbstractBaseBuilder<C, B>| {
                 super<R|kotlin/Any|>()
@@ -64,9 +64,9 @@ FILE: superBuilderAbstractToBuilder.kt
 
             public open fun b(b: R|kotlin/Int|): R|B|
 
-            protected open var b: R|kotlin/Int|
-                protected get(): R|kotlin/Int|
-                protected set(value: R|kotlin/Int|): R|kotlin/Unit|
+            public open var b: R|kotlin/Int|
+                public get(): R|kotlin/Int|
+                public set(value: R|kotlin/Int|): R|kotlin/Unit|
 
             public constructor<C : R|Impl|, B : R|Impl.ImplBuilder<C, B>|>(): R|Impl.ImplBuilder<C, B>| {
                 super<R|AbstractBase.AbstractBaseBuilder<C, B>|>()
@@ -112,9 +112,9 @@ FILE: superBuilderAbstractToBuilder.kt
 
             public open fun a(a: R|kotlin/String|): R|B|
 
-            protected open var a: R|kotlin/String|
-                protected get(): R|kotlin/String|
-                protected set(value: R|kotlin/String|): R|kotlin/Unit|
+            public open var a: R|kotlin/String|
+                public get(): R|kotlin/String|
+                public set(value: R|kotlin/String|): R|kotlin/Unit|
 
             public constructor<C : R|SealedBase|, B : R|SealedBase.SealedBaseBuilder<C, B>|>(): R|SealedBase.SealedBaseBuilder<C, B>| {
                 super<R|kotlin/Any|>()

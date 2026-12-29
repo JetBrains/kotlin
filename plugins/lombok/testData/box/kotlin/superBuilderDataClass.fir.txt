@@ -25,9 +25,9 @@ FILE: superBuilderDataClass.kt
 
             public open fun id(id: R|kotlin/Long|): R|B|
 
-            protected open var id: R|kotlin/Long|
-                protected get(): R|kotlin/Long|
-                protected set(value: R|kotlin/Long|): R|kotlin/Unit|
+            public open var id: R|kotlin/Long|
+                public get(): R|kotlin/Long|
+                public set(value: R|kotlin/Long|): R|kotlin/Unit|
 
             public constructor<C : R|Entity|, B : R|Entity.EntityBuilder<C, B>|>(): R|Entity.EntityBuilder<C, B>| {
                 super<R|kotlin/Any|>()
@@ -87,21 +87,21 @@ FILE: superBuilderDataClass.kt
 
             public open override fun id(id: R|kotlin/Long|): R|B|
 
-            protected open override var id: R|kotlin/Long|
-                protected get(): R|kotlin/Long|
-                protected set(value: R|kotlin/Long|): R|kotlin/Unit|
+            public open override var id: R|kotlin/Long|
+                public get(): R|kotlin/Long|
+                public set(value: R|kotlin/Long|): R|kotlin/Unit|
 
             public open fun name(name: R|kotlin/String|): R|B|
 
-            protected open var name: R|kotlin/String|
-                protected get(): R|kotlin/String|
-                protected set(value: R|kotlin/String|): R|kotlin/Unit|
+            public open var name: R|kotlin/String|
+                public get(): R|kotlin/String|
+                public set(value: R|kotlin/String|): R|kotlin/Unit|
 
             public open fun email(email: R|kotlin/String|): R|B|
 
-            protected open var email: R|kotlin/String|
-                protected get(): R|kotlin/String|
-                protected set(value: R|kotlin/String|): R|kotlin/Unit|
+            public open var email: R|kotlin/String|
+                public get(): R|kotlin/String|
+                public set(value: R|kotlin/String|): R|kotlin/Unit|
 
             public constructor<C : R|User|, B : R|User.UserBuilder<C, B>|>(): R|User.UserBuilder<C, B>| {
                 super<R|Entity.EntityBuilder<C, B>|>()
@@ -158,15 +158,15 @@ FILE: superBuilderDataClass.kt
 
             public open fun x(x: R|kotlin/Int|): R|B|
 
-            protected open var x: R|kotlin/Int|
-                protected get(): R|kotlin/Int|
-                protected set(value: R|kotlin/Int|): R|kotlin/Unit|
+            public open var x: R|kotlin/Int|
+                public get(): R|kotlin/Int|
+                public set(value: R|kotlin/Int|): R|kotlin/Unit|
 
             public open fun y(y: R|kotlin/String|): R|B|
 
-            protected open var y: R|kotlin/String|
-                protected get(): R|kotlin/String|
-                protected set(value: R|kotlin/String|): R|kotlin/Unit|
+            public open var y: R|kotlin/String|
+                public get(): R|kotlin/String|
+                public set(value: R|kotlin/String|): R|kotlin/Unit|
 
             public constructor<C : R|Standalone|, B : R|Standalone.StandaloneBuilder<C, B>|>(): R|Standalone.StandaloneBuilder<C, B>| {
                 super<R|kotlin/Any|>()
