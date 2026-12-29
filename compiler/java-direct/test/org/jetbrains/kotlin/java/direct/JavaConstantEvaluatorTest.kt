@@ -276,6 +276,38 @@ class JavaConstantEvaluatorTest : JavaParsingTestBase() {
         )
     }
 
+    @Test
+    fun testOctalAndUnicodeEscapes() {
+        assertConstants(
+            mapOf(
+                "SPACE" to "a b",
+                "OCTAL_TWO_DIGITS" to "\u00200",
+                "OCTAL_MAX" to "\u00ff",
+                "OCTAL_THEN_DIGIT" to "\u00018",
+                "MULTIPLE_U" to "AB",
+                "ESCAPED_BACKSLASH" to "\\u0041",
+                "TRANSLATED_FIRST" to "\n",
+                "CHAR" to 'A',
+                "QUOTE" to '\'',
+                "OCTAL_CHAR" to '\u00ff',
+            ),
+            """
+            class Consts {
+                static final String SPACE = "a\sb";
+                static final String OCTAL_TWO_DIGITS = "\400";
+                static final String OCTAL_MAX = "\377";
+                static final String OCTAL_THEN_DIGIT = "\18";
+                static final String MULTIPLE_U = "\uu0041\uuuu0042";
+                static final String ESCAPED_BACKSLASH = "\\u0041";
+                static final String TRANSLATED_FIRST = "\u005cn";
+                static final char CHAR = '\uu0041';
+                static final char QUOTE = '\u005c'';
+                static final char OCTAL_CHAR = '\377';
+            }
+            """.trimIndent()
+        )
+    }
+
     private fun assertConstants(expected: Map<String, Any?>, source: String) {
         val fields = parseFirstClass(source).fields.associateBy { it.name.asString() }
         assertEquals(expected, fields.mapValues { it.value.initializerValue })

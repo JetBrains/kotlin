@@ -73,8 +73,9 @@ internal object JavaLiteralParser {
     /**
      * Unescapes the textual body of a Java string, text-block, or character literal (the content
      * between the surrounding delimiters). Supports standard escapes (`\n`, `\t`, `\r`, `\s`,
-     * `\b`, `\f`, `\'`, `\"`, `\\`), unicode escapes (`\uXXXX`), and 1–3 digit octal
-     * escapes. When [isTextBlock] is true, a backslash followed by a line terminator is also removed.
+     * `\b`, `\f`, `\'`, `\"`, `\\`) and octal escapes up to `\377`. Unicode escapes must be
+     * already replaced by [translateUnicodeEscapes]. When [isTextBlock] is true, a backslash followed
+     * by a line terminator is also removed.
      */
     fun unescapeJavaString(text: String, isTextBlock: Boolean = false): String {
         val sb = StringBuilder(text.length)
@@ -113,26 +114,11 @@ internal object JavaLiteralParser {
                     's' -> {
                         sb.append(' '); i += 2
                     }
-                    'u' -> {
-                        if (i + 5 < text.length) {
-                            val hex = text.substring(i + 2, i + 6)
-                            val code = hex.toIntOrNull(16)
-                            if (code != null) {
-                                sb.append(code.toChar())
-                                i += 6
-                            } else {
-                                sb.append(text[i])
-                                i++
-                            }
-                        } else {
-                            sb.append(text[i])
-                            i++
-                        }
-                    }
                     in '0'..'7' -> {
-                        // Octal escape: 1–3 digits
+                        // Three digits are allowed only if the first one is 0–3 (JLS 3.10.7).
+                        val maxDigits = if (text[i + 1] <= '3') 3 else 2
                         var end = i + 2
-                        while (end < text.length && end < i + 4 && text[end] in '0'..'7') end++
+                        while (end < text.length && end <= i + maxDigits && text[end] in '0'..'7') end++
                         val octal = text.substring(i + 1, end)
                         val code = octal.toIntOrNull(8)
                         if (code != null) {
@@ -156,6 +142,35 @@ internal object JavaLiteralParser {
     }
 
     /**
+     * Replaces Unicode escapes, which Java translates before it splits the source into tokens (JLS 3.3).
+     * A backslash starts such an escape only if it is not itself escaped by a preceding one.
+     */
+    private fun translateUnicodeEscapes(text: String): String {
+        if ("\\u" !in text) return text
+        val sb = StringBuilder(text.length)
+        var i = 0
+        while (i < text.length) {
+            if (text[i] != '\\' || i + 1 == text.length) {
+                sb.append(text[i++])
+                continue
+            }
+            if (text[i + 1] == 'u') {
+                var digitsStart = i + 2
+                while (digitsStart < text.length && text[digitsStart] == 'u') digitsStart++
+                val digits = text.drop(digitsStart).take(4)
+                if (digits.length == 4 && digits.all { Character.digit(it, 16) >= 0 }) {
+                    sb.append(digits.toInt(16).toChar())
+                    i = digitsStart + 4
+                    continue
+                }
+            }
+            sb.append(text, i, i + 2)
+            i += 2
+        }
+        return sb.toString()
+    }
+
+    /**
      * Evaluates a `LITERAL_EXPRESSION` AST node to its Java value (String, Char, Boolean,
      * Number, or `null`). The single token child's type determines the kind:
      * string, text-block, and character literals are unescaped via [unescapeJavaString]; numeric
@@ -173,11 +188,13 @@ internal object JavaLiteralParser {
 
         return when (tree.getType(literalChild)) {
             JavaSyntaxTokenType.STRING_LITERAL -> {
-                if (text.length >= 2) unescapeJavaString(text.substring(1, text.length - 1)) else text
+                val translated = translateUnicodeEscapes(text)
+                if (translated.length >= 2) unescapeJavaString(translated.substring(1, translated.length - 1)) else translated
             }
-            JavaSyntaxTokenType.TEXT_BLOCK_LITERAL -> parseTextBlockLiteral(text)
+            JavaSyntaxTokenType.TEXT_BLOCK_LITERAL -> parseTextBlockLiteral(translateUnicodeEscapes(text))
             JavaSyntaxTokenType.CHARACTER_LITERAL -> {
-                if (text.length >= 3) unescapeJavaString(text.substring(1, text.length - 1)).firstOrNull() else null
+                val translated = translateUnicodeEscapes(text)
+                if (translated.length >= 3) unescapeJavaString(translated.substring(1, translated.length - 1)).firstOrNull() else null
             }
             JavaSyntaxTokenType.TRUE_KEYWORD -> true
             JavaSyntaxTokenType.FALSE_KEYWORD -> false
