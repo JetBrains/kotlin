@@ -204,7 +204,7 @@ class K2CompilerFacade(environment: KotlinCoreEnvironment) : KotlinCompilerFacad
         val components = frontendResult.components
 
         val generationState = GenerationState(
-            VirtualFileFinder.getInstance(project),
+            VirtualFileFinder.getInstance(project)::findBinaryClassBytes,
             configuration,
             ClassBuilderFactories.TEST,
             jvmBackendClassResolver = FirJvmBackendClassResolver(components),

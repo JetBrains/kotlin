@@ -15,6 +15,7 @@ import org.jetbrains.kotlin.cli.pipeline.PipelinePhase
 import org.jetbrains.kotlin.codegen.ClassBuilderFactories
 import org.jetbrains.kotlin.codegen.ClassBuilderFactory
 import org.jetbrains.kotlin.codegen.JvmBackendClassResolver
+import org.jetbrains.kotlin.codegen.state.ClassBytesFinder
 import org.jetbrains.kotlin.codegen.state.GenerationState
 import org.jetbrains.kotlin.config.*
 import org.jetbrains.kotlin.diagnostics.impl.BaseDiagnosticsCollector
@@ -23,7 +24,6 @@ import org.jetbrains.kotlin.fir.backend.jvm.FirJvmBackendExtension
 import org.jetbrains.kotlin.fir.backend.utils.extractFirDeclarations
 import org.jetbrains.kotlin.ir.declarations.copyAttributes
 import org.jetbrains.kotlin.ir.declarations.impl.IrModuleFragmentImpl
-import org.jetbrains.kotlin.load.kotlin.VirtualFileFinder
 import org.jetbrains.kotlin.modules.Module
 import org.jetbrains.kotlin.modules.TargetId
 import org.jetbrains.kotlin.progress.ProgressIndicatorAndCompilationCanceledStatus
@@ -42,7 +42,7 @@ object JvmLoweringsPipelinePhase : PipelinePhase<JvmFir2IrPipelineArtifact, JvmL
         (val fir2IrResult = result, val configuration, val environmentFactory, val mainClassFqName) = input
         val diagnosticsCollector = configuration.diagnosticsCollector
         // the inliner reads the class files of the libraries
-        val virtualFileFinder = environmentFactory.classpathEnvironment.kotlinClassFinderFactory.createProjectLibrariesFinder()
+        val libraryClassFinder = environmentFactory.classpathEnvironment.kotlinClassFinderFactory.createProjectLibrariesFinder()
         val classResolver = FirJvmBackendClassResolver(fir2IrResult.components)
         val jvmBackendExtension = FirJvmBackendExtension(
             fir2IrResult.components,
@@ -85,7 +85,8 @@ object JvmLoweringsPipelinePhase : PipelinePhase<JvmFir2IrPipelineArtifact, JvmL
             }
 
             codegenInputs += runLowerings(
-                virtualFileFinder, configurationForModule, module, codegenFactory, backendInput, diagnosticsCollector, classResolver,
+                libraryClassFinder::findBinaryClassBytes, configurationForModule, module, codegenFactory, backendInput,
+                diagnosticsCollector, classResolver,
             )
         }
 
@@ -93,7 +94,7 @@ object JvmLoweringsPipelinePhase : PipelinePhase<JvmFir2IrPipelineArtifact, JvmL
     }
 
     private fun runLowerings(
-        virtualFileFinder: VirtualFileFinder,
+        classBytesFinder: ClassBytesFinder,
         configuration: CompilerConfiguration,
         module: Module?,
         codegenFactory: JvmIrCodegenFactory,
@@ -102,7 +103,7 @@ object JvmLoweringsPipelinePhase : PipelinePhase<JvmFir2IrPipelineArtifact, JvmL
         backendClassResolver: JvmBackendClassResolver,
     ): JvmIrCodegenFactory.CodegenInput {
         val state = GenerationState(
-            virtualFileFinder,
+            classBytesFinder,
             configuration,
             builderFactory = configuration.get(customClassBuilderFactory, ClassBuilderFactories.BINARIES),
             targetId = module?.let(::TargetId),

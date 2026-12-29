@@ -86,7 +86,7 @@ internal fun runJvmIrCodeGen(
     )
 
     val generationState = GenerationState(
-        VirtualFileFinder.getInstance(project),
+        VirtualFileFinder.getInstance(project)::findBinaryClassBytes,
         configuration,
         classBuilderFactory,
         jvmBackendClassResolver = FirJvmBackendClassResolver(fir2IrResult.components),
