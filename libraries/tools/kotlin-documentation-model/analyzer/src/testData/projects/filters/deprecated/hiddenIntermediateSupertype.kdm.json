@@ -222,7 +222,7 @@
         },
         "test/ChildOfHiddenMiddleAndRoot/bar/#/PointingToDeclaration/": {
           "kind": "inheritedMember",
-          "originalId": "test/HiddenMiddle/bar/#/PointingToDeclaration/"
+          "originalId": "test/Root/bar/#/PointingToDeclaration/"
         },
         "test/ChildOfHiddenMiddleAndRoot///PointingToDeclaration/": {
           "kind": "class",
@@ -460,45 +460,7 @@
           "annotations": []
         }
       },
-      "embeddedElements": {
-        "test/HiddenMiddle/bar/#/PointingToDeclaration/": {
-          "kind": "function",
-          "name": "bar",
-          "isCompanion": false,
-          "isExternal": false,
-          "isSuspend": false,
-          "isOperator": false,
-          "isInfix": false,
-          "isInline": false,
-          "isTailRec": false,
-          "mappedTo": null,
-          "returnType": {
-            "kind": "classLike",
-            "qualifiers": [
-              {
-                "name": "Unit",
-                "typeArguments": []
-              }
-            ],
-            "classLikeId": "kotlin/Unit///PointingToDeclaration/",
-            "isMarkedNullable": false,
-            "annotations": []
-          },
-          "typeParameters": [],
-          "extensionReceiver": null,
-          "valueParameters": [],
-          "contextParameters": [],
-          "overridens": [
-            "test/Root/bar/#/PointingToDeclaration/"
-          ],
-          "visibility": "PUBLIC",
-          "modality": "OPEN",
-          "since": null,
-          "deprecated": null,
-          "throws": [],
-          "annotations": []
-        }
-      }
+      "embeddedElements": {}
     }
   ],
   "expectActualMappings": []

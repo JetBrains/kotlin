@@ -1,0 +1,6 @@
+main:
+  class ChildOfHiddenMiddle (declared)
+    constructor() (declared)
+    fun own(): Unit (declared)
+  interface Root<T> (declared)
+    abstract fun foo(t: T): Unit (declared)

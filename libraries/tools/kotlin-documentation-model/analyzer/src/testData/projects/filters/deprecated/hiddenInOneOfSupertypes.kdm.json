@@ -1,0 +1,214 @@
+{
+  "schemaVersion": "2.5.255",
+  "fragments": [
+    {
+      "name": "main",
+      "elements": {
+        "test/HiddenFirst///PointingToDeclaration/": {
+          "kind": "class",
+          "name": "HiddenFirst",
+          "classKind": "INTERFACE",
+          "isCompanion": false,
+          "isData": false,
+          "isValue": false,
+          "isFun": false,
+          "isInner": false,
+          "isExternal": false,
+          "isError": false,
+          "mappedTo": null,
+          "typeParameters": [],
+          "superTypes": [],
+          "declarations": [],
+          "visibility": "PUBLIC",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "annotations": []
+        },
+        "test/Visible/f/#/PointingToDeclaration/": {
+          "kind": "function",
+          "name": "f",
+          "isCompanion": false,
+          "isExternal": false,
+          "isSuspend": false,
+          "isOperator": false,
+          "isInfix": false,
+          "isInline": false,
+          "isTailRec": false,
+          "mappedTo": null,
+          "returnType": {
+            "kind": "classLike",
+            "qualifiers": [
+              {
+                "name": "Unit",
+                "typeArguments": []
+              }
+            ],
+            "classLikeId": "kotlin/Unit///PointingToDeclaration/",
+            "isMarkedNullable": false,
+            "annotations": []
+          },
+          "typeParameters": [],
+          "extensionReceiver": null,
+          "valueParameters": [],
+          "contextParameters": [],
+          "overridens": [],
+          "visibility": "PUBLIC",
+          "modality": "ABSTRACT",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "test/Visible///PointingToDeclaration/": {
+          "kind": "class",
+          "name": "Visible",
+          "classKind": "INTERFACE",
+          "isCompanion": false,
+          "isData": false,
+          "isValue": false,
+          "isFun": false,
+          "isInner": false,
+          "isExternal": false,
+          "isError": false,
+          "mappedTo": null,
+          "typeParameters": [],
+          "superTypes": [],
+          "declarations": [
+            "test/Visible/f/#/PointingToDeclaration/"
+          ],
+          "visibility": "PUBLIC",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "annotations": []
+        },
+        "test/AB/f/#/PointingToDeclaration/": {
+          "kind": "inheritedMember",
+          "originalId": "test/Visible/f/#/PointingToDeclaration/"
+        },
+        "test/AB///PointingToDeclaration/": {
+          "kind": "class",
+          "name": "AB",
+          "classKind": "INTERFACE",
+          "isCompanion": false,
+          "isData": false,
+          "isValue": false,
+          "isFun": false,
+          "isInner": false,
+          "isExternal": false,
+          "isError": false,
+          "mappedTo": null,
+          "typeParameters": [],
+          "superTypes": [
+            {
+              "kind": "classLike",
+              "qualifiers": [
+                {
+                  "name": "HiddenFirst",
+                  "typeArguments": []
+                }
+              ],
+              "classLikeId": "test/HiddenFirst///PointingToDeclaration/",
+              "isMarkedNullable": false,
+              "annotations": []
+            },
+            {
+              "kind": "classLike",
+              "qualifiers": [
+                {
+                  "name": "Visible",
+                  "typeArguments": []
+                }
+              ],
+              "classLikeId": "test/Visible///PointingToDeclaration/",
+              "isMarkedNullable": false,
+              "annotations": []
+            }
+          ],
+          "declarations": [
+            "test/AB/f/#/PointingToDeclaration/"
+          ],
+          "visibility": "PUBLIC",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "annotations": []
+        },
+        "test/BA/f/#/PointingToDeclaration/": {
+          "kind": "inheritedMember",
+          "originalId": "test/Visible/f/#/PointingToDeclaration/"
+        },
+        "test/BA///PointingToDeclaration/": {
+          "kind": "class",
+          "name": "BA",
+          "classKind": "INTERFACE",
+          "isCompanion": false,
+          "isData": false,
+          "isValue": false,
+          "isFun": false,
+          "isInner": false,
+          "isExternal": false,
+          "isError": false,
+          "mappedTo": null,
+          "typeParameters": [],
+          "superTypes": [
+            {
+              "kind": "classLike",
+              "qualifiers": [
+                {
+                  "name": "Visible",
+                  "typeArguments": []
+                }
+              ],
+              "classLikeId": "test/Visible///PointingToDeclaration/",
+              "isMarkedNullable": false,
+              "annotations": []
+            },
+            {
+              "kind": "classLike",
+              "qualifiers": [
+                {
+                  "name": "HiddenFirst",
+                  "typeArguments": []
+                }
+              ],
+              "classLikeId": "test/HiddenFirst///PointingToDeclaration/",
+              "isMarkedNullable": false,
+              "annotations": []
+            }
+          ],
+          "declarations": [
+            "test/BA/f/#/PointingToDeclaration/"
+          ],
+          "visibility": "PUBLIC",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "annotations": []
+        },
+        "test////PointingToDeclaration/": {
+          "kind": "package",
+          "name": "test",
+          "declarations": [
+            "test/HiddenFirst///PointingToDeclaration/",
+            "test/Visible///PointingToDeclaration/",
+            "test/AB///PointingToDeclaration/",
+            "test/BA///PointingToDeclaration/"
+          ],
+          "annotations": []
+        },
+        "////PointingToDeclaration/": {
+          "kind": "module",
+          "name": "hiddenInOneOfSupertypes",
+          "packages": [
+            "test////PointingToDeclaration/"
+          ],
+          "annotations": []
+        }
+      },
+      "embeddedElements": {}
+    }
+  ],
+  "expectActualMappings": []
+}

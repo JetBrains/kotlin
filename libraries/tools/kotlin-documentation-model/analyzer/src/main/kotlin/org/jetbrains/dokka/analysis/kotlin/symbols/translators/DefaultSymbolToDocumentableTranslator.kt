@@ -39,6 +39,7 @@ import org.jetbrains.dokka.analysis.kotlin.symbols.utils.filterTypes
 import org.jetbrains.dokka.analysis.kotlin.symbols.utils.isJavaSource
 import org.jetbrains.dokka.analysis.kotlin.symbols.utils.isNotFiltered
 import org.jetbrains.dokka.analysis.kotlin.symbols.utils.kdVisibility
+import org.jetbrains.dokka.analysis.kotlin.symbols.utils.preferredOverriddenSymbol
 import org.jetbrains.dokka.analysis.kotlin.symbols.utils.typeConstructorsBeingExceptions
 import org.jetbrains.dokka.links.*
 import org.jetbrains.dokka.model.*
@@ -1050,9 +1051,7 @@ internal class DokkaSymbolVisitor(
         val declaration = if (symbol.origin == KaSymbolOrigin.SUBSTITUTION_OVERRIDE ||
             symbol.origin == KaSymbolOrigin.INTERSECTION_OVERRIDE
         ) {
-            symbol.allOverriddenSymbols.firstOrNull {
-                it.origin != KaSymbolOrigin.SUBSTITUTION_OVERRIDE && it.origin != KaSymbolOrigin.INTERSECTION_OVERRIDE
-            } ?: symbol
+            symbol.preferredOverriddenSymbol() ?: symbol
         } else symbol
         val members = declaration.directlyOverriddenSymbols
             .filterOverridenSymbols(filters, symbol)
@@ -1096,7 +1095,7 @@ internal class DokkaSymbolVisitor(
             return DRIWithOverridden(getDRIFromSymbol(callableSymbol), wasOverriddenBy)
 
         } else { // fake, synthetic, delegating
-            val firstOverriddenSymbolOrNull = callableSymbol.directlyOverriddenSymbols.firstOrNull()
+            val firstOverriddenSymbolOrNull = callableSymbol.preferredOverriddenSymbol()
             return if (firstOverriddenSymbolOrNull == null) {
                 DRIWithOverridden(getDRIFromSymbol(callableSymbol), wasOverriddenBy)
             } else {
