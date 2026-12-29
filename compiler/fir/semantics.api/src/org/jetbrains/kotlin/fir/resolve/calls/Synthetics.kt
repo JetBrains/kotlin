@@ -19,6 +19,7 @@ import org.jetbrains.kotlin.fir.resolve.toSymbol
 import org.jetbrains.kotlin.fir.resolve.transformers.ReturnTypeCalculator
 import org.jetbrains.kotlin.fir.scopes.*
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
+import org.jetbrains.kotlin.fir.symbols.SyntheticCallableId
 import org.jetbrains.kotlin.fir.symbols.SyntheticSymbol
 import org.jetbrains.kotlin.fir.symbols.id.FirSymbolId
 import org.jetbrains.kotlin.fir.symbols.id.FirUniqueSymbolId
@@ -46,15 +47,54 @@ class FirSimpleSyntheticPropertySymbol(
     constructor(propertyId: CallableId, getterId: CallableId) : this(FirUniqueSymbolId(), propertyId, getterId)
 }
 
-class FirSyntheticFunctionSymbol(
+class FirSyntheticFunctionSymbol private constructor(
     symbolId: FirSymbolId<FirSyntheticFunctionSymbol>,
-    callableId: CallableId
+    callableId: CallableId,
+    val kind: SyntheticFunctionKind,
 ) : FirNamedFunctionSymbol(symbolId, callableId), SyntheticSymbol {
     /**
      * Creates a [FirSyntheticFunctionSymbol] with a [unique symbol ID][FirUniqueSymbolId].
-     * See [FirBasedSymbol] for when to use this default constructor.
+     * Chooses [kind] automatically based on [callableId] from [SyntheticCallableId].
      */
-    constructor(callableId: CallableId) : this(FirUniqueSymbolId(), callableId)
+    constructor(callableId: CallableId) : this(FirUniqueSymbolId(), callableId, callableId.toSyntheticFunctionKind())
+
+    /**
+     * Creates a [FirSyntheticFunctionSymbol] with a [unique symbol ID][FirUniqueSymbolId]
+     * and with [kind] selected explicitly.
+     */
+    constructor(callableId: CallableId, kind: SyntheticFunctionKind) : this(FirUniqueSymbolId(), callableId, kind)
+
+    companion object {
+        private fun CallableId.toSyntheticFunctionKind(): SyntheticFunctionKind =
+            idToKind[this] ?: error("Please specify a synthetic function kind explicitly")
+
+        private val idToKind: Map<CallableId, SyntheticFunctionKind> = hashMapOf(
+            SyntheticCallableId.WHEN to SyntheticFunctionKind.WHEN,
+            SyntheticCallableId.TRY to SyntheticFunctionKind.TRY,
+            SyntheticCallableId.ELVIS to SyntheticFunctionKind.ELVIS,
+            SyntheticCallableId.EQUALITY to SyntheticFunctionKind.EQUALITY,
+            SyntheticCallableId.CHECK_NOT_NULL to SyntheticFunctionKind.CHECK_NOT_NULL,
+            SyntheticCallableId.ID to SyntheticFunctionKind.ID,
+            SyntheticCallableId.ACCEPT_SPECIFIC_TYPE to SyntheticFunctionKind.ACCEPT_SPECIFIC_TYPE,
+        )
+    }
+}
+
+enum class SyntheticFunctionKind(val preserveConeDiagnostics: Boolean) {
+    // Generally we may drop cone diagnostics for synthetic functions:
+    // their errors are reported on the arguments or by the checkers of these positions instead.
+    WHEN(preserveConeDiagnostics = false),
+    TRY(preserveConeDiagnostics = false),
+    ELVIS(preserveConeDiagnostics = false),
+    CHECK_NOT_NULL(preserveConeDiagnostics = false),
+    EQUALITY(preserveConeDiagnostics = false),
+
+    ID(preserveConeDiagnostics = false),
+    ACCEPT_SPECIFIC_TYPE(preserveConeDiagnostics = false),
+
+    // SAM constructors are exception: they are called or referenced explicitly, so we need to preserve cone diagnostics for them
+    SAM_CONSTRUCTOR(preserveConeDiagnostics = true),
+    ;
 }
 
 class FirSyntheticPropertiesScope private constructor(
