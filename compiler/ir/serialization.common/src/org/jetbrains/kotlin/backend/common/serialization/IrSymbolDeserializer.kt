@@ -66,10 +66,19 @@ class IrSymbolDeserializer(
     }
 
     /**
-     * Deserializes a symbol that may belong to the current file (typically that's a symbol of a declaration being deserialized right now),
-     * or belongs to another file (e.g., a symbol in a [IrMemberAccessExpression] being deserialized right now).
+     * Deserializes a symbol that is referenced from a declaration being deserialized right now, typically from a type or
+     * from an expression such as [IrMemberAccessExpression]. [code] is the symbol as it is written at the place of the reference,
+     * see [BinarySymbolData].
+     *
+     * The owner of the symbol may be located in the current file, [libraryFile], as well as in another file or module,
+     * and it may be not deserialized yet. So, unlike [deserializeDeclaredSymbol], this function takes care of the deserialization
+     * queue, unless the symbol is already known to belong to the current file:
+     * - A symbol that can be referenced from other files is looked up with [lookupSymbolGlobally], which is responsible for putting
+     *   the owner into the queue of the file it belongs to. If that is not the current file, the signature is remembered in
+     *   [referencedSignaturesWithOwnersInOtherFiles].
+     * - Any other symbol belongs to the current file. Its top-level declaration is put into the queue with [enqueueInCurrentFile].
      */
-    internal fun deserializeSymbolWithOwnerMaybeInOtherFile(code: Long): IrSymbol {
+    internal fun deserializeReferencedSymbol(code: Long): IrSymbol {
         val signatureAndKind = loadSignatureAndKind(code)
 
         return if (signatureAndKind.signature.canBeReferencedFromOtherFiles) {

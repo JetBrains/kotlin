@@ -237,7 +237,7 @@ class IrDeclarationDeserializer(
         }
 
     internal fun deserializeIrSymbol(code: Long): IrSymbol {
-        return symbolDeserializer.deserializeSymbolWithOwnerMaybeInOtherFile(code)
+        return symbolDeserializer.deserializeReferencedSymbol(code)
     }
 
     private var isEffectivelyExternal = false
