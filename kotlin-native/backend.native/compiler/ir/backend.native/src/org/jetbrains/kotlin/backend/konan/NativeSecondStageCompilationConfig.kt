@@ -221,14 +221,14 @@ class NativeSecondStageCompilationConfig(override val configuration: CompilerCon
         get() = configuration.get(BinaryOptions.gc) ?: defaultGC
     val runtimeAssertsMode: RuntimeAssertsMode get() = configuration.get(BinaryOptions.runtimeAssertionsMode) ?: RuntimeAssertsMode.IGNORE
     val checkStateAtExternalCalls: Boolean get() = configuration.get(BinaryOptions.checkStateAtExternalCalls) ?: false
-    private val defaultDisableMmap get() = target.family == Family.MINGW || !pagedAllocator
+    private val defaultDisableMmap get() = target.family.isWindowsFamily || !pagedAllocator
     val disableMmap: Boolean by lazy {
         when (configuration.get(BinaryOptions.disableMmap)) {
             null -> defaultDisableMmap
             true -> true
             false -> {
-                if (target.family == Family.MINGW) {
-                    configuration.report(CliDiagnostics.KONAN_ARGUMENT_STRONG_WARNING, "MinGW target does not support mmap/munmap")
+                if (target.family.isWindowsFamily) {
+                    configuration.report(CliDiagnostics.KONAN_ARGUMENT_STRONG_WARNING, "Windows targets do not support mmap/munmap")
                     true
                 } else {
                     false
@@ -318,7 +318,7 @@ class NativeSecondStageCompilationConfig(override val configuration: CompilerCon
         } ?: arg
     }
 
-    private val defaultGcMarkSingleThreaded get() = target.family == Family.MINGW && gc == GC.PARALLEL_MARK_CONCURRENT_SWEEP
+    private val defaultGcMarkSingleThreaded get() = target.family.isWindowsFamily && gc == GC.PARALLEL_MARK_CONCURRENT_SWEEP
 
     val gcMarkSingleThreaded: Boolean by lazy {
         configuration.get(BinaryOptions.gcMarkSingleThreaded) ?: defaultGcMarkSingleThreaded
@@ -561,7 +561,7 @@ class NativeSecondStageCompilationConfig(override val configuration: CompilerCon
 
     val compressedRefs: Boolean by lazy {
         val compressedRefs = configuration.get(BinaryOptions.compressedRefs) ?: false
-        if (compressedRefs && (target.pointerBits() != 64 || target.family == Family.MINGW || gc != GC.CONCURRENT_MARK_AND_SWEEP || allocationMode != AllocationMode.CUSTOM || produce == CompilerOutputKind.DYNAMIC_CACHE)) {
+        if (compressedRefs && (target.pointerBits() != 64 || target.family.isWindowsFamily || gc != GC.CONCURRENT_MARK_AND_SWEEP || allocationMode != AllocationMode.CUSTOM || produce == CompilerOutputKind.DYNAMIC_CACHE)) {
             configuration.report(CliDiagnostics.KONAN_ARGUMENT_STRONG_WARNING, "Compressed references require a 64-bit non-MinGW target, CMS GC and the custom allocator, and are not supported for dynamic caches")
             false
         } else if (compressedRefs && disableMmap) {
@@ -621,8 +621,8 @@ class NativeSecondStageCompilationConfig(override val configuration: CompilerCon
     internal val threadsCount = configuration.get(CommonConfigurationKeys.PARALLEL_BACKEND_THREADS) ?: 1
 
     val stackProtectorMode = configuration.get(BinaryOptions.stackProtector)?.let {
-        if (it != StackProtectorMode.NO && target.family == Family.MINGW) {
-            configuration.reportCompilationErrorAndThrow("Stack protector is not supported on MinGW targets")
+        if (it != StackProtectorMode.NO && target.family.isWindowsFamily) {
+            configuration.reportCompilationErrorAndThrow("Stack protector is not supported on Windows targets")
             null
         } else it
     } ?: StackProtectorMode.NO

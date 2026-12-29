@@ -205,7 +205,7 @@ internal fun <C : NativeBackendPhaseContext> PhaseEngine<C>.runBackend(backendCo
                                 cppAdapter = tempFiles.create("api", ".cpp").toFile(),
                                 bitcodeAdapter = tempFiles.createBitcodeFile("api").toFile(),
                                 header = outputFiles.cAdapterHeader.toFile(),
-                                def = if (config.target.family == Family.MINGW) outputFiles.cAdapterDef.toFile() else null,
+                                def = if (config.target.family.isWindowsFamily) outputFiles.cAdapterDef.toFile() else null,
                         )
                     } else null
                     // One LLVM backend context per fragment, so that fragments compiled in parallel never share a target machine.

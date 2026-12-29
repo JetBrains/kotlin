@@ -219,7 +219,7 @@ LLVMTargetMachineRef LLVMKotlinCreateTargetMachine(
     TO.FunctionSections = true;
     TO.DataSections = true;
   }
-  if (TT.isOSWindows() || TT.isAndroid()) {
+  if (TT.isWindowsGNUEnvironment() || TT.isAndroid()) {
     TO.EmulatedTLS = true;
   }
 

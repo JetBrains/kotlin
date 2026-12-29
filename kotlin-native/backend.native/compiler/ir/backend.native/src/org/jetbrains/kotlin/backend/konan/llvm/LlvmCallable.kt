@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.backend.konan.llvm
 
+import kotlinx.cinterop.cValuesOf
 import kotlinx.cinterop.toCValues
 import llvm.*
 
@@ -24,6 +25,19 @@ sealed class LlvmCallable(
             LLVMBuildCall2(builder, functionType, llvmValue, args.toCValues(), args.size, name)!!.also {
                 attributeProvider.addCallSiteAttributes(it)
             }
+
+    // Windows unwinding associates each call in a catch/cleanup with its enclosing funclet.
+    internal fun buildFuncletCall(builder: LLVMBuilderRef, args: List<LLVMValueRef>, pad: LLVMValueRef): LLVMValueRef {
+        val tag = "funclet"
+        val bundle = LLVMCreateOperandBundle(tag, tag.length.toLong(), cValuesOf(pad), 1)!!
+        try {
+            return LLVMBuildCallWithOperandBundles(
+                    builder, functionType, llvmValue, args.toCValues(), args.size, cValuesOf(bundle), 1, ""
+            )!!.also { attributeProvider.addCallSiteAttributes(it) }
+        } finally {
+            LLVMDisposeOperandBundle(bundle)
+        }
+    }
 
     fun buildInvoke(builder: LLVMBuilderRef, args: List<LLVMValueRef>, success: LLVMBasicBlockRef, catch: LLVMBasicBlockRef, name: String = "") =
             LLVMBuildInvoke2(builder, functionType, llvmValue, args.toCValues(), args.size, success, catch, name)!!.also {

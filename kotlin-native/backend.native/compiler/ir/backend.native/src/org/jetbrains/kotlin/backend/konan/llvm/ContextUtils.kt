@@ -617,36 +617,43 @@ internal class CodegenLlvmHelpers(private val generationState: NativeGenerationS
         global
     }
 
+    val usesWinEH = target == KonanTarget.MSVC_X64
+
     private val personalityFunctionName = when (target) {
+        KonanTarget.MSVC_X64 -> "__CxxFrameHandler3"
         KonanTarget.MINGW_X64 -> "__gxx_personality_seh0"
         else -> "__gxx_personality_v0"
     }
 
     val cxxStdTerminate = externalNativeRuntimeFunction(
-            "_ZSt9terminatev", // mangled C++ 'std::terminate'
+            if (usesWinEH) "Kotlin_terminateFromWinEH" else "_ZSt9terminatev",
             returnType = LlvmRetType(voidType, isObjectType = false),
             functionAttributes = listOf(LlvmFunctionAttribute.NoUnwind)
     )
 
-    val gxxPersonalityFunction = externalNativeRuntimeFunction(
+    val exceptionPersonalityFunction = externalNativeRuntimeFunction(
             personalityFunctionName,
             returnType = LlvmRetType(int32Type, isObjectType = false),
             functionAttributes = listOf(LlvmFunctionAttribute.NoUnwind),
             isVararg = true
     )
 
-    val cxaBeginCatchFunction = externalNativeRuntimeFunction(
-            "__cxa_begin_catch",
-            returnType = LlvmRetType(pointerType, isObjectType = false),
-            functionAttributes = listOf(LlvmFunctionAttribute.NoUnwind),
-            parameterTypes = listOf(LlvmParamType(pointerType))
-    )
+    val cxaBeginCatchFunction by lazy {
+        externalNativeRuntimeFunction(
+                "__cxa_begin_catch",
+                returnType = LlvmRetType(pointerType, isObjectType = false),
+                functionAttributes = listOf(LlvmFunctionAttribute.NoUnwind),
+                parameterTypes = listOf(LlvmParamType(pointerType))
+        )
+    }
 
-    val cxaEndCatchFunction = externalNativeRuntimeFunction(
-            "__cxa_end_catch",
-            returnType = LlvmRetType(voidType, isObjectType = false),
-            functionAttributes = listOf(LlvmFunctionAttribute.NoUnwind)
-    )
+    val cxaEndCatchFunction by lazy {
+        externalNativeRuntimeFunction(
+                "__cxa_end_catch",
+                returnType = LlvmRetType(voidType, isObjectType = false),
+                functionAttributes = listOf(LlvmFunctionAttribute.NoUnwind)
+        )
+    }
 
     private fun getSizeOfTypeInBits(type: LLVMTypeRef): Long {
         return LLVMSizeOfTypeInBits(runtime.targetData, type)

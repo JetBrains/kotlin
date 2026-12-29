@@ -11,6 +11,7 @@
 #include "llvm/IR/GlobalValue.h"
 #include "llvm/IR/Instruction.h"
 #include "llvm/IR/Instructions.h"
+#include "llvm/IR/LLVMContext.h"
 #include "llvm/IR/Module.h"
 #include "llvm/Support/Casting.h"
 #include "llvm/Support/ErrorHandling.h"
@@ -69,6 +70,26 @@ static constexpr StringRef GoodFunctionNames[] = {
     "__cxa_end_catch",
     "__cxa_throw",
     "__cxa_rethrow",
+    "_CxxThrowException",
+    "__CxxFrameHandler3",
+    "Kotlin_terminateFromWinEH",
+    "?terminate@@YAXXZ", // std::terminate() (MSVC)
+    "??2@YAPEAX_K@Z", // operator new(size_t) (MSVC)
+    "??3@YAXPEAX@Z", // operator delete(void*) (MSVC)
+    "??3@YAXPEAX_K@Z", // operator delete(void*, size_t) (MSVC)
+    "_Init_thread_header",
+    "_Init_thread_footer",
+    "_Init_thread_abort",
+    "__current_exception",
+    "__current_exception_context",
+    "__ExceptionPtrCreate",
+    "__ExceptionPtrDestroy",
+    "__ExceptionPtrCopy",
+    "__ExceptionPtrCurrentException",
+    "__ExceptionPtrRethrow",
+    "__ExceptionPtrToBool",
+    "_Query_perf_counter",
+    "_Query_perf_frequency",
     "__memset_chk",
 
     "abort",
@@ -285,10 +306,23 @@ static constexpr StringRef GoodFunctionNames[] = {
     "SetConsoleCP",
     "QueryPerformanceCounter",
     "VirtualAlloc",
+    "FlsAlloc",
+    "FlsGetValue",
     "FlsSetValue",
     "GetCurrentProcess",
+    "GetCurrentThread",
     "GetCurrentThreadId",
     "GetLastError",
+    "GetModuleHandleW",
+    "GetProcAddress",
+    "InitOnceExecuteOnce",
+    "AcquireSRWLockExclusive",
+    "ReleaseSRWLockExclusive",
+    "InitializeSRWLock",
+    "InitializeConditionVariable",
+    "WakeConditionVariable",
+    "WakeAllConditionVariable",
+    "MultiByteToWideChar",
     "FlsFree",
     "K32GetProcessMemoryInfo",
     "VirtualFree",
@@ -451,6 +485,11 @@ bool CallsCheckerPass::run(CallBase &C) {
   auto *CallerName = placeCString(*Builder.GetInsertBlock()->getModule(),
                                   C.getFunction()->getName());
 
+  SmallVector<OperandBundleDef, 1> Bundles;
+  if (auto Funclet = C.getOperandBundle(LLVMContext::OB_funclet)) {
+    Bundles.emplace_back(*Funclet);
+  }
+
   if (CalleeInfo->Name == "objc_msgSend") {
     // objc_msgSend has wrong declaration in header, so generated wrapper is
     // strange, Let's just skip it
@@ -459,7 +498,7 @@ bool CallsCheckerPass::run(CallBase &C) {
     auto *Obj = C.getArgOperand(0);
     auto *Selector = C.getArgOperand(1);
 
-    Builder.CreateCall(CheckMsgSend, {CallerName, Obj, Selector});
+    Builder.CreateCall(CheckMsgSend, {CallerName, Obj, Selector}, Bundles);
   } else if (CalleeInfo->Name == "objc_msgSendSuper2") {
     // objc_msgSendSuper2 has wrong declaration in header, so generated wrapper
     // is strange, Let's just skip it
@@ -468,7 +507,7 @@ bool CallsCheckerPass::run(CallBase &C) {
     auto *Super = C.getArgOperand(0);
     auto *Selector = C.getArgOperand(1);
 
-    Builder.CreateCall(CheckMsgSendSuper2, {CallerName, Super, Selector});
+    Builder.CreateCall(CheckMsgSendSuper2, {CallerName, Super, Selector}, Bundles);
   } else {
     auto *CalledPtr = CalleeInfo->CalledPtr;
     switch (CalledPtr->getType()->getTypeID()) {
@@ -487,7 +526,7 @@ bool CallsCheckerPass::run(CallBase &C) {
       CalledName = placeCString(*Builder.GetInsertBlock()->getModule(), *Name);
     }
 
-    Builder.CreateCall(Check, {CallerName, CalledName, CalledPtr});
+    Builder.CreateCall(Check, {CallerName, CalledName, CalledPtr}, Bundles);
   }
 
   return true;

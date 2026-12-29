@@ -221,8 +221,8 @@ class CacheBuilder(
 
         // Note: The libraries should be in the reverse topo-order here!
         config.klibDag.librariesReverseTopoSorted.forEach { library ->
-            // For MinGW target avoid compiling caches for anything except stdlib.
-            if (config.target == KonanTarget.MINGW_X64 && !library.isNativeStdlib) {
+            // For Windows targets avoid compiling caches for anything except stdlib.
+            if (config.target.family.isWindowsFamily && !library.isNativeStdlib) {
                 return@forEach
             }
             val isSubjectOfIC = library.isSubjectOfIC

@@ -314,11 +314,11 @@ class CachedLibraries(
         }
 
         cache?.let {
-            // A safety measure. We don't expect the compiler to produce non-stdlib caches on MinGW.
+            // A safety measure. We don't expect the compiler to produce non-stdlib caches on Windows.
             // However, if it does, we are going to be aware without breaking the compilation.
-            if (target == KonanTarget.MINGW_X64 && !library.isNativeStdlib) {
+            if (target.family.isWindowsFamily && !library.isNativeStdlib) {
                 configuration.report(CliDiagnostics.KONAN_ARGUMENT_WARNING,
-                        "MinGW target does not support caches for libraries except for stdlib. Found cache at ${cache.path}"
+                        "Windows targets do not support caches for libraries except for stdlib. Found cache at ${cache.path}"
                 )
                 null
             } else {
