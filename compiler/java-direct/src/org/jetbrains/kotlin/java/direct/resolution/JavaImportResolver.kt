@@ -10,6 +10,7 @@ package org.jetbrains.kotlin.java.direct.resolution
 import com.intellij.java.syntax.element.JavaSyntaxElementType
 import com.intellij.java.syntax.element.JavaSyntaxTokenType
 import com.intellij.platform.syntax.element.SyntaxTokenTypes
+import org.jetbrains.kotlin.java.direct.util.nameOf
 import org.jetbrains.kotlin.kmp.tree.LightNode
 import org.jetbrains.kotlin.kmp.tree.LightSyntaxTree
 import org.jetbrains.kotlin.name.FqName
@@ -51,7 +52,7 @@ internal object JavaImportResolver {
     fun extractPackageName(tree: LightSyntaxTree, root: LightNode): FqName {
         val packageStmt = tree.findChildByType(root, JavaSyntaxElementType.PACKAGE_STATEMENT)
         val packageName = packageStmt?.let {
-            tree.findChildByType(it, JavaSyntaxElementType.JAVA_CODE_REFERENCE)?.let { ref -> tree.getText(ref).toString() }
+            tree.findChildByType(it, JavaSyntaxElementType.JAVA_CODE_REFERENCE)?.let { ref -> tree.nameOf(ref) }
         }
         return if (packageName != null) FqName(packageName) else FqName.ROOT
     }
@@ -97,7 +98,7 @@ internal object JavaImportResolver {
     ) {
         for (importNode in tree.getChildrenByType(importList, JavaSyntaxElementType.IMPORT_MODULE_STATEMENT)) {
             val referenceNode = tree.findChildByType(importNode, JavaSyntaxElementType.MODULE_REFERENCE) ?: continue
-            val moduleName = tree.getText(referenceNode).toString()
+            val moduleName = tree.nameOf(referenceNode)
             if (moduleName.isNotEmpty()) moduleImports.add(moduleName)
         }
     }
@@ -111,7 +112,7 @@ internal object JavaImportResolver {
         for (importNode in tree.getChildrenByType(importList, JavaSyntaxElementType.IMPORT_STATEMENT)) {
             val codeRef = tree.findChildByType(importNode, JavaSyntaxElementType.JAVA_CODE_REFERENCE) ?: continue
             val hasStar = tree.getChildren(importNode).any { tree.getType(it) == JavaSyntaxTokenType.ASTERISK }
-            val fqName = tree.getText(codeRef).toString()
+            val fqName = tree.nameOf(codeRef)
 
             if (hasStar) {
                 starImports.add(FqName(fqName))
@@ -144,7 +145,7 @@ internal object JavaImportResolver {
             val refNode = tree.findChildByType(importNode, JavaSyntaxElementType.IMPORT_STATIC_REFERENCE)
                 ?: tree.findChildByType(importNode, JavaSyntaxElementType.JAVA_CODE_REFERENCE)
                 ?: continue
-            val fqName = tree.getText(refNode).toString()
+            val fqName = tree.nameOf(refNode)
 
             if (hasStar) {
                 staticStarImports.add(FqName(fqName))
@@ -216,10 +217,7 @@ internal object JavaImportResolver {
                 val target = findTypeNodeAndStar(tree, allChildren, i)
                 if (target != null) {
                     val ref = tree.findChildByType(target.typeNode, JavaSyntaxElementType.JAVA_CODE_REFERENCE) ?: target.typeNode
-                    var fqName = tree.getText(ref).toString().trim()
-                    if (fqName.endsWith('.')) {
-                        fqName = fqName.dropLast(1)
-                    }
+                    val fqName = tree.nameOf(ref)
 
                     if (fqName.isNotEmpty()) {
                         if (target.hasStar) {
