@@ -236,6 +236,51 @@ class JavaConstantEvaluatorTest : JavaParsingTestBase() {
         assertEquals(Double.POSITIVE_INFINITY, fields.getValue("DOUBLE_DIV").initializerValue)
     }
 
+    @Test
+    fun testIntegerLiteralsWithTopBitSet() {
+        assertConstants(
+            mapOf(
+                "HEX" to -1,
+                "HEX_MIN" to Int.MIN_VALUE,
+                "BINARY" to Int.MIN_VALUE,
+                "OCTAL" to -1,
+                "DECIMAL_MIN" to Int.MIN_VALUE,
+                "MAX" to Int.MAX_VALUE,
+                "WIDENED" to -1L,
+                "MASKED" to 0xFFL,
+                "LONG_HEX" to -1L,
+                "LONG_HEX_MIN" to Long.MIN_VALUE,
+                "LONG_OCTAL" to -1L,
+                "LONG_DECIMAL_MIN" to Long.MIN_VALUE,
+                "TOO_LARGE" to null,
+                "NOT_OCTAL" to null,
+            ),
+            """
+            class Consts {
+                static final int HEX = 0xFFFFFFFF;
+                static final int HEX_MIN = 0x80000000;
+                static final int BINARY = 0b1000_0000_0000_0000_0000_0000_0000_0000;
+                static final int OCTAL = 037777777777;
+                static final int DECIMAL_MIN = -2147483648;
+                static final int MAX = 0x7fff_ffff;
+                static final long WIDENED = 0xFFFFFFFF;
+                static final long MASKED = 0xFFFFFFFF & 0xFFL;
+                static final long LONG_HEX = 0xFFFFFFFFFFFFFFFFL;
+                static final long LONG_HEX_MIN = 0x8000000000000000L;
+                static final long LONG_OCTAL = 01777777777777777777777L;
+                static final long LONG_DECIMAL_MIN = -9223372036854775808L;
+                static final int TOO_LARGE = 0x1FFFFFFFF;
+                static final int NOT_OCTAL = 09;
+            }
+            """.trimIndent()
+        )
+    }
+
+    private fun assertConstants(expected: Map<String, Any?>, source: String) {
+        val fields = parseFirstClass(source).fields.associateBy { it.name.asString() }
+        assertEquals(expected, fields.mapValues { it.value.initializerValue })
+    }
+
     private fun findReferenceExpression(tree: LightSyntaxTree, node: LightNode, text: String): LightNode? {
         if (tree.getType(node) == JavaSyntaxElementType.REFERENCE_EXPRESSION && tree.getText(node).toString() == text) {
             return node

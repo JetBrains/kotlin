@@ -19,47 +19,43 @@ import org.jetbrains.kotlin.kmp.tree.LightSyntaxTree
  *
  * The [parseIntegerLiteral] / [parseLongLiteral] / [parseFloatLiteral] / [parseDoubleLiteral]
  * / [unescapeJavaString] methods turn the textual form of Java literal tokens into Kotlin
- * values. They are intentionally forgiving: on malformed input a zero/empty value is returned
- * rather than throwing, because upstream AST nodes may carry partially-recovered text from
- * the KMP Java parser.
+ * values. They never throw, because upstream AST nodes may carry partially-recovered text from
+ * the KMP Java parser: a malformed or out-of-range integer literal yields `null`, a malformed
+ * floating-point literal yields zero.
  *
  * The [evaluateLiteral], [evaluateNumericBinaryOp] and [coerceToPrimitive] methods are the
  * higher-level building blocks on top of them.
  */
 internal object JavaLiteralParser {
     /**
-     * Parses the text of an `INTEGER_LITERAL` token. Returns either [Int] or [Long]
-     * depending on whether the value fits into an Int. Recognizes hex (`0x`), binary
-     * (`0b`), and octal (leading `0`) prefixes, as well as underscore separators.
+     * Parses the text of an `INTEGER_LITERAL` token. Hexadecimal, binary, and octal literals denote
+     * all 32 bits, so `0xFFFFFFFF` is `-1` (JLS 3.10.1). Returns `null` if the value does not fit.
      */
-    fun parseIntegerLiteral(text: String): Any {
-        val cleaned = text.replace("_", "")
+    fun parseIntegerLiteral(text: String): Int? {
+        val [digits, radix] = splitRadixPrefix(text.replace("_", ""))
         return when {
-            cleaned.startsWith("0x") || cleaned.startsWith("0X") ->
-                cleaned.substring(2).toIntOrNull(16) ?: cleaned.substring(2).toLongOrNull(16) ?: 0
-            cleaned.startsWith("0b") || cleaned.startsWith("0B") ->
-                cleaned.substring(2).toIntOrNull(2) ?: cleaned.substring(2).toLongOrNull(2) ?: 0
-            cleaned.startsWith("0") && cleaned.length > 1 && cleaned.all { it in '0'..'7' } ->
-                cleaned.toIntOrNull(8) ?: cleaned.toLongOrNull(8) ?: 0
-            else -> cleaned.toIntOrNull() ?: cleaned.toLongOrNull() ?: 0
+            radix != 10 -> digits.toUIntOrNull(radix)?.toInt()
+            // Allowed only as the operand of unary minus, which maps this value to itself.
+            digits == "2147483648" -> Int.MIN_VALUE
+            else -> digits.toIntOrNull()
         }
     }
 
-    /**
-     * Parses the text of a `LONG_LITERAL` token (with trailing `L`/`l` suffix).
-     * Recognizes hex, binary, and octal prefixes, as well as underscore separators.
-     */
-    fun parseLongLiteral(text: String): Long {
-        val cleaned = text.replace("_", "").removeSuffix("L").removeSuffix("l")
+    /** Same as [parseIntegerLiteral] for a 64-bit `LONG_LITERAL` token (with trailing `L`/`l` suffix). */
+    fun parseLongLiteral(text: String): Long? {
+        val [digits, radix] = splitRadixPrefix(text.replace("_", "").removeSuffix("L").removeSuffix("l"))
         return when {
-            cleaned.startsWith("0x") || cleaned.startsWith("0X") ->
-                cleaned.substring(2).toLongOrNull(16) ?: 0L
-            cleaned.startsWith("0b") || cleaned.startsWith("0B") ->
-                cleaned.substring(2).toLongOrNull(2) ?: 0L
-            cleaned.startsWith("0") && cleaned.length > 1 ->
-                cleaned.toLongOrNull(8) ?: 0L
-            else -> cleaned.toLongOrNull() ?: 0L
+            radix != 10 -> digits.toULongOrNull(radix)?.toLong()
+            digits == "9223372036854775808" -> Long.MIN_VALUE
+            else -> digits.toLongOrNull()
         }
+    }
+
+    private fun splitRadixPrefix(literal: String): Pair<String, Int> = when {
+        literal.startsWith("0x", ignoreCase = true) -> literal.substring(2) to 16
+        literal.startsWith("0b", ignoreCase = true) -> literal.substring(2) to 2
+        literal.startsWith("0") && literal.length > 1 -> literal.substring(1) to 8
+        else -> literal to 10
     }
 
     /** Parses the text of a `FLOAT_LITERAL` token (with optional `F`/`f` suffix). */
