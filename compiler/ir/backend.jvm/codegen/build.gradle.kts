@@ -10,8 +10,6 @@ dependencies {
     api(project(":compiler:backend.jvm"))
     implementation(project(":compiler:backend"))
     implementation(project(":compiler:backend.common.jvm"))
-    implementation(project(":compiler:frontend.common-psi"))
-    implementation(project(":compiler:psi:psi-frontend-utils"))
     implementation(project(":core:descriptors"))
     implementation(project(":core:descriptors.jvm"))
     implementation(libs.intellij.asm)

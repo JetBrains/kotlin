@@ -16,7 +16,6 @@ import org.jetbrains.kotlin.ir.types.isNumber
 import org.jetbrains.kotlin.ir.util.resolveFakeOverride
 import org.jetbrains.kotlin.ir.visitors.IrVisitorVoid
 import org.jetbrains.kotlin.util.OperatorNameConventions
-import org.jetbrains.kotlin.types.expressions.OperatorConventions
 
 /**
  * This lowering replaces call sites of the form `x.toChar()` to `x.toInt().toChar()`, but only if the declaration of `toChar`
@@ -40,7 +39,7 @@ internal class ReplaceNumberToCharCallSitesLowering(val context: JvmBackendConte
         expression.acceptChildren(this, null)
 
         val callee = expression.symbol.owner
-        if (callee.name != OperatorConventions.CHAR) return
+        if (callee.name != OperatorNameConventions.TO_CHAR) return
 
         val declaration = callee.resolveFakeOverride() ?: callee
         val declaringClassType = declaration.dispatchReceiverParameter?.type ?: return

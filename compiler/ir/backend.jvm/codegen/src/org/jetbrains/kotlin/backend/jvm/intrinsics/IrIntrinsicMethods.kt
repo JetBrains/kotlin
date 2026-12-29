@@ -20,7 +20,6 @@ import org.jetbrains.kotlin.ir.types.classifierOrNull
 import org.jetbrains.kotlin.ir.util.fqNameWhenAvailable
 import org.jetbrains.kotlin.ir.util.isFileClass
 import org.jetbrains.kotlin.name.FqName
-import org.jetbrains.kotlin.types.expressions.OperatorConventions
 import org.jetbrains.kotlin.util.OperatorNameConventions
 import org.jetbrains.kotlin.util.capitalizeDecapitalize.decapitalizeAsciiOnly
 import org.jetbrains.org.objectweb.asm.Opcodes.*
@@ -203,7 +202,7 @@ class IrIntrinsicMethods(val irBuiltIns: IrBuiltIns, val symbols: JvmSymbols) {
 
     private fun numberConversionMethods(): List<Pair<Key, IntrinsicMethod>> =
         PrimitiveType.NUMBER_TYPES.flatMap { type ->
-            OperatorConventions.NUMBER_CONVERSIONS.map { method ->
+            OperatorNameConventions.NUMBER_CONVERSIONS.map { method ->
                 createKeyMapping(NumberCast, type.symbol, method.asString())
             }
         }

@@ -9,7 +9,6 @@ dependencies {
     api(project(":compiler:config.jvm"))
     api(libs.intellij.asm)
     api(libs.guava)
-    compileOnly(intellijCore())
 }
 
 sourceSets {
