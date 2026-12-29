@@ -175,7 +175,7 @@ class FileDeserializationState(
         fileSymbol = file.symbol,
         deserializedSymbolPostProcessor = linker.deserializedSymbolPostProcessor,
         irInterner = linker.irInterner,
-        deserializePublicSymbolWithOwnerInUnknownFile = { signatureAndKind ->
+        lookupSymbolGlobally = { signatureAndKind ->
             // Dispatch it through IR linker to find the concrete file deserializer, and then deserialize the symbol
             // with the associated symbol deserialized.
             linker.findAndEnqueueSymbolOrUnbound(signatureAndKind)

@@ -24,7 +24,7 @@ class IrSymbolDeserializer(
     private val fileSymbol: IrFileSymbol,
     irInterner: IrInterningService,
     private val deserializedSymbolPostProcessor: (IrSymbol, IdSignature, IrFileSymbol) -> IrSymbol = { s, _, _ -> s },
-    private val deserializePublicSymbolWithOwnerInUnknownFile: (SignatureAndKind) -> IrSymbol
+    private val lookupSymbolGlobally: (SignatureAndKind) -> IrSymbol,
 ) {
     /** The deserialized symbols of declarations belonging only to the current file, [libraryFile]. */
     val deserializedSymbolsWithOwnersInCurrentFile: Map<SignatureAndKind, IrSymbol>
@@ -65,7 +65,7 @@ class IrSymbolDeserializer(
         return if (signatureAndKind.signature.canBeReferencedFromOtherFiles) {
             deserializedSymbolsWithOwnersInCurrentFile[signatureAndKind]?.let { return it }
 
-            val symbol = deserializePublicSymbolWithOwnerInUnknownFile(signatureAndKind)
+            val symbol = lookupSymbolGlobally(signatureAndKind)
 
             if (signatureAndKind !in deserializedSymbolsWithOwnersInCurrentFile) {
                 /**
