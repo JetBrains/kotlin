@@ -23,7 +23,7 @@ class JsNameLinkingNamer(
     private val context: JsIrBackendContext,
     private val minimizedMemberNames: Boolean,
     private val isEsModules: Boolean
-) : IrNamerBase() {
+) : IrNamer {
 
     val nameMap = mutableMapOf<IrDeclaration, JsName>()
 
@@ -230,6 +230,55 @@ class JsNameLinkingNamer(
             }
 
             result
+        }
+    }
+
+    private fun String.toJsName(temporary: Boolean = true) = JsName(this, temporary)
+
+    override fun getNameForStaticFunction(function: IrSimpleFunction): JsName =
+        getNameForStaticDeclaration(function)
+
+    override fun getNameForField(field: IrField): JsName {
+        return if (field.isStatic || field.parent is IrScript) {
+            getNameForStaticDeclaration(field)
+        } else {
+            getNameForMemberField(field)
+        }
+    }
+
+    override fun getNameForConstructor(constructor: IrConstructor): JsName =
+        getNameForStaticDeclaration(constructor.parentAsClass)
+
+    override fun getNameForClass(klass: IrClass): JsName =
+        getNameForStaticDeclaration(klass)
+
+    override fun getRefForExternalClass(klass: IrClass): JsNameRef {
+        val parent = klass.parent
+        if (klass.isCompanion)
+            return getRefForExternalClass(parent as IrClass)
+
+        val currentClassName = klass.getJsNameOrKotlinName().identifier
+        return when (parent) {
+            is IrClass ->
+                JsNameRef(currentClassName, getRefForExternalClass(parent))
+
+            is IrPackageFragment -> {
+                getNameForStaticDeclaration(klass).makeRef()
+            }
+
+            else ->
+                irError("Unsupported external class parent") {
+                    withIrEntry("parent", parent)
+                    withIrEntry("klass", klass)
+                }
+        }
+    }
+
+    override fun getNameForProperty(property: IrProperty): JsName {
+        return if (property.parent is IrClass) {
+            property.getJsNameOrKotlinName().asString().toJsName()
+        } else {
+            getNameForStaticDeclaration(property)
         }
     }
 }
