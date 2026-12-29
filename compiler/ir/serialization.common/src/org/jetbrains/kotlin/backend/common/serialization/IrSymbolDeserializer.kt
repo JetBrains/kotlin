@@ -25,6 +25,7 @@ class IrSymbolDeserializer(
     irInterner: IrInterningService,
     private val deserializedSymbolPostProcessor: (IrSymbol, IdSignature, IrFileSymbol) -> IrSymbol = { s, _, _ -> s },
     private val lookupSymbolGlobally: (SignatureAndKind) -> IrSymbol,
+    private val enqueueInCurrentFile: (SignatureAndKind) -> Unit = {},
 ) {
     /** The deserialized symbols of declarations belonging only to the current file, [libraryFile]. */
     val deserializedSymbolsWithOwnersInCurrentFile: Map<SignatureAndKind, IrSymbol>
@@ -79,6 +80,7 @@ class IrSymbolDeserializer(
             symbol
         } else {
             deserializedSymbolsWithOwnersInCurrentFile.getOrPut(signatureAndKind) {
+                signatureAndKind.topLevelOrNull()?.let(enqueueInCurrentFile)
                 referenceDeserializedSymbol(signatureAndKind)
             }
         }
