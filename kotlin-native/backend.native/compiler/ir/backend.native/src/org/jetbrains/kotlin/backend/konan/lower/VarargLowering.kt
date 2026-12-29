@@ -47,6 +47,7 @@ internal class VarargInjectionLowering(val context: NativeLoweringContext) : Dec
             when (it) {
                 is IrField -> lower(it.symbol, it.initializer)
                 is IrFunction -> lower(it.symbol, it.body)
+                is IrAnonymousInitializer -> lower(it.symbol, it.body)
                 is IrProperty -> {
                     it.backingField?.let { field ->
                         lower(field.symbol, field)

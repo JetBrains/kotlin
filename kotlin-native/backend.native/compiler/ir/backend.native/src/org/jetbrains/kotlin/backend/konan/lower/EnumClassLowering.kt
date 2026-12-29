@@ -13,21 +13,22 @@ import org.jetbrains.kotlin.backend.konan.IntrinsicType
 import org.jetbrains.kotlin.backend.konan.NativeGenerationState
 import org.jetbrains.kotlin.backend.konan.NativeLoweringContext
 import org.jetbrains.kotlin.backend.konan.descriptors.synthesizedName
-import org.jetbrains.kotlin.backend.konan.ir.KonanNameConventions
 import org.jetbrains.kotlin.backend.konan.ir.tryGetIntrinsicType
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
-import org.jetbrains.kotlin.ir.IrBuiltIns
 import org.jetbrains.kotlin.ir.IrStatement
 import org.jetbrains.kotlin.ir.builders.*
-import org.jetbrains.kotlin.ir.builders.declarations.addValueParameter
+import org.jetbrains.kotlin.ir.builders.declarations.addBackingField
+import org.jetbrains.kotlin.ir.builders.declarations.addGetter
 import org.jetbrains.kotlin.ir.builders.declarations.buildField
-import org.jetbrains.kotlin.ir.builders.declarations.buildFun
+import org.jetbrains.kotlin.ir.builders.declarations.buildProperty
 import org.jetbrains.kotlin.ir.declarations.*
 import org.jetbrains.kotlin.ir.expressions.*
 import org.jetbrains.kotlin.ir.expressions.IrStatementOrigin.Companion.ARGUMENTS_REORDERING_FOR_CALL
 import org.jetbrains.kotlin.ir.irAttribute
 import org.jetbrains.kotlin.ir.symbols.IrClassSymbol
+import org.jetbrains.kotlin.ir.symbols.impl.IrAnonymousInitializerSymbolImpl
+import org.jetbrains.kotlin.ir.types.IrType
 import org.jetbrains.kotlin.ir.types.classifierOrNull
 import org.jetbrains.kotlin.ir.types.typeWith
 import org.jetbrains.kotlin.ir.util.*
@@ -37,31 +38,29 @@ import org.jetbrains.kotlin.ir.visitors.transformChildrenVoid
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.utils.addToStdlib.getOrSetIfNull
 
-private var IrClass.enumValueGetter: IrSimpleFunction? by irAttribute(copyByDefault = false)
+private var IrEnumEntry.entryGetter: IrSimpleFunction? by irAttribute(copyByDefault = false)
 
-internal class EnumsSupport(
-        private val irBuiltIns: IrBuiltIns,
-        private val irFactory: IrFactory,
-) {
-    fun getValueGetter(enumClass: IrClass): IrSimpleFunction {
-        require(enumClass.isEnumClass) { "Expected enum class but was: ${enumClass.render()}" }
-        return enumClass::enumValueGetter.getOrSetIfNull {
-            irFactory.buildFun {
-                startOffset = enumClass.startOffset
-                endOffset = enumClass.endOffset
+internal class EnumsSupport(private val irFactory: IrFactory) {
+    /**
+     * The getter of the static property that holds [entry].
+     * It is created on demand, because a usage can be lowered before the enum class itself (e.g., in another file or module).
+     */
+    fun getEntryGetter(entry: IrEnumEntry): IrSimpleFunction = entry::entryGetter.getOrSetIfNull {
+        val enumClass = entry.parentAsClass
+        irFactory.buildProperty {
+            startOffset = entry.startOffset
+            endOffset = entry.endOffset
+            origin = DECLARATION_ORIGIN_ENUM
+            name = ("ENTRY$" + entry.name.asString()).synthesizedName
+        }.apply {
+            parent = enumClass
+            addGetter {
+                startOffset = entry.startOffset
+                endOffset = entry.endOffset
                 origin = DECLARATION_ORIGIN_ENUM
-                name = "getEnumAt".synthesizedName
                 returnType = enumClass.defaultType
-            }.apply {
-                parent = enumClass
-
-                addValueParameter {
-                    name = Name.identifier("getterId")
-                    origin = DECLARATION_ORIGIN_ENUM
-                    type = irBuiltIns.intType
-                }
             }
-        }
+        }.getter!!
     }
 }
 
@@ -83,8 +82,7 @@ internal class EnumUsageLowering(val context: NativeLoweringContext) : IrTransfo
     }
 
     override fun visitGetEnumValue(expression: IrGetEnumValue, data: IrBuilderWithScope?): IrExpression {
-        val entry = expression.symbol.owner
-        return data!!.at(expression).loadEnumEntry(entry.parentAsClass, entry.name)
+        return data!!.at(expression).irCall(enumsSupport.getEntryGetter(expression.symbol.owner).symbol, expression.type)
     }
 
     override fun visitCall(expression: IrCall, data: IrBuilderWithScope?): IrExpression {
@@ -138,23 +136,25 @@ internal class EnumUsageLowering(val context: NativeLoweringContext) : IrTransfo
             }
         }
     }
-
-    private fun IrBuilderWithScope.loadEnumEntry(enumClass: IrClass, name: Name) = with (enumsSupport) {
-        irCall(getValueGetter(enumClass).symbol, enumClass.defaultType).apply {
-            arguments[0] = irInt(enumEntriesMap(enumClass).getValue(name).getterId)
-        }
-    }
-
 }
 
+/**
+ * Each enum entry becomes a static property of the enum class:
+ * * A trivial entry (only `name` and `ordinal` are set) is a constant object, thus it needs no initialization at runtime.
+ * * Other entries are allocated with `createUninitializedInstance` and their constructors are called in a static initializer
+ *   after all entries are allocated. Thus, an entry constructor can refer to the entries that follow it.
+ *
+ * `VALUES` and `ENTRIES` are static fields with separate initializers (see [hasSeparateInitializer]). Thus, they are
+ * initialized only on the first access to `values()`, `valueOf()` or `entries`. If all entries are trivial, `VALUES` is a constant array.
+ */
 @PhasePrerequisites(EnumWhenLowering::class)
 internal class EnumClassLowering(val context: NativeLoweringContext) : FileLoweringPass {
     private val enumsSupport = context.enumsSupport
     private val symbols = context.symbols
+    private val irBuiltIns = context.irBuiltIns
     private val createUninitializedInstance = symbols.createUninitializedInstance
     private val createEnumEntries = symbols.createEnumEntries
     private val initInstance = symbols.initInstance
-    private val arrayGet = context.irBuiltIns.arrayClass.owner.functions.single { it.name == KonanNameConventions.getWithoutBoundCheck }.symbol
 
     override fun lower(irFile: IrFile) {
         irFile.transformChildrenVoid(object : IrElementTransformerVoid() {
@@ -168,41 +168,40 @@ internal class EnumClassLowering(val context: NativeLoweringContext) : FileLower
     }
 
     private inner class EnumClassTransformer(val irClass: IrClass) {
-        private val valuesField = context.irFactory.buildField {
-            startOffset = irClass.startOffset
-            endOffset = irClass.endOffset
-            origin = DECLARATION_ORIGIN_ENUM
-            name = "VALUES".synthesizedName
-            type = context.irBuiltIns.arrayClass.typeWith(irClass.defaultType)
-            visibility = DescriptorVisibilities.PRIVATE
-            isFinal = true
-            isStatic = true
-        }
-        private val entriesField = context.irFactory.buildField {
-            startOffset = irClass.startOffset
-            endOffset = irClass.endOffset
-            origin = DECLARATION_ORIGIN_ENUM
-            name = "ENTRIES".synthesizedName
-            type = symbols.enumEntriesInterface.typeWith(irClass.defaultType)
-            visibility = DescriptorVisibilities.PRIVATE
-            isFinal = true
-            isStatic = true
-        }
-
-        // also saves this in enumSupport before removing them from list
-        private val enumEntriesMap = enumEntriesMap(irClass)
-
 
         fun run() {
-            val enumEntries = transformEnumBody()
-            // These fields are inserted into begining to be initialized before companion object
-            // The values field should be initialized first, so we need to insert entries field first
-            defineEntriesField()
-            defineValuesField(enumEntries)
-            defineValueGetter()
+            val enumEntries = removeEnumEntries()
+            val entryFields = defineEntryProperties(enumEntries)
+            val valuesType = irBuiltIns.arrayClass.typeWith(irClass.defaultType)
+            val sortedEntries = enumEntries.sortedBy { it.name }
+            val entryConstants = sortedEntries.map { entryFields[it]!!.initializer!!.expression as? IrConstantValue }
+            val valuesField = if (entryConstants.all { it != null }) {
+                // Codegen merges the copies of the entry constants with the original ones.
+                defineStaticField("VALUES", valuesType, hasSeparateInitializer = false) {
+                    irConstantArray(valuesType, entryConstants.map { it!!.deepCopyWithSymbols() })
+                }
+            } else {
+                defineStaticField("VALUES", valuesType, hasSeparateInitializer = true) {
+                    this@EnumClassLowering.context.createArrayOfExpression(
+                            startOffset, endOffset,
+                            irClass.defaultType,
+                            sortedEntries.map { irGetField(null, entryFields[it]!!) }
+                    )
+                }
+            }
+            // This runs only once, thus smaller code is better than a faster initialization.
+            val entriesField = defineStaticField("ENTRIES", symbols.enumEntriesInterface.typeWith(irClass.defaultType), hasSeparateInitializer = true) {
+                irCallWithSubstitutedType(createEnumEntries, listOf(irClass.defaultType)).apply {
+                    arguments[0] = irCallWithSubstitutedType(symbols.valuesForEnum, listOf(irClass.defaultType)).apply {
+                        arguments[0] = irGetField(null, valuesField)
+                    }
+                }
+            }
+            lowerSyntheticBodies(valuesField, entriesField)
+            defineEntriesInitializer(enumEntries, entryFields)
         }
 
-        private fun transformEnumBody(): List<IrEnumEntry> {
+        private fun removeEnumEntries(): List<IrEnumEntry> {
             val enumEntries = mutableListOf<IrEnumEntry>()
             irClass.declarations.transformFlat { declaration ->
                 when (declaration) {
@@ -216,6 +215,138 @@ internal class EnumClassLowering(val context: NativeLoweringContext) : FileLower
                     else -> null
                 }
             }
+            return enumEntries
+        }
+
+        private fun IrEnumEntry.constructorCall(): IrConstructorCall {
+            val initializer = initializerExpression?.expression
+            return when {
+                initializer is IrConstructorCall -> initializer
+                initializer is IrBlock && initializer.origin == ARGUMENTS_REORDERING_FOR_CALL -> initializer.statements.last() as IrConstructorCall
+                else -> error("Unexpected initializer: ${initializer?.render()}")
+            }
+        }
+
+        /**
+         * A trivial entry is initialized with an [IrConstantObject]: all constructor arguments are constants,
+         * and the constructor only stores them into the fields.
+         * The type of each constant must be the type of its parameter: boxing is not applied to the arguments of [IrConstantObject].
+         */
+        private fun IrEnumEntry.isTrivial(): Boolean {
+            val initializer = initializerExpression?.expression as? IrConstructorCall ?: return false
+            val constructor = initializer.symbol.owner
+            if (!constructor.isTrivialEnumConstructor) return false
+            return constructor.parameters.all {
+                val argument = initializer.arguments[it.indexInParameters]
+                argument is IrConst && argument.type == it.type
+            }
+        }
+
+        private fun defineEntryProperties(enumEntries: List<IrEnumEntry>): Map<IrEnumEntry, IrField> {
+            val properties = mutableListOf<IrProperty>()
+            val fields = enumEntries.associateWith { entry ->
+                val getter = enumsSupport.getEntryGetter(entry)
+                val property = getter.correspondingPropertySymbol!!.owner
+                properties += property
+                val field = property.addBackingField {
+                    startOffset = entry.startOffset
+                    endOffset = entry.endOffset
+                    origin = DECLARATION_ORIGIN_ENUM
+                    type = irClass.defaultType
+                    visibility = DescriptorVisibilities.PRIVATE
+                    isFinal = true
+                    isStatic = true
+                }
+                val builder = context.createIrBuilder(field.symbol, entry.startOffset, entry.endOffset)
+                val initializer = if (entry.isTrivial()) {
+                    val constructorCall = entry.constructorCall()
+                    builder.irConstantObject(
+                            constructorCall.symbol,
+                            constructorCall.arguments.map { builder.irConstantPrimitive(it as IrConst) }
+                    )
+                } else {
+                    val entryClass = entry.constructorCall().symbol.owner.constructedClass
+                    builder.irCallWithSubstitutedType(createUninitializedInstance, listOf(entryClass.defaultType))
+                }
+                field.initializer = builder.irExprBody(initializer)
+                getter.body = context.createIrBuilder(getter.symbol, entry.startOffset, entry.endOffset).irBlockBody {
+                    +irReturn(irGetField(null, field))
+                }
+                field
+            }
+            // Entries must be initialized before other static declarations of the class (e.g., the companion object).
+            irClass.declarations.addAll(0, properties)
+            return fields
+        }
+
+        private fun defineEntriesInitializer(enumEntries: List<IrEnumEntry>, entryFields: Map<IrEnumEntry, IrField>) {
+            val nonTrivialEntries = enumEntries.filterNot { entryFields[it]!!.initializer!!.expression is IrConstantValue }
+            if (nonTrivialEntries.isEmpty()) return
+            val initializer = context.irFactory.createAnonymousInitializer(
+                    irClass.startOffset, irClass.endOffset, DECLARATION_ORIGIN_ENUM, IrAnonymousInitializerSymbolImpl(), isStatic = true
+            )
+            initializer.parent = irClass
+            initializer.body = context.createIrBuilder(initializer.symbol, irClass.startOffset, irClass.endOffset).irBlockBody {
+                for (entry in nonTrivialEntries) {
+                    val instance = irGetField(null, entryFields[entry]!!)
+                    val entryInitializer = entry.initializerExpression!!.expression
+                    when {
+                        entryInitializer is IrConstructorCall -> +irInitInstanceCall(instance, entryInitializer)
+
+                        entryInitializer is IrBlock && entryInitializer.origin == ARGUMENTS_REORDERING_FOR_CALL -> {
+                            val statements = entryInitializer.statements
+                            val constructorCall = statements.last() as IrConstructorCall
+                            statements[statements.lastIndex] = irInitInstanceCall(instance, constructorCall)
+                            entryInitializer.type = irBuiltIns.unitType
+                            +entryInitializer
+                        }
+
+                        else -> error("Unexpected initializer: ${entryInitializer.render()}")
+                    }
+                }
+            }
+            initializer.body.setDeclarationsParent(irClass)
+            irClass.declarations.add(entryFields.size, initializer)
+        }
+
+        private fun IrBuilderWithScope.irInitInstanceCall(instance: IrExpression, constructor: IrConstructorCall): IrCall =
+                irCall(initInstance).apply {
+                    arguments[0] = instance
+                    arguments[1] = constructor
+                }
+
+        /**
+         * A separate initializer runs after the initializer of the enum class. Thus, it can read the entry fields directly.
+         * If the enum class is being initialized by the same thread (e.g., `values()` is called from the companion object initializer),
+         * the entry fields are already set.
+         */
+        private fun defineStaticField(
+                name: String,
+                type: IrType,
+                hasSeparateInitializer: Boolean,
+                initializer: IrBuilderWithScope.() -> IrExpression,
+        ): IrField {
+            val field = context.irFactory.buildField {
+                startOffset = irClass.startOffset
+                endOffset = irClass.endOffset
+                origin = DECLARATION_ORIGIN_ENUM
+                this.name = name.synthesizedName
+                this.type = type
+                visibility = DescriptorVisibilities.PRIVATE
+                isFinal = true
+                isStatic = true
+            }.apply {
+                parent = irClass
+            }
+            field.hasSeparateInitializer = hasSeparateInitializer
+            field.initializer = context.createIrBuilder(field.symbol, irClass.startOffset, irClass.endOffset).run {
+                irExprBody(initializer())
+            }
+            irClass.declarations += field
+            return field
+        }
+
+        private fun lowerSyntheticBodies(valuesField: IrField, entriesField: IrField) {
             irClass.simpleFunctions().forEach { declaration ->
                 val body = declaration.body
                 if (body is IrSyntheticBody) {
@@ -237,108 +368,6 @@ internal class EnumClassLowering(val context: NativeLoweringContext) : FileLower
                             +irReturn(irGetField(null, entriesField))
                         }
                     }
-                }
-            }
-            return enumEntries
-        }
-
-        private fun defineValueGetter() {
-            val valueGetter = enumsSupport.getValueGetter(irClass)
-            context.createIrBuilder(valueGetter.symbol).run {
-                valueGetter.body = irBlockBody(valueGetter) {
-                    +irReturn(irCall(arrayGet, irClass.defaultType).apply {
-                        dispatchReceiver = irGetField(null, valuesField)
-                        arguments[1] = irGet(valueGetter.parameters[0])
-                    })
-                }
-            }
-            irClass.declarations.add(valueGetter)
-        }
-
-        private fun IrBlockBuilder.irInitInstanceCall(instance: IrCall, constructor: IrConstructorCall): IrCall =
-                irCall(initInstance).apply {
-                    arguments[0] = instance
-                    arguments[1] = constructor
-                }
-
-        private fun defineValuesField(enumEntries: List<IrEnumEntry>) {
-            irClass.declarations.add(0, valuesField)
-            valuesField.parent = irClass
-            val irBuilder = context.createIrBuilder(valuesField.symbol, irClass.startOffset, irClass.endOffset)
-
-            valuesField.initializer = irBuilder.irExprBody(irBuilder.irBlock {
-                val irValuesInitializer = this@EnumClassLowering.context.createArrayOfExpression(
-                        startOffset, endOffset,
-                        irClass.defaultType,
-                        enumEntries
-                                .sortedBy { it.name }
-                                .map {
-                                    val initializer = it.initializerExpression?.expression
-                                    val entryConstructorCall = when {
-                                        initializer is IrConstructorCall -> initializer
-
-                                        initializer is IrBlock && initializer.origin == ARGUMENTS_REORDERING_FOR_CALL ->
-                                            initializer.statements.last() as IrConstructorCall
-
-                                        else -> error("Unexpected initializer: $initializer")
-                                    }
-                                    val entryClass = entryConstructorCall.symbol.owner.constructedClass
-
-                                    irCallWithSubstitutedType(createUninitializedInstance, listOf(entryClass.defaultType))
-                                }
-                )
-                val instances = irTemporary(irValuesInitializer)
-                +irSetField(null, valuesField, irGet(instances), origin = ObjectClassLowering.IrStatementOriginFieldPreInit)
-                callEnumEntriesConstructors(instances, enumEntries)
-                +irGet(instances)
-            }).also {
-                it.setDeclarationsParent(valuesField)
-            }
-        }
-
-        fun defineEntriesField() {
-            irClass.declarations.add(0, entriesField)
-            entriesField.parent = irClass
-            val irBuilder = context.createIrBuilder(entriesField.symbol, irClass.startOffset, irClass.endOffset)
-            entriesField.initializer = irBuilder.irExprBody(irBuilder.irBlock {
-                val irValuesArray = irTemporary(irGetField(null, valuesField))
-                val irEntriesArray = this@EnumClassLowering.context.createArrayOfExpression(
-                        startOffset, endOffset,
-                        irClass.defaultType,
-                        enumEntriesMap.values
-                                .sortedBy { it.ordinal }
-                                .map {
-                                    irCall(arrayGet, irClass.defaultType).apply {
-                                        dispatchReceiver = irGet(irValuesArray)
-                                        arguments[1] = irInt(it.getterId)
-                                    }
-                                }
-                )
-                +irCallWithSubstitutedType(createEnumEntries, listOf(irClass.defaultType)).apply {
-                    arguments[0] = irEntriesArray
-                }
-            })
-        }
-
-        private fun IrBlockBuilder.callEnumEntriesConstructors(instances: IrVariable, enumEntries: List<IrEnumEntry>) {
-            enumEntries.forEach {
-                val instance = irCall(arrayGet).apply {
-                    dispatchReceiver = irGet(instances)
-                    arguments[1] = irInt(enumEntriesMap[it.name]!!.getterId)
-                }
-                val initializer = it.initializerExpression!!.expression
-                when {
-                    initializer is IrConstructorCall -> +irInitInstanceCall(instance, initializer)
-
-                    initializer is IrBlock && initializer.origin == ARGUMENTS_REORDERING_FOR_CALL -> {
-                        val statements = initializer.statements
-                        val constructorCall = statements.last() as IrConstructorCall
-                        statements[statements.lastIndex] = irInitInstanceCall(instance, constructorCall)
-                        initializer.type = context.irBuiltIns.unitType
-                        +initializer
-                    }
-
-                    else -> error("Unexpected initializer: $initializer")
                 }
             }
         }

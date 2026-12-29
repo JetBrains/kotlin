@@ -16,6 +16,7 @@ import org.jetbrains.kotlin.ir.builders.*
 import org.jetbrains.kotlin.ir.declarations.*
 import org.jetbrains.kotlin.ir.declarations.impl.IrFactoryImpl
 import org.jetbrains.kotlin.ir.expressions.IrExpression
+import org.jetbrains.kotlin.ir.expressions.IrStatementOrigin
 import org.jetbrains.kotlin.ir.expressions.impl.*
 import org.jetbrains.kotlin.ir.symbols.IrClassSymbol
 import org.jetbrains.kotlin.ir.symbols.impl.IrFieldSymbolImpl
@@ -143,7 +144,9 @@ internal class IrImplementationGeneratorForCStructsAndEnums(
                 isFinal = true, isStatic = false, isExternal = false
         )
         backingField.initializer = builtIns.createIrBuilder(backingField.symbol, SYNTHETIC_OFFSET, SYNTHETIC_OFFSET).run {
-            irExprBody(irGet(enumClass.primaryConstructor!!.parameters[0]))
+            val parameter = enumClass.primaryConstructor!!.parameters[0]
+            // The origin lets enum entries with constant values become constant objects (see isTrivialEnumConstructor).
+            irExprBody(IrGetValueImpl(startOffset, endOffset, parameter.type, parameter.symbol, IrStatementOrigin.INITIALIZE_PROPERTY_FROM_PARAMETER))
         }
         irProperty.backingField = backingField
         backingField.parent = enumClass

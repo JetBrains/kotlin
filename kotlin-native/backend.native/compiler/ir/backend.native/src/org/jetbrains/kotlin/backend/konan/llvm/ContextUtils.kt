@@ -269,6 +269,7 @@ internal class ScopeInitializersGenerationState {
 internal class InitializersGenerationState {
     val fileGlobalInitStates = mutableMapOf<IrDeclarationContainer, LLVMValueRef>()
     val fileThreadLocalInitStates = mutableMapOf<IrDeclarationContainer, AddressAccess>()
+    val fieldGlobalInitStates = mutableMapOf<IrSimpleFunction, LLVMValueRef>()
 
     var scopeState = ScopeInitializersGenerationState()
 

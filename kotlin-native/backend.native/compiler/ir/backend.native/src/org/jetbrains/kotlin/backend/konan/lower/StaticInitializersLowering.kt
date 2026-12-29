@@ -21,19 +21,23 @@ import org.jetbrains.kotlin.ir.IrElement
 import org.jetbrains.kotlin.ir.IrStatement
 import org.jetbrains.kotlin.ir.builders.declarations.buildFun
 import org.jetbrains.kotlin.ir.builders.irCall
+import org.jetbrains.kotlin.ir.builders.irBlock
 import org.jetbrains.kotlin.ir.builders.irSetField
 import org.jetbrains.kotlin.ir.declarations.*
 import org.jetbrains.kotlin.ir.expressions.*
 import org.jetbrains.kotlin.ir.irAttribute
+import org.jetbrains.kotlin.ir.irFlag
 import org.jetbrains.kotlin.ir.objcinterop.isExternalObjCClass
 import org.jetbrains.kotlin.ir.symbols.IrClassSymbol
 import org.jetbrains.kotlin.ir.symbols.IrFieldSymbol
 import org.jetbrains.kotlin.ir.symbols.IrSimpleFunctionSymbol
 import org.jetbrains.kotlin.ir.types.classOrFail
 import org.jetbrains.kotlin.ir.util.*
+import org.jetbrains.kotlin.ir.visitors.IrElementTransformerVoid
 import org.jetbrains.kotlin.ir.visitors.IrVisitorVoid
 import org.jetbrains.kotlin.ir.visitors.acceptChildrenVoid
 import org.jetbrains.kotlin.ir.visitors.acceptVoid
+import org.jetbrains.kotlin.ir.visitors.transformChildrenVoid
 import org.jetbrains.kotlin.library.newCompanionInitializationEnabled
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.utils.addToStdlib.getOrSetIfNull
@@ -46,6 +50,8 @@ internal object StaticInitializersOrigins {
     internal val STATIC_STANDALONE_THREAD_LOCAL_INITIALIZER by IrDeclarationOriginImpl.Synthetic
 
     internal val EAGER_STATIC_GLOBAL_INITIALIZER by IrDeclarationOriginImpl.Synthetic
+
+    internal val STATIC_FIELD_GLOBAL_INITIALIZER by IrDeclarationOriginImpl.Synthetic
     internal val EAGER_STATIC_THREAD_LOCAL_INITIALIZER by IrDeclarationOriginImpl.Synthetic
 
     internal val INITIALIZE_GLOBAL_FIELD by IrStatementOriginImpl
@@ -60,6 +66,9 @@ internal val IrFunction.isThreadLocalStaticInitializer: Boolean
 internal val IrFunction.isLazyStaticInitializer: Boolean
     get() = isGlobalStaticInitializer || isThreadLocalStaticInitializer
 
+internal val IrFunction.isFieldStaticInitializer: Boolean
+    get() = origin == StaticInitializersOrigins.STATIC_FIELD_GLOBAL_INITIALIZER
+
 internal val IrFunction.isEagerStaticInitializer: Boolean
     get() = origin == StaticInitializersOrigins.EAGER_STATIC_GLOBAL_INITIALIZER
             || origin == StaticInitializersOrigins.EAGER_STATIC_THREAD_LOCAL_INITIALIZER
@@ -72,6 +81,13 @@ internal fun ConfigChecks.shouldBeInitializedEagerly(irField: IrField): Boolean 
     val annotations = irField.correspondingPropertySymbol?.owner?.annotations ?: irField.annotations
     return annotations.hasAnnotation(KonanFqNames.eagerInitialization)
 }
+
+/**
+ * The static field is not initialized together with the other static fields of its container.
+ * It has its own initializer, that runs on the first access to the field, after the initializer of the container.
+ * Only functions of the container can access such a field.
+ */
+internal var IrField.hasSeparateInitializer: Boolean by irFlag(copyByDefault = false)
 
 internal var IrClass.clinitTriggerFunction: IrSimpleFunctionSymbol? by irAttribute(copyByDefault = false)
 
@@ -218,12 +234,32 @@ internal class StaticInitializersLowering(generationState: NativeGenerationState
         }
         val superGlobalInitializersCount = globalInitializers.size
         val superThreadLocalInitializersCount = threadLocalInitializers.size
+        val separateFieldInitializers = mutableListOf<Pair<IrField, IrExpression>>()
 
         for (declaration in container.declarations) {
+            if (declaration is IrAnonymousInitializer && declaration.isStatic) {
+                globalInitializers.add(null to builder.irBlock(resultType = context.irBuiltIns.unitType) {
+                    declaration.body.statements.forEach { +it }
+                })
+                continue
+            }
             val irField = (declaration as? IrField) ?: (declaration as? IrProperty)?.backingField
             if (irField == null || !irField.isStatic) continue
             val initializer = irField.initializer?.expression
             val isThreadLocal = irField.storageKind == FieldStorageKind.THREAD_LOCAL
+            if (irField.hasSeparateInitializer) {
+                require(initializer != null && !isThreadLocal && !context.shouldBeInitializedEagerly(irField)) {
+                    "Unexpected field with a separate initializer: ${irField.render()}"
+                }
+                separateFieldInitializers += irField to builder.irSetField(
+                        receiver = null,
+                        field = irField,
+                        value = initializer,
+                        origin = StaticInitializersOrigins.INITIALIZE_GLOBAL_FIELD
+                )
+                irField.initializer = null
+                continue
+            }
             /**
              * Optimization: initialize constantly to avoid runtime checks if possible.
              *
@@ -264,6 +300,17 @@ internal class StaticInitializersLowering(generationState: NativeGenerationState
             }
             initializers.add(irField to expr)
             irField.initializer = null
+        }
+
+        container.declarations.removeAll { it is IrAnonymousInitializer && it.isStatic }
+
+        val fieldInitFunctions = separateFieldInitializers.associate { initializer ->
+            initializer.first to buildInitFunction(
+                    container = container,
+                    name = $$"$init_" + initializer.first.name.asString(),
+                    origin = StaticInitializersOrigins.STATIC_FIELD_GLOBAL_INITIALIZER,
+                    initializers = listOf(initializer)
+            )
         }
 
         val globalInitFunction = runIf(globalInitializers.isNotEmpty()) {
@@ -314,8 +361,18 @@ internal class StaticInitializersLowering(generationState: NativeGenerationState
             )
         }
 
+        // The calls to the container initializers are inserted at the start of the functions below.
+        // Thus, the container is initialized before a field initializer runs, and the field initializer can read its static fields.
+        // A field initializer can also read the other fields with separate initializers.
+        if (fieldInitFunctions.isNotEmpty()) {
+            for (function in container.simpleFunctions()) {
+                if (function.isLazyStaticInitializer || function.isEagerStaticInitializer) continue
+                function.initializeFieldsBeforeReads(fieldInitFunctions)
+            }
+        }
+
         if (globalInitFunction == null && threadLocalInitFunction == null) return
-        
+
         fun IrFunction.addInitializersCall() {
             val body = body ?: return
             val statements = (body as IrBlockBody).statements
@@ -331,6 +388,8 @@ internal class StaticInitializersLowering(generationState: NativeGenerationState
             if (function.dispatchReceiverParameter != null) continue // already initialized when instance was created
             if (function.origin == DECLARATION_ORIGIN_ENTRY_POINT) continue // is not really in any class
             if (function.isLazyStaticInitializer || function.isEagerStaticInitializer) continue // don't initialize recursively
+            // The caller of a field initializer initializes the container first.
+            if (function.isFieldStaticInitializer) continue
             function.addInitializersCall()
         }
         if (container is IrClass) {
@@ -338,6 +397,20 @@ internal class StaticInitializersLowering(generationState: NativeGenerationState
                 constructor.addInitializersCall()
             }
         }
+    }
+
+    private fun IrFunction.initializeFieldsBeforeReads(fieldInitFunctions: Map<IrField, IrSimpleFunction>) {
+        val function = this
+        transformChildrenVoid(object : IrElementTransformerVoid() {
+            override fun visitGetField(expression: IrGetField): IrExpression {
+                expression.transformChildrenVoid()
+                val fieldInitFunction = fieldInitFunctions[expression.symbol.owner] ?: return expression
+                return context.createIrBuilder(function.symbol, expression.startOffset, expression.endOffset).irBlock(resultType = expression.type) {
+                    +irCall(fieldInitFunction.symbol)
+                    +expression
+                }
+            }
+        })
     }
 
     private fun buildInitFunction(

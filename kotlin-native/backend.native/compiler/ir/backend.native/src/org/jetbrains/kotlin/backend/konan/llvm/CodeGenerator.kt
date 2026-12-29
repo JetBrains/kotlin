@@ -10,7 +10,6 @@ import kotlinx.cinterop.cValuesOf
 import kotlinx.cinterop.memScoped
 import kotlinx.cinterop.toCValues
 import llvm.*
-import org.jetbrains.kotlin.backend.common.lower.enumEntriesMap
 import org.jetbrains.kotlin.backend.konan.NativeGenerationState
 import org.jetbrains.kotlin.backend.konan.RuntimeNames
 import org.jetbrains.kotlin.backend.konan.binaryTypeIsReference
@@ -1280,11 +1279,9 @@ internal abstract class FunctionGenerationContext(
      * Note: the same code is generated as IR in [org.jetbrains.kotlin.backend.konan.lower.EnumUsageLowering].
      */
     fun getEnumEntry(enumEntry: IrEnumEntry, exceptionHandler: ExceptionHandler): LLVMValueRef {
-        val enumClass = enumEntry.parentAsClass
-        val getterId = enumEntriesMap(enumClass)[enumEntry.name]!!.getterId
         return call(
-                context.enumsSupport.getValueGetter(enumClass).llvmFunction,
-                listOf(llvm.int32(getterId)),
+                context.enumsSupport.getEntryGetter(enumEntry).llvmFunction,
+                emptyList(),
                 Lifetime.GLOBAL,
                 exceptionHandler
         )

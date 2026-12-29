@@ -130,6 +130,7 @@ internal class PreCodegenInliner(
                                 && !calleeIrFunction.isBoxOrUnbox()
                                 && !calleeIrFunction.isLazyStaticInitializer
                                 && !calleeIrFunction.isEagerStaticInitializer
+                                && !calleeIrFunction.isFieldStaticInitializer
                                 && calleeIrFunction.moduleFragment.kotlinLibrary?.isCInteropLibrary() != true
                                 && !calleeIrFunction.hasAnnotation(noInline)
                                 && calleeIrFunction.correspondingPropertySymbol?.owner?.hasAnnotation(noInline) != true

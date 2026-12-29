@@ -64,7 +64,7 @@ internal class NativeBackendContext(
 
     override val innerClassesSupport: NativeInnerClassesSupport by lazy { NativeInnerClassesSupport(irFactory) }
     override val bridgesSupport by lazy { BridgesSupport(irBuiltIns, symbols, irFactory) }
-    override val enumsSupport by lazy { EnumsSupport(irBuiltIns, irFactory) }
+    override val enumsSupport by lazy { EnumsSupport(irFactory) }
 
     override val sharedVariablesManager by lazy {
         // Creating lazily because builtIns module seems to be incomplete during `link` test;

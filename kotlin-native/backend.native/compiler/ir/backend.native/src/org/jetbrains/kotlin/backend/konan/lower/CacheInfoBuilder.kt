@@ -143,7 +143,7 @@ internal class PreLoweringsCacheInfoBuilder(
             override fun visitGetEnumValue(expression: IrGetEnumValue) {
                 expression.acceptChildrenVoid(this)
 
-                processFunction(generationState.context.enumsSupport.getValueGetter(expression.symbol.owner.parentAsClass))
+                processFunction(generationState.context.enumsSupport.getEntryGetter(expression.symbol.owner))
             }
 
             override fun visitCall(expression: IrCall) {

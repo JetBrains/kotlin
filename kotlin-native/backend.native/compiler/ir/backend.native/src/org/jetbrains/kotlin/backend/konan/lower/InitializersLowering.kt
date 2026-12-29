@@ -53,6 +53,7 @@ internal class InitializersLowering(val context: CommonBackendContext) : ClassLo
                 }
 
                 override fun visitAnonymousInitializer(declaration: IrAnonymousInitializer): IrStatement {
+                    if (declaration.isStatic) return declaration
                     initializers.add(IrBlockImpl(declaration.startOffset, declaration.endOffset,
                             context.irBuiltIns.unitType, STATEMENT_ORIGIN_ANONYMOUS_INITIALIZER, declaration.body.statements))
                     return declaration
@@ -92,7 +93,7 @@ internal class InitializersLowering(val context: CommonBackendContext) : ClassLo
             })
 
             irClass.declarations.transformFlat {
-                if (it !is IrAnonymousInitializer)
+                if (it !is IrAnonymousInitializer || it.isStatic)
                     null
                 else listOf()
             }

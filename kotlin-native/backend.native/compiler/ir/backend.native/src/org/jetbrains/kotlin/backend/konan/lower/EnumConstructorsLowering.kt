@@ -12,6 +12,7 @@ import org.jetbrains.kotlin.backend.konan.NativeLoweringContext
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
 import org.jetbrains.kotlin.ir.IrStatement
+import org.jetbrains.kotlin.ir.irFlag
 import org.jetbrains.kotlin.ir.declarations.*
 import org.jetbrains.kotlin.ir.expressions.*
 import org.jetbrains.kotlin.ir.expressions.impl.*
@@ -23,6 +24,12 @@ import org.jetbrains.kotlin.ir.util.*
 import org.jetbrains.kotlin.ir.visitors.IrElementTransformerVoid
 import org.jetbrains.kotlin.ir.visitors.transformChildrenVoid
 import org.jetbrains.kotlin.name.Name
+
+/**
+ * Whether this lowered enum constructor only gives `name` and `ordinal` to [Enum] and stores each other parameter
+ * into the field with the same name. Thus, a call with constant arguments can be replaced with an [IrConstantObject].
+ */
+internal var IrConstructor.isTrivialEnumConstructor: Boolean by irFlag(copyByDefault = false)
 
 internal class EnumConstructorsLowering(val context: NativeLoweringContext) : ClassLoweringPass {
 
@@ -43,6 +50,7 @@ internal class EnumConstructorsLowering(val context: NativeLoweringContext) : Cl
     private inner class EnumClassTransformer(val irClass: IrClass) {
         private val loweredEnumConstructors = mutableMapOf<IrConstructor, IrConstructor>()
         private val loweredEnumConstructorParameters = mutableMapOf<IrValueParameter, IrValueParameter>()
+        private val primaryConstructorOnlyInitializesProperties = primaryConstructorOnlyInitializesProperties()
 
         fun run() {
             insertInstanceInitializerCall()
@@ -74,6 +82,32 @@ internal class EnumConstructorsLowering(val context: NativeLoweringContext) : Cl
                     return declaration
                 }
             })
+        }
+
+        /**
+         * The check uses the declarations from the frontend, because the lowerings change the constructor body later.
+         */
+        private fun primaryConstructorOnlyInitializesProperties(): Boolean {
+            val constructor = irClass.primaryConstructor ?: return false
+            val statements = (constructor.body as? IrBlockBody)?.statements ?: return false
+            if (!statements.all { it is IrEnumConstructorCall || it is IrInstanceInitializerCall }) return false
+            val storedParameters = mutableSetOf<IrValueParameter>()
+            for (declaration in irClass.declarations) {
+                val field = when (declaration) {
+                    is IrAnonymousInitializer -> return false
+                    is IrField -> declaration
+                    is IrProperty -> declaration.backingField ?: continue
+                    else -> continue
+                }
+                if (field.isStatic) continue
+                val value = field.initializer?.expression as? IrGetValue ?: return false
+                if (value.origin != IrStatementOrigin.INITIALIZE_PROPERTY_FROM_PARAMETER) return false
+                val parameter = value.symbol.owner as? IrValueParameter ?: return false
+                // Constant objects are placed in read-only memory.
+                if (!field.isFinal) return false
+                if (parameter.parent != constructor || parameter.name != field.name || !storedParameters.add(parameter)) return false
+            }
+            return storedParameters.size == constructor.parameters.size
         }
 
         private fun lowerEnumEntriesClasses() {
@@ -150,6 +184,9 @@ internal class EnumConstructorsLowering(val context: NativeLoweringContext) : Cl
             }
 
             loweredEnumConstructors[constructor] = loweredConstructor
+            if (constructor.isPrimary && constructor.parent == this.irClass && primaryConstructorOnlyInitializesProperties) {
+                loweredConstructor.isTrivialEnumConstructor = true
+            }
 
             return loweredConstructor
         }

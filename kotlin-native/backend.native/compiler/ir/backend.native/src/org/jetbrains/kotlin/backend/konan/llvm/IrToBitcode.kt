@@ -713,6 +713,15 @@ internal class CodeGeneratorVisitor(
                 }
             }
 
+    private fun getFieldGlobalInitStateFor(fieldInitializer: IrSimpleFunction): LLVMValueRef =
+            llvm.initializersGenerationState.fieldGlobalInitStates.getOrPut(fieldInitializer) {
+                val container = fieldInitializer.parent as IrDeclarationContainer
+                codegen.addGlobal("state_global$${container.initVariableSuffix}$${fieldInitializer.name}", llvm.intptrType, false).also {
+                    LLVMSetInitializer(it, llvm.intptr(FILE_NOT_INITIALIZED))
+                    LLVMSetLinkage(it, LLVMLinkage.LLVMInternalLinkage)
+                }
+            }
+
     private fun getThreadLocalInitStateFor(container: IrDeclarationContainer): AddressAccess =
             llvm.initializersGenerationState.fileThreadLocalInitStates.getOrPut(container) {
                 codegen.addKotlinThreadLocal("state_thread_local$${container.initVariableSuffix}", llvm.intptrType,
@@ -763,6 +772,7 @@ internal class CodeGeneratorVisitor(
                 StaticInitializersOrigins.STATIC_STANDALONE_THREAD_LOCAL_INITIALIZER,
                 StaticInitializersOrigins.EAGER_STATIC_GLOBAL_INITIALIZER,
                 StaticInitializersOrigins.EAGER_STATIC_THREAD_LOCAL_INITIALIZER,
+                StaticInitializersOrigins.STATIC_FIELD_GLOBAL_INITIALIZER,
         )
         require(declaration.origin in allowedOrigins) {
             "initializedGlobals may only be set on static initializers. Origin is ${declaration.origin}, expected $allowedOrigins"
@@ -2397,7 +2407,10 @@ internal class CodeGeneratorVisitor(
         return when {
             function.isTypedIntrinsic -> intrinsicGenerator.evaluateCall(callee, args, resultSlot)
             function.isBuiltInOperator -> evaluateOperatorCall(callee, args)
-            function.origin == StaticInitializersOrigins.STATIC_GLOBAL_INITIALIZER -> evaluateFileGlobalInitializerCall(function)
+            function.origin == StaticInitializersOrigins.STATIC_GLOBAL_INITIALIZER ->
+                evaluateGlobalInitializerCall(function, getGlobalInitStateFor(function.parent as IrDeclarationContainer))
+            function.origin == StaticInitializersOrigins.STATIC_FIELD_GLOBAL_INITIALIZER ->
+                evaluateGlobalInitializerCall(function, getFieldGlobalInitStateFor(function))
             function.origin == StaticInitializersOrigins.STATIC_THREAD_LOCAL_INITIALIZER -> evaluateFileThreadLocalInitializerCall(function)
             function.origin == StaticInitializersOrigins.STATIC_STANDALONE_THREAD_LOCAL_INITIALIZER -> evaluateFileStandaloneThreadLocalInitializerCall(function)
             else -> evaluateSimpleFunctionCall(function, args, resultLifetime, callee.superQualifierSymbol?.owner, resultSlot)
@@ -2405,11 +2418,13 @@ internal class CodeGeneratorVisitor(
     }
 
     private val IrSimpleFunction.staticInitializerTypeInfo: LLVMValueRef
-        get() = (parent as? IrClass)?.let(codegen::typeInfoValue) ?: llvm.kNull
+        get() {
+            val irClass = parent as? IrClass ?: return llvm.kNull
+            return codegen.typeInfoValue(irClass)
+        }
 
-    private fun evaluateFileGlobalInitializerCall(fileInitializer: IrSimpleFunction) = with(functionGenerationContext) {
-        val statePtr = getGlobalInitStateFor(fileInitializer.parent as IrDeclarationContainer)
-        val initializerPtr = with(codegen) { fileInitializer.llvmFunction.asCallback() }
+    private fun evaluateGlobalInitializerCall(initializer: IrSimpleFunction, statePtr: LLVMValueRef) = with(functionGenerationContext) {
+        val initializerPtr = with(codegen) { initializer.llvmFunction.asCallback() }
 
         val bbInit = basicBlock("label_init", null)
         val bbExit = basicBlock("label_continue", null)
@@ -2418,7 +2433,7 @@ internal class CodeGeneratorVisitor(
         val state = load(llvm.intptrType, statePtr, memoryOrder = LLVMAtomicOrdering.LLVMAtomicOrderingAcquire)
         condBr(icmpEq(state, llvm.intptr(FILE_INITIALIZED)), bbExit, bbInit)
         positionAtEnd(bbInit)
-        call(llvm.callInitGlobalPossiblyLock, listOf(statePtr, initializerPtr, fileInitializer.staticInitializerTypeInfo),
+        call(llvm.callInitGlobalPossiblyLock, listOf(statePtr, initializerPtr, initializer.staticInitializerTypeInfo),
                 exceptionHandler = currentCodeContext.exceptionHandler)
         br(bbExit)
         positionAtEnd(bbExit)
