@@ -23,7 +23,7 @@ fun main(args: Array<String>) {
 
     val writeToFile: (File, Printer.() -> Unit) -> Unit = { file, fn ->
         val content = printToString(fn)
-        if (!file.exists() || file.readText() != content) {
+        if (!file.exists() || file.readText().replace("\r\n", "\n") != content) {
             file.parentFile.mkdirs()
             file.writeText(content)
             logger.info("File written: $file")
@@ -36,5 +36,6 @@ fun main(args: Array<String>) {
 internal fun printToString(fn: Printer.() -> Unit): String {
     val builder = StringBuilder()
     Printer(builder).fn()
-    return builder.toString()
+    // Printer uses the platform line separator; normalize to LF to have stable output on all OSes
+    return builder.toString().replace("\r\n", "\n")
 }
