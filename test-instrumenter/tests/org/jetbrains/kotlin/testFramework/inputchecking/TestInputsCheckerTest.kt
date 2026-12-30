@@ -184,6 +184,49 @@ class TestInputsCheckerTest {
     }
 
     @Test
+    fun `file created after its absence was observed is allowed`() {
+        // given
+        val fixture = TestInputsFixture(tempDir) {
+            createFileAfterObservingItsAbsence()
+        }
+
+        // when
+        val detected = fixture.checkAllPaths()
+
+        // then
+        assertEquals(emptySet<String>(), detected)
+    }
+
+    @Test
+    fun `file created after its absence was observed via non-canonical path is allowed`() {
+        // given
+        val fixture = TestInputsFixture(tempDir) {
+            createFileAfterObservingItsAbsenceViaNonCanonicalPath()
+        }
+
+        // when
+        val detected = fixture.checkAllPaths()
+
+        // then
+        assertEquals(emptySet<String>(), detected)
+    }
+
+    @Test
+    fun `observing absence of one file does not allow other undeclared inputs`() {
+        // given
+        val fixture = TestInputsFixture(tempDir) {
+            createFileAfterObservingItsAbsence()
+            createUndeclaredFile()
+        }
+
+        // when
+        val detected = fixture.checkAllPaths()
+
+        // then
+        assertEquals(fixture.undeclared, detected)
+    }
+
+    @Test
     fun `failFast throws on undeclared input`() {
         // given
         val fixture = TestInputsFixture(tempDir, failFast = true) {
