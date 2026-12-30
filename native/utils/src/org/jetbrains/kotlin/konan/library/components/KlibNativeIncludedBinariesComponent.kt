@@ -15,7 +15,6 @@ import org.jetbrains.kotlin.library.KlibComponentLayout
 import org.jetbrains.kotlin.library.KlibConstants.KLIB_DEFAULT_COMPONENT_NAME
 import org.jetbrains.kotlin.library.KlibLayoutReader
 import java.nio.file.Path
-import kotlin.io.path.exists
 
 interface KlibNativeIncludedBinariesComponent : KlibComponent {
     val nativeIncludedBinaryFilePaths: List<Path>
@@ -24,7 +23,7 @@ interface KlibNativeIncludedBinariesComponent : KlibComponent {
         override fun createLayout(root: Path) = KlibNativeIncludedBinariesComponentLayout(target, root)
 
         override fun createComponentIfDataInKlibIsAvailable(layoutReader: KlibLayoutReader<KlibNativeIncludedBinariesComponentLayout>): KlibNativeIncludedBinariesComponent? {
-            return if (layoutReader.readInPlaceOrFallback(false) { it.nativeIncludedBinariesDir.exists() }) KlibNativeIncludedBinariesComponentImpl(layoutReader) else null
+            return if (layoutReader.hasEntry { nativeIncludedBinariesDir }) KlibNativeIncludedBinariesComponentImpl(layoutReader) else null
         }
     }
 }

@@ -28,6 +28,11 @@ object KlibConfigurationKeysContainer : KeysContainer("org.jetbrains.kotlin.conf
 
     val ZIP_FILE_SYSTEM_ACCESSOR by key<ZipFileSystemAccessor>("Zip file system accessor, used for klib reading.")
 
+    val USE_FAST_KLIB_FILE_SYSTEM by key<Boolean>(
+        comment = "Use fast memory-mapped KLIB file system accessor for KLIB reading.",
+        defaultValue = "true",
+    )
+
     val SKIP_LIBRARY_SPECIAL_COMPATIBILITY_CHECKS by key<Boolean>("Skip library compatibility checks for stdlib and kotlin.test library.")
 
     val INCREMENTAL_DATA_PROVIDER by key<IncrementalDataProvider>(

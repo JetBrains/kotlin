@@ -85,7 +85,7 @@ public interface CommonKlibBasedArguments : CommonCompilerArguments {
         CommonKlibBasedArgument("X_KLIB_DUPLICATED_UNIQUE_NAME_STRATEGY", KotlinReleaseVersion(2, 1, 0))
 
     /**
-     * Maximum number of klibs that can be cached during compilation. Default is 64.
+     * Maximum number of klibs that can be cached during compilation. Default is unbounded.
      *
      * WARNING: this option is EXPERIMENTAL and it may be changed in the future without notice or may be removed entirely.
      */
@@ -93,5 +93,15 @@ public interface CommonKlibBasedArguments : CommonCompilerArguments {
     @ExperimentalCompilerArgument
     public val X_KLIB_ZIP_FILE_ACCESSOR_CACHE_LIMIT: CommonKlibBasedArgument<Int> =
         CommonKlibBasedArgument("X_KLIB_ZIP_FILE_ACCESSOR_CACHE_LIMIT", KotlinReleaseVersion(2, 3, 0))
+
+    /**
+     * Use fast memory-mapped KLIB file system accessor for reading KLIB archives. Enabled by default.
+     *
+     * WARNING: this option is EXPERIMENTAL and it may be changed in the future without notice or may be removed entirely.
+     */
+    @JvmField
+    @ExperimentalCompilerArgument
+    public val X_USE_FAST_KLIB_FILE_SYSTEM: CommonKlibBasedArgument<Boolean> =
+        CommonKlibBasedArgument("X_USE_FAST_KLIB_FILE_SYSTEM", KotlinReleaseVersion(2, 5, 20))
   }
 }

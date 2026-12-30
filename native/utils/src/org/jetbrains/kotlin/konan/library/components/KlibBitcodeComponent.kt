@@ -15,7 +15,6 @@ import org.jetbrains.kotlin.library.KlibComponentLayout
 import org.jetbrains.kotlin.library.KlibConstants.KLIB_DEFAULT_COMPONENT_NAME
 import org.jetbrains.kotlin.library.KlibLayoutReader
 import java.nio.file.Path
-import kotlin.io.path.exists
 
 interface KlibBitcodeComponent : KlibComponent {
     val bitcodeFilePaths: List<Path>
@@ -24,7 +23,7 @@ interface KlibBitcodeComponent : KlibComponent {
         override fun createLayout(root: Path) = KlibBitcodeComponentLayout(target, root)
 
         override fun createComponentIfDataInKlibIsAvailable(layoutReader: KlibLayoutReader<KlibBitcodeComponentLayout>): KlibBitcodeComponent? =
-            if (layoutReader.readInPlaceOrFallback(false) { it.bitcodeDir.exists() }) KlibBitcodeComponentImpl(layoutReader) else null
+            if (layoutReader.hasEntry { bitcodeDir }) KlibBitcodeComponentImpl(layoutReader) else null
     }
 }
 
