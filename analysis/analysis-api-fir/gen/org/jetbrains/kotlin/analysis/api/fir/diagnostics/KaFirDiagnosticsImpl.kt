@@ -3696,6 +3696,12 @@ internal class RedeclarationImpl(
     token: KaLifetimeToken,
 ) : KaAbstractFirDiagnostic<KtNamedDeclaration>(firDiagnostic, token), KaFirDiagnostic.Redeclaration
 
+internal class RedeclarationDeprecationWarningImpl(
+    override val conflictingDeclarations: List<KaSymbol>,
+    firDiagnostic: KtDiagnosticWithSource,
+    token: KaLifetimeToken,
+) : KaAbstractFirDiagnostic<KtNamedDeclaration>(firDiagnostic, token), KaFirDiagnostic.RedeclarationDeprecationWarning
+
 internal class ClassifierRedeclarationImpl(
     override val conflictingDeclarations: List<KaSymbol>,
     firDiagnostic: KtDiagnosticWithSource,

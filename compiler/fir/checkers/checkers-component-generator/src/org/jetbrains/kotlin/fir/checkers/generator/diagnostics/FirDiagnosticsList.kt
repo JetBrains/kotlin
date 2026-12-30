@@ -1578,6 +1578,9 @@ object DIAGNOSTICS_LIST : DiagnosticList("FirErrors") {
         val REDECLARATION by error<KtNamedDeclaration>(PositioningStrategyKind.NAME_IDENTIFIER) {
             parameter<Collection<Symbol>>("conflictingDeclarations")
         }
+        val REDECLARATION_DEPRECATION_WARNING by warning<KtNamedDeclaration>(PositioningStrategyKind.NAME_IDENTIFIER) {
+            parameter<Collection<Symbol>>("conflictingDeclarations")
+        }
         val CLASSIFIER_REDECLARATION by error<KtNamedDeclaration>(PositioningStrategyKind.ACTUAL_DECLARATION_NAME) {
             parameter<Collection<Symbol>>("conflictingDeclarations")
         }

@@ -2,6 +2,7 @@
 // ^^^ The PrioritizedEnumEntries LF is enabled by default only since Kotlin 2.1.
 // FULL_JDK
 // WITH_STDLIB
+// LANGUAGE: -CompanionBlocks
 
 package pckg
 

@@ -5226,6 +5226,15 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
 
     @KaUnstableDiagnosticApi
     @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface RedeclarationDeprecationWarning : KaFirDiagnostic<KtNamedDeclaration> {
+        override val diagnosticClass: KClass<RedeclarationDeprecationWarning>
+            get() = RedeclarationDeprecationWarning::class
+
+        public val conflictingDeclarations: List<KaSymbol>
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
     public interface ClassifierRedeclaration : KaFirDiagnostic<KtNamedDeclaration> {
         override val diagnosticClass: KClass<ClassifierRedeclaration>
             get() = ClassifierRedeclaration::class

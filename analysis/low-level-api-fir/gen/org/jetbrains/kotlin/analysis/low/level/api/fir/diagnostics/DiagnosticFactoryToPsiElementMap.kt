@@ -642,6 +642,7 @@ internal val diagnosticFactoryToPsiElementMap: Map<KtDiagnosticFactoryN, Class<o
     FirErrors.MANY_COMPANION_OBJECTS to KtObjectDeclaration::class.java,
     FirErrors.CONFLICTING_OVERLOADS to PsiElement::class.java,
     FirErrors.REDECLARATION to KtNamedDeclaration::class.java,
+    FirErrors.REDECLARATION_DEPRECATION_WARNING to KtNamedDeclaration::class.java,
     FirErrors.CLASSIFIER_REDECLARATION to KtNamedDeclaration::class.java,
     FirErrors.COMPILER_PLUGIN_REDECLARATION to KtNamedDeclaration::class.java,
     FirErrors.PACKAGE_CONFLICTS_WITH_CLASSIFIER to KtPackageDirective::class.java,

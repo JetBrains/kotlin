@@ -19,6 +19,7 @@ import org.jetbrains.kotlin.fir.analysis.diagnostics.FirErrors
 import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.declarations.utils.getDestructuredParameter
 import org.jetbrains.kotlin.fir.declarations.utils.isExpect
+import org.jetbrains.kotlin.fir.isDisabled
 import org.jetbrains.kotlin.fir.isEnabled
 import org.jetbrains.kotlin.fir.packageFqName
 import org.jetbrains.kotlin.fir.resolve.getContainingClassSymbol
@@ -135,6 +136,9 @@ sealed class FirConflictsDeclarationChecker(kind: MppCheckerKind) : FirBasicDecl
         container: FirDeclaration,
     ) {
         declarationConflictingSymbols.forEach { [conflictingDeclaration, symbols] ->
+            // Conflicts with synthetic enum members are reported on the conflicting real declarations.
+            if (conflictingDeclaration.isGeneratedEnumMember) return@forEach
+
             @OptIn(DelicateConstructorApi::class)
             val typeAliasForConstructorSource =
                 (conflictingDeclaration as? FirConstructorSymbol)?.typeAliasConstructorInfo?.typeAliasSymbol?.source
@@ -164,6 +168,11 @@ sealed class FirConflictsDeclarationChecker(kind: MppCheckerKind) : FirBasicDecl
                 LanguageFeature.AllowMultipleExpectsForSingleActual.isEnabled() &&
                 (this == Regular) && conflictingDeclaration.isExpect() && symbols.all { it.isExpect() }
             ) {
+                return@forEach
+            }
+
+            if (LanguageFeature.CompanionBlocks.isDisabled() && symbols.all { it.isGeneratedEnumMember }) {
+                reporter.reportOn(source, FirErrors.REDECLARATION_DEPRECATION_WARNING, symbols)
                 return@forEach
             }
 
