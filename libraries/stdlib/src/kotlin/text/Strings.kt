@@ -436,6 +436,8 @@ public fun CharSequence.substring(range: IntRange): String = subSequence(range.s
 /**
  * Returns a substring before the first occurrence of [delimiter].
  * If the string does not contain the delimiter, returns [missingDelimiterValue] which defaults to the original string.
+ *
+ * @sample samples.text.Strings.substringBefore
  */
 public fun String.substringBefore(delimiter: Char, missingDelimiterValue: String = this): String {
     val index = indexOf(delimiter)
@@ -445,6 +447,8 @@ public fun String.substringBefore(delimiter: Char, missingDelimiterValue: String
 /**
  * Returns a substring before the first occurrence of [delimiter].
  * If the string does not contain the delimiter, returns [missingDelimiterValue] which defaults to the original string.
+ *
+ * @sample samples.text.Strings.substringBefore
  */
 public fun String.substringBefore(delimiter: String, missingDelimiterValue: String = this): String {
     val index = indexOf(delimiter)
