@@ -92,6 +92,7 @@
 /benchmarks/build-tools "Build Tools API"
 /benchmarks/frontend "Kotlin Frontend"
 /benchmarks/jvm "Kotlin JVM"
+/benchmarks/stdlib vsevolod.tolstopyatov@jetbrains.com ilya.gorbunov@jetbrains.com filipp.zhinkin@jetbrains.com nikolai.kasyanov@jetbrains.com
 
 /build-common/ "Kotlin Build Tools" "Build Tools API"
 /build-tools/ "Kotlin Build Tools"
