@@ -10,6 +10,7 @@ package org.jetbrains.kotlin.ir.expressions
 
 import org.jetbrains.kotlin.ir.declarations.IrSimpleFunction
 import org.jetbrains.kotlin.ir.symbols.IrDeclarationWithAccessorsSymbol
+import org.jetbrains.kotlin.ir.util.acceptAll
 import org.jetbrains.kotlin.ir.util.transformInPlace
 import org.jetbrains.kotlin.ir.visitors.IrTransformer
 import org.jetbrains.kotlin.ir.visitors.IrVisitor
@@ -42,7 +43,7 @@ abstract class IrRichPropertyReference : IrRichCallableReference<IrDeclarationWi
         visitor.visitRichPropertyReference(this, data)
 
     override fun <D> acceptChildren(visitor: IrVisitor<Unit, D>, data: D) {
-        boundValues.forEach { it.accept(visitor, data) }
+        boundValues.acceptAll(visitor, data)
         getterFunction.accept(visitor, data)
         setterFunction?.accept(visitor, data)
     }
