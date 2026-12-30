@@ -1,0 +1,76 @@
+FILE: capturedTypeApproximation.kt
+    public final error object MyError : R|kotlin/RichError| {
+        private constructor(): R|MyError| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public abstract interface B<E : R|kotlin/RichError|> : R|kotlin/Any| {
+        public abstract fun foo(): R|union(kotlin/Int | E)|
+
+        public abstract fun nullable(): R|union(kotlin/Int? | E)|
+
+        public abstract fun list(): R|kotlin/collections/List<union(kotlin/Int | E)>|
+
+        public abstract fun mutableList(): R|kotlin/collections/MutableList<union(kotlin/Int | E)>|
+
+        public abstract fun function(): R|(union(kotlin/Int | E)) -> union(kotlin/Int | E)|
+
+    }
+    public abstract interface C<T> : R|kotlin/Any| {
+        public abstract fun foo(): R|union(T | MyError)|
+
+    }
+    public abstract interface Inv<T> : R|kotlin/Any| {
+    }
+    public abstract interface Rec<T : R|Inv<union(T | MyError)>|> : R|kotlin/Any| {
+        public abstract fun foo(): R|T|
+
+    }
+    public final fun star(x: R|B<*>|): R|union(kotlin/Int | kotlin/RichError)| {
+        ^star R|<local>/x|.R|SubstitutionOverride</B.foo: R|union(kotlin/Int | CapturedType(*))|>|()
+    }
+    public final fun out(x: R|B<out MyError>|): R|union(kotlin/Int | MyError)| {
+        ^out R|<local>/x|.R|SubstitutionOverride</B.foo: R|union(kotlin/Int | CapturedType(out MyError))|>|()
+    }
+    public final fun in(x: R|B<in MyError>|): R|union(kotlin/Int | kotlin/RichError)| {
+        ^in R|<local>/x|.R|SubstitutionOverride</B.foo: R|union(kotlin/Int | CapturedType(in MyError))|>|()
+    }
+    public final fun nullable(x: R|B<*>|): R|union(kotlin/Int? | kotlin/RichError)| {
+        ^nullable R|<local>/x|.R|SubstitutionOverride</B.nullable: R|union(kotlin/Int? | CapturedType(*))|>|()
+    }
+    public final fun list(x: R|B<*>|): R|kotlin/collections/List<union(kotlin/Int | kotlin/RichError)>| {
+        ^list R|<local>/x|.R|SubstitutionOverride</B.list: R|kotlin/collections/List<union(kotlin/Int | CapturedType(*))>|>|()
+    }
+    public final fun mutableList(x: R|B<*>|): R|kotlin/collections/MutableList<out union(kotlin/Int | kotlin/RichError)>| {
+        ^mutableList R|<local>/x|.R|SubstitutionOverride</B.mutableList: R|kotlin/collections/MutableList<union(kotlin/Int | CapturedType(*))>|>|()
+    }
+    public final fun function(x: R|B<*>|): R|(union(kotlin/Int | kotlin/Nothing)) -> union(kotlin/Int | kotlin/RichError)| {
+        ^function R|<local>/x|.R|SubstitutionOverride</B.function: R|(union(kotlin/Int | CapturedType(*))) -> union(kotlin/Int | CapturedType(*))|>|()
+    }
+    public final fun nonErrorComponent(x: R|C<*>|): R|union(kotlin/Any? | MyError)| {
+        ^nonErrorComponent R|<local>/x|.R|SubstitutionOverride</C.foo: R|union(CapturedType(*) | MyError)|>|()
+    }
+    public final fun recursive(x: R|Rec<*>|): R|Inv<*>| {
+        ^recursive R|<local>/x|.R|SubstitutionOverride</Rec.foo: R|CapturedType(*)|>|()
+    }
+    public final val R|B<*>|.property: R|union(kotlin/Int | kotlin/RichError)|
+        public get(): R|union(kotlin/Int | kotlin/RichError)| {
+            ^ this@R|/property|.R|SubstitutionOverride</B.foo: R|union(kotlin/Int | CapturedType(*))|>|()
+        }
+    public final class Member : R|kotlin/Any| {
+        public constructor(x: R|B<*>|): R|Member| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final val x: R|B<*>| = R|<local>/x|
+            public get(): R|B<*>|
+
+        public final val property: R|union(kotlin/Int | kotlin/RichError)| = this@R|/Member|.R|/Member.x|.R|SubstitutionOverride</B.foo: R|union(kotlin/Int | CapturedType(*))|>|()
+            public get(): R|union(kotlin/Int | kotlin/RichError)|
+
+        public final fun function(): R|union(kotlin/Int | kotlin/RichError)| {
+            ^function this@R|/Member|.R|/Member.x|.R|SubstitutionOverride</B.foo: R|union(kotlin/Int | CapturedType(*))|>|()
+        }
+
+    }

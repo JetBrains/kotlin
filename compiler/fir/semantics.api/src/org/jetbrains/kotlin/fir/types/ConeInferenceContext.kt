@@ -264,6 +264,10 @@ interface ConeInferenceContext : TypeSystemInferenceExtensionContext, ConeTypeCo
             return this.intersectedTypes.any { it.containsInternal(predicate) }
         }
 
+        if (this is ConeUnionType) {
+            return this.components.any { it.containsInternal(predicate) }
+        }
+
         if (this is ConeCapturedType) {
             return this.constructor.projection.type?.containsInternal(predicate) == true
         }
@@ -724,6 +728,12 @@ interface ConeInferenceContext : TypeSystemInferenceExtensionContext, ConeTypeCo
 
     override fun RigidTypeMarker.getUpperBoundForApproximationOfIntersectionType(): ConeKotlinType? {
         return (this as? ConeIntersectionType)?.upperBoundForApproximation
+    }
+
+    override fun RigidTypeMarker.replaceUnionComponents(newComponents: List<KotlinTypeMarker>): ConeKotlinType {
+        require(this is ConeUnionType)
+        @Suppress("UNCHECKED_CAST")
+        return ConeTypeUnionizer.unionize(newComponents as List<ConeKotlinType>, attributes, this@ConeInferenceContext)
     }
 
     override fun KotlinTypeMarker.convertToNonRaw(): ConeKotlinType {

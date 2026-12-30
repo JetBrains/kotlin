@@ -303,6 +303,12 @@ interface TypeSystemInferenceExtensionContext : TypeSystemContext, TypeSystemBui
      */
     fun RigidTypeMarker.getUpperBoundForApproximationOfIntersectionType() : KotlinTypeMarker? = null
 
+    /**
+     * Only for K2
+     */
+    fun RigidTypeMarker.replaceUnionComponents(newComponents: List<KotlinTypeMarker>): KotlinTypeMarker =
+        error("Union types are only supported in K2")
+
     fun KotlinTypeMarker.isSpecial(): Boolean
 
     @K2Only

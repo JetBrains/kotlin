@@ -424,6 +424,22 @@ abstract class AbstractTypeApproximator(
     }
 
     context(conf: TypeApproximatorConfiguration, _: Cache)
+    private fun approximateUnionType(
+        type: RigidTypeMarker,
+        toSuper: Boolean,
+        depth: Int,
+    ): KotlinTypeMarker? {
+        var thereIsApproximation = false
+        val newComponents = type.typeConstructor().getUnionComponents().map {
+            val newComponent = if (toSuper) approximateToSuperType(it, depth) else approximateToSubType(it, depth)
+            if (newComponent != null) thereIsApproximation = true
+            newComponent ?: it
+        }
+
+        return runIf(thereIsApproximation) { type.replaceUnionComponents(newComponents) }
+    }
+
+    context(conf: TypeApproximatorConfiguration, _: Cache)
     private fun intersectTypes(
         newTypes: List<KotlinTypeMarker>,
         upperBoundForApproximation: KotlinTypeMarker?,
@@ -656,6 +672,10 @@ abstract class AbstractTypeApproximator(
             return approximateIntersectionType(type, toSuper, depth)
         }
 
+        if (typeConstructor.isUnion()) {
+            return approximateUnionType(type, toSuper, depth)
+        }
+
         if (typeConstructor is TypeVariableTypeConstructorMarker) {
             return if (!conf.shouldApproximateTypeVariableBasedType(typeConstructor, isK2)) null else type.defaultResult(toSuper)
         }
@@ -741,9 +761,13 @@ abstract class AbstractTypeApproximator(
             val capturedType = simpleArgumentType.asCapturedType()
 
             fun approximateToSuperTypeWithRecursionPrevention(): ApproximationResult? {
-                if (capturedTypeApproximationReworked && simpleArgumentType in cache.typesBeingApproximatedToSupertype) {
-                    if (capturedType != null && conf.shouldApproximateCapturedType(capturedType) ||
-                        simpleArgumentType.requiresLocalOrAnonymousApproximation()
+                val recursiveType = runIf(capturedTypeApproximationReworked) {
+                    findTypeBeingApproximatedToSupertype(simpleArgumentType)
+                }
+                if (recursiveType != null) {
+                    val recursiveCapturedType = recursiveType.asCapturedType()
+                    if (recursiveCapturedType != null && conf.shouldApproximateCapturedType(recursiveCapturedType) ||
+                        recursiveType.requiresLocalOrAnonymousApproximation()
                     ) {
                         newArguments[index] = createStarProjection(parameter)
                     } else {
@@ -878,6 +902,26 @@ abstract class AbstractTypeApproximator(
         val newArgumentsList = List(type.argumentsCount()) { index -> newArguments[index] ?: type.getArgument(index) }
         val approximatedType = type.replaceArguments(newArgumentsList)
         return approximateLocalTypes(approximatedType, toSuper, depth) ?: approximatedType
+    }
+
+    /**
+     * Returns [type] or, if it's a union type, its first component that's in [Cache.typesBeingApproximatedToSupertype].
+     *
+     * Union components need to be checked because approximating a union approximates its components.
+     * Given `interface Rec<T : Inv<T | MyError>>`, the captured type `C` from `Rec<*>` has the supertype `Inv<C | MyError>`,
+     * so approximating `C | MyError` would approximate `C` again and lead to a loop.
+     *
+     * The whole union is replaced with a star projection.
+     * `Inv<out Any? | MyError>` wouldn't be more precise than `Inv<*>` because `Any?` already includes all errors.
+     * `Inv<out NonError? | MyError>` would be, but it's only correct if `C` is bounded by `NonError?`,
+     * and the benefit doesn't justify the complexity.
+     */
+    context(cache: Cache)
+    private fun findTypeBeingApproximatedToSupertype(type: SimpleTypeMarker): SimpleTypeMarker? {
+        if (type in cache.typesBeingApproximatedToSupertype) return type
+        return type.typeConstructor().getUnionComponents()
+            .map { it.unwrapToSimpleTypeUsingLowerBound() }
+            .find { it in cache.typesBeingApproximatedToSupertype }
     }
 
     context(conf: TypeApproximatorConfiguration)
