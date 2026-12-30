@@ -155,6 +155,18 @@ class WasmBaseTypeOperatorTransformer(val context: WasmBackendContext) : IrEleme
         return builder.irCall(helper).also { it.arguments[0] = value }
     }
 
+    private fun generateCastFailure(valueProvider: () -> IrExpression, fromType: IrType, toType: IrType): IrExpression {
+        val cce = generateCCE(valueProvider, fromType, toType)
+        if (toType.isNullable()) return cce
+
+        return builder.irIfThenElse(
+            type = builtIns.nothingType,
+            condition = builder.irEqualsNull(valueProvider()),
+            thenPart = builder.irCall(symbols.throwNullPointerException),
+            elsePart = cce,
+        )
+    }
+
     private fun createCceHelper(klass: IrClass, isNullable: Boolean, index: Int): IrSimpleFunction {
         val helper = context.irFactory.buildFun {
             name = Name.identifier("throwCce\$$index\$${klass.name.asStringStripSpecialMarkers()}")
@@ -373,7 +385,7 @@ class WasmBaseTypeOperatorTransformer(val context: WasmBackendContext) : IrEleme
                 if (value) {
                     +narrowType(fromType, expressionType, argument())
                 } else {
-                    val cceOrNull = if (!isSafe) generateCCE(argument, fromType, toType) else builder.irNull()
+                    val cceOrNull = if (!isSafe) generateCastFailure(argument, fromType, toType) else builder.irNull()
                     +cceOrNull
                 }
             } else {
@@ -381,7 +393,7 @@ class WasmBaseTypeOperatorTransformer(val context: WasmBackendContext) : IrEleme
                     type = expressionType,
                     condition = check,
                     thenPart = narrowType(fromType, expressionType, argument()),
-                    elsePart = if (!isSafe) generateCCE(argument, fromType, toType) else builder.irNull()
+                    elsePart = if (!isSafe) generateCastFailure(argument, fromType, toType) else builder.irNull()
                 )
             }
         }
