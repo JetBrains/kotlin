@@ -1,0 +1,1 @@
+-Xmx64g -Xms64g -Xmn40g -XX:ReservedCodeCacheSize=2040m -XX:ProfiledCodeHeapSize=1400m -XX:NonProfiledCodeHeapSize=600m -XX:NonNMethodCodeHeapSize=40m -XX:+UseParallelGC -XX:CompressedClassSpaceSize=3g -Dkotlin.daemon.jvm.options=-Xmx32g,-Xms64m,-XX:+UseG1GC -Duser.country=US -Dfile.encoding=UTF-8

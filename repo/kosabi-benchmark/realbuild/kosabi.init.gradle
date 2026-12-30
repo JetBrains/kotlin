@@ -1,0 +1,93 @@
+/*
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
+ */
+
+// Applies the Kosabi Gradle plugin to every project with the Kotlin JVM plugin, without editing the build.
+// -Pkosabi.pluginJars=<path list>: the plugin jar and its runtime dependencies (asm, kotlin-metadata-jvm).
+// -Pkosabi.enabled=false: do nothing (the stock build).
+// -Pkosabi.skipProjects=<regex>: projects that keep the stock build. :compiler:arguments runs its
+// generateJson task on the compile classpath, which would see ABI jars. Of :dependencies:*, only the two
+// Kotlin projects that read :kotlin-stdlib (intellij-core-implementation, intellij-java-psi-api) take part:
+// the modes file lists them as `class` consumers, so their compiles read the standard library's ABI.
+// Multiplatform projects take part only when the modes file lists them (`abidep`).
+// The jars go on each Kotlin project's own buildscript classpath, never on the root project's: a jar
+// there makes the build's in-process Build Tools API compiles cold for the whole build (the modules
+// compiled with the Gradle-compatibility compiler took 13-35 s instead of 2-3 s).
+def jars = (gradle.startParameter.projectProperties["kosabi.pluginJars"] ?: "").tokenize(File.pathSeparator)
+def enabled = (gradle.startParameter.projectProperties["kosabi.enabled"] ?: "true") == "true"
+def skip = gradle.startParameter.projectProperties["kosabi.skipProjects"] ?: ':dependencies:(?!intellij-core-implementation$|intellij-java-psi-api$).*'
+if (enabled && !jars.isEmpty()) {
+  gradle.allprojects { p ->
+    if (p == p.rootProject || p.path ==~ skip) return
+    p.buildscript.dependencies.add("classpath", p.files(jars))
+    p.pluginManager.withPlugin("org.jetbrains.kotlin.jvm") {
+      p.pluginManager.apply(p.buildscript.classLoader.loadClass("com.facebook.kosabi.gradle.KosabiPlugin"))
+    }
+    p.pluginManager.withPlugin("org.jetbrains.kotlin.multiplatform") {
+      p.pluginManager.apply(p.buildscript.classLoader.loadClass("com.facebook.kosabi.gradle.KosabiPlugin"))
+    }
+  }
+}
+
+// kit-noedits.init.gradle: PR 3 (generators on the bootstrap stdlib) and A (generateJson on its own bootstrap-stdlib
+// runtime classpath) applied from an init script instead of JetBrains source edits. On by default; -Pkosabi.kitNoEdits=false turns it off.
+def stdlibs = [':kotlin-stdlib', ':kotlin-stdlib-jdk7', ':kotlin-stdlib-jdk8']
+allprojects { p ->
+    if (p.gradle.parent != null) return  // included builds (build logic) keep their own setup
+    if (!(p.findProperty('kosabi.kitNoEdits')?.toString()?.toBoolean() ?: true)) return
+    def boot = p.rootProject.findProperty('bootstrap.kotlin.default.version')?.toString()
+    if (boot == null) throw new GradleException('kit-noedits: bootstrap.kotlin.default.version not set')
+    p.configurations.matching { it.name.endsWith('GeneratorClasspath') || it.name == 'generatorClasspath' }.configureEach { c ->
+        c.resolutionStrategy.dependencySubstitution { s ->
+            stdlibs.each { s.substitute(s.project(it)).using(s.module("org.jetbrains.kotlin:kotlin-stdlib:$boot")) }
+        }
+    }
+    if (p.path == ':compiler:arguments') {
+        p.afterEvaluate {
+            def cfg = p.configurations.create('kitGenerateJsonClasspath') { c ->
+                c.canBeConsumed = false; c.canBeResolved = true
+                c.extendsFrom(p.configurations.getByName('api'), p.configurations.getByName('implementation'), p.configurations.getByName('compileOnly'))
+                c.attributes { a ->
+                    a.attribute(Usage.USAGE_ATTRIBUTE, p.objects.named(Usage, Usage.JAVA_RUNTIME))
+                    a.attribute(Category.CATEGORY_ATTRIBUTE, p.objects.named(Category, Category.LIBRARY))
+                    a.attribute(LibraryElements.LIBRARY_ELEMENTS_ATTRIBUTE, p.objects.named(LibraryElements, LibraryElements.JAR))
+                    a.attribute(Bundling.BUNDLING_ATTRIBUTE, p.objects.named(Bundling, Bundling.EXTERNAL))
+                    a.attribute(TargetJvmEnvironment.TARGET_JVM_ENVIRONMENT_ATTRIBUTE, p.objects.named(TargetJvmEnvironment, TargetJvmEnvironment.STANDARD_JVM))
+                }
+                c.resolutionStrategy.dependencySubstitution { s ->
+                    stdlibs.each { s.substitute(s.project(it)).using(s.module("org.jetbrains.kotlin:kotlin-stdlib:$boot")) }
+                }
+            }
+            p.tasks.named('generateJson', JavaExec) { t ->
+                t.classpath = p.files(p.sourceSets.main.kotlin.classesDirectory, cfg)
+            }
+        }
+    }
+}
+
+// Optional, off by default: generators off the compile path (-Pkosabi.kitGenOff=true). It speeds up the stock build as
+// much as the Kosabi build, so quote a number with it only against stock with the same exclusion.
+// The listed generator tasks write sources that are checked in under gen/ (CI's "[Re-generation needed!]" check
+// enforces them); excluding them makes the compilations read the checked-in files. Opt-in: -Pkosabi.kitGenOff=true.
+if (gradle.parent == null && (gradle.startParameter.projectProperties['kosabi.kitGenOff'] ?: 'false') == 'true') {
+    gradle.startParameter.excludedTaskNames.addAll([
+        ':compiler:build-tools:kotlin-build-tools-api:generateBtaSources',
+        ':compiler:cli-arguments:generateCliArguments',
+        ':compiler:fir:checkers:checkers.api:generateCheckersComponents',
+        ':compiler:fir:checkers:checkers.common:generateCheckersComponents',
+        ':compiler:fir:checkers:checkers.js:generateCheckersComponents',
+        ':compiler:fir:checkers:checkers.jvm:generateCheckersComponents',
+        ':compiler:fir:checkers:checkers.native:generateCheckersComponents',
+        ':compiler:fir:checkers:checkers.wasm:generateCheckersComponents',
+        ':compiler:fir:checkers:checkers.web.common:generateCheckersComponents',
+        ':compiler:fir:raw-fir:raw-fir.common:generateCheckersComponents',
+        ':compiler:fir:tree:generateTree',
+        ':compiler:frontend.common-psi:generateFeatureToFlagMap',
+        ':compiler:ir.tree:generateTree',
+        ':compiler:multiplatform-parsing:generateKDocLexer',
+        ':compiler:multiplatform-parsing:generateKotlinLexer',
+        ':js:js.parser:generateJsParser',
+        ':wasm:wasm.frontend:generateConfigurationKeys',
+    ])
+}

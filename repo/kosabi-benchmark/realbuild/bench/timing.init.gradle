@@ -1,0 +1,32 @@
+// Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
+// Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
+
+// Records start/end of every task to $TASK_TIMES (TSV) for critical-path analysis.
+import org.gradle.build.event.BuildEventsListenerRegistry
+import org.gradle.tooling.events.FinishEvent
+import org.gradle.tooling.events.OperationCompletionListener
+import org.gradle.tooling.events.task.TaskFinishEvent
+import org.gradle.tooling.events.task.TaskSkippedResult
+import org.gradle.tooling.events.task.TaskSuccessResult
+import org.gradle.tooling.events.task.TaskFailureResult
+
+abstract class KosabiTaskTimer implements org.gradle.api.services.BuildService<Params>, OperationCompletionListener {
+    interface Params extends org.gradle.api.services.BuildServiceParameters {
+        org.gradle.api.provider.Property<String> getOut()
+    }
+
+    synchronized void onFinish(FinishEvent e) {
+        if (!(e instanceof TaskFinishEvent)) return
+        def r = e.result
+        String outcome = r instanceof TaskSkippedResult ? "SKIPPED" :
+            r instanceof TaskFailureResult ? "FAILED" :
+            (r instanceof TaskSuccessResult && r.upToDate) ? "UP_TO_DATE" : "EXECUTED"
+        new File(getParameters().getOut().get()) << "${e.descriptor.taskPath}\t${r.startTime}\t${r.endTime}\t${outcome}\n"
+    }
+}
+
+// Lazy, so the configuration cache does not key on the output path.
+def svc = gradle.sharedServices.registerIfAbsent("kosabiTaskTimer", KosabiTaskTimer) {
+    it.parameters.out.set(gradle.services.get(org.gradle.api.provider.ProviderFactory).environmentVariable("TASK_TIMES").orElse("task_times.tsv"))
+}
+gradle.services.get(BuildEventsListenerRegistry).onTaskCompletion(svc)
