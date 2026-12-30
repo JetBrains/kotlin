@@ -53,7 +53,6 @@ internal class RTTIGenerator(
             objOffsetsCount: Int,
             interfaces: ConstValue,
             interfacesCount: Int,
-            interfaceTableSize: Int,
             interfaceTable: ConstValue,
             packageName: String?,
             relativeName: String?,
@@ -85,7 +84,6 @@ internal class RTTIGenerator(
                     interfaces,
                     llvm.constInt32(interfacesCount),
 
-                    llvm.constInt32(interfaceTableSize),
                     interfaceTable,
 
                     kotlinStringLiteral(packageName),
@@ -201,8 +199,19 @@ internal class RTTIGenerator(
         } else {
             Pair(emptyList(), -1)
         }
-        val interfaceTablePtr = staticData.placeGlobalConstArray("kifacetable:$className",
-                runtime.interfaceTableRecordType, interfaceTable)
+
+        val interfaceTablePtr: ConstPointer = if (needInterfaceTable) {
+            val tableType = llvm.structType(llvm.int32Type, LLVMArrayType(runtime.interfaceTableRecordType, interfaceTable.size)!!)
+            val interfaceTable = staticData.placeGlobal("kifacetable:$className", Struct(
+                    tableType,
+                    llvm.constInt32(interfaceTableSize),
+                    ConstArray(runtime.interfaceTableRecordType, interfaceTable)
+            ))
+            interfaceTable.setConstant(true)
+            interfaceTable.pointer.getElementPtr(llvm, tableType, 0)
+        } else {
+            llvm.nullPointer
+        }
 
         val reflectionInfo = getReflectionInfo(irClass)
         val typeInfoGlobal = llvmDeclarations.typeInfoGlobal
@@ -213,7 +222,7 @@ internal class RTTIGenerator(
                 superType,
                 objOffsetsPtr, objOffsetsCount,
                 interfacesPtr, interfaces.size,
-                interfaceTableSize, interfaceTablePtr,
+                interfaceTablePtr,
                 reflectionInfo.packageName,
                 reflectionInfo.relativeName,
                 flagsFromClass(irClass) or reflectionInfo.reflectionFlags,
@@ -509,7 +518,15 @@ internal class RTTIGenerator(
                 )
             }
         }
-        val interfaceTablePtr = staticData.placeGlobalConstArray("", runtime.interfaceTableRecordType, interfaceTable)
+        val tableType = llvm.structType(llvm.int32Type, LLVMArrayType(runtime.interfaceTableRecordType, interfaceTable.size)!!)
+        val interfaceTablePtr = staticData.placeGlobal("",
+                Struct(
+                        tableType,
+                        llvm.constInt32(interfaceTableSize),
+                        ConstArray(runtime.interfaceTableRecordType, interfaceTable)
+                ))
+                .also { it.setConstant(true) }
+                .pointer.getElementPtr(llvm, tableType, 0)
 
         val typeInfoWithVtable = llvm.struct(TypeInfo(
                 selfPtr = result,
@@ -518,7 +535,7 @@ internal class RTTIGenerator(
                 superType = superClass.typeInfoPtr,
                 objOffsets = objOffsetsPtr, objOffsetsCount = objOffsetsCount,
                 interfaces = interfacesPtr, interfacesCount = interfaces.size,
-                interfaceTableSize = interfaceTableSize, interfaceTable = interfaceTablePtr,
+                interfaceTable = interfaceTablePtr,
                 packageName = ReflectionInfo.EMPTY.packageName,
                 relativeName = ReflectionInfo.EMPTY.relativeName,
                 flags = flagsFromClass(irClass),
