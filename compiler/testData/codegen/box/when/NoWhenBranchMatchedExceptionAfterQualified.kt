@@ -1,5 +1,7 @@
 // WITH_STDLIB
 // LANGUAGE: +NoWhenBranchMatchedExceptionWithMessage
+// IGNORE_KLIB_RUNTIME_ERRORS_WITH_CUSTOM_SECOND_STAGE: Wasm-JS:2.5
+// ^ KT-92461: stdlib 2.5.0 has no `throwNoWhenBranchMatchedException(Any?)`
 // IGNORE_BACKEND: JS_IR, JS_IR_ES6
 // ^ qualifiedName returns null on JS
 // DONT_TARGET_EXACT_BACKEND: NATIVE

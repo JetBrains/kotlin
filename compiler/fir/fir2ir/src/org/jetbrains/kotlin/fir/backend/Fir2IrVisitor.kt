@@ -91,7 +91,8 @@ class Fir2IrVisitor(
     private val throwNoWhenBranchMatchedExceptionSymbol by lazy {
         val id = StandardClassIds.Callables.throwNoWhenBranchMatchedException
         session.symbolProvider.getTopLevelFunctionSymbols(id.packageName, id.callableName)
-            .singleOrNull()
+            // Klib stdlibs also have a deprecated overload with a non-null parameter.
+            .singleOrNull { it.valueParameterSymbols.single().resolvedReturnType.isMarkedNullable }
             ?.toIrSymbolForCall(null, null) as? IrSimpleFunctionSymbol
     }
 
@@ -1476,11 +1477,7 @@ class Fir2IrVisitor(
                             hasDispatchReceiver = false,
                             hasExtensionReceiver = false,
                         ).apply {
-                            // If the when is exhaustive, it must handle the null case on nullable subject.
-                            // Therefore, it's safe to insert a not-null cast.
-                            arguments[0] = IrGetValueImpl(startOffset, endOffset, subjectVariable.type, subjectVariable.symbol).applyIf(subjectVariable.type.canBeNull()) {
-                                Fir2IrImplicitCastInserter.implicitCastOrExpression(this, c.builtins.anyType)
-                            }
+                            arguments[0] = IrGetValueImpl(startOffset, endOffset, subjectVariable.type, subjectVariable.symbol)
                         }
                     } else {
                         IrCallImplWithShape(

@@ -115,9 +115,8 @@ FILE fqName:<root> fileName:/m2.kt
               then: CONST String type=kotlin.String value=""
             BRANCH
               if: CONST Boolean type=kotlin.Boolean value=true
-              then: CALL 'internal final fun throwNoWhenBranchMatchedException (subject: kotlin.Any): kotlin.Nothing declared in kotlin.internal' type=kotlin.Nothing origin=null
-                ARG subject: TYPE_OP type=kotlin.Any origin=IMPLICIT_CAST typeOperand=kotlin.Any
-                  GET_VAR 'val tmp_0: <root>.S? declared in <root>.test' type=<root>.S? origin=null
+              then: CALL 'internal final fun throwNoWhenBranchMatchedException (subject: kotlin.Any?): kotlin.Nothing declared in kotlin.internal' type=kotlin.Nothing origin=null
+                ARG subject: GET_VAR 'val tmp_0: <root>.S? declared in <root>.test' type=<root>.S? origin=null
 Module: m3
 FILE fqName:<root> fileName:/box.kt
   FUN name:box visibility:public modality:FINAL returnType:kotlin.String

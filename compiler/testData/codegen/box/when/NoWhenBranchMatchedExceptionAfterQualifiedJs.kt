@@ -1,5 +1,7 @@
 // WITH_STDLIB
 // LANGUAGE: +NoWhenBranchMatchedExceptionWithMessage
+// IGNORE_KLIB_RUNTIME_ERRORS_WITH_CUSTOM_SECOND_STAGE: JS:2.5
+// ^ KT-92461: stdlib 2.5.0 has no `throwNoWhenBranchMatchedException(Any?)`
 // TARGET_BACKEND: JS_IR
 // ^ qualifiedName returns null on JS
 // MODULE: m1
