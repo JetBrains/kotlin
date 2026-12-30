@@ -19,10 +19,11 @@ import org.jetbrains.kotlin.gradle.plugin.diagnostics.reportDiagnostic
 import org.jetbrains.kotlin.gradle.tasks.AbstractKotlinCompileTool
 import org.jetbrains.kotlin.gradle.tasks.Kotlin2JsCompile
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompileCommon
+import org.jetbrains.kotlin.gradle.utils.isCustomCompilerVersion
 
-internal fun Project.checkKotlinCompilerVersionResolves(pluginVersion: String) {
+internal fun Project.checkKotlinCompilerVersionResolves() {
     val compilerVersion = kotlinExtensionOrNull?.compilerVersion?.get() ?: return
-    if (compilerVersion == pluginVersion) return
+    if (!isCustomCompilerVersion(compilerVersion)) return
     val unresolvedCompiler = configurations.getByName(BUILD_TOOLS_API_CLASSPATH_CONFIGURATION_NAME)
         .incoming.resolutionResult.root.dependencies
         .filterIsInstance<UnresolvedDependencyResult>()
@@ -37,7 +38,7 @@ internal fun Project.checkKotlinCompilerVersionResolves(pluginVersion: String) {
 internal fun Project.checkKotlinCompilerVersionWithoutBuildToolsApi(task: AbstractKotlinCompileTool<*>, pluginVersion: String) {
     val propertyName = task.runViaBuildToolsApiPropertyName ?: return
     val compilerVersion = kotlinExtensionOrNull?.compilerVersion?.get() ?: return
-    if (compilerVersion == pluginVersion) return
+    if (!isCustomCompilerVersion(compilerVersion)) return
     reportDiagnostic(
         KotlinToolingDiagnostics.KotlinCompilerVersionWithoutBuildToolsApi(task.path, compilerVersion, pluginVersion, propertyName)
     )

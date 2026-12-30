@@ -14,27 +14,30 @@ import org.jetbrains.kotlin.gradle.dsl.kotlinExtensionOrNull
 import org.jetbrains.kotlin.gradle.plugin.KotlinProjectSetupAction
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics.LanguageOrApiVersionInFreeCompilerArgs
 import org.jetbrains.kotlin.gradle.plugin.getKotlinPluginVersion
-import org.jetbrains.kotlin.gradle.plugin.mpp.compilationImpl.selectedCompilerVersion
+import org.jetbrains.kotlin.gradle.plugin.kotlinToolingVersion
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask
 import org.jetbrains.kotlin.gradle.utils.API_VERSION_ARGUMENT
 import org.jetbrains.kotlin.gradle.utils.LANGUAGE_VERSION_ARGUMENT
+import org.jetbrains.kotlin.gradle.utils.compilerLanguageVersion
 import org.jetbrains.kotlin.gradle.utils.findLastArgumentValueOrNull
+import org.jetbrains.kotlin.gradle.utils.toKotlinToolingVersionOrNull
+import org.jetbrains.kotlin.tooling.core.KotlinToolingVersion
 
 internal val LanguageOrApiVersionInFreeCompilerArgsSetupAction = KotlinProjectSetupAction {
     val pluginVersion = getKotlinPluginVersion()
     tasks.withType(UsesKotlinToolingDiagnostics::class.java).configureEach { task ->
         if (task !is KotlinCompilationTask<*>) return@configureEach
         val options = task.compilerOptions
-        val compilerVersion = kotlinExtensionOrNull?.compilerVersion ?: provider { pluginVersion }
+        val compilerVersion = kotlinExtensionOrNull?.compilerVersion?.orElse(pluginVersion) ?: provider { pluginVersion }
         val usesBundledCompiler = options is KotlinNativeCompilerOptions
 
         task.reportVersionInFreeCompilerArgs(
             options.freeCompilerArgs, LANGUAGE_VERSION_ARGUMENT, "languageVersion", options.btaLanguageVersion,
-            usesBundledCompiler, compilerVersion, pluginVersion,
+            usesBundledCompiler, compilerVersion, kotlinToolingVersion,
         )
         task.reportVersionInFreeCompilerArgs(
             options.freeCompilerArgs, API_VERSION_ARGUMENT, "apiVersion", options.btaApiVersion,
-            usesBundledCompiler, compilerVersion, pluginVersion, fallbackArgument = LANGUAGE_VERSION_ARGUMENT,
+            usesBundledCompiler, compilerVersion, kotlinToolingVersion, fallbackArgument = LANGUAGE_VERSION_ARGUMENT,
         )
     }
 }
@@ -46,7 +49,7 @@ private fun UsesKotlinToolingDiagnostics.reportVersionInFreeCompilerArgs(
     typedVersion: Provider<KotlinVersion>,
     usesBundledCompiler: Boolean,
     compilerVersion: Provider<String>,
-    pluginVersion: String,
+    pluginVersion: KotlinToolingVersion,
     fallbackArgument: String? = null,
 ) {
     doFirst {
@@ -55,7 +58,7 @@ private fun UsesKotlinToolingDiagnostics.reportVersionInFreeCompilerArgs(
         val fallbackVersionFromFreeArgs = fallbackArgument?.let(freeArgs::findLastArgumentValueOrNull)
         val overriddenVersionSource = overriddenVersionSource(
             typedVersion.orNull, versionFromFreeArgs, fallbackVersionFromFreeArgs,
-            usesBundledCompiler, compilerVersion.getOrElse(pluginVersion), pluginVersion,
+            usesBundledCompiler, compilerVersion.get().toKotlinToolingVersionOrNull(), pluginVersion,
         )
         val projectPath = toolingDiagnosticsContext.get().projectPath
         toolingDiagnosticsCollector.get().report(
@@ -72,12 +75,12 @@ internal fun overriddenVersionSource(
     versionFromFreeArgs: String,
     fallbackVersionFromFreeArgs: String?,
     usesBundledCompiler: Boolean,
-    compilerVersion: String,
-    pluginVersion: String,
+    compilerVersion: KotlinToolingVersion?,
+    pluginVersion: KotlinToolingVersion,
 ): String? {
     if (overriddenVersion?.stringValue == versionFromFreeArgs) return null
     if (fallbackVersionFromFreeArgs != null && overriddenVersion?.stringValue == fallbackVersionFromFreeArgs) return null
-    val defaultVersion = if (usesBundledCompiler) null else selectedCompilerVersion(compilerVersion, pluginVersion)
+    val defaultVersion = if (usesBundledCompiler) null else compilerVersion?.let { compilerLanguageVersion(it, pluginVersion) }
     return when {
         overriddenVersion != defaultVersion -> "the 'compilerOptions' DSL"
         usesBundledCompiler || compilerVersion == pluginVersion -> "the Kotlin Gradle plugin version"
