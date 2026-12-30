@@ -48,3 +48,114 @@ package test;
 @kotlin.Metadata()
 public abstract @interface MyAnnotation {
 }
+
+
+////////////////////
+
+package test;
+
+@kotlin.Metadata()
+public abstract class B implements test.I2 {
+public B() {
+super();
+}
+}
+
+
+////////////////////
+
+package test;
+
+@kotlin.Metadata()
+public abstract interface F extends test.I1, test.I3 {
+}
+
+
+////////////////////
+
+package test;
+
+@kotlin.Metadata()
+public abstract interface I1 {
+@org.jetbrains.annotations.NotNull
+public abstract java.lang.Object m();
+}
+
+
+////////////////////
+
+package test;
+
+@kotlin.Metadata()
+public abstract interface I3 {
+@org.jetbrains.annotations.NotNull
+public abstract java.lang.Object m();
+}
+
+
+////////////////////
+
+package test;
+
+@kotlin.Metadata()
+public abstract interface I2 extends test.I1 {
+@java.lang.Override
+@org.jetbrains.annotations.NotNull
+public abstract java.lang.String m();
+}
+
+
+////////////////////
+
+package test;
+
+@kotlin.Metadata()
+public abstract class C extends test.B implements test.I1 {
+public C() {
+super();
+}
+}
+
+
+////////////////////
+
+package test;
+
+@kotlin.Metadata()
+public abstract class Comparing implements java.util.Comparator<java.lang.String> {
+public Comparing() {
+super();
+}
+}
+
+
+////////////////////
+
+package test;
+
+@kotlin.Metadata()
+public class Base {
+public Base() {
+super();
+}
+public <T extends java.lang.Number>void f(@org.jetbrains.annotations.NotNull
+T t) {
+
+}
+}
+
+
+////////////////////
+
+package test;
+
+@kotlin.Metadata()
+public final class Derived extends test.Base {
+public Derived() {
+super();
+}
+public final <T extends java.lang.CharSequence>void f(@org.jetbrains.annotations.NotNull
+T t) {
+
+}
+}

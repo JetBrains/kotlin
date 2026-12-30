@@ -28,6 +28,7 @@ import javax.lang.model.element.TypeElement
 class AbstractFirKotlinKaptIntegrationTestRunner(
     private val processorOptions: Map<String, String>,
     private val supportedAnnotations: List<String>,
+    private val classfileApt: Boolean,
     private val process: (Set<TypeElement>, RoundEnvironment, ProcessingEnvironment, FirKaptExtensionForTests) -> Unit
 ) : AbstractKotlinCompilerJvmTest() {
 
@@ -44,8 +45,11 @@ class AbstractFirKotlinKaptIntegrationTestRunner(
 
         defaultDirectives {
             +KaptTestDirectives.MAP_DIAGNOSTIC_LOCATIONS
+            if (classfileApt) +KaptTestDirectives.CLASSFILE_APT
             FIR_PARSER with FirParser.LightTree
         }
+
+        if (classfileApt) useMetaTestConfigurators(::FirKaptClassfileAptSkipper)
 
         useConfigurators(
             ::CommonEnvironmentConfigurator,
@@ -56,7 +60,9 @@ class AbstractFirKotlinKaptIntegrationTestRunner(
 
         facadeStep(::JvmCompilerWithKaptFacade)
         handlersStep(KaptContextBinaryArtifact.Kind, CompilationStage.FIRST) {
-            useHandlers(::FirKaptIntegrationStubsDumpHandler, ::FirProcessorWasCalledHandler)
+            // With CLASSFILE_APT, KAPT writes no stubs to dump.
+            if (!classfileApt) useHandlers(::FirKaptIntegrationStubsDumpHandler)
+            useHandlers(::FirProcessorWasCalledHandler)
         }
 
         useAdditionalService(::FirKaptExtensionProvider)

@@ -1,3 +1,6 @@
+# skip-classfile-apt
+Generated types are not in the model yet, so later rounds see none of them.
+
 # mkdir
 output/ap
 output/stubs

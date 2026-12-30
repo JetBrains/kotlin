@@ -1,3 +1,6 @@
+# skip-classfile-apt
+This mode writes no stubs, and Check.kt expects them.
+
 # mkdir
 output/stubs
 output/classes

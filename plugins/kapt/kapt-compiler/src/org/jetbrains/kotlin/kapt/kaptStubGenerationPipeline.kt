@@ -58,6 +58,7 @@ internal fun compileForStubGeneration(
         backendOutput.classFileFactory,
         frontendOutput.frontendOutput.outputs.flatMap { it.fir },
         fir2IrOutput.result.irBuiltIns,
+        frontendOutput.environment.project,
     )
 }
 

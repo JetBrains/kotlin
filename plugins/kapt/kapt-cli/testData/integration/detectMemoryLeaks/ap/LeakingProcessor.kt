@@ -30,7 +30,7 @@ class LeakingProcessor : AbstractProcessor() {
         mutableSetOf("apt.Anno")
 
     override fun getSupportedSourceVersion() =
-        SourceVersion.RELEASE_8
+        SourceVersion.latestSupported()
 
     override fun toString() = "LeakingProcessor"
 }
