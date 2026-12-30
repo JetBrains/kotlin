@@ -20,7 +20,9 @@ public inline fun require(value: Boolean): Unit {
     contract {
         returns() implies value
     }
-    require(value) { "Failed requirement." }
+    if (!value) {
+        throw IllegalArgumentException("Failed requirement.")
+    }
 }
 
 /**
@@ -48,7 +50,11 @@ public inline fun <T : Any> requireNotNull(value: T?): T {
     contract {
         returns() implies (value != null)
     }
-    return requireNotNull(value) { "Required value was null." }
+    if (value == null) {
+        throw IllegalArgumentException("Required value was null.")
+    } else {
+        return value
+    }
 }
 
 /**
@@ -115,7 +121,11 @@ public inline fun <T : Any> checkNotNull(value: T?): T {
     contract {
         returns() implies (value != null)
     }
-    return checkNotNull(value) { "Required value was null." }
+    if (value == null) {
+        throw IllegalStateException("Required value was null.")
+    } else {
+        return value
+    }
 }
 
 /**
