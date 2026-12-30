@@ -1,0 +1,63 @@
+public abstract interface Anno$Container : java/lang/Object, java/lang/annotation/Annotation {
+  @Lkotlin/jvm/internal/RepeatableContainer;([])
+
+    public abstract Anno[] value()
+}
+
+public abstract interface Anno : java/lang/Object, java/lang/annotation/Annotation {
+  @Lkotlin/annotation/Repeatable;([])
+  @Ljava/lang/annotation/Repeatable;([value=Anno$Container.class])
+
+
+}
+
+public abstract interface J$Box : java/lang/Object, java/lang/annotation/Annotation {
+    public abstract J[] value()
+}
+
+public abstract interface J : java/lang/Object, java/lang/annotation/Annotation {
+  @Ljava/lang/annotation/Repeatable;([value=J$Box.class])
+
+
+}
+
+public abstract interface K$Box : java/lang/Object, java/lang/annotation/Annotation {
+    public abstract java.lang.String label()
+
+    public abstract K[] value()
+}
+
+public abstract interface K : java/lang/Object, java/lang/annotation/Annotation {
+  @Ljava/lang/annotation/Repeatable;([value=K$Box.class])
+
+    public abstract int id()
+}
+
+public final class Kt64480Kt : java/lang/Object {
+    public final static java.lang.String defaultValue()
+      @Lorg/jetbrains/annotations/NotNull;([]) // invisible
+      @LK$Box;([value={, [@LK;(, [id=2], ), , @LK;(, [id=1], ), , @LK;(, [id=3], )], }]) : METHOD_RETURN, null
+      @LAnno;([]) : METHOD_RETURN, null
+
+    ()Ljava/util/List<Ljava/lang/String;>;
+    public final static java.util.List distinctPaths()
+      @Lorg/jetbrains/annotations/NotNull;([]) // invisible
+      @LJ$Box;([value={, [@LJ;(, [], ), , @LJ;(, [], )], }]) : METHOD_RETURN, null
+      @LJ$Box;([value={, [@LJ;(, [], )], }]) : METHOD_RETURN, 0;
+
+    public final static java.lang.String explicitValue()
+      @Lorg/jetbrains/annotations/NotNull;([]) // invisible
+      @LK$Box;([label="kept", , value={, [@LK;(, [id=1], ), , @LK;(, [id=2], ), , @LK;(, [id=3], )], }]) : METHOD_RETURN, null
+
+    public final static java.lang.String f34()
+      @Lorg/jetbrains/annotations/NotNull;([]) // invisible
+      @LJ$Box;([value={, [@LJ;(, [], ), , @LJ;(, [], ), , @LJ;(, [], )], }]) : METHOD_RETURN, null
+
+    public final static void foo()
+      @LAnno$Container;([value={, [@LAnno;(, [], ), , @LAnno;(, [], )], }]) : METHOD_RETURN, null
+
+    public final static java.lang.String single()
+      @Lorg/jetbrains/annotations/NotNull;([]) // invisible
+      @LJ;([]) : METHOD_RETURN, null
+      @LJ$Box;([value={, [@LJ;(, [], )], }]) : METHOD_RETURN, null
+}
