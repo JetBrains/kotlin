@@ -18,9 +18,11 @@ import org.jetbrains.kotlin.ir.IrDiagnosticReporter
 import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
 import org.jetbrains.kotlin.ir.util.IdSignature
 import org.jetbrains.kotlin.library.*
+import org.jetbrains.kotlin.library.components.metadata
 import org.jetbrains.kotlin.library.metadata.KlibMetadataProtoBuf
 import org.jetbrains.kotlin.library.metadata.addMetadataFlagsToHeader
 import org.jetbrains.kotlin.name.CallableId
+import org.jetbrains.kotlin.name.NativeForwardDeclarationKind
 import org.jetbrains.kotlin.util.toMetadataVersion
 import org.jetbrains.kotlin.utils.addToStdlib.runIf
 import java.io.File
@@ -212,6 +214,7 @@ fun <SourceFile> serializeModuleIntoKlib(
         metadataVersion = metadataVersion,
     )
 
+    val usedPackages = mutableSetOf<String>()
     val signatureIndex: SerializedSignatureIndex? = runIf(serializedIrFromDirtySources != null) {
         for (file in cleanFiles) {
             val [export, import] = deserializeSignaturesIndex(file.signatureIndex ?: continue)
@@ -219,13 +222,21 @@ fun <SourceFile> serializeModuleIntoKlib(
             globalImportedSignatures.addAll(import)
         }
 
+        // Subtract to remove declarations referenced from other files in the same module
+        val importedSignatures = globalImportedSignatures - globalExportedSignatures
+        importedSignatures.forEach {
+            usedPackages += it.packageFqName().asString()
+        }
+
         serializeSignaturesIndex(
             exportedSignatures = globalExportedSignatures,
-            // Subtract to remove declarations referenced from other files in the same module
-            importedSignatures = globalImportedSignatures - globalExportedSignatures,
+            importedSignatures = importedSignatures,
         ).let(::SerializedSignatureIndex)
     }
 
+    // These packages exist in all platform libraries, but can contain only synthetic declarations.
+    // These declarations are not really located in klib, so we don't need to depend on klib to use them.
+    usedPackages.removeAll(NativeForwardDeclarationKind.entries.map { it.packageFqName.asString() }.toSet())
     return SerializerOutput(
         serializedMetadata = serializedMetadata,
         serializedIr = if (serializedIrFromDirtySources == null) null
@@ -234,7 +245,9 @@ fun <SourceFile> serializeModuleIntoKlib(
             compiledKotlinFiles.mapNotNull { it.irData },
             compiledKotlinFiles.mapNotNull { it.irInlineData },
         ),
-        neededLibraries = dependencies,
+        neededLibraries = dependencies.filter { dependency ->
+            usedPackages.any { it in dependency.metadata.getPackageNames() }
+        },
     )
 }
 

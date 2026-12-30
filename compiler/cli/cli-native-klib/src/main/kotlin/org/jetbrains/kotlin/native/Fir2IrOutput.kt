@@ -14,5 +14,4 @@ data class Fir2IrOutput(
     val frontendOutput: AllModulesFrontendOutput,
     val symbols: PreSerializationNativeSymbols,
     val fir2irActualizedResult: Fir2IrActualizedResult,
-    val usedLibraries: Set<KotlinLibrary>,
 )

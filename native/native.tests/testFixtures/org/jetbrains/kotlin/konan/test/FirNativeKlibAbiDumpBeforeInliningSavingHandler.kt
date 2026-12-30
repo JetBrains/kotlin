@@ -71,8 +71,7 @@ class FirNativeKlibAbiDumpBeforeInliningSavingHandler(
             "${this::class.java.simpleName} expects NativeFir2IrArtifact as input, got ${cliArtifact::class.simpleName}"
         }
 
-        val dependencies = cliArtifact.fir2IrOutput.usedLibraries.toList()
-        val serializerOutput = serialize(configuration, dependencies, cliArtifact, diagnosticReporter)
+        val serializerOutput = serialize(configuration, cliArtifact, diagnosticReporter)
 
         KlibWriter {
             manifest {
@@ -94,7 +93,6 @@ class FirNativeKlibAbiDumpBeforeInliningSavingHandler(
 
     private fun serialize(
         configuration: CompilerConfiguration,
-        usedLibrariesForManifest: List<KotlinLibrary>,
         inputArtifact: NativeFir2IrArtifact,
         diagnosticReporter: IrDiagnosticReporter,
     ): SerializerOutput = configuration.perfManager.tryMeasurePhaseTime(PhaseType.IrSerialization) {
@@ -105,7 +103,7 @@ class FirNativeKlibAbiDumpBeforeInliningSavingHandler(
             configuration,
             diagnosticReporter,
             cleanFiles = emptyList(),
-            usedLibrariesForManifest,
+            emptyList(),
             createModuleSerializer = { irDiagnosticReporter ->
                 KonanIrModuleSerializer(
                     settings = IrSerializationSettings(configuration),
