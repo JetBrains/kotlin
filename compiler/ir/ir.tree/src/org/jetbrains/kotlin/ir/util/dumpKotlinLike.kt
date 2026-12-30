@@ -157,6 +157,7 @@ interface CustomKotlinLikeDumpStrategy {
         val isData: Boolean = false,
         val isCompanion: Boolean = false,
         val isFunInterface: Boolean = false,
+        val isError: Boolean = false,
         val classKind: ClassKind? = null,
         val isInfix: Boolean = false,
         val isOperator: Boolean = false,
@@ -332,6 +333,7 @@ private class KotlinLikeDumper(val p: Printer, val options: KotlinLikeDumpOption
                     isData = isData,
                     isCompanion = isCompanion,
                     isFunInterface = isFun,
+                    isError = isError,
                     classKind = kind,
                 ),
             )
@@ -426,6 +428,7 @@ private class KotlinLikeDumper(val p: Printer, val options: KotlinLikeDumpOption
             p(isData, "data")
             p(isCompanion, "companion")
             p(isFunInterface, "fun")
+            p(isError, "error")
             p(classKind) { name.lowercase().replace('_', ' ') + if (this == ClassKind.ENUM_ENTRY) " class" else "" }
             p(isInfix, "infix")
             p(isOperator, "operator")

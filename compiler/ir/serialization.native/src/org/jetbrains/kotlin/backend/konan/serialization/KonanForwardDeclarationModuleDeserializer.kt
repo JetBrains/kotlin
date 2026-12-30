@@ -83,6 +83,7 @@ internal class KonanForwardDeclarationModuleDeserializer(
                 isValue = false,
                 isExpect = false,
                 isFun = false,
+                isError = false,
                 hasEnumEntries = false,
                 source = SourceElement.NO_SOURCE,
             )

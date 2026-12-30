@@ -116,6 +116,7 @@ class LenientModeMissingActualDeclarationProvider(
             isData = owner.isData,
             isValue = owner.isValue,
             isFun = owner.isFun,
+            isError = owner.isError,
             isExpect = false,
         )
         clazz.superTypes = owner.superTypes
