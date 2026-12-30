@@ -18,7 +18,6 @@ import org.jetbrains.kotlin.fir.java.declarations.FirJavaClass
 import org.jetbrains.kotlin.fir.java.declarations.FirJavaConstructor
 import org.jetbrains.kotlin.fir.java.declarations.FirJavaField
 import org.jetbrains.kotlin.fir.java.declarations.FirJavaMethod
-import org.jetbrains.kotlin.fir.resolve.getContainingClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassLikeSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.lombok.LombokNames
@@ -86,9 +85,8 @@ class LombokDeclarationStatusTransformer(session: FirSession) : FirStatusTransfo
     ): FirClassLikeDeclarationStatus {
         val isValue = session.lombokService.getValue(regularClass.symbol) != null
         val isUtilityClass = session.lombokService.getUtilityClass(regularClass.symbol) != null
-        val isInUtilityClass = generateSequence(containingClass) { it.getContainingClassSymbol() }.any {
-            session.lombokService.getUtilityClass(it) != null
-        }
+        // Lombok makes static only the types declared directly in a utility class: an inner class of such a type stays inner
+        val isInUtilityClass = containingClass != null && session.lombokService.getUtilityClass(containingClass) != null
 
         return status.copy(
             modality = if (isValue || isUtilityClass) Modality.FINAL else status.modality,

@@ -10,6 +10,8 @@ import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.resolve.getContainingClassSymbol
 import org.jetbrains.kotlin.fir.backend.*
 import org.jetbrains.kotlin.fir.declarations.*
+import org.jetbrains.kotlin.fir.declarations.utils.isInner
+import org.jetbrains.kotlin.fir.declarations.utils.isStatic
 import org.jetbrains.kotlin.fir.expressions.FirComponentCall
 import org.jetbrains.kotlin.fir.expressions.FirQualifiedAccessExpression
 import org.jetbrains.kotlin.fir.references.symbol
@@ -19,6 +21,7 @@ import org.jetbrains.kotlin.fir.resolve.substitution.ConeSubstitutor
 import org.jetbrains.kotlin.fir.resolve.substitution.substitutorByMap
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
@@ -183,4 +186,19 @@ fun FirQualifiedAccessExpression.isConstructorCallOnTypealiasWithInnerRhs(): Boo
 
 internal fun <T : FirDeclaration, R> filterOutSymbolsFromCache(cache: Map<T, R>, filterOutSymbols: Set<FirBasedSymbol<*>>): Map<T, R> {
     return cache.filterKeys { !filterOutSymbols.contains(it.symbol) }
+}
+
+// TODO: consider inlining this function to `dispatchReceiverType != null` after fix of KT-93077
+internal fun FirCallableSymbol<*>.hasDispatchReceiver(): Boolean {
+    // Normally, return dispatchReceiverType != null should be enough here.
+    // However, plugins may change isStatic to true or isInner to false without making dispatchReceiverType null,
+    // and that's why we have to perform additional checks.
+    if (isStatic || dispatchReceiverType == null) return false
+
+    if (this !is FirConstructorSymbol) return true
+
+    val containingClass = getContainingClassSymbol() as? FirClassSymbol<*> ?: return true
+
+    // Again, plugin-specific check actual for constructors of static nested classes.
+    return containingClass.isInner
 }

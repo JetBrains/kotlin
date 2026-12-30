@@ -32,15 +32,17 @@ fun foo() {
 
     // NestedClass becomes static, should be allowed
     NestedUtilityClassExample.NestedUtilityClass.NestedClass()
-    NestedUtilityClassExample.NestedUtilityClass.NestedClass.DoubleNestedClass()
+    // DoubleNestedClass stays an inner class of NestedClass (KT-93260), should not be allowed
+    NestedUtilityClassExample.NestedUtilityClass.NestedClass.<!INNER_CLASS_CONSTRUCTOR_NO_RECEIVER!>DoubleNestedClass<!>()
+    NestedUtilityClassExample.NestedUtilityClass.NestedClass().DoubleNestedClass()
 
-    // NestedUtilityClass's nested classes become static, but innerField and innerMethod do not, should not be allowed
+    // innerField and innerMethod do not become static, should not be allowed
     NestedUtilityClassExample.NestedUtilityClass.NestedClass.<!UNRESOLVED_REFERENCE!>innerField<!> = 2
     NestedUtilityClassExample.NestedUtilityClass.NestedClass.<!UNRESOLVED_REFERENCE!>innerMethod<!>()
     NestedUtilityClassExample.NestedUtilityClass.NestedClass.DoubleNestedClass.<!UNRESOLVED_REFERENCE!>innerField<!> = 2
     NestedUtilityClassExample.NestedUtilityClass.NestedClass.DoubleNestedClass.<!UNRESOLVED_REFERENCE!>innerMethod<!>()
 
-    // NestedUtilityClass's nested classes become static, and staticField is static, should be allowed
+    // staticField is static, should be allowed
     NestedUtilityClassExample.NestedUtilityClass.NestedClass.staticField = 2
     NestedUtilityClassExample.NestedUtilityClass.NestedClass.DoubleNestedClass.staticField = 2
 
