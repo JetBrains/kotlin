@@ -583,6 +583,55 @@ class NativeStaticCacheSanityTest : AbstractNativeSimpleTest() {
         assertTrue(archive.isFile) { "Cache archive not found: $archive" }
     }
 
+    // KT-93121
+    @Test
+    fun bitcodeDependenciesDoNotDependOnStatementOrder() {
+        // Each statement calls into a different stdlib file, so each one adds lines to `bitcode_deps`.
+        val statements = listOf(
+            "val s = \"  x  \".trim()",
+            "val l = listOf(1, 2, 3).reversed()",
+            "val m = mapOf(1 to \"a\").keys",
+        )
+
+        fun bitcodeDependencies(name: String, statements: List<String>): List<String> {
+            val sourceFile = createFile("$name.kt") {
+                buildString {
+                    appendLine("fun f(): Int {")
+                    statements.forEach { appendLine("    $it") }
+                    appendLine("    return s.length + l.size + m.size")
+                    appendLine("}")
+                }
+            }
+            val klibFile = createFile("$name.klib")
+            val cacheDir = createDir("$name-cache")
+
+            callNativeCompiler(
+                sourceFile.absolutePath,
+                "-p", "library",
+                "-module-name", "lib",
+                "-o", klibFile.absolutePath,
+            )
+            callNativeCompiler(
+                "-g",
+                "-p", "static_cache",
+                "-Xcache-directory=${cacheDir.absolutePath}",
+                "-Xcache-directory=${systemCacheDir.absolutePath}",
+                "-Xadd-cache=${klibFile.absolutePath}",
+            )
+
+            val bitcodeDepsFile = cacheDir.listFiles().orEmpty().singleOrNull { it.isDirectory }?.resolve("bin/bitcode_deps")
+                ?: fail { "Cache not found in $cacheDir" }
+            return bitcodeDepsFile.readLines()
+        }
+
+        val inOrder = bitcodeDependencies("inOrder", statements)
+        val reversed = bitcodeDependencies("reversed", statements.reversed())
+
+        // The same dependencies are recorded either way; only their order could differ.
+        assertEquals(inOrder.sorted(), reversed.sorted())
+        assertEquals(inOrder, reversed)
+    }
+
     private fun assumeExecutableIsRun() {
         // The eager initialization order is checked against the output of the executable, which is not run in the compile-only mode.
         assumeFalse(testRunSettings.get<ForcedNoopTestRunner>().value) { "The test requires running the executable" }
