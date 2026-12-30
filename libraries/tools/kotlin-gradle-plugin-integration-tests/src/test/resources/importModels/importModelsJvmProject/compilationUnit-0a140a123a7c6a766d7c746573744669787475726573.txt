@@ -12,10 +12,20 @@ model {
     outputs {
       path: "build/classes/kotlin/testFixtures"
       kind: OUTPUT_KIND_CLASSES
+      producing_actions {
+        gradle_action {
+          task_path: ":compileTestFixturesKotlin"
+        }
+      }
     }
     outputs {
       path: "build/kotlin/compileTestFixturesKotlin/cacheable/cri"
       kind: OUTPUT_KIND_CRI
+      producing_actions {
+        gradle_action {
+          task_path: ":compileTestFixturesKotlin"
+        }
+      }
     }
     source_roots {
       path: "src/testFixtures/java"

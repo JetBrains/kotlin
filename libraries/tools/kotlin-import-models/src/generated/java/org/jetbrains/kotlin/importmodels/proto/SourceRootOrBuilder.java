@@ -72,4 +72,48 @@ public interface SourceRootOrBuilder extends
    * @return The isPureKotlin.
    */
   boolean getIsPureKotlin();
+
+  /**
+   * <pre>
+   * The own-project Gradle tasks whose declared outputs contain the root
+   * </pre>
+   *
+   * <code>repeated .org.jetbrains.kotlin.importmodels.proto.Action producing_actions = 4;</code>
+   */
+  java.util.List<org.jetbrains.kotlin.importmodels.proto.Action> 
+      getProducingActionsList();
+  /**
+   * <pre>
+   * The own-project Gradle tasks whose declared outputs contain the root
+   * </pre>
+   *
+   * <code>repeated .org.jetbrains.kotlin.importmodels.proto.Action producing_actions = 4;</code>
+   */
+  org.jetbrains.kotlin.importmodels.proto.Action getProducingActions(int index);
+  /**
+   * <pre>
+   * The own-project Gradle tasks whose declared outputs contain the root
+   * </pre>
+   *
+   * <code>repeated .org.jetbrains.kotlin.importmodels.proto.Action producing_actions = 4;</code>
+   */
+  int getProducingActionsCount();
+  /**
+   * <pre>
+   * The own-project Gradle tasks whose declared outputs contain the root
+   * </pre>
+   *
+   * <code>repeated .org.jetbrains.kotlin.importmodels.proto.Action producing_actions = 4;</code>
+   */
+  java.util.List<? extends org.jetbrains.kotlin.importmodels.proto.ActionOrBuilder> 
+      getProducingActionsOrBuilderList();
+  /**
+   * <pre>
+   * The own-project Gradle tasks whose declared outputs contain the root
+   * </pre>
+   *
+   * <code>repeated .org.jetbrains.kotlin.importmodels.proto.Action producing_actions = 4;</code>
+   */
+  org.jetbrains.kotlin.importmodels.proto.ActionOrBuilder getProducingActionsOrBuilder(
+      int index);
 }

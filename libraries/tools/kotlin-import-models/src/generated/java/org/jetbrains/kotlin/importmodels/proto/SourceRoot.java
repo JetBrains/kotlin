@@ -33,6 +33,7 @@ private static final long serialVersionUID = 0L;
   private SourceRoot() {
     path_ = "";
     kind_ = 0;
+    producingActions_ = java.util.Collections.emptyList();
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -319,6 +320,67 @@ private static final long serialVersionUID = 0L;
     return isPureKotlin_;
   }
 
+  public static final int PRODUCING_ACTIONS_FIELD_NUMBER = 4;
+  @SuppressWarnings("serial")
+  private java.util.List<org.jetbrains.kotlin.importmodels.proto.Action> producingActions_;
+  /**
+   * <pre>
+   * The own-project Gradle tasks whose declared outputs contain the root
+   * </pre>
+   *
+   * <code>repeated .org.jetbrains.kotlin.importmodels.proto.Action producing_actions = 4;</code>
+   */
+  @java.lang.Override
+  public java.util.List<org.jetbrains.kotlin.importmodels.proto.Action> getProducingActionsList() {
+    return producingActions_;
+  }
+  /**
+   * <pre>
+   * The own-project Gradle tasks whose declared outputs contain the root
+   * </pre>
+   *
+   * <code>repeated .org.jetbrains.kotlin.importmodels.proto.Action producing_actions = 4;</code>
+   */
+  @java.lang.Override
+  public java.util.List<? extends org.jetbrains.kotlin.importmodels.proto.ActionOrBuilder> 
+      getProducingActionsOrBuilderList() {
+    return producingActions_;
+  }
+  /**
+   * <pre>
+   * The own-project Gradle tasks whose declared outputs contain the root
+   * </pre>
+   *
+   * <code>repeated .org.jetbrains.kotlin.importmodels.proto.Action producing_actions = 4;</code>
+   */
+  @java.lang.Override
+  public int getProducingActionsCount() {
+    return producingActions_.size();
+  }
+  /**
+   * <pre>
+   * The own-project Gradle tasks whose declared outputs contain the root
+   * </pre>
+   *
+   * <code>repeated .org.jetbrains.kotlin.importmodels.proto.Action producing_actions = 4;</code>
+   */
+  @java.lang.Override
+  public org.jetbrains.kotlin.importmodels.proto.Action getProducingActions(int index) {
+    return producingActions_.get(index);
+  }
+  /**
+   * <pre>
+   * The own-project Gradle tasks whose declared outputs contain the root
+   * </pre>
+   *
+   * <code>repeated .org.jetbrains.kotlin.importmodels.proto.Action producing_actions = 4;</code>
+   */
+  @java.lang.Override
+  public org.jetbrains.kotlin.importmodels.proto.ActionOrBuilder getProducingActionsOrBuilder(
+      int index) {
+    return producingActions_.get(index);
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -342,6 +404,9 @@ private static final long serialVersionUID = 0L;
     if (((bitField0_ & 0x00000004) != 0)) {
       output.writeBool(3, isPureKotlin_);
     }
+    for (int i = 0; i < producingActions_.size(); i++) {
+      output.writeMessage(4, producingActions_.get(i));
+    }
     getUnknownFields().writeTo(output);
   }
 
@@ -361,6 +426,10 @@ private static final long serialVersionUID = 0L;
     if (((bitField0_ & 0x00000004) != 0)) {
       size += com.google.protobuf.CodedOutputStream
         .computeBoolSize(3, isPureKotlin_);
+    }
+    for (int i = 0; i < producingActions_.size(); i++) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeMessageSize(4, producingActions_.get(i));
     }
     size += getUnknownFields().getSerializedSize();
     memoizedSize = size;
@@ -391,6 +460,8 @@ private static final long serialVersionUID = 0L;
       if (getIsPureKotlin()
           != other.getIsPureKotlin()) return false;
     }
+    if (!getProducingActionsList()
+        .equals(other.getProducingActionsList())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -414,6 +485,10 @@ private static final long serialVersionUID = 0L;
       hash = (37 * hash) + IS_PURE_KOTLIN_FIELD_NUMBER;
       hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
           getIsPureKotlin());
+    }
+    if (getProducingActionsCount() > 0) {
+      hash = (37 * hash) + PRODUCING_ACTIONS_FIELD_NUMBER;
+      hash = (53 * hash) + getProducingActionsList().hashCode();
     }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
@@ -553,6 +628,13 @@ private static final long serialVersionUID = 0L;
       path_ = "";
       kind_ = 0;
       isPureKotlin_ = false;
+      if (producingActionsBuilder_ == null) {
+        producingActions_ = java.util.Collections.emptyList();
+      } else {
+        producingActions_ = null;
+        producingActionsBuilder_.clear();
+      }
+      bitField0_ = (bitField0_ & ~0x00000008);
       return this;
     }
 
@@ -579,9 +661,22 @@ private static final long serialVersionUID = 0L;
     @java.lang.Override
     public org.jetbrains.kotlin.importmodels.proto.SourceRoot buildPartial() {
       org.jetbrains.kotlin.importmodels.proto.SourceRoot result = new org.jetbrains.kotlin.importmodels.proto.SourceRoot(this);
+      buildPartialRepeatedFields(result);
       if (bitField0_ != 0) { buildPartial0(result); }
       onBuilt();
       return result;
+    }
+
+    private void buildPartialRepeatedFields(org.jetbrains.kotlin.importmodels.proto.SourceRoot result) {
+      if (producingActionsBuilder_ == null) {
+        if (((bitField0_ & 0x00000008) != 0)) {
+          producingActions_ = java.util.Collections.unmodifiableList(producingActions_);
+          bitField0_ = (bitField0_ & ~0x00000008);
+        }
+        result.producingActions_ = producingActions_;
+      } else {
+        result.producingActions_ = producingActionsBuilder_.build();
+      }
     }
 
     private void buildPartial0(org.jetbrains.kotlin.importmodels.proto.SourceRoot result) {
@@ -625,6 +720,32 @@ private static final long serialVersionUID = 0L;
       if (other.hasIsPureKotlin()) {
         setIsPureKotlin(other.getIsPureKotlin());
       }
+      if (producingActionsBuilder_ == null) {
+        if (!other.producingActions_.isEmpty()) {
+          if (producingActions_.isEmpty()) {
+            producingActions_ = other.producingActions_;
+            bitField0_ = (bitField0_ & ~0x00000008);
+          } else {
+            ensureProducingActionsIsMutable();
+            producingActions_.addAll(other.producingActions_);
+          }
+          onChanged();
+        }
+      } else {
+        if (!other.producingActions_.isEmpty()) {
+          if (producingActionsBuilder_.isEmpty()) {
+            producingActionsBuilder_.dispose();
+            producingActionsBuilder_ = null;
+            producingActions_ = other.producingActions_;
+            bitField0_ = (bitField0_ & ~0x00000008);
+            producingActionsBuilder_ = 
+              com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders ?
+                 getProducingActionsFieldBuilder() : null;
+          } else {
+            producingActionsBuilder_.addAllMessages(other.producingActions_);
+          }
+        }
+      }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
       return this;
@@ -666,6 +787,19 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000004;
               break;
             } // case 24
+            case 34: {
+              org.jetbrains.kotlin.importmodels.proto.Action m =
+                  input.readMessage(
+                      org.jetbrains.kotlin.importmodels.proto.Action.parser(),
+                      extensionRegistry);
+              if (producingActionsBuilder_ == null) {
+                ensureProducingActionsIsMutable();
+                producingActions_.add(m);
+              } else {
+                producingActionsBuilder_.addMessage(m);
+              }
+              break;
+            } // case 34
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -900,6 +1034,318 @@ private static final long serialVersionUID = 0L;
       isPureKotlin_ = false;
       onChanged();
       return this;
+    }
+
+    private java.util.List<org.jetbrains.kotlin.importmodels.proto.Action> producingActions_ =
+      java.util.Collections.emptyList();
+    private void ensureProducingActionsIsMutable() {
+      if (!((bitField0_ & 0x00000008) != 0)) {
+        producingActions_ = new java.util.ArrayList<org.jetbrains.kotlin.importmodels.proto.Action>(producingActions_);
+        bitField0_ |= 0x00000008;
+       }
+    }
+
+    private com.google.protobuf.RepeatedFieldBuilder<
+        org.jetbrains.kotlin.importmodels.proto.Action, org.jetbrains.kotlin.importmodels.proto.Action.Builder, org.jetbrains.kotlin.importmodels.proto.ActionOrBuilder> producingActionsBuilder_;
+
+    /**
+     * <pre>
+     * The own-project Gradle tasks whose declared outputs contain the root
+     * </pre>
+     *
+     * <code>repeated .org.jetbrains.kotlin.importmodels.proto.Action producing_actions = 4;</code>
+     */
+    public java.util.List<org.jetbrains.kotlin.importmodels.proto.Action> getProducingActionsList() {
+      if (producingActionsBuilder_ == null) {
+        return java.util.Collections.unmodifiableList(producingActions_);
+      } else {
+        return producingActionsBuilder_.getMessageList();
+      }
+    }
+    /**
+     * <pre>
+     * The own-project Gradle tasks whose declared outputs contain the root
+     * </pre>
+     *
+     * <code>repeated .org.jetbrains.kotlin.importmodels.proto.Action producing_actions = 4;</code>
+     */
+    public int getProducingActionsCount() {
+      if (producingActionsBuilder_ == null) {
+        return producingActions_.size();
+      } else {
+        return producingActionsBuilder_.getCount();
+      }
+    }
+    /**
+     * <pre>
+     * The own-project Gradle tasks whose declared outputs contain the root
+     * </pre>
+     *
+     * <code>repeated .org.jetbrains.kotlin.importmodels.proto.Action producing_actions = 4;</code>
+     */
+    public org.jetbrains.kotlin.importmodels.proto.Action getProducingActions(int index) {
+      if (producingActionsBuilder_ == null) {
+        return producingActions_.get(index);
+      } else {
+        return producingActionsBuilder_.getMessage(index);
+      }
+    }
+    /**
+     * <pre>
+     * The own-project Gradle tasks whose declared outputs contain the root
+     * </pre>
+     *
+     * <code>repeated .org.jetbrains.kotlin.importmodels.proto.Action producing_actions = 4;</code>
+     */
+    public Builder setProducingActions(
+        int index, org.jetbrains.kotlin.importmodels.proto.Action value) {
+      if (producingActionsBuilder_ == null) {
+        if (value == null) {
+          throw new NullPointerException();
+        }
+        ensureProducingActionsIsMutable();
+        producingActions_.set(index, value);
+        onChanged();
+      } else {
+        producingActionsBuilder_.setMessage(index, value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * The own-project Gradle tasks whose declared outputs contain the root
+     * </pre>
+     *
+     * <code>repeated .org.jetbrains.kotlin.importmodels.proto.Action producing_actions = 4;</code>
+     */
+    public Builder setProducingActions(
+        int index, org.jetbrains.kotlin.importmodels.proto.Action.Builder builderForValue) {
+      if (producingActionsBuilder_ == null) {
+        ensureProducingActionsIsMutable();
+        producingActions_.set(index, builderForValue.build());
+        onChanged();
+      } else {
+        producingActionsBuilder_.setMessage(index, builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * The own-project Gradle tasks whose declared outputs contain the root
+     * </pre>
+     *
+     * <code>repeated .org.jetbrains.kotlin.importmodels.proto.Action producing_actions = 4;</code>
+     */
+    public Builder addProducingActions(org.jetbrains.kotlin.importmodels.proto.Action value) {
+      if (producingActionsBuilder_ == null) {
+        if (value == null) {
+          throw new NullPointerException();
+        }
+        ensureProducingActionsIsMutable();
+        producingActions_.add(value);
+        onChanged();
+      } else {
+        producingActionsBuilder_.addMessage(value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * The own-project Gradle tasks whose declared outputs contain the root
+     * </pre>
+     *
+     * <code>repeated .org.jetbrains.kotlin.importmodels.proto.Action producing_actions = 4;</code>
+     */
+    public Builder addProducingActions(
+        int index, org.jetbrains.kotlin.importmodels.proto.Action value) {
+      if (producingActionsBuilder_ == null) {
+        if (value == null) {
+          throw new NullPointerException();
+        }
+        ensureProducingActionsIsMutable();
+        producingActions_.add(index, value);
+        onChanged();
+      } else {
+        producingActionsBuilder_.addMessage(index, value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * The own-project Gradle tasks whose declared outputs contain the root
+     * </pre>
+     *
+     * <code>repeated .org.jetbrains.kotlin.importmodels.proto.Action producing_actions = 4;</code>
+     */
+    public Builder addProducingActions(
+        org.jetbrains.kotlin.importmodels.proto.Action.Builder builderForValue) {
+      if (producingActionsBuilder_ == null) {
+        ensureProducingActionsIsMutable();
+        producingActions_.add(builderForValue.build());
+        onChanged();
+      } else {
+        producingActionsBuilder_.addMessage(builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * The own-project Gradle tasks whose declared outputs contain the root
+     * </pre>
+     *
+     * <code>repeated .org.jetbrains.kotlin.importmodels.proto.Action producing_actions = 4;</code>
+     */
+    public Builder addProducingActions(
+        int index, org.jetbrains.kotlin.importmodels.proto.Action.Builder builderForValue) {
+      if (producingActionsBuilder_ == null) {
+        ensureProducingActionsIsMutable();
+        producingActions_.add(index, builderForValue.build());
+        onChanged();
+      } else {
+        producingActionsBuilder_.addMessage(index, builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * The own-project Gradle tasks whose declared outputs contain the root
+     * </pre>
+     *
+     * <code>repeated .org.jetbrains.kotlin.importmodels.proto.Action producing_actions = 4;</code>
+     */
+    public Builder addAllProducingActions(
+        java.lang.Iterable<? extends org.jetbrains.kotlin.importmodels.proto.Action> values) {
+      if (producingActionsBuilder_ == null) {
+        ensureProducingActionsIsMutable();
+        com.google.protobuf.AbstractMessageLite.Builder.addAll(
+            values, producingActions_);
+        onChanged();
+      } else {
+        producingActionsBuilder_.addAllMessages(values);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * The own-project Gradle tasks whose declared outputs contain the root
+     * </pre>
+     *
+     * <code>repeated .org.jetbrains.kotlin.importmodels.proto.Action producing_actions = 4;</code>
+     */
+    public Builder clearProducingActions() {
+      if (producingActionsBuilder_ == null) {
+        producingActions_ = java.util.Collections.emptyList();
+        bitField0_ = (bitField0_ & ~0x00000008);
+        onChanged();
+      } else {
+        producingActionsBuilder_.clear();
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * The own-project Gradle tasks whose declared outputs contain the root
+     * </pre>
+     *
+     * <code>repeated .org.jetbrains.kotlin.importmodels.proto.Action producing_actions = 4;</code>
+     */
+    public Builder removeProducingActions(int index) {
+      if (producingActionsBuilder_ == null) {
+        ensureProducingActionsIsMutable();
+        producingActions_.remove(index);
+        onChanged();
+      } else {
+        producingActionsBuilder_.remove(index);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * The own-project Gradle tasks whose declared outputs contain the root
+     * </pre>
+     *
+     * <code>repeated .org.jetbrains.kotlin.importmodels.proto.Action producing_actions = 4;</code>
+     */
+    public org.jetbrains.kotlin.importmodels.proto.Action.Builder getProducingActionsBuilder(
+        int index) {
+      return getProducingActionsFieldBuilder().getBuilder(index);
+    }
+    /**
+     * <pre>
+     * The own-project Gradle tasks whose declared outputs contain the root
+     * </pre>
+     *
+     * <code>repeated .org.jetbrains.kotlin.importmodels.proto.Action producing_actions = 4;</code>
+     */
+    public org.jetbrains.kotlin.importmodels.proto.ActionOrBuilder getProducingActionsOrBuilder(
+        int index) {
+      if (producingActionsBuilder_ == null) {
+        return producingActions_.get(index);  } else {
+        return producingActionsBuilder_.getMessageOrBuilder(index);
+      }
+    }
+    /**
+     * <pre>
+     * The own-project Gradle tasks whose declared outputs contain the root
+     * </pre>
+     *
+     * <code>repeated .org.jetbrains.kotlin.importmodels.proto.Action producing_actions = 4;</code>
+     */
+    public java.util.List<? extends org.jetbrains.kotlin.importmodels.proto.ActionOrBuilder> 
+         getProducingActionsOrBuilderList() {
+      if (producingActionsBuilder_ != null) {
+        return producingActionsBuilder_.getMessageOrBuilderList();
+      } else {
+        return java.util.Collections.unmodifiableList(producingActions_);
+      }
+    }
+    /**
+     * <pre>
+     * The own-project Gradle tasks whose declared outputs contain the root
+     * </pre>
+     *
+     * <code>repeated .org.jetbrains.kotlin.importmodels.proto.Action producing_actions = 4;</code>
+     */
+    public org.jetbrains.kotlin.importmodels.proto.Action.Builder addProducingActionsBuilder() {
+      return getProducingActionsFieldBuilder().addBuilder(
+          org.jetbrains.kotlin.importmodels.proto.Action.getDefaultInstance());
+    }
+    /**
+     * <pre>
+     * The own-project Gradle tasks whose declared outputs contain the root
+     * </pre>
+     *
+     * <code>repeated .org.jetbrains.kotlin.importmodels.proto.Action producing_actions = 4;</code>
+     */
+    public org.jetbrains.kotlin.importmodels.proto.Action.Builder addProducingActionsBuilder(
+        int index) {
+      return getProducingActionsFieldBuilder().addBuilder(
+          index, org.jetbrains.kotlin.importmodels.proto.Action.getDefaultInstance());
+    }
+    /**
+     * <pre>
+     * The own-project Gradle tasks whose declared outputs contain the root
+     * </pre>
+     *
+     * <code>repeated .org.jetbrains.kotlin.importmodels.proto.Action producing_actions = 4;</code>
+     */
+    public java.util.List<org.jetbrains.kotlin.importmodels.proto.Action.Builder> 
+         getProducingActionsBuilderList() {
+      return getProducingActionsFieldBuilder().getBuilderList();
+    }
+    private com.google.protobuf.RepeatedFieldBuilder<
+        org.jetbrains.kotlin.importmodels.proto.Action, org.jetbrains.kotlin.importmodels.proto.Action.Builder, org.jetbrains.kotlin.importmodels.proto.ActionOrBuilder> 
+        getProducingActionsFieldBuilder() {
+      if (producingActionsBuilder_ == null) {
+        producingActionsBuilder_ = new com.google.protobuf.RepeatedFieldBuilder<
+            org.jetbrains.kotlin.importmodels.proto.Action, org.jetbrains.kotlin.importmodels.proto.Action.Builder, org.jetbrains.kotlin.importmodels.proto.ActionOrBuilder>(
+                producingActions_,
+                ((bitField0_ & 0x00000008) != 0),
+                getParentForChildren(),
+                isClean());
+        producingActions_ = null;
+      }
+      return producingActionsBuilder_;
     }
 
     // @@protoc_insertion_point(builder_scope:org.jetbrains.kotlin.importmodels.proto.SourceRoot)

@@ -77,6 +77,19 @@ message ProjectModel {
   repeated CompilationUnitId compilation_unit_ids = 2;
 }
 
+// One build-tool action that produces a served root or output
+message Action {
+  message GradleTask {
+    // The task's Gradle path
+    string task_path = 1;
+  }
+
+  // The build tool the action belongs to
+  oneof build_tool_action {
+    GradleTask gradle_action = 1;
+  }
+}
+
 // One source root of a compilation
 message SourceRoot {
   enum Kind {
@@ -94,6 +107,8 @@ message SourceRoot {
   Kind kind = 2;
   // True when the root contains and could compile only Kotlin source files; a resource root is never pure
   bool is_pure_kotlin = 3;
+  // The own-project Gradle tasks whose declared outputs contain the root
+  repeated Action producing_actions = 4;
 }
 
 // One Kotlin compilation: the compiler invocation the project serves as a unit
@@ -133,6 +148,8 @@ message CompilationUnitModel {
     // Relative to the project, slash-separated
     string path = 1;
     Kind kind = 2;
+    // The Gradle task that writes the output
+    repeated Action producing_actions = 3;
   }
 
   string id = 1;

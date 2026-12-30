@@ -570,6 +570,106 @@ public object CompilationUnitModelKt {
       public fun hasKind(): kotlin.Boolean {
         return _builder.hasKind()
       }
+
+      /**
+       * An uninstantiable, behaviorless type to represent the field in
+       * generics.
+       */
+      @kotlin.OptIn(com.google.protobuf.kotlin.OnlyForUseByGeneratedProtoCode::class)
+      public class ProducingActionsProxy private constructor() : com.google.protobuf.kotlin.DslProxy()
+      /**
+       * ```
+       * The Gradle task that writes the output
+       * ```
+       *
+       * `repeated .org.jetbrains.kotlin.importmodels.proto.Action producing_actions = 3;`
+       */
+       public val producingActions: com.google.protobuf.kotlin.DslList<org.jetbrains.kotlin.importmodels.proto.Action, ProducingActionsProxy>
+        @kotlin.jvm.JvmSynthetic
+        get() = com.google.protobuf.kotlin.DslList(
+          _builder.producingActionsList
+        )
+      /**
+       * ```
+       * The Gradle task that writes the output
+       * ```
+       *
+       * `repeated .org.jetbrains.kotlin.importmodels.proto.Action producing_actions = 3;`
+       * @param value The producingActions to add.
+       */
+      @kotlin.jvm.JvmSynthetic
+      @kotlin.jvm.JvmName("addProducingActions")
+      public fun com.google.protobuf.kotlin.DslList<org.jetbrains.kotlin.importmodels.proto.Action, ProducingActionsProxy>.add(value: org.jetbrains.kotlin.importmodels.proto.Action) {
+        _builder.addProducingActions(value)
+      }
+      /**
+       * ```
+       * The Gradle task that writes the output
+       * ```
+       *
+       * `repeated .org.jetbrains.kotlin.importmodels.proto.Action producing_actions = 3;`
+       * @param value The producingActions to add.
+       */
+      @kotlin.jvm.JvmSynthetic
+      @kotlin.jvm.JvmName("plusAssignProducingActions")
+      @Suppress("NOTHING_TO_INLINE")
+      public inline operator fun com.google.protobuf.kotlin.DslList<org.jetbrains.kotlin.importmodels.proto.Action, ProducingActionsProxy>.plusAssign(value: org.jetbrains.kotlin.importmodels.proto.Action) {
+        add(value)
+      }
+      /**
+       * ```
+       * The Gradle task that writes the output
+       * ```
+       *
+       * `repeated .org.jetbrains.kotlin.importmodels.proto.Action producing_actions = 3;`
+       * @param values The producingActions to add.
+       */
+      @kotlin.jvm.JvmSynthetic
+      @kotlin.jvm.JvmName("addAllProducingActions")
+      public fun com.google.protobuf.kotlin.DslList<org.jetbrains.kotlin.importmodels.proto.Action, ProducingActionsProxy>.addAll(values: kotlin.collections.Iterable<org.jetbrains.kotlin.importmodels.proto.Action>) {
+        _builder.addAllProducingActions(values)
+      }
+      /**
+       * ```
+       * The Gradle task that writes the output
+       * ```
+       *
+       * `repeated .org.jetbrains.kotlin.importmodels.proto.Action producing_actions = 3;`
+       * @param values The producingActions to add.
+       */
+      @kotlin.jvm.JvmSynthetic
+      @kotlin.jvm.JvmName("plusAssignAllProducingActions")
+      @Suppress("NOTHING_TO_INLINE")
+      public inline operator fun com.google.protobuf.kotlin.DslList<org.jetbrains.kotlin.importmodels.proto.Action, ProducingActionsProxy>.plusAssign(values: kotlin.collections.Iterable<org.jetbrains.kotlin.importmodels.proto.Action>) {
+        addAll(values)
+      }
+      /**
+       * ```
+       * The Gradle task that writes the output
+       * ```
+       *
+       * `repeated .org.jetbrains.kotlin.importmodels.proto.Action producing_actions = 3;`
+       * @param index The index to set the value at.
+       * @param value The producingActions to set.
+       */
+      @kotlin.jvm.JvmSynthetic
+      @kotlin.jvm.JvmName("setProducingActions")
+      public operator fun com.google.protobuf.kotlin.DslList<org.jetbrains.kotlin.importmodels.proto.Action, ProducingActionsProxy>.set(index: kotlin.Int, value: org.jetbrains.kotlin.importmodels.proto.Action) {
+        _builder.setProducingActions(index, value)
+      }
+      /**
+       * ```
+       * The Gradle task that writes the output
+       * ```
+       *
+       * `repeated .org.jetbrains.kotlin.importmodels.proto.Action producing_actions = 3;`
+       */
+      @kotlin.jvm.JvmSynthetic
+      @kotlin.jvm.JvmName("clearProducingActions")
+      public fun com.google.protobuf.kotlin.DslList<org.jetbrains.kotlin.importmodels.proto.Action, ProducingActionsProxy>.clear() {
+        _builder.clearProducingActions()
+      }
+
     }
   }
 }
