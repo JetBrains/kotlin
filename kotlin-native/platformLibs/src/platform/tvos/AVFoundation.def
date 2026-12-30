@@ -1,9 +1,8 @@
 depends = AVFAudio AVRouting AudioToolbox CFCGTypes CFNetwork CoreAudio CoreAudioTypes CoreFoundation CoreFoundationBase CoreGraphics CoreMIDI CoreMedia CoreVideo EAGL Foundation IOSurface ImageIO MediaToolbox Metal Network OpenGLESCommon QuartzCore Security UniformTypeIdentifiers VideoToolbox darwin posix
 language = Objective-C
 package = platform.AVFoundation
-headers = AVFoundation/AVFoundation.h AVFoundation/AVFAudio.h AVFoundation/AVAudioBuffer.h
-
-headerFilter = AVFoundation/** AVFAudio/**
+modules = AVFoundation
+apiNotesSwiftName = true
 
 compilerOpts = -framework AVFoundation
 linkerOpts = -framework AVFoundation
