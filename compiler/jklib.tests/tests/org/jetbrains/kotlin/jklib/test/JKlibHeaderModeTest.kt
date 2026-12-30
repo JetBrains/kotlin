@@ -12,9 +12,12 @@ import org.jetbrains.kotlin.codegen.forTestCompile.ForTestCompileRuntime
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
+import org.junit.jupiter.api.parallel.ResourceLock
+import org.junit.jupiter.api.parallel.Resources
 import java.io.File
 import java.util.zip.ZipFile
 
+@ResourceLock(Resources.SYSTEM_ERR)
 class JKlibHeaderModeTest {
 
     private val stdlibKlib: String

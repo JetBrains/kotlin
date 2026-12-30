@@ -54,7 +54,7 @@ object JvmFir2IrPipelinePhase : PipelinePhase<JvmFrontendPipelineArtifact, JvmFi
         executePhase(input, input.configuration.getCompilerExtensions(IrGenerationExtension))
 
     fun executePhase(input: JvmFrontendPipelineArtifact, irGenerationExtensions: List<IrGenerationExtension>): JvmFir2IrPipelineArtifact? {
-        (val firResult = frontendOutput, val configuration, val environment, val sourceFiles) = input
+        (val firResult = frontendOutput, val configuration, val environmentFactory, val sourceFiles) = input
         val fir2IrExtensions = JvmFir2IrExtensions()
         val fir2IrAndIrActualizerResult = firResult.convertToIrAndActualizeForJvm(
             fir2IrExtensions,
@@ -70,7 +70,7 @@ object JvmFir2IrPipelinePhase : PipelinePhase<JvmFrontendPipelineArtifact, JvmFi
         return JvmFir2IrPipelineArtifact(
             fir2IrAndIrActualizerResult,
             configuration,
-            environment,
+            environmentFactory,
             sourceFiles,
             mainClassFqName,
         )

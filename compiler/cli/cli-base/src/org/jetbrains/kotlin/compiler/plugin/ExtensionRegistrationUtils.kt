@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.compiler.plugin
 
+import com.intellij.openapi.Disposable
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.Disposer
 import org.jetbrains.annotations.TestOnly
@@ -14,9 +15,12 @@ import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.config.CompilerConfigurationKey
 import org.jetbrains.kotlin.extensions.CompilerConfigurationExtension
 import org.jetbrains.kotlin.extensions.ProjectIndependentCompilerConfigurationExtension
+import java.util.WeakHashMap
 
+@Suppress("TestOnlyProblems")
 fun CompilerPluginRegistrar.ExtensionStorage.registerInProject(
     project: Project,
+    registerDisposables: Boolean = true,
     errorMessage: (Any) -> String = { "Error while registering ${it.javaClass.name} "}
 ) {
     for ([extensionPoint, extensions] in registeredExtensions) {
@@ -31,31 +35,64 @@ fun CompilerPluginRegistrar.ExtensionStorage.registerInProject(
             }
         }
     }
-    for (disposable in disposables) {
-        Disposer.register(project) { disposable.dispose() }
+    if (registerDisposables) {
+        for (disposable in disposables) {
+            Disposer.register(project) { disposable.dispose() }
+        }
     }
 }
 
-private val EXTENSION_STORAGE_USED_FOR_PLUGINS: CompilerConfigurationKey<CompilerPluginRegistrar.ExtensionStorage> =
-    CompilerConfigurationKey.create("extension storage used for the compiler plugins")
+private class PluginRegistration {
+    var attempted: Boolean = false
+    var succeeded: Boolean = false
+}
+
+private class StorageRegistration(val storage: CompilerPluginRegistrar.ExtensionStorage, val registration: PluginRegistration)
+
+private val PLUGIN_REGISTRATION: CompilerConfigurationKey<StorageRegistration> =
+    CompilerConfigurationKey.create("registration of the compiler plugins")
+
+internal fun CompilerConfiguration.createPluginRegistration(storage: CompilerPluginRegistrar.ExtensionStorage) {
+    put(PLUGIN_REGISTRATION, StorageRegistration(storage, sharedPluginRegistration(storage)))
+}
+
+/** One registration per storage instance, so all configurations sharing a storage share its registration. */
+private val storageRegistrations = WeakHashMap<CompilerPluginRegistrar.ExtensionStorage, PluginRegistration>()
+
+private fun sharedPluginRegistration(storage: CompilerPluginRegistrar.ExtensionStorage): PluginRegistration =
+    synchronized(storageRegistrations) { storageRegistrations.getOrPut(storage, ::PluginRegistration) }
+
+private fun CompilerConfiguration.pluginRegistration(storage: CompilerPluginRegistrar.ExtensionStorage): PluginRegistration =
+    get(PLUGIN_REGISTRATION)?.takeIf { it.storage === storage }?.registration ?: sharedPluginRegistration(storage)
 
 private val PLUGIN_CONFIGURATION_UPDATES_APPLIED: CompilerConfigurationKey<Boolean> =
     CompilerConfigurationKey.create("configuration updates of the compiler plugins applied")
 
-fun CompilerConfiguration.registerCompilerPluginExtensions(): CompilerPluginRegistrar.ExtensionStorage? {
+fun CompilerConfiguration.registerCompilerPluginExtensions(parentDisposable: Disposable): CompilerPluginRegistrar.ExtensionStorage? {
     val extensionStorage = extensionsStorage ?: return null
-    if (get(EXTENSION_STORAGE_USED_FOR_PLUGINS) === extensionStorage) return extensionStorage
-    for (registrar in getList(CompilerPluginRegistrar.COMPILER_PLUGIN_REGISTRARS)) {
-        with(registrar) { extensionStorage.registerExtensions(this@registerCompilerPluginExtensions) }
+    val registration = pluginRegistration(extensionStorage)
+    synchronized(registration) {
+        if (registration.succeeded) return extensionStorage
+        check(!registration.attempted) { "The compiler plugin registration failed" }
+        registration.attempted = true
+        try {
+            for (registrar in getList(CompilerPluginRegistrar.COMPILER_PLUGIN_REGISTRARS)) {
+                with(registrar) { extensionStorage.registerExtensions(this@registerCompilerPluginExtensions) }
+            }
+            get(TEST_ONLY_PLUGIN_REGISTRATION_CALLBACK)?.invoke(extensionStorage)
+            registration.succeeded = true
+        } finally {
+            for (disposable in extensionStorage.disposables) {
+                Disposer.register(parentDisposable) { disposable.dispose() }
+            }
+        }
     }
-    get(TEST_ONLY_PLUGIN_REGISTRATION_CALLBACK)?.invoke(extensionStorage)
-    put(EXTENSION_STORAGE_USED_FOR_PLUGINS, extensionStorage)
     return extensionStorage
 }
 
 @OptIn(K1Deprecation::class)
-fun CompilerConfiguration.tryApplyPluginConfigurationUpdates(): Boolean {
-    registerCompilerPluginExtensions()
+fun CompilerConfiguration.tryApplyPluginConfigurationUpdates(parentDisposable: Disposable): Boolean {
+    registerCompilerPluginExtensions(parentDisposable)
     if (arePluginConfigurationUpdatesApplied) return true
     val extensions = getCompilerExtensions(CompilerConfigurationExtension)
     if (extensions.any { it !is ProjectIndependentCompilerConfigurationExtension }) return false

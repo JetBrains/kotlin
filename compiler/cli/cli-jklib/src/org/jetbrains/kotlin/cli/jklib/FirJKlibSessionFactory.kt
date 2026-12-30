@@ -8,7 +8,6 @@ package org.jetbrains.kotlin.cli.jklib
 import org.jetbrains.kotlin.cli.common.GroupedKtSources
 import org.jetbrains.kotlin.cli.common.SessionConstructionUtils
 import org.jetbrains.kotlin.cli.common.SessionWithSources
-import org.jetbrains.kotlin.cli.jvm.compiler.VfsBasedProjectEnvironment
 import org.jetbrains.kotlin.cli.jvm.compiler.javaInterop
 import org.jetbrains.kotlin.config.*
 import org.jetbrains.kotlin.fir.*
@@ -272,7 +271,7 @@ object FirJKlibSessionFactory : FirAbstractSessionFactory<FirJKlibSessionFactory
  * - HMPP (multiple number of modules)
  */
 internal fun prepareJKlibSessions(
-    projectEnvironment: VfsBasedProjectEnvironment,
+    compilationEnvironment: JvmCompilationEnvironment,
     sources: GroupedKtSources,
     configuration: CompilerConfiguration,
     rootModuleName: Name,
@@ -283,8 +282,8 @@ internal fun prepareJKlibSessions(
     librariesClasspath: JvmClasspath,
 ): List<SessionWithSources> {
     val predefinedJavaComponents = FirSharableJavaComponents(firCachesFactoryForCliMode)
-    val packagePartProviderForLibraries = projectEnvironment.getPackagePartProvider(librariesClasspath)
-    val javaInterop = projectEnvironment.javaInterop(configuration)
+    val packagePartProviderForLibraries = compilationEnvironment.getPackagePartProvider(librariesClasspath)
+    val javaInterop = compilationEnvironment.javaInterop(configuration)
 
     return SessionConstructionUtils.prepareSessions(
         sources,
@@ -298,7 +297,7 @@ internal fun prepareJKlibSessions(
         createSharedLibrarySession = {
             FirJKlibSessionFactory.createSharedLibrarySession(
                 rootModuleName,
-                projectEnvironment,
+                compilationEnvironment,
                 extensionRegistrars,
                 packagePartProviderForLibraries,
                 configuration.languageVersionSettings,
@@ -311,7 +310,7 @@ internal fun prepareJKlibSessions(
                 resolvedLibraries,
                 sharedLibrarySession,
                 libraryList.moduleDataProvider,
-                projectEnvironment,
+                compilationEnvironment,
                 extensionRegistrars,
                 librariesClasspath,
                 packagePartProviderForLibraries,
@@ -324,7 +323,7 @@ internal fun prepareJKlibSessions(
         createSourceSession = { moduleData, kmpModuleKind, sessionConfigurator ->
             FirJKlibSessionFactory.createSourceSession(
                 moduleData = moduleData,
-                projectEnvironment = projectEnvironment,
+                projectEnvironment = compilationEnvironment,
                 createIncrementalCompilationSymbolProviders = { null },
                 extensionRegistrars = extensionRegistrars,
                 configuration = configuration,

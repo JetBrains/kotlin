@@ -17,9 +17,9 @@ object JvmCodegenPipelinePhase : PipelinePhase<JvmLoweredIrPipelineArtifact, Jvm
     )
 ) {
     override fun executePhase(input: JvmLoweredIrPipelineArtifact): JvmBackendPipelineArtifact {
-        val (configuration, environment, mainClassFqName, codegenInputs) = input
+        val (configuration, environmentFactory, mainClassFqName, codegenInputs) = input
         ProgressIndicatorAndCompilationCanceledStatus.checkCanceled()
         val outputs = codegenInputs.map(JvmIrCodegenFactory(configuration)::invokeCodegen)
-        return JvmBackendPipelineArtifact(configuration, environment, mainClassFqName, outputs)
+        return JvmBackendPipelineArtifact(configuration, environmentFactory, mainClassFqName, outputs)
     }
 }

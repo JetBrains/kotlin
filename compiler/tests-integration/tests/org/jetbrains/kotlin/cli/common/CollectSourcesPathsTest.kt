@@ -18,7 +18,7 @@ import org.jetbrains.kotlin.cli.CliDiagnostics
 import org.jetbrains.kotlin.cli.common.config.addKotlinSourceRoot
 import org.jetbrains.kotlin.cli.create
 import org.jetbrains.kotlin.cli.jvm.compiler.VfsBasedProjectEnvironment
-import org.jetbrains.kotlin.cli.pipeline.jvm.JvmFrontendPipelinePhase
+import org.jetbrains.kotlin.cli.pipeline.jvm.JvmCompilerEnvironmentFactory
 import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.diagnostics.KtDiagnosticWithoutSource
 import org.jetbrains.kotlin.diagnostics.impl.BaseDiagnosticsCollector
@@ -177,7 +177,7 @@ class CollectSourcesPathsTest {
             val disposable = Disposer.newDisposable()
             try {
                 val environment = EnvironmentWithRecordingLocalFileSystem(
-                    JvmFrontendPipelinePhase.createProjectEnvironment(configuration, disposable)
+                    JvmCompilerEnvironmentFactory(configuration, disposable).projectEnvironment
                 )
                 val sources = collectSources(configuration, environment).allFiles
                 assertEquals(expected, sources.map { it.path }, "$parseTreeKind: unexpected collected sources")
@@ -210,7 +210,7 @@ class CollectSourcesPathsTest {
         }
         val disposable = Disposer.newDisposable()
         try {
-            val environment = JvmFrontendPipelinePhase.createProjectEnvironment(configuration, disposable)
+            val environment = JvmCompilerEnvironmentFactory(configuration, disposable).projectEnvironment
             return collectSources(configuration, environment).allFiles
         } finally {
             disposeRootDisposable(disposable)

@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.scripting.compiler.plugin.impl
 
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.util.Disposer
+import org.jetbrains.kotlin.cli.FrontendConfigurationKeys
 import org.jetbrains.kotlin.cli.common.arguments.*
 import org.jetbrains.kotlin.cli.common.checkPluginsArguments
 import org.jetbrains.kotlin.cli.common.messages.CompilerMessageSeverity
@@ -18,7 +19,7 @@ import org.jetbrains.kotlin.cli.jvm.config.*
 import org.jetbrains.kotlin.cli.jvm.plugins.PluginCliParser
 import org.jetbrains.kotlin.cli.pipeline.jvm.JvmCompilerEnvironmentFactory
 import org.jetbrains.kotlin.compiler.plugin.CompilerPluginRegistrar
-import org.jetbrains.kotlin.compiler.plugin.tryApplyPluginConfigurationUpdates
+import org.jetbrains.kotlin.compiler.plugin.registerCompilerPluginExtensions
 import org.jetbrains.kotlin.config.*
 import org.jetbrains.kotlin.scripting.compiler.plugin.ScriptingK2CompilerPluginRegistrar
 import org.jetbrains.kotlin.scripting.compiler.plugin.requiresLegacyScriptRuntime
@@ -59,11 +60,10 @@ internal fun <S : AbstractScriptingCompilerState<*>> createIsolatedScriptingStat
                 disposable,
             )
         kotlinCompilerConfiguration.configureCompiler()
+        kotlinCompilerConfiguration.registerCompilerPluginExtensions(disposable)
         val environmentFactory = JvmCompilerEnvironmentFactory(kotlinCompilerConfiguration, disposable)
-        if (!kotlinCompilerConfiguration.tryApplyPluginConfigurationUpdates()) {
-            // the project environment updates the configuration, so it must exist before the classpath is built from the configuration
-            environmentFactory.coreProjectEnvironment
-        }
+        // the project environment, if a plugin needs it, must exist before the classpath is built from the configuration
+        environmentFactory.applyPluginConfigurationUpdates()
 
         return createState(
             initialScriptCompilationConfiguration, kotlinCompilerConfiguration,
@@ -159,7 +159,15 @@ fun CompilerConfiguration.updateWithCompilerOptions(
 
     processPluginsCommandLine(compilerArguments)
 
+    val parseTreeKind = get(FrontendConfigurationKeys.PARSE_TREE_KIND)
+
     setupCommonArguments(compilerArguments)
+
+    // setupCommonArguments always sets the parse tree kind, even if the parser option is absent; keep the host's one in this case.
+    val parserOption = CommonCompilerArguments::useKmpParser.cliArgument
+    if (parseTreeKind != null && compilerArguments.explicitArguments.keys.none { it.argument.value == parserOption }) {
+        put(FrontendConfigurationKeys.PARSE_TREE_KIND, parseTreeKind)
+    }
 
     setupJvmSpecificArguments(compilerArguments)
 

@@ -6,7 +6,6 @@
 
 package org.jetbrains.kotlin.cli.pipeline.metadata
 
-import org.jetbrains.kotlin.CoreEnvironmentDeprecation
 import org.jetbrains.kotlin.backend.common.loadMetadataKlibs
 import org.jetbrains.kotlin.cli.common.*
 import org.jetbrains.kotlin.cli.common.fir.FirDiagnosticsCompilerResultsReporter
@@ -19,6 +18,7 @@ import org.jetbrains.kotlin.cli.pipeline.CheckCompilationErrors
 import org.jetbrains.kotlin.cli.pipeline.ConfigurationPipelineArtifact
 import org.jetbrains.kotlin.cli.pipeline.PerformanceNotifications
 import org.jetbrains.kotlin.cli.pipeline.PipelinePhase
+import org.jetbrains.kotlin.cli.pipeline.jvm.JvmCompilerEnvironmentFactory
 import org.jetbrains.kotlin.compiler.plugin.getCompilerExtensions
 import org.jetbrains.kotlin.config.moduleName
 import org.jetbrains.kotlin.config.perfManager
@@ -55,8 +55,8 @@ object MetadataFrontendPipelinePhase : PipelinePhase<ConfigurationPipelineArtifa
 
         val perfManager = configuration.perfManager
 
-        @OptIn(CoreEnvironmentDeprecation::class)
-        val environment = KotlinCoreEnvironment.create(rootDisposable, configuration)
+        val environmentFactory = JvmCompilerEnvironmentFactory(configuration, rootDisposable)
+        val compilationEnvironment = environmentFactory.createCompilationEnvironment()
         perfManager?.let {
             @OptIn(PotentiallyIncorrectPhaseTimeMeasurement::class)
             it.notifyCurrentPhaseFinishedIfNeeded()
@@ -65,17 +65,20 @@ object MetadataFrontendPipelinePhase : PipelinePhase<ConfigurationPipelineArtifa
 
         val extensionRegistrars = configuration.getCompilerExtensions(FirExtensionRegistrar)
 
-        val projectEnvironment = environment.toVfsBasedProjectEnvironment()
         val [librariesClasspath, incrementalCompilationContext] =
-            prepareIncrementalCompilationContextAndLibrariesClasspath(configuration, projectEnvironment)
+            prepareIncrementalCompilationContextAndLibrariesClasspath(configuration) { environmentFactory.projectEnvironment }
 
-        val groupedSources = collectSources(configuration, projectEnvironment)
+        val groupedSources = collectSources(
+            configuration,
+            additionalSourceFilesInput = environmentFactory::additionalSourceFilesInput,
+            projectEnvironment = { environmentFactory.projectEnvironment },
+        )
         val sourceFiles = groupedSources.commonSources + groupedSources.platformSources
 
         val sessionsWithSources = prepareMetadataSessions(
             groupedSources,
             configuration,
-            projectEnvironment,
+            compilationEnvironment,
             rootModuleName,
             extensionRegistrars,
             librariesClasspath,

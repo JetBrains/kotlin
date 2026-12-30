@@ -8,7 +8,7 @@ package org.jetbrains.kotlin.cli.common
 import com.intellij.openapi.util.Disposer
 import org.jetbrains.kotlin.cli.common.config.addKotlinSourceRoot
 import org.jetbrains.kotlin.cli.create
-import org.jetbrains.kotlin.cli.pipeline.jvm.JvmFrontendPipelinePhase
+import org.jetbrains.kotlin.cli.pipeline.jvm.JvmCompilerEnvironmentFactory
 import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.diagnostics.KtDiagnosticWithoutSource
 import org.jetbrains.kotlin.diagnostics.impl.DiagnosticsCollectorImpl
@@ -34,7 +34,7 @@ object CollectSourcesPathsTestMain {
             }
             val disposable = Disposer.newDisposable()
             try {
-                val environment = JvmFrontendPipelinePhase.createProjectEnvironment(configuration, disposable)
+                val environment = JvmCompilerEnvironmentFactory(configuration, disposable).projectEnvironment
                 for (source in collectSources(configuration, environment).allFiles) {
                     println("$root\tsource\t${workingDirectory.relativize(File(checkNotNull(source.path)).toPath())}")
                 }

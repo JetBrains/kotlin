@@ -24,7 +24,7 @@ import org.jetbrains.kotlin.modules.TargetId
  * `IncrementalCompilationComponentsWithCustomScope` names the same roots as a search scope.
  */
 private fun CompilerConfiguration.precompiledBinariesClasspath(
-    projectEnvironment: VfsBasedProjectEnvironment,
+    projectEnvironment: () -> VfsBasedProjectEnvironment,
 ): JvmClasspath.Roots? {
     if (modules.isEmpty()) return null
     val incrementalCompilationComponents = incrementalCompilationComponents ?: return null
@@ -38,6 +38,15 @@ private fun CompilerConfiguration.precompiledBinariesClasspath(
 fun prepareIncrementalCompilationContextAndLibrariesClasspath(
     configuration: CompilerConfiguration,
     projectEnvironment: VfsBasedProjectEnvironment,
+): Pair<JvmClasspath, IncrementalCompilationContext?> =
+    prepareIncrementalCompilationContextAndLibrariesClasspath(configuration) { projectEnvironment }
+
+/**
+ * Requests [projectEnvironment] only for the search scope of `IncrementalCompilationComponentsWithCustomScope`.
+ */
+fun prepareIncrementalCompilationContextAndLibrariesClasspath(
+    configuration: CompilerConfiguration,
+    projectEnvironment: () -> VfsBasedProjectEnvironment,
 ): Pair<JvmClasspath, IncrementalCompilationContext?> {
     val precompiledBinaries = configuration.precompiledBinariesClasspath(projectEnvironment)
         ?: return JvmClasspath.ProjectLibraries() to null

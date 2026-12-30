@@ -14,6 +14,7 @@ import com.intellij.psi.search.GlobalSearchScope
 import com.intellij.psi.search.ProjectScope
 import com.intellij.util.io.URLUtil
 import org.jetbrains.kotlin.CoreEnvironmentDeprecation
+import org.jetbrains.kotlin.cli.FrontendConfigurationKeys
 import org.jetbrains.kotlin.cli.common.testEnvironment
 import org.jetbrains.kotlin.cli.jvm.compiler.CliVirtualFileFinderFactory
 import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCliJavaFileManagerImpl
@@ -26,7 +27,7 @@ import org.jetbrains.kotlin.cli.jvm.index.JavaFileExtension
 import org.jetbrains.kotlin.cli.jvm.index.JavaFileExtensions
 import org.jetbrains.kotlin.cli.jvm.index.VfsClassFileHandle
 import org.jetbrains.kotlin.cli.jvm.index.nio.JarClassFileHandle
-import org.jetbrains.kotlin.cli.pipeline.jvm.JvmFrontendPipelinePhase
+import org.jetbrains.kotlin.cli.pipeline.jvm.JvmCompilerEnvironmentFactory
 import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.config.JVMConfigurationKeys
 import org.jetbrains.kotlin.config.useFastJarFileSystem
@@ -36,6 +37,7 @@ import org.jetbrains.kotlin.jvm.environment.JvmClasspath
 import org.jetbrains.kotlin.jvm.environment.JvmClasspathRootId
 import org.jetbrains.kotlin.load.kotlin.VirtualFileFinderFactory
 import org.jetbrains.kotlin.name.ClassId
+import org.jetbrains.kotlin.syntax.KmpParseTreeKind
 import org.jetbrains.kotlin.test.KotlinTestUtils
 import org.jetbrains.kotlin.test.testFramework.disposeRootDisposable
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -43,6 +45,7 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertInstanceOf
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Files
@@ -108,7 +111,7 @@ class NioRootEntriesPsiClasspathTest {
         val disposable = Disposer.newDisposable()
         try {
             val configuration = configuration(jar).apply { testEnvironment = true }
-            val environment = JvmFrontendPipelinePhase.createProjectEnvironment(configuration, disposable)
+            val environment = JvmCompilerEnvironmentFactory(configuration, disposable).projectEnvironment
             val fileSystem = fastJarFileSystem()
 
             assertFalse(fileSystem.hasHandler(jar))
@@ -130,7 +133,7 @@ class NioRootEntriesPsiClasspathTest {
         val disposable = Disposer.newDisposable()
         try {
             val configuration = configuration(jar).apply { testEnvironment = true }
-            val environment = JvmFrontendPipelinePhase.createProjectEnvironment(configuration, disposable)
+            val environment = JvmCompilerEnvironmentFactory(configuration, disposable).projectEnvironment
 
             environment.ensurePsiClasspathRootsRegistered()
             val jarRoot = checkNotNull(fastJarFileSystem().findFileByPath(jar.toString() + URLUtil.JAR_SEPARATOR))
@@ -174,7 +177,7 @@ class NioRootEntriesPsiClasspathTest {
         val disposable = Disposer.newDisposable()
         try {
             val configuration = configuration(jar, javaDirect = false).apply { testEnvironment = true }
-            JvmFrontendPipelinePhase.createProjectEnvironment(configuration, disposable)
+            JvmCompilerEnvironmentFactory(configuration, disposable).projectEnvironment
             assertTrue(fastJarFileSystem().hasHandler(jar))
             assertCachedOnce(jar)
         } finally {
@@ -200,10 +203,40 @@ class NioRootEntriesPsiClasspathTest {
         val disposable = Disposer.newDisposable()
         try {
             val configuration = configuration(jar, fastJar = false).apply { testEnvironment = true }
-            val environment = JvmFrontendPipelinePhase.createProjectEnvironment(configuration, disposable)
+            val environment = JvmCompilerEnvironmentFactory(configuration, disposable).projectEnvironment
             assertJarReadWithoutFastJar(jar, environment.project)
         } finally {
             disposeRootDisposable(disposable)
+        }
+    }
+
+    @Test
+    fun kmpClasspathEnvironmentReadsJarThroughOwnArchiveCache() {
+        val jar = jarWithClass()
+        val archives = FastJarFileSystem.createArchiveCacheIfUnmappingPossible()
+        assumeTrue(archives != null, "Mapped buffers cannot be unmapped on this runtime")
+        archives?.clear()
+        JvmCompilerEnvironmentFactory(kmpConfiguration(jar)).use { factory ->
+            val handle = factory.classpathEnvironment.kotlinClassFinderFactory.index.findClassFiles(
+                ClassId.fromString("p/A"), JavaFileExtensions(JavaFileExtension.CLASS)
+            ).single()
+            assertInstanceOf(JarClassFileHandle::class.java, handle)
+            assertTrue(handle.readBytes().isNotEmpty())
+            val path = jar.toAbsolutePath().normalize()
+            val applicationArchives = KotlinCoreApplicationEnvironment.instance?.fastJarFileSystem?.archives
+            assertTrue(applicationArchives == null || applicationArchives.cachedArchivePaths.none { it.toAbsolutePath().normalize() == path })
+        }
+    }
+
+    @Test
+    fun kmpEnvironmentReadsJarWithoutFastJar() {
+        val jar = jarWithClass()
+        JvmCompilerEnvironmentFactory(kmpConfiguration(jar, fastJar = false)).use { factory ->
+            val handle = factory.classpathEnvironment.kotlinClassFinderFactory.index.findClassFiles(
+                ClassId.fromString("p/A"), JavaFileExtensions(JavaFileExtension.CLASS)
+            ).single()
+            assertInstanceOf(VfsClassFileHandle::class.java, handle)
+            assertJarReadWithoutFastJar(jar, factory.projectEnvironment.project)
         }
     }
 
@@ -218,7 +251,7 @@ class NioRootEntriesPsiClasspathTest {
                 testEnvironment = true
                 addJvmClasspathRoot(corruptJar.toFile())
             }
-            val environment = JvmFrontendPipelinePhase.createProjectEnvironment(configuration, disposable)
+            val environment = JvmCompilerEnvironmentFactory(configuration, disposable).projectEnvironment
             val roots = JvmClasspath.Roots(listOf(JvmClasspathRootId.of(corruptJar), JvmClasspathRootId.of(jar)))
             val scope = environment.psiSearchScope(roots)
             val fileManager = environment.project.getService(CoreJavaFileManager::class.java)
@@ -235,6 +268,12 @@ class NioRootEntriesPsiClasspathTest {
             useNioJvmDependenciesIndex = true
             useFastJarFileSystem = fastJar
             addJvmClasspathRoot(jar.toFile())
+        }
+
+    private fun kmpConfiguration(jar: Path, fastJar: Boolean = true): CompilerConfiguration =
+        configuration(jar, fastJar = fastJar).apply {
+            put(FrontendConfigurationKeys.PARSE_TREE_KIND, KmpParseTreeKind)
+            testEnvironment = true
         }
 
     /** The jar is cached under one key, although both the NIO entries and the FastJar handler read it. */

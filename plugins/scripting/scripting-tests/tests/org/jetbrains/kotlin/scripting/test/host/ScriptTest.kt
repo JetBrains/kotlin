@@ -324,7 +324,7 @@ class ScriptTest {
             configuration.useFir = true
 
             loadScriptingPlugin(configuration, rootDisposable)
-            configuration.tryApplyPluginConfigurationUpdates()
+            configuration.tryApplyPluginConfigurationUpdates(rootDisposable)
 
             val scriptDefinition = configuration.getCompilerExtensions(ScriptDefinitionProvider).first().findDefinition(script)!!
             return JvmCompilerEnvironmentFactory(configuration).use {

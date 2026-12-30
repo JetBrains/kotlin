@@ -11,7 +11,7 @@ import org.jetbrains.kotlin.cli.CliDiagnostics
 import org.jetbrains.kotlin.cli.common.config.addKotlinSourceRoot
 import org.jetbrains.kotlin.cli.create
 import org.jetbrains.kotlin.cli.extensionsStorage
-import org.jetbrains.kotlin.cli.pipeline.jvm.JvmFrontendPipelinePhase
+import org.jetbrains.kotlin.cli.pipeline.jvm.JvmCompilerEnvironmentFactory
 import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.diagnostics.KtDiagnosticWithoutSource
 import org.jetbrains.kotlin.extensions.KotlinSourceFileExtensionsProvider
@@ -57,7 +57,7 @@ class KotlinSourceFileExtensionsProviderTest {
                 with(configurationA.extensionsStorage!!) {
                     KotlinSourceFileExtensionsProvider.registerExtension(FooKotlinSourceFileExtensionsProvider)
                 }
-                val environmentA = JvmFrontendPipelinePhase.createProjectEnvironment(configurationA, disposableA)
+                val environmentA = JvmCompilerEnvironmentFactory(configurationA, disposableA).projectEnvironment
                 assertEquals(
                     listOf("c.foo", "src/a.foo", "src/b.kt").map(::expectedPath),
                     collectSources(configurationA, environmentA).allFiles.map { it.path },
@@ -65,7 +65,7 @@ class KotlinSourceFileExtensionsProviderTest {
                 assertTrue(configurationA.diagnosticsCollector.diagnostics.none { it.factory == CliDiagnostics.ROOTS_RESOLUTION_ERROR })
 
                 val configurationB = newConfiguration(roots, parseTreeKind)
-                val environmentB = JvmFrontendPipelinePhase.createProjectEnvironment(configurationB, disposableB)
+                val environmentB = JvmCompilerEnvironmentFactory(configurationB, disposableB).projectEnvironment
                 assertEquals(
                     listOf("src/b.kt").map(::expectedPath),
                     collectSources(configurationB, environmentB).allFiles.map { it.path },

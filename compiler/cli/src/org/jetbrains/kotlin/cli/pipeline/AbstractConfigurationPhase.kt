@@ -23,6 +23,7 @@ import org.jetbrains.kotlin.cli.reportInfo
 import org.jetbrains.kotlin.cli.reportLog
 import org.jetbrains.kotlin.compiler.plugin.CommandLineProcessor
 import org.jetbrains.kotlin.compiler.plugin.CompilerPluginRegistrar
+import org.jetbrains.kotlin.compiler.plugin.registerCompilerPluginExtensions
 import org.jetbrains.kotlin.components.ClassLoadersCache
 import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.config.classloadersCache
@@ -63,6 +64,10 @@ abstract class AbstractConfigurationPhase<A : CommonCompilerArguments>(
 
         for (filler in configurationUpdaters) {
             filler.fillConfiguration(input, configuration)
+        }
+
+        if (!CheckCompilationErrors.CheckDiagnosticCollector.checkHasErrors(configuration)) {
+            configuration.registerCompilerPluginExtensions(input.rootDisposable)
         }
 
         if (input.arguments.printConfiguration || input.arguments.verbose) {
