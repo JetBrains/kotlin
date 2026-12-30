@@ -9,21 +9,18 @@ import org.jetbrains.kotlin.ir.IrElement
 import org.jetbrains.kotlin.ir.declarations.*
 import org.jetbrains.kotlin.ir.expressions.IrAnnotation
 import org.jetbrains.kotlin.ir.symbols.IrTypeParameterSymbol
-import org.jetbrains.kotlin.ir.symbols.IrValueParameterSymbol
 import org.jetbrains.kotlin.ir.symbols.impl.IrFieldSymbolImpl
-import org.jetbrains.kotlin.ir.symbols.impl.IrTypeParameterSymbolImpl
 import org.jetbrains.kotlin.ir.symbols.impl.IrValueParameterSymbolImpl
 import org.jetbrains.kotlin.ir.util.SYNTHETIC_OFFSET
-import org.jetbrains.kotlin.ir.util.TypeRemapper
+import org.jetbrains.kotlin.ir.util.IrTypeRemapper
 import org.jetbrains.kotlin.ir.util.copyAnnotations
 import org.jetbrains.kotlin.ir.visitors.IrVisitorVoid
 import org.jetbrains.kotlin.ir.visitors.acceptChildrenVoid
 import org.jetbrains.kotlin.ir.visitors.acceptVoid
 
 internal class FakeOverrideCopier(
-    private val valueParameters: MutableMap<IrValueParameterSymbol, IrValueParameterSymbol>,
-    private val typeParameters: MutableMap<IrTypeParameterSymbol, IrTypeParameterSymbol>,
-    private val typeRemapper: TypeRemapper,
+    private val typeParameters: Map<IrTypeParameterSymbol, IrTypeParameterSymbol>,
+    private val typeRemapper: IrTypeRemapper,
     private val parentClass: IrClass
 ) {
     fun copySimpleFunction(declaration: IrSimpleFunction): IrSimpleFunction {
@@ -94,7 +91,6 @@ internal class FakeOverrideCopier(
             isNoinline = declaration.isNoinline,
             isHidden = declaration.isHidden,
         ).apply {
-            valueParameters[declaration.symbol] = symbol
             parent = newParent
             annotations = declaration.copyAnnotations().withSyntheticOffsets()
             // Don't set the default value for fake overrides.
@@ -106,12 +102,11 @@ internal class FakeOverrideCopier(
             endOffset = SYNTHETIC_OFFSET,
             origin = declaration.origin,
             name = declaration.name,
-            symbol = IrTypeParameterSymbolImpl(),
+            symbol = typeParameters[declaration.symbol]!!,
             variance = declaration.variance,
             index = declaration.index,
             isReified = declaration.isReified,
         ).apply {
-            typeParameters[declaration.symbol] = symbol
             parent = newParent
             annotations = declaration.copyAnnotations().withSyntheticOffsets()
         }

@@ -30,11 +30,11 @@ import org.jetbrains.kotlin.ir.expressions.*
 import org.jetbrains.kotlin.ir.expressions.impl.IrAnnotationImpl
 import org.jetbrains.kotlin.ir.expressions.impl.IrCallImpl
 import org.jetbrains.kotlin.ir.expressions.impl.fromSymbolOwner
+import org.jetbrains.kotlin.ir.symbols.IrClassifierSymbol
 import org.jetbrains.kotlin.ir.symbols.IrFunctionSymbol
 import org.jetbrains.kotlin.ir.symbols.IrSimpleFunctionSymbol
 import org.jetbrains.kotlin.ir.symbols.UnsafeDuringIrConstructionAPI
 import org.jetbrains.kotlin.ir.types.*
-import org.jetbrains.kotlin.ir.types.impl.IrSimpleTypeImpl
 import org.jetbrains.kotlin.ir.types.impl.makeTypeProjection
 import org.jetbrains.kotlin.ir.util.*
 import org.jetbrains.kotlin.ir.visitors.IrElementTransformerVoid
@@ -341,12 +341,8 @@ internal class ComposableTypeTransformer(
 class ComposableTypeRemapper(
     private val context: IrPluginContext,
     private val composerType: IrType,
-) : TypeRemapper {
+) : AbstractIrTypeRemapper() {
     private val composableAnnotationSymbol = context.finderForBuiltins().findClass(ComposeClassIds.Composable)!!
-
-    override fun enterScope(irTypeParametersContainer: IrTypeParametersContainer) {}
-
-    override fun leaveScope() {}
 
     private fun IrType.isFunction(): Boolean {
         val cls = classOrNull ?: return false
@@ -362,13 +358,10 @@ class ComposableTypeRemapper(
                 isKComposableFunction() ||
                 (isFunction() && hasComposableAnnotation())
 
-    override fun remapType(type: IrType): IrType {
-        if (type !is IrSimpleType) return type
+    override fun remapTypeOrNull(type: IrType): IrType? {
+        if (type !is IrSimpleType) return null
         if (!type.isComposableFunction()) {
-            if (type.hasComposableTypeArgument()) {
-                return underlyingRemapType(type)
-            }
-            return type
+            return remapRecursively(type, newClassifier = null, newAnnotations = null, fixedTypeArguments = null)
         }
 
         val oldIrArguments = type.arguments
@@ -408,42 +401,12 @@ class ComposableTypeRemapper(
                 type.annotations
             }
 
-        return IrSimpleTypeImpl(
-            functionCls.symbol,
-            type.nullability,
-            newIrArguments.map { remapTypeArgument(it) },
-            annotations
+        return remapRecursively(
+            type,
+            newClassifier = functionCls.symbol,
+            newAnnotations = annotations,
+            fixedTypeArguments = newIrArguments
         )
-    }
-
-    private fun underlyingRemapType(type: IrSimpleType): IrType {
-        return IrSimpleTypeImpl(
-            type.classifier,
-            type.nullability,
-            type.arguments.map { remapTypeArgument(it) },
-            type.annotations
-        )
-    }
-
-    private fun remapTypeArgument(typeArgument: IrTypeArgument): IrTypeArgument =
-        if (typeArgument is IrTypeProjection)
-            makeTypeProjection(this.remapType(typeArgument.type), typeArgument.variance)
-        else
-            typeArgument
-
-    private fun IrType.hasComposableType(): Boolean {
-        return isComposableFunction() || hasComposableTypeArgument()
-    }
-
-    private fun IrType.hasComposableTypeArgument(): Boolean {
-        when {
-            this is IrSimpleType -> {
-                return arguments.any {
-                    it.typeOrNull?.hasComposableType() == true
-                }
-            }
-        }
-        return false
     }
 }
 
@@ -511,23 +474,14 @@ class ComposableAnnotationRemover : ModuleLoweringPass {
     }
 
 
-    private object Remapper : TypeRemapper {
-        override fun enterScope(irTypeParametersContainer: IrTypeParametersContainer) {}
-        override fun leaveScope() {}
+    private object Remapper : BaseIrTypeRemapper() {
+        override fun remapClassifier(classifier: IrClassifierSymbol): IrClassifierSymbol? {
+            return null
+        }
 
-        override fun remapType(type: IrType): IrType {
-            if (type !is IrSimpleType) return type
-            if (!type.containsComposableAnnotation()) return type
-            return IrSimpleTypeImpl(
-                type.classifier,
-                type.nullability,
-                type.arguments.memoryOptimizedMap { arg ->
-                    if (arg is IrTypeProjection)
-                        makeTypeProjection(remapType(arg.type), arg.variance)
-                    else arg
-                },
-                type.annotations.filterNot { it.isComposableAnnotation() },
-            )
+        override fun remapAnnotations(annotations: List<IrAnnotation>): List<IrAnnotation>? {
+            if (annotations.none { it.isComposableAnnotation() }) return null
+            return annotations.filterNot { it.isComposableAnnotation() }
         }
     }
 }

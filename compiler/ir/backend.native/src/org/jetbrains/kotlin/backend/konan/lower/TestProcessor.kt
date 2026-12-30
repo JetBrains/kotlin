@@ -446,7 +446,7 @@ class TestProcessor(
             baseClassSuite.typeParameters.map { it.symbol },
             listOf(testClassType, testCompanionType),
         )
-        val registerTestCaseReturnType = baseClassSuiteSubstitutor.substitute(registerTestCase.returnType)
+        val registerTestCaseReturnType = baseClassSuiteSubstitutor.remapType(registerTestCase.returnType)
         val registerFunction = baseClassSuite.getFunction("registerFunction") {
             it.parameters.size == 3
                     && it.parameters[1].type.isTestFunctionKind()  // kind: TestFunctionKind

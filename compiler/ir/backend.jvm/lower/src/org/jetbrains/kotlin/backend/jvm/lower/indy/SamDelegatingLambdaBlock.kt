@@ -98,7 +98,7 @@ internal class SamDelegatingLambdaBuilder(private val jvmContext: JvmBackendCont
 
         return jvmContext.irFactory.buildFun {
             name = Name.special("<anonymous>")
-            returnType = typeSubstitutor.substitute(superMethod.returnType)
+            returnType = typeSubstitutor.remapType(superMethod.returnType)
             visibility = DescriptorVisibilities.LOCAL
             modality = Modality.FINAL
             origin = IrDeclarationOrigin.LOCAL_FUNCTION_FOR_LAMBDA
@@ -136,7 +136,7 @@ internal class SamDelegatingLambdaBuilder(private val jvmContext: JvmBackendCont
                 IrParameterKind.ExtensionReceiver -> Name.identifier($$"$receiver")
                 else -> superValueParameter.name
             }
-            type = typeSubstitutor.substitute(superValueParameter.type)
+            type = typeSubstitutor.remapType(superValueParameter.type)
             kind = superValueParameter.kind
         }
     }

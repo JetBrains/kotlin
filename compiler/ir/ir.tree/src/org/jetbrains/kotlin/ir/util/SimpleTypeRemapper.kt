@@ -5,23 +5,18 @@
 
 package org.jetbrains.kotlin.ir.util
 
-import org.jetbrains.kotlin.ir.types.*
-import org.jetbrains.kotlin.ir.types.impl.IrSimpleTypeImpl
+import org.jetbrains.kotlin.ir.expressions.IrAnnotation
+import org.jetbrains.kotlin.ir.symbols.IrClassifierSymbol
 
 class SimpleTypeRemapper(
     private val symbolRemapper: SymbolRemapper
-) : AbstractTypeRemapper() {
+) : BaseIrTypeRemapper() {
 
-    override fun remapTypeOrNull(type: IrType): IrType? {
-        if (type !is IrSimpleType) return null
-        val symbol = symbolRemapper.getReferencedClassifier(type.classifier)
-        val arguments = remapTypeArguments(type.arguments)
-        if (symbol == type.classifier && arguments == null) return null
-        return IrSimpleTypeImpl(
-            symbol,
-            type.nullability,
-            arguments ?: type.arguments,
-            type.annotations
-        )
+    override fun remapClassifier(classifier: IrClassifierSymbol): IrClassifierSymbol? {
+        return symbolRemapper.getReferencedClassifier(classifier).takeIf { it != classifier }
+    }
+
+    override fun remapAnnotations(annotations: List<IrAnnotation>): List<IrAnnotation>? {
+        return null
     }
 }

@@ -10,7 +10,6 @@ import org.jetbrains.kotlin.backend.common.actualizer.SpecialFakeOverrideSymbols
 import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.declarations.FirClass
-import org.jetbrains.kotlin.fir.descriptors.FirModuleDescriptor
 import org.jetbrains.kotlin.fir.dispatchReceiverClassLookupTagOrNull
 import org.jetbrains.kotlin.fir.isDelegated
 import org.jetbrains.kotlin.fir.lazy.Fir2IrLazyPropertyForPureField
@@ -337,7 +336,7 @@ class Fir2IrDelegatedMembersGenerationStrategy(
                 allowEmptySubstitution = true,
             )
         })
-        val callReturnType = substitutorForReturnType.substitute(delegateTargetFunction.returnType)
+        val callReturnType = substitutorForReturnType.remapType(delegateTargetFunction.returnType)
 
         val irCall = IrCallImpl(
             offset,
@@ -366,7 +365,7 @@ class Fir2IrDelegatedMembersGenerationStrategy(
                  * ```
                  */
                 if (!delegatingToMethodOfSupertype) return@let it
-                val baseType = substitutor.substitute(delegateTargetFromBaseType.parentAsClass.defaultType)
+                val baseType = substitutor.remapType(delegateTargetFromBaseType.parentAsClass.defaultType)
                 if (delegateField.type.isSubtypeOfClass(baseType.classOrFail)) return@let it
                 it.implicitCastTo(baseType)
             }
@@ -406,7 +405,7 @@ class Fir2IrDelegatedMembersGenerationStrategy(
 
     private data class DelegatedFunctionBodyInfo(
         val delegateTargetFunction: IrSimpleFunction,
-        val substitutor: AbstractIrTypeSubstitutor,
+        val substitutor: IrTypeRemapper,
         val delegatingToMethodOfSupertype: Boolean,
     )
 
@@ -432,7 +431,7 @@ class Fir2IrDelegatedMembersGenerationStrategy(
 
         if (!typeParametersMatch) {
             // fallback to delegation to interface member
-            val substitutor = AbstractIrTypeSubstitutor.forSuperClass(
+            val substitutor = IrTypeSubstitutors.forSuperClass(
                 parentClass = delegateTargetFromBaseType.parentAsClass.symbol,
                 childClass = parent.symbol
             ) ?: error("${delegateTargetFromBaseType.parentAsClass} is not super-class of ${parent}")
@@ -448,7 +447,7 @@ class Fir2IrDelegatedMembersGenerationStrategy(
         require(classSymbolOfDelegateField == targetFunctionFromDelegateFieldClass.parentAsClass.symbol)
 
         val typeOfDelegatedField = delegateField.type.unwrapTypeParameterType() as IrSimpleType
-        val substitutor = AbstractIrTypeSubstitutor.forType(typeOfDelegatedField)
+        val substitutor = IrTypeSubstitutors.forType(typeOfDelegatedField)
 
         return DelegatedFunctionBodyInfo(
             targetFunctionFromDelegateFieldClass,

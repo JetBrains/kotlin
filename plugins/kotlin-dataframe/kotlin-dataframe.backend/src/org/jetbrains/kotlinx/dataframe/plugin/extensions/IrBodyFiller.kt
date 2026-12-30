@@ -239,7 +239,7 @@ private class DataFrameFileLowering(
         val substitutor = IrTypeSubstitutor(expression.typeSubstitutionMap, allowEmptySubstitution = true)
         for ([index, parameter] in function.parameters.withIndex()) {
             val argument = expression.arguments.getOrNull(index) ?: continue
-            val expectedType = substitutor.substitute(parameter.type)
+            val expectedType = substitutor.remapType(parameter.type)
             if (argument.type.classOrNull == expectedType.classOrNull) continue
             if (expectedType.isScope()) {
                 expression.arguments[index] = expectedType.scopeClassConstructorCall()

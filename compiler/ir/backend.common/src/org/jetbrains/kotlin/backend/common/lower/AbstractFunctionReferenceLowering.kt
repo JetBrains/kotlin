@@ -244,7 +244,7 @@ abstract class AbstractFunctionReferenceLowering<C : CommonBackendContext>(val c
                     startOffset = if (isLambda) oldParameter.startOffset else UNDEFINED_OFFSET,
                     endOffset = if (isLambda) oldParameter.endOffset else UNDEFINED_OFFSET,
                     name = oldParameter.name,
-                    type = typeSubstitutor.substitute(superParameter.type),
+                    type = typeSubstitutor.remapType(superParameter.type),
                     defaultValue = null,
                 ).apply { copyAnnotationsFrom(oldParameter) }
             }
