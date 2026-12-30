@@ -12,6 +12,7 @@ plugins {
 val wabtVersion = "1.0.19"
 val testSuiteRevision = "18f8340"
 
+
 val gradleOs = org.gradle.internal.os.OperatingSystem.current()
 val wabtOS = when {
     gradleOs.isMacOsX -> "macos"
