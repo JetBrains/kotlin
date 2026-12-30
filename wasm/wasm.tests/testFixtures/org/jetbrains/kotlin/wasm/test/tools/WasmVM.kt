@@ -9,8 +9,16 @@ import java.io.BufferedReader
 import java.io.File
 import java.io.InputStreamReader
 import java.lang.Boolean.getBoolean
+import java.util.concurrent.TimeUnit
+import kotlin.concurrent.thread
 
 private val toolLogsEnabled: Boolean = getBoolean("kotlin.js.test.verbose")
+
+/** How long a single run of an external tool (e.g. a Wasm VM) may take before it is considered hanging and terminated. */
+private const val PROCESS_TIMEOUT_MINUTES = 10L
+
+/** How long to wait for the rest of the output of a terminated process. */
+private const val OUTPUT_READER_JOIN_TIMEOUT_MILLIS = 10_000L
 
 /** The export that runs box(). This function's behavior changes depending on the grouping test infrastructure. */
 internal const val WASI_BOX_ENTRY_EXPORT = "startTest"
@@ -154,16 +162,26 @@ internal class ExternalTool(val path: String) {
             )
         }
 
-        // Print process output
-        val stdout = StringBuilder()
-        val bufferedStdout = BufferedReader(InputStreamReader(process.inputStream))
-
-        while (true) {
-            val line = bufferedStdout.readLine() ?: break
-            stdout.appendLine(line)
+        // Read the output on a separate thread, so that a VM which hangs without closing its output cannot block the test
+        // forever: the wait for the process below is bounded instead.
+        val stdout = StringBuffer()
+        val outputReader = thread(name = "ExternalTool output reader", isDaemon = true) {
+            BufferedReader(InputStreamReader(process.inputStream)).forEachLine { stdout.appendLine(it) }
         }
 
-        val exitValue = process.waitFor()
+        if (!process.waitFor(PROCESS_TIMEOUT_MINUTES, TimeUnit.MINUTES)) {
+            process.destroyForcibly()
+            outputReader.join(OUTPUT_READER_JOIN_TIMEOUT_MILLIS)
+            throw ExternalToolFailure(
+                "Command \"$commandString\" has not finished in $PROCESS_TIMEOUT_MINUTES minutes and was terminated " +
+                        "in working dir \"$workingDirectory\"\nOUTPUT:\n$stdout\n---",
+                output = stdout.toString(),
+            )
+        }
+        // The JDK closes the output of a process once the process has exited, so the reader finishes promptly now.
+        outputReader.join()
+
+        val exitValue = process.exitValue()
         if (exitValue != 0) {
             throw ExternalToolFailure(
                 "Command \"$commandString\" terminated with exit code $exitValue in working dir \"$workingDirectory\"\nOUTPUT:\n$stdout\n---",
