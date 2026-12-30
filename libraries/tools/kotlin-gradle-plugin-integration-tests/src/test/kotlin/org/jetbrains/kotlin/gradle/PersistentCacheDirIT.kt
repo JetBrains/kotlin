@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.gradle
 
 import org.gradle.util.GradleVersion
+import org.jetbrains.kotlin.gradle.testbase.BuildOptions
 import org.jetbrains.kotlin.gradle.testbase.GradleTest
 import org.jetbrains.kotlin.gradle.testbase.JvmGradlePluginTests
 import org.jetbrains.kotlin.gradle.testbase.KGPBaseTest
@@ -13,6 +14,7 @@ import org.jetbrains.kotlin.gradle.testbase.TestProject
 import org.jetbrains.kotlin.gradle.testbase.addKgpToBuildScriptCompilationClasspath
 import org.jetbrains.kotlin.gradle.testbase.build
 import org.jetbrains.kotlin.gradle.testbase.buildScriptInjection
+import org.jetbrains.kotlin.gradle.testbase.disableBuildCache
 import org.jetbrains.kotlin.gradle.testbase.project
 import org.jetbrains.kotlin.gradle.testbase.projectPersistentCache
 import org.jetbrains.kotlin.gradle.testbase.source
@@ -31,6 +33,11 @@ import kotlin.test.assertTrue
 @MustRunOnChangesInGradle
 @JvmGradlePluginTests
 class PersistentCacheDirIT : KGPBaseTest() {
+    override val defaultBuildOptions: BuildOptions
+        get() = super.defaultBuildOptions.disableBuildCache(
+            "The persistent directory is created when tasks run, tasks loaded from the build cache don't create it"
+        )
+
     @TempDir
     lateinit var tempDir: Path
 

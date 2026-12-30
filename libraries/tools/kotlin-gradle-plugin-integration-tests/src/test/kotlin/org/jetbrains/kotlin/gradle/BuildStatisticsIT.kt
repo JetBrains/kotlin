@@ -16,6 +16,10 @@ import org.junit.jupiter.api.DisplayName
 @JvmGradlePluginTests
 @MustRunOnChangesInGradle
 class BuildStatisticsIT : KGPBaseTest() {
+    override val defaultBuildOptions: BuildOptions
+        get() = super.defaultBuildOptions.disableBuildCache(
+            "Build statistics have no compilation metrics for tasks loaded from the build cache"
+        )
 
     @TestMetadata("incrementalMultiproject")
     @DisplayName("Http build report url problems are logged only ones")

@@ -20,6 +20,7 @@ abstract class KGPDaemonsBaseTest : KGPBaseTest() {
 
     override val defaultBuildOptions: BuildOptions =
         super.defaultBuildOptions.copy(customKotlinDaemonRunFilesDirectory = kotlinDaemonRunFilesDir.toFile())
+            .disableBuildCache("Daemon tests need compilation to run, a task loaded from the build cache doesn't start the Kotlin daemon")
 
     @RegisterExtension
     private val afterTestExecutionCallback: AfterTestExecutionCallback =

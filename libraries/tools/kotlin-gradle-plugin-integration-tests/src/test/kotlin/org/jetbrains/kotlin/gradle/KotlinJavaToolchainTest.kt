@@ -21,6 +21,8 @@ import kotlin.io.path.appendText
 @DisplayName("Kotlin Java Toolchain support")
 @MustRunOnChangesInGradle
 class KotlinJavaToolchainTest : KGPBaseTest() {
+    override val defaultBuildOptions: BuildOptions
+        get() = super.defaultBuildOptions.disableBuildCache(TEST_READS_TASK_OUTPUT)
 
     @TestMetadata("kotlin-java-toolchain/simple")
     @JvmGradlePluginTests
@@ -153,7 +155,7 @@ class KotlinJavaToolchainTest : KGPBaseTest() {
         ) {
             enableLocalBuildCache(buildCache)
             build("assemble") {
-                assertTasksExecuted(":compileKotlin")
+                assertTasksExecutedNotFromCache(":compileKotlin")
             }
         }
     }

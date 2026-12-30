@@ -59,6 +59,7 @@ abstract class KaptBaseIT : KGPBaseTest() {
         .copy(
             kaptOptions = this.kaptOptions(),
         )
+        .disableBuildCache(TEST_READS_TASK_OUTPUT)
 
     protected open fun kaptOptions(): BuildOptions.KaptOptions = BuildOptions.KaptOptions(
         verbose = true,

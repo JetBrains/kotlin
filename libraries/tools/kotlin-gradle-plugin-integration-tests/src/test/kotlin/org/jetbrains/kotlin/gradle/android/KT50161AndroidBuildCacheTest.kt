@@ -58,7 +58,7 @@ class KT50161AndroidBuildCacheTest : KGPBaseTest() {
             build("assembleDebug") {
                 assertTasksExecuted(":app:assembleDebug")
                 getCompileKotlinTasks().forEach { task ->
-                    assertTasksExecuted(task.path)
+                    assertTasksExecutedNotFromCache(task.path)
                 }
             }
             build("clean")

@@ -34,6 +34,7 @@ abstract class KmpIncrementalITBase : KGPBaseTest() {
             enableWasmIncrementalCompilationOfCommonSources = true,
             buildReport = listOf(BuildReportType.FILE),
         ).disableIsolatedProjectsBecauseOfJsAndWasmKT75899()
+            .disableBuildCache(INCREMENTAL_COMPILATION_NEEDS_LOCAL_STATE)
 
     protected open val gradleTask = "assemble"
     protected open val projectName = "generic-kmp-app-plus-lib-with-tests"

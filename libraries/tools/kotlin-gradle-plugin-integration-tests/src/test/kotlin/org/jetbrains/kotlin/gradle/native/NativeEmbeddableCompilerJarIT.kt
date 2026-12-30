@@ -17,6 +17,9 @@ import java.io.File
 @MustRunOnChangesInGradle
 @NativeGradlePluginTests
 internal class NativeEmbeddableCompilerJarIT : KGPBaseTest() {
+    override val defaultBuildOptions: BuildOptions
+        get() = super.defaultBuildOptions.disableBuildCache(TEST_READS_TASK_OUTPUT)
+
     private fun String.isRegularJar() = this.endsWith("${File.separator}kotlin-native.jar")
     private fun String.isEmbeddableJar() = this.endsWith("${File.separator}kotlin-native-compiler-embeddable.jar")
     private fun List<String>.includesRegularJar() = any { it.isRegularJar() }

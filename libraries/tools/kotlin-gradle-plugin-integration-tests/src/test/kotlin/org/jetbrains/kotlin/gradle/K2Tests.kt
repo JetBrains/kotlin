@@ -180,7 +180,7 @@ class CustomTests : KGPBaseTest() {
         project(
             "k2-no-overload-resolution-ambiguity-between-expect-and-non-expect-in-native", gradleVersion,
         ) {
-            build("compileCommonMainKotlinMetadata") {
+            build("compileCommonMainKotlinMetadata", buildOptions = buildOptions.disableBuildCache(TEST_READS_TASK_OUTPUT)) {
                 assertTasksExecuted(":compileCommonMainKotlinMetadata")
                 extractNativeTasksCommandLineArgumentsFromOutput(":compileCommonMainKotlinMetadata") {
                     val stdlibCounts = args.count { it != "-nostdlib" && it.contains("stdlib") }

@@ -46,7 +46,8 @@ class KotlinAndroidIT : KGPBaseTest() {
         project(
             "AndroidProject",
             gradleVersion,
-            buildOptions = defaultBuildOptions.copy(androidVersion = agpVersion, logLevel = LogLevel.DEBUG),
+            buildOptions = defaultBuildOptions.copy(androidVersion = agpVersion, logLevel = LogLevel.DEBUG)
+                .disableBuildCache(TEST_READS_TASK_OUTPUT),
             buildJdk = jdkVersion.location
         ) {
             val modules = listOf("Android", "Lib")

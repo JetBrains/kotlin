@@ -107,7 +107,7 @@ class TestFixturesIT : KGPBaseTest() {
     @TestMetadata(KMP_TEST_FIXTURES_WITH_FUNCTIONAL_TEST_PROJECT_NAME)
     fun testTestFixturesAndFunctionalTestsInJvmProject(gradleVersion: GradleVersion) {
         project(KMP_TEST_FIXTURES_WITH_FUNCTIONAL_TEST_PROJECT_NAME, gradleVersion) {
-            build("functionalTest") {
+            build("functionalTest", buildOptions = buildOptions.disableBuildCache(TEST_READS_TASK_OUTPUT)) {
                 assertOutputContains("src/main OK!")
                 assertOutputContains("src/test OK!")
                 assertOutputContains("src/testFixtures OK!")
@@ -122,7 +122,7 @@ class TestFixturesIT : KGPBaseTest() {
     @TestMetadata(KMP_TEST_FIXTURES_WITH_FUNCTIONAL_TEST_PROJECT_NAME)
     fun testTestFixturesAndFunctionalTestsInKmpProject(gradleVersion: GradleVersion) {
         project(KMP_TEST_FIXTURES_WITH_FUNCTIONAL_TEST_PROJECT_NAME, gradleVersion) {
-            build("functionalTest") {
+            build("functionalTest", buildOptions = buildOptions.disableBuildCache(TEST_READS_TASK_OUTPUT)) {
                 assertOutputContains("src/main OK!")
                 assertOutputContains("src/test OK!")
                 assertOutputContains("src/testFixtures OK!")
