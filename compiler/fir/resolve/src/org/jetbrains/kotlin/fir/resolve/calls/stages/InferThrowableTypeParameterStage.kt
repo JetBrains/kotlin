@@ -36,7 +36,7 @@ import org.jetbrains.kotlin.types.model.typeConstructor
  */
 internal object InferThrowableTypeParameterToUpperBound : ResolutionStage() {
     context(sink: CheckerSink, context: ResolutionContext)
-    override suspend fun check(candidate: Candidate) {
+    override fun check(candidate: Candidate) {
         if (LanguageFeature.InferThrowableTypeParameterToUpperBound.isDisabled()) return
 
         // TODO: KT-92056. SAM constructor itself is not `isJavaOrEnhancement`
