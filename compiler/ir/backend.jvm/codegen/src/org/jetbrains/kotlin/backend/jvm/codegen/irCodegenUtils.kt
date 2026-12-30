@@ -18,9 +18,7 @@ import org.jetbrains.kotlin.codegen.inline.ReifiedTypeParametersUsages
 import org.jetbrains.kotlin.codegen.inline.SourceMapper
 import org.jetbrains.kotlin.codegen.signature.BothSignatureWriter
 import org.jetbrains.kotlin.codegen.state.JvmBackendConfig
-import org.jetbrains.kotlin.config.JVMConfigurationKeys
 import org.jetbrains.kotlin.config.LanguageVersionSettings
-import org.jetbrains.kotlin.config.isJvmTargetValhallaCompatible
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
 import org.jetbrains.kotlin.descriptors.Modality
@@ -112,7 +110,7 @@ internal fun IrClass.isCompiledAsValhallaValueClass(languageVersionSettings: Lan
 }
 
 internal val JvmBackendContext.isJvmTargetValhallaCompatible: Boolean
-    get() = isJvmTargetValhallaCompatible(config.target, configuration.getBoolean(JVMConfigurationKeys.ENABLE_JVM_PREVIEW))
+    get() = config.isJvmTargetValhallaCompatible
 
 private fun IrClass.innerAccessFlagsForModalityAndKind(): Int {
     when (kind) {
