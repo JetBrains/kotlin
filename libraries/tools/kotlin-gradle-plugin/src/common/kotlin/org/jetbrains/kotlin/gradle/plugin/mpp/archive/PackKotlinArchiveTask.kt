@@ -10,7 +10,6 @@ import org.apache.commons.compress.archivers.zip.ZipArchiveOutputStream
 import org.apache.commons.compress.compressors.xz.XZCompressorOutputStream
 import org.gradle.api.DefaultTask
 import org.gradle.api.file.*
-import org.gradle.api.internal.file.FileOperations
 import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.provider.Provider
@@ -64,7 +63,7 @@ internal fun KotlinArchiveTargetCrossCompilationCheckData.isSupported(): Boolean
 
 @DisableCachingByDefault(because = "Assembling a Kotlin Archive is not worth caching, as it's only built for publishing, which is a rare operation")
 internal abstract class AssembleKotlinArchiveTask @Inject constructor(
-    private val fileOperations: FileOperations,
+    private val fileOperations: FileSystemOperations,
     private val archiveOperations: ArchiveOperations,
 ) : DefaultTask(), UsesKotlinToolingDiagnostics {
     @get:Nested
@@ -127,7 +126,7 @@ internal abstract class AssembleKotlinArchiveTask @Inject constructor(
 
     fun checkTargetHasNoMissingDependenciesBecauseOfCrossCompilationDisabled(
         targetName: String,
-        crossCompilationData: KotlinProjectSharedDataProvider<CrossCompilationData>
+        crossCompilationData: KotlinProjectSharedDataProvider<CrossCompilationData>,
     ) {
         targetsCrossCompilationChecks.add(
             KotlinArchiveTargetCrossCompilationCheckData(
@@ -147,7 +146,7 @@ internal abstract class AssembleKotlinArchiveTask @Inject constructor(
                 .map { it.targetName }
         val allNonPublishableTargets =
             targetsNotPublishableOnCurrentHost.get() +
-            targetsNonPublishableBecauseOfMissingCrosscompiledDependencies
+                    targetsNonPublishableBecauseOfMissingCrosscompiledDependencies
 
         if (allNonPublishableTargets.isEmpty()) return
 
@@ -229,9 +228,7 @@ internal abstract class AssembleKotlinArchiveTask @Inject constructor(
 }
 
 @DisableCachingByDefault(because = "Packing a Kotlin Archive is not worth caching, as it's only built for publishing, which is a rare operation")
-internal abstract class PackKotlinArchiveTask @Inject constructor(
-    private val fileOperations: FileOperations,
-) : DefaultTask() {
+internal abstract class PackKotlinArchiveTask : DefaultTask() {
     @get:InputDirectory
     @get:NormalizeLineEndings
     @get:PathSensitive(PathSensitivity.RELATIVE)
@@ -250,9 +247,9 @@ internal abstract class PackKotlinArchiveTask @Inject constructor(
      * This difference should be larger as total klib size growth.
      */
     private fun prepareArchiveFiles(): List<ArchiveFile> {
-        val assembledKarDirectory = assembledKarDirectory.get().asFile
+        val assembledKarDirectory = assembledKarDirectory.get()
         return buildList {
-            fileOperations.fileTree(assembledKarDirectory).visit(object : ReproducibleFileVisitor {
+            assembledKarDirectory.asFileTree.visit(object : ReproducibleFileVisitor {
                 override fun isReproducibleFileOrder(): Boolean = true
 
                 override fun visitDir(details: FileVisitDetails) = addEntry(details, isDirectory = true)
@@ -262,7 +259,7 @@ internal abstract class PackKotlinArchiveTask @Inject constructor(
                     add(
                         ArchiveFile(
                             path = details.path,
-                            source = assembledKarDirectory.resolve(details.path),
+                            source = assembledKarDirectory.asFile.resolve(details.path),
                             isDirectory = isDirectory,
                             name = details.name,
                         )
