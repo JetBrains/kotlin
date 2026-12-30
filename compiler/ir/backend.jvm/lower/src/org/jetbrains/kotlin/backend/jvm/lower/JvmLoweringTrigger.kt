@@ -1,0 +1,16 @@
+/*
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
+ */
+
+package org.jetbrains.kotlin.backend.jvm.lower
+
+import org.jetbrains.kotlin.backend.common.FileLoweringPass
+import org.jetbrains.kotlin.backend.common.lower.*
+
+internal enum class JvmLoweringTrigger(val loweringClass: Class<out FileLoweringPass>) {
+    CONST_EVALUATION(ConstEvaluationLowering::class.java),
+    TYPE_ALIAS_ANNOTATION_METHODS(TypeAliasAnnotationMethodsLowering::class.java),
+    PATCH_LAMBDA_OFFSETS(PatchLambdaOffsetsLowering::class.java),
+    JVM_VERSION_OVERLOADS(JvmVersionOverloadsLowering::class.java),
+}

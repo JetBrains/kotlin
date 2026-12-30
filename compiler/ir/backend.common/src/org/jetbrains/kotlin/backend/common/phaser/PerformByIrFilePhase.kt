@@ -13,7 +13,7 @@ import org.jetbrains.kotlin.ir.declarations.IrFile
 import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
 import org.jetbrains.kotlin.utils.addToStdlib.shouldNotBeCalled
 
-class PerformByIrFilePhase<Context : LoweringContext>(
+open class PerformByIrFilePhase<Context : LoweringContext>(
     private val lower: List<NamedCompilerPhase<Context, IrFile, IrFile>>,
 ) : NamedCompilerPhase<Context, IrModuleFragment, IrModuleFragment>(name = "PerformByIrFilePhase") {
     override fun outputIfNotEnabled(
@@ -32,9 +32,7 @@ class PerformByIrFilePhase<Context : LoweringContext>(
         for (irFile in input.files) {
             try {
                 ProgressManager.checkCanceled()
-                for (phase in lower) {
-                    phase.invoke(phaseConfig, phaserState, context, irFile)
-                }
+                lowerFile(phaseConfig, phaserState, context, irFile)
             } catch (e: Throwable) {
                 BackendException.report(e, "IR lowering", irFile.fileEntry.name) { offset ->
                     irFile.fileEntry.takeIf { it.supportsDebugInfo }?.let {
@@ -49,6 +47,11 @@ class PerformByIrFilePhase<Context : LoweringContext>(
         return input
     }
 
+    protected open fun lowerFile(phaseConfig: PhaseConfig, phaserState: PhaserState, context: Context, irFile: IrFile) {
+        for (phase in lower) {
+            phase.invoke(phaseConfig, phaserState, context, irFile)
+        }
+    }
 
     override fun getNamedSubphases(startDepth: Int): List<Pair<Int, NamedCompilerPhase<Context, *, *>>> =
         lower.flatMap { it.getNamedSubphases(startDepth) }

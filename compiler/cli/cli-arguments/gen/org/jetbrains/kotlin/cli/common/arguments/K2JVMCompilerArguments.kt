@@ -521,6 +521,16 @@ Example (Windows): -Xprofile=<PATH_TO_ASYNC_PROFILER>\async-profiler\build\libas
         }
 
     @Argument(
+        value = "-Xrun-jvm-lowerings-unconditionally",
+        description = "Run all enabled JVM file lowerings without checking their triggers.",
+    )
+    var runJvmLoweringsUnconditionally: Boolean = false
+        set(value) {
+            checkFrozen()
+            field = value
+        }
+
+    @Argument(
         value = "-Xsam-conversions",
         valueDescription = "{class|indy}",
         description = """Select the code generation scheme for SAM conversions.

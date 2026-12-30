@@ -34,14 +34,12 @@ class IrConstFieldInliner(
     override fun visitConst(expression: IrConst, data: Nothing?): IrConst = expression
 
     override fun visitCall(expression: IrCall, data: Nothing?): IrExpression? {
-        val field = expression.correspondingProperty?.backingField ?: return null
-        if (!field.canBeInlined()) return null
+        val field = expression.getInlinableConstField() ?: return null
         return expression.tryToInline(field)
     }
 
     override fun visitGetField(expression: IrGetField, data: Nothing?): IrExpression? {
-        val field = expression.symbol.owner
-        if (!field.canBeInlined()) return null
+        val field = expression.getInlinableConstField() ?: return null
         return expression.tryToInline(field)
     }
 
@@ -70,17 +68,6 @@ class IrConstFieldInliner(
         return this is IrGetValue || this is IrGetObjectValue
     }
 
-    fun IrField.isMarkedAsConst(): Boolean {
-        val implicitConst = isFinal && isStatic && origin == IrDeclarationOrigin.IR_EXTERNAL_JAVA_DECLARATION_STUB && initializer != null
-        return implicitConst || this.property.isConst
-    }
-
-    private fun IrField.canBeInlined(): Boolean {
-        val property = this.property ?: return false
-        val initializer = property.backingField?.initializer?.expression
-        return this.isMarkedAsConst() && initializer is IrConst
-    }
-
     private fun IrField.getInitializerAndReportInlining(original: IrExpression): IrConst {
         val const = this.initializer?.expression as IrConst
         inlineConstTracker?.reportOnIr(irFile, this, const)
@@ -91,16 +78,29 @@ class IrConstFieldInliner(
         }
     }
 
-    private val IrField.property: IrProperty?
-        get() = this.correspondingPropertySymbol?.owner
-
-    private val IrCall.correspondingProperty: IrProperty?
-        get() = this.symbol.owner.correspondingPropertySymbol?.owner
-
-    private val IrProperty?.isConst: Boolean
-        get() = this?.isConst == true
-
     companion object {
+        fun IrCall.getInlinableConstField(): IrField? = correspondingProperty?.backingField?.takeIf { it.canBeInlined() }
+
+        fun IrGetField.getInlinableConstField(): IrField? = symbol.owner.takeIf { it.canBeInlined() }
+
+        private fun IrField.isMarkedAsConst(property: IrProperty): Boolean {
+            val implicitConst =
+                isFinal && isStatic && origin == IrDeclarationOrigin.IR_EXTERNAL_JAVA_DECLARATION_STUB && initializer != null
+            return implicitConst || property.isConst
+        }
+
+        private fun IrField.canBeInlined(): Boolean {
+            val property = this.property ?: return false
+            val initializer = property.backingField?.initializer?.expression
+            return isMarkedAsConst(property) && initializer is IrConst
+        }
+
+        private val IrField.property: IrProperty?
+            get() = this.correspondingPropertySymbol?.owner
+
+        private val IrCall.correspondingProperty: IrProperty?
+            get() = this.symbol.owner.correspondingPropertySymbol?.owner
+
         fun InlineConstTracker.reportOnIr(irFile: IrFile, field: IrField, value: IrConst) {
             if (field.origin != IrDeclarationOrigin.IR_EXTERNAL_JAVA_DECLARATION_STUB) return
 
