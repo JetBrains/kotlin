@@ -454,6 +454,64 @@ class KaptIncrementalWithIsolatingApt : KaptIncrementalIT() {
             }
         }
     }
+
+    @TestMetadata("kapt/kaptAvoidance")
+    @DisplayName("KT-33605: a private change in a dependency doesn't rerun kapt")
+    @GradleTest
+    fun testPrivateChangeInDependency(gradleVersion: GradleVersion) {
+        project("kapt/kaptAvoidance", gradleVersion) {
+            // A Java class, as private members of a Kotlin class are a part of its ABI through the metadata annotation
+            val libClass = subProject("lib").javaSourcesDir().resolve("lib/JavaLibClass.java")
+            libClass.parent.createDirectories()
+            libClass.writeText("package lib; public class JavaLibClass {}")
+            build(":app:kaptKotlin")
+
+            libClass.writeText("package lib; public class JavaLibClass { private java.util.ArrayList<String> names; }")
+            build(":app:kaptKotlin") {
+                assertTasksExecuted(":lib:compileJava")
+                assertTasksUpToDate(":app:kaptKotlin")
+            }
+        }
+    }
+
+    @TestMetadata("kaptIncrementalCompilationProject")
+    @DisplayName("KT-33605: turning incremental annotation processing off and on again doesn't reuse outdated incremental data")
+    @GradleTest
+    fun testSwitchingIncrementalAnnotationProcessingOffAndOn(gradleVersion: GradleVersion) {
+        val fullBuild = defaultBuildOptions.copy(
+            kaptOptions = defaultBuildOptions.kaptOptions!!.copy(incrementalKapt = false)
+        )
+        val newGeneratedFile = "build/generated/source/kapt/main/foo/NewGenerated.java"
+
+        kaptProject(gradleVersion) {
+            build("assemble")
+
+            val newSource = javaSourcesDir().resolve("foo/New.kt")
+            newSource.writeText(
+                """
+                package foo
+
+                @example.ExampleAnnotation
+                class New
+                """.trimIndent()
+            )
+            build("assemble", buildOptions = fullBuild) {
+                assertFileInProjectExists(newGeneratedFile)
+            }
+
+            // Both modes generate the same files, so there is nothing to do after switching back
+            build("assemble") {
+                assertTasksUpToDate(":kaptKotlin")
+                assertFileInProjectExists(newGeneratedFile)
+            }
+
+            // The incremental data of the first build knows nothing about the new class
+            newSource.deleteExisting()
+            build("assemble") {
+                assertFileInProjectNotExists(newGeneratedFile)
+            }
+        }
+    }
 }
 
 private const val patternApt = "Processing java sources with annotation processors:"
