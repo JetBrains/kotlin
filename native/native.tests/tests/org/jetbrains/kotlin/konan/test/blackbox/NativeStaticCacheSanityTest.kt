@@ -26,6 +26,7 @@ import org.jetbrains.kotlin.konan.test.blackbox.support.settings.KotlinNativeCla
 import org.jetbrains.kotlin.konan.test.blackbox.support.settings.KotlinNativeHome
 import org.jetbrains.kotlin.konan.test.blackbox.support.settings.Timeouts
 import org.jetbrains.kotlin.konan.test.blackbox.support.settings.provisionedXcodeCompilerArgs
+import org.junit.jupiter.api.Assertions.assertArrayEquals
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -581,6 +582,47 @@ class NativeStaticCacheSanityTest : AbstractNativeSimpleTest() {
 
         val archive = cacheDir.resolve("stdlib-cache/bin/libstdlib-cache.a")
         assertTrue(archive.isFile) { "Cache archive not found: $archive" }
+    }
+
+    // KT-93120
+    @Test
+    fun headerCacheDoesNotDependOnPrivateFieldsOfFinalClasses() {
+        fun classInfo(name: String, vararg holderMembers: String): ByteArray {
+            // The path of the source file is recorded in `class_info`, so both versions use the same one.
+            val sourceFile = createFile("holder.kt") {
+                buildString {
+                    appendLine("package lib")
+                    appendLine("class Holder(val x: Int) {")
+                    holderMembers.forEach { appendLine("    $it") }
+                    appendLine("}")
+                }
+            }
+            val klibFile = createFile("$name.klib")
+            val cacheDir = createDir("$name-cache")
+
+            callNativeCompiler(
+                sourceFile.absolutePath,
+                "-p", "library",
+                "-module-name", "lib",
+                "-o", klibFile.absolutePath,
+            )
+            callNativeCompiler(
+                "-g",
+                "-p", "header_cache",
+                "-Xcache-directory=${cacheDir.absolutePath}",
+                "-Xcache-directory=${systemCacheDir.absolutePath}",
+                "-Xadd-cache=${klibFile.absolutePath}",
+            )
+
+            val classInfoFile = cacheDir.listFiles().orEmpty().singleOrNull { it.isDirectory }?.resolve("ir/class_info")
+                ?: fail { "Cache not found in $cacheDir" }
+            return classInfoFile.readBytes()
+        }
+
+        val withoutPrivateField = classInfo("withoutPrivateField", "fun get(): Int = x")
+        val withPrivateField = classInfo("withPrivateField", "private val y: Int = x * 2", "fun get(): Int = x + y")
+
+        assertArrayEquals(withoutPrivateField, withPrivateField)
     }
 
     private fun assumeExecutableIsRun() {
