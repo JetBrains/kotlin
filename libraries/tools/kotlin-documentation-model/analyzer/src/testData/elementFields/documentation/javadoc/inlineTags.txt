@@ -42,17 +42,17 @@ constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
   {
     "kind": "tag",
     "name": "value",
-    "subject": null,
+    "subject": "sample/Test/CONST/#/companion/PointingToDeclaration/",
     "content": [
       {
         "kind": "text",
-        "content": "#CONST"
+        "content": "42"
       }
     ]
   },
   {
     "kind": "html",
-    "content": ", "
+    "content": ",\n"
   },
   {
     "kind": "tag",
@@ -67,7 +67,7 @@ constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
   },
   {
     "kind": "html",
-    "content": ", "
+    "content": ",\n"
   },
   {
     "kind": "tag",
@@ -82,7 +82,22 @@ constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
   },
   {
     "kind": "html",
-    "content": " and "
+    "content": ",\n"
+  },
+  {
+    "kind": "tag",
+    "name": "systemProperty",
+    "subject": null,
+    "content": [
+      {
+        "kind": "text",
+        "content": "user.home"
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": "\n and "
   },
   {
     "kind": "tag",
@@ -253,17 +268,17 @@ class Test [sample/Test///PointingToDeclaration/].documentation:
   {
     "kind": "tag",
     "name": "value",
-    "subject": null,
+    "subject": "sample/Test/CONST/#/companion/PointingToDeclaration/",
     "content": [
       {
         "kind": "text",
-        "content": "#CONST"
+        "content": "42"
       }
     ]
   },
   {
     "kind": "html",
-    "content": ", "
+    "content": ",\n"
   },
   {
     "kind": "tag",
@@ -278,7 +293,7 @@ class Test [sample/Test///PointingToDeclaration/].documentation:
   },
   {
     "kind": "html",
-    "content": ", "
+    "content": ",\n"
   },
   {
     "kind": "tag",
@@ -293,7 +308,22 @@ class Test [sample/Test///PointingToDeclaration/].documentation:
   },
   {
     "kind": "html",
-    "content": " and "
+    "content": ",\n"
+  },
+  {
+    "kind": "tag",
+    "name": "systemProperty",
+    "subject": null,
+    "content": [
+      {
+        "kind": "text",
+        "content": "user.home"
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": "\n and "
   },
   {
     "kind": "tag",

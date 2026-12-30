@@ -1,0 +1,236 @@
+fragment main
+constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "tag",
+    "name": "summary",
+    "subject": null,
+    "content": [
+      {
+        "kind": "html",
+        "content": "A "
+      },
+      {
+        "kind": "tag",
+        "name": "code",
+        "subject": null,
+        "content": [
+          {
+            "kind": "text",
+            "content": "Foo"
+          }
+        ]
+      },
+      {
+        "kind": "html",
+        "content": " summary."
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": "\n"
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample/Test///PointingToDeclaration/"
+    },
+    "label": [
+      {
+        "kind": "html",
+        "content": "the "
+      },
+      {
+        "kind": "tag",
+        "name": "code",
+        "subject": null,
+        "content": [
+          {
+            "kind": "text",
+            "content": "Test"
+          }
+        ]
+      },
+      {
+        "kind": "html",
+        "content": " class"
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": ",\n"
+  },
+  {
+    "kind": "tag",
+    "name": "index",
+    "subject": null,
+    "content": [
+      {
+        "kind": "text",
+        "content": "termthe {@code index} description"
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": ".\n"
+  },
+  {
+    "kind": "tag",
+    "name": "index",
+    "subject": null,
+    "content": [
+      {
+        "kind": "text",
+        "content": "\"multi word phrase\" the {@code phrase} description"
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": ". Javadoc renders the @index with the `@code` markup removed"
+  }
+]
+
+fun self(): Test! [sample/Test/self/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "tag",
+    "name": "return",
+    "subject": null,
+    "content": [
+      {
+        "kind": "html",
+        "content": "the "
+      },
+      {
+        "kind": "link",
+        "target": {
+          "kind": "element",
+          "elementId": "sample/Test///PointingToDeclaration/"
+        },
+        "label": [
+          {
+            "kind": "html",
+            "content": "Test"
+          }
+        ]
+      },
+      {
+        "kind": "html",
+        "content": " instance, never "
+      },
+      {
+        "kind": "tag",
+        "name": "code",
+        "subject": null,
+        "content": [
+          {
+            "kind": "text",
+            "content": "null"
+          }
+        ]
+      }
+    ]
+  }
+]
+
+class Test [sample/Test///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "tag",
+    "name": "summary",
+    "subject": null,
+    "content": [
+      {
+        "kind": "html",
+        "content": "A "
+      },
+      {
+        "kind": "tag",
+        "name": "code",
+        "subject": null,
+        "content": [
+          {
+            "kind": "text",
+            "content": "Foo"
+          }
+        ]
+      },
+      {
+        "kind": "html",
+        "content": " summary."
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": "\n"
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample/Test///PointingToDeclaration/"
+    },
+    "label": [
+      {
+        "kind": "html",
+        "content": "the "
+      },
+      {
+        "kind": "tag",
+        "name": "code",
+        "subject": null,
+        "content": [
+          {
+            "kind": "text",
+            "content": "Test"
+          }
+        ]
+      },
+      {
+        "kind": "html",
+        "content": " class"
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": ",\n"
+  },
+  {
+    "kind": "tag",
+    "name": "index",
+    "subject": null,
+    "content": [
+      {
+        "kind": "text",
+        "content": "termthe {@code index} description"
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": ".\n"
+  },
+  {
+    "kind": "tag",
+    "name": "index",
+    "subject": null,
+    "content": [
+      {
+        "kind": "text",
+        "content": "\"multi word phrase\" the {@code phrase} description"
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": ". Javadoc renders the @index with the `@code` markup removed"
+  }
+]
+

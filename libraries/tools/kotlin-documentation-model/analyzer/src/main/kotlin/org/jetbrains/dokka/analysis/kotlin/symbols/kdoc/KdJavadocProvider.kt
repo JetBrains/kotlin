@@ -11,6 +11,8 @@ import com.intellij.psi.JavaDocTokenType
 import com.intellij.psi.PsiJavaFile
 import com.intellij.psi.PsiDocCommentOwner
 import com.intellij.psi.PsiElement
+import com.intellij.psi.PsiField
+import com.intellij.psi.PsiModifier
 import com.intellij.psi.PsiNamedElement
 import com.intellij.psi.PsiParameter
 import com.intellij.psi.PsiParameterList
@@ -45,6 +47,8 @@ import org.jetbrains.kotlin.documentation.KdDocumentationNode
 import org.jetbrains.kotlin.documentation.KdDocumentationLinkTarget
 import org.jetbrains.kotlin.documentation.KdElementId
 import org.jetbrains.kotlin.documentation.analyzer.internal.toKdDocumentationLinkTarget
+import java.util.IllegalFormatException
+import java.util.Locale
 
 /**
  * Builds the KDM documentation of a symbol from its JavaDoc. The description and block-tag contents
@@ -218,14 +222,17 @@ private fun PsiDocTag.toKdDocumentationContent(isMarkdownComment: Boolean): List
         .toKdDocumentationContent(isMarkdownComment, preserveSpacesBetweenDataElements = name == "serialField")
 }
 
-// TODO: do not use DRI
-private fun resolveKdElementDri(subjectElement: PsiElement): DRI? {
-    (subjectElement as? PsiMarkdownReferenceLink)?.let { return it.resolveKdElementDri() }
-    val resolvedElement = (subjectElement as? PsiDocParamRef)?.resolveToGetDri()
-        ?: subjectElement.firstChild?.referenceElementOrSelf()?.resolveToGetDri()
+private fun resolveKdElement(subjectElement: PsiElement): PsiElement? {
+    (subjectElement as? PsiMarkdownReferenceLink)?.let { return it.resolveKdElement() }
+    return (subjectElement as? PsiDocParamRef)?.resolveToGetDri()
+    // a member reference such as `Foo#bar` is checked first: its first child is only the `Foo` qualifier
         ?: subjectElement.takeIf { it.node.elementType == JavaDocElementType.DOC_METHOD_OR_FIELD_REF }?.resolveToGetDri()
-    return resolvedElement?.let { DRI.from(it) }
+        ?: subjectElement.firstChild?.referenceElementOrSelf()?.resolveToGetDri()
 }
+
+// TODO: do not use DRI
+private fun resolveKdElementDri(subjectElement: PsiElement): DRI? =
+    resolveKdElement(subjectElement)?.let { DRI.from(it) }
 
 private fun resolveKdSubjectElementId(subjectElement: PsiElement): KdElementId {
     val linkText = subjectElement.kdUnresolvedLinkText()
@@ -241,14 +248,12 @@ private fun PsiElement.kdUnresolvedLinkText(): String =
         else -> text
     }?.trim().orEmpty()
 
-// TODO: do not use DRI
-private fun PsiMarkdownReferenceLink.resolveKdElementDri(): DRI? {
+private fun PsiMarkdownReferenceLink.resolveKdElement(): PsiElement? {
     val linkElement = linkElement ?: return null
     val reference = linkElement.text
-    return (linkElement.referenceElementOrSelf()?.resolveToGetDri()
+    return linkElement.referenceElementOrSelf()?.resolveToGetDri()
         ?: JavaDocUtil.findReferenceTarget(manager, reference, this)
-        ?: if (isShortLink) JavaDocUtil.findReferenceTarget(manager, "#$reference", this) else null)
-        ?.let { DRI.from(it) }
+        ?: if (isShortLink) JavaDocUtil.findReferenceTarget(manager, "#$reference", this) else null
 }
 
 // TODO: do not use DRI
@@ -257,7 +262,7 @@ private fun PsiInlineDocTag.resolveKdElementDri(): DRI? =
 
 // TODO: do not use DRI
 private fun PsiMarkdownReferenceLink.resolveKdLinkTarget(): KdDocumentationLinkTarget =
-    resolveKdElementDri()?.toKdDocumentationLinkTarget()
+    resolveKdElementDri(this)?.toKdDocumentationLinkTarget()
         // TODO: KT-90413 KDM: Handling of unresolved references
         ?: UNRESOLVED_LINK_TARGET
 
@@ -358,6 +363,28 @@ private fun List<PsiElement>.toKdDocumentationContent(
     return nodes
 }
 
+/** The braces and the name of an inline tag, which are not part of its body. */
+private val inlineTagDelimiterTypes = setOf(
+    JavaDocTokenType.DOC_TAG_NAME,
+    JavaDocTokenType.DOC_INLINE_TAG_START,
+    JavaDocTokenType.DOC_INLINE_TAG_END,
+)
+
+/**
+ * The body of this inline tag without its braces and name, with nested inline tags kept as nodes.
+ * When [skipFirstDataElement] is set, the leading reference or term (e.g. of `{@link}`) is dropped too.
+ */
+private fun PsiInlineDocTag.inlineContent(
+    isMarkdownComment: Boolean,
+    skipFirstDataElement: Boolean = false,
+): List<KdDocumentationNode> {
+    val firstDataElement = if (skipFirstDataElement) dataElements.firstOrNull() else null
+    return children
+        .filterNot { it.node?.elementType in inlineTagDelimiterTypes }
+        .filterNot { it == firstDataElement }
+        .toKdDocumentationContent(isMarkdownComment, preserveSpacesBetweenDataElements = true)
+}
+
 private fun PsiInlineDocTag.toKdDocumentationElement(isMarkdownComment: Boolean): KdDocumentationNode {
     fun PsiInlineDocTag.toKdGeneralTag() =
         KdDocumentationNode.Tag(
@@ -370,20 +397,75 @@ private fun PsiInlineDocTag.toKdDocumentationElement(isMarkdownComment: Boolean)
         "link", "linkplain" -> {
             // the first data element is the reference, e.g. `Foo#bar()`; the rest is the optional label
             val reference = dataElements.firstOrNull()?.text
-            val label = dataElements.drop(1).joinToString("") { it.text }.ifBlank { reference }
-            val labelElements = listOf(label.orEmpty().toKdRawText(isMarkdownComment))
+            // the label may contain nested inline tags, e.g. `{@link Foo the {@code Foo} class}`
+            val labelElements = inlineContent(isMarkdownComment, skipFirstDataElement = true)
+                .ifEmpty { listOf(reference.orEmpty().toKdRawText(isMarkdownComment)) }
             val target = resolveKdLinkTarget()
             KdDocumentationNode.Link(
                 target = target,
                 label = labelElements,
             )
         }
+        // the body may contain nested inline tags, e.g. `{@summary A {@code Foo} summary.}`
+        "return", "summary" -> KdDocumentationNode.Tag(name = name, subject = null, content = inlineContent(isMarkdownComment))
+        "value" -> toKdValueTag()
         "inheritDoc" -> KdDocumentationNode.Tag(name = name, subject = null) // TODO: resolve the subject
         "snippet" -> (this as? PsiSnippetDocTag)?.toKdSample() ?: toKdGeneralTag()
+        // tags with a literal body, e.g. `{@code}`, `{@literal}`, `{@systemProperty}`, as well as `{@docRoot}`, `{@index}`
+        // (JavaDoc renders only its term and keeps the description as plain search-index text) and unknown tags
         else -> toKdGeneralTag()
     }
 }
 
+/**
+ * Converts `{@value [format] [package.class#field]}`
+ *
+ * See the [JavaDoc spec](https://docs.oracle.com/en/java/javase/27/docs/specs/javadoc/doc-comment-spec.html#value).
+ */
+private fun PsiInlineDocTag.toKdValueTag(): KdDocumentationNode {
+    val reference = valueElement?.takeIf { it.text.isNotBlank() }
+    val format = children
+        .filterNot { it == reference || it.node?.elementType in inlineTagDelimiterTypes }
+        .joinToString("") { it.text }.trim()
+        .takeIf { it.isNotEmpty() }
+    val subject = reference?.let(::resolveKdSubjectElementId)
+    val field = (if (reference != null) resolveKdElement(reference) else containingComment?.owner) as? PsiField
+
+    val value = field
+        // `computeConstantValue` only requires the field to be final
+        ?.takeIf { it.hasModifierProperty(PsiModifier.STATIC) }
+        ?.computeConstantValue()
+        ?.toKdValueText(format)
+        ?: return KdDocumentationNode.Text(text)
+
+    return KdDocumentationNode.Tag(
+        name = name,
+        subject = subject,
+        content = listOf(KdDocumentationNode.Text(value)),
+    )
+}
+
+/** The text of a constant value in the given `{@value}` [format], or `null` if the format is invalid. */
+private fun Any.toKdValueText(format: String?): String? {
+    if (format == null) {
+        return when (this) {
+            is String -> "\"$this\""
+            is Char -> "'$this'"
+            else -> toString()
+        }
+    }
+    // The format is either a single word or a quoted string. Anything else is unrecognized text, possibly with
+    // a reference to another field: the PSI does not parse references after a quoted format, e.g. `"%d" #FIELD`
+    // TODO: IDEA-397639 support references after a quoted format once the PSI parses them
+    val isQuoted = format.length >= 2 && format.startsWith('"') && format.endsWith('"')
+    val pattern = if (isQuoted) format.substring(1, format.length - 1) else format
+    if ('%' !in pattern || '"' in pattern || !isQuoted && pattern.any { it.isWhitespace() }) return null
+    return try {
+        String.format(Locale.ROOT, pattern, this)
+    } catch (_: IllegalFormatException) {
+        null
+    }
+}
 
 private fun String.toKdRawText(isMarkdownComment: Boolean): KdDocumentationNode =
     if (isMarkdownComment) KdDocumentationNode.Markdown(this) else KdDocumentationNode.Html(this)
