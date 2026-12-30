@@ -74,4 +74,71 @@ class KaptConfigurationIT : KGPBaseTest() {
             }
         }
     }
+
+    @DisplayName("KT-92109: processors declared only in 'annotationProcessor' are reported on JVM")
+    @GradleTest
+    @TestMetadata("kapt/simple")
+    fun annotationProcessorDependenciesAreReported(gradleVersion: GradleVersion) {
+        val warning = "The kapt plugin currently prevents javac from running annotation processors"
+
+        project("kapt/simple", gradleVersion) {
+            // Only in 'kapt'
+            build("help") {
+                assertOutputDoesNotContain(warning)
+            }
+
+            // In both 'annotationProcessor' and 'kapt'
+            buildGradle.append(
+                """
+                dependencies {
+                    annotationProcessor "org.jetbrains.kotlin:annotation-processor-example:${'$'}kotlin_version"
+                }
+                """
+            )
+            build("help") {
+                assertOutputDoesNotContain(warning)
+            }
+
+            // Only in 'annotationProcessor'
+            buildGradle.append(
+                """
+                dependencies {
+                    annotationProcessor "org.example:only-javac:1.0"
+                    testAnnotationProcessor "org.example:only-javac:1.0"
+                }
+                """
+            )
+            build("help") {
+                assertOutputContains(warning)
+                assertOutputContains("for these artifacts: 'org.example:only-javac:1.0'. ")
+            }
+            build("help", "-Pkapt.dont.warn.annotationProcessor.dependencies=true") {
+                assertOutputDoesNotContain(warning)
+            }
+
+            // javac already runs the processors
+            buildGradle.append("kapt.keepJavacAnnotationProcessors = true")
+            build("help") {
+                assertOutputDoesNotContain(warning)
+            }
+        }
+    }
+
+    @DisplayName("KT-24883: 'annotationProcessor' dependencies are not reported without kapt")
+    @GradleTest
+    @TestMetadata("simpleProject")
+    fun annotationProcessorDependenciesAreNotReportedWithoutKapt(gradleVersion: GradleVersion) {
+        project("simpleProject", gradleVersion) {
+            buildGradle.append(
+                """
+                dependencies {
+                    annotationProcessor "org.example:only-javac:1.0"
+                }
+                """
+            )
+            build("help") {
+                assertOutputDoesNotContain("'annotationProcessor' dependencies")
+            }
+        }
+    }
 }
