@@ -163,41 +163,46 @@ class JvmIrCodegenFactory(
 
         val perfManager = configuration.perfManager
 
-        // Generate multifile facades first, to compute and store JVM signatures of const properties which are later used
-        // when serializing metadata in the multifile parts.
-        // TODO: consider dividing codegen itself into separate phases (bytecode generation, metadata serialization) to avoid this
-        for (generateMultifileFacades in listOf(true, false)) {
-            if (executor != null) {
-                val tasks = mutableListOf<CompletableFuture<UnitStats?>>()
+        try {
+            // Generate multifile facades first, to compute and store JVM signatures of const properties which are later used
+            // when serializing metadata in the multifile parts.
+            // TODO: consider dividing codegen itself into separate phases (bytecode generation, metadata serialization) to avoid this
+            for (generateMultifileFacades in listOf(true, false)) {
+                if (executor != null) {
+                    val tasks = mutableListOf<CompletableFuture<UnitStats?>>()
 
-                for (irFile in module.files) {
-                    tasks.add(
-                        CompletableFuture.supplyAsync(
-                            {
-                                val childPerfManager = PerformanceManagerImpl.createChildIfNeeded(perfManager, start = false)
-                                childPerfManager.tryMeasurePhaseTime(PhaseType.Backend) {
-                                    generateFile(context, irFile, intrinsicExtensions, generateMultifileFacades)
-                                }
-                                childPerfManager?.unitStats
-                            },
-                            executor
-                        )
-                    )
-                }
-                CompletableFuture.allOf(*tasks.toTypedArray()).get()
-
-                if (perfManager != null) {
-                    tasks.mapNotNull { it.get() }.forEach { perfManager.addOtherUnitStats(it) }
-                }
-            } else {
-                perfManager.tryMeasurePhaseTime(PhaseType.Backend) {
                     for (irFile in module.files) {
-                        generateFile(context, irFile, intrinsicExtensions, generateMultifileFacades)
+                        tasks.add(
+                            CompletableFuture.supplyAsync(
+                                {
+                                    val childPerfManager = PerformanceManagerImpl.createChildIfNeeded(perfManager, start = false)
+                                    childPerfManager.tryMeasurePhaseTime(PhaseType.Backend) {
+                                        generateFile(context, irFile, intrinsicExtensions, generateMultifileFacades)
+                                    }
+                                    childPerfManager?.unitStats
+                                },
+                                executor
+                            )
+                        )
+                    }
+                    CompletableFuture.allOf(*tasks.toTypedArray()).get()
+
+                    if (perfManager != null) {
+                        tasks.mapNotNull { it.get() }.forEach { perfManager.addOtherUnitStats(it) }
+                    }
+                } else {
+                    perfManager.tryMeasurePhaseTime(PhaseType.Backend) {
+                        for (irFile in module.files) {
+                            generateFile(context, irFile, intrinsicExtensions, generateMultifileFacades)
+                        }
                     }
                 }
             }
+        } finally {
+            // Shut down even if `get()` throws, otherwise the pool's non-daemon threads stay alive after the compilation. If a task
+            // failed, `get()` throws after all tasks have completed; if it was interrupted, submitted tasks still run but are not awaited.
+            executor?.shutdown()
         }
-        executor?.shutdown()
         executor?.awaitTermination(1, TimeUnit.DAYS) // Wait long enough
 
         context.enumEntriesIntrinsicMappingsCache.generateMappingsClasses()
