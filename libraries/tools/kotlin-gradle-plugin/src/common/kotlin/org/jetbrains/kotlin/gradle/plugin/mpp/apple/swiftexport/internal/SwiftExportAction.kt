@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.gradle.plugin.mpp.apple.swiftexport.internal
 
+import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.Property
 import org.gradle.workers.WorkAction
@@ -18,11 +19,15 @@ import org.jetbrains.kotlin.swiftexport.standalone.config.SwiftModuleConfig
 import org.jetbrains.kotlin.swiftexport.standalone.config.SwiftModuleExportMode
 import java.util.logging.Level
 import java.util.logging.Logger
+import kotlin.time.measureTimedValue
 
 internal abstract class SwiftExportAction : WorkAction<SwiftExportAction.SwiftExportWorkParameters> {
     internal interface SwiftExportWorkParameters : SwiftExportTaskParameters, WorkParameters {
         val konanDistribution: Property<Distribution>
         val swiftModules: ListProperty<SwiftExportedModule>
+
+        /** Where to write [SwiftExportRunMetrics]. Set only when a build report is requested. */
+        val metricsFile: RegularFileProperty
     }
 
     private val swiftExportLogger = object : SwiftExportLogger {
@@ -53,13 +58,23 @@ internal abstract class SwiftExportAction : WorkAction<SwiftExportAction.SwiftEx
             }.toSet()
         }.get()
 
-        val modules = GradleSwiftExportModules(
-            runSwiftExport(exportModules, createSwiftExportConfig()).getOrThrow().toPlainList()
-        )
+        val (swiftExportResult, translationTime) = measureTimedValue {
+            runSwiftExport(exportModules, createSwiftExportConfig()).getOrThrow()
+        }
+
+        val modules = GradleSwiftExportModules(swiftExportResult.toPlainList())
 
         val modulesFile = parameters.swiftModulesFile.getFile()
         modulesFile.parentFile.mkdirs()
         modulesFile.writeText(SerializationTools.writeToJson(modules, baseDirectory = modulesFile.parentFile))
+
+        parameters.metricsFile.orNull?.asFile?.let { metricsFile ->
+            SwiftExportRunMetrics(
+                translationNanos = translationTime.inWholeNanoseconds,
+                inputModulesCount = exportModules.size,
+                outputModulesCount = modules.modules.size,
+            ).writeTo(metricsFile)
+        }
     }
 
     private fun createModuleConfig(

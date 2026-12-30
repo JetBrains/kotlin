@@ -17,6 +17,9 @@ import org.gradle.api.tasks.*
 import org.gradle.api.tasks.TaskProvider
 import org.gradle.work.DisableCachingByDefault
 import org.gradle.work.NormalizeLineEndings
+import org.jetbrains.kotlin.build.report.metrics.SWIFT_EXPORT_PACKAGE_MANIFEST_GENERATION
+import org.jetbrains.kotlin.build.report.metrics.SWIFT_EXPORT_PACKAGE_SOURCES_GENERATION
+import org.jetbrains.kotlin.build.report.metrics.measure
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.ModuleMapGenerator
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.SerializationTools
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.swiftimport.SwiftImportFingerprintedCoordinationService
@@ -30,6 +33,8 @@ import org.jetbrains.kotlin.gradle.plugin.mpp.apple.swiftexport.SwiftPackagePlat
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.swiftexport.swiftPackagePlatformNames
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.swiftexport.internal.swiftModulesFile
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
+import org.jetbrains.kotlin.gradle.report.UsesBuildMetricsService
+import org.jetbrains.kotlin.gradle.report.registerBuildMetricsReporter
 import org.jetbrains.kotlin.gradle.utils.CommaSeparatedEntriesBuilder
 import org.jetbrains.kotlin.gradle.utils.StringBlockBuilder
 import org.jetbrains.kotlin.gradle.utils.buildStringBlock
@@ -79,7 +84,7 @@ internal fun ObjectFactory.SwiftExportTargetOutput(
 internal abstract class GenerateSPMPackageFromSwiftExport @Inject constructor(
     objectFactory: ObjectFactory,
     private val fileSystem: FileSystemOperations,
-) : DefaultTask() {
+) : DefaultTask(), UsesBuildMetricsService {
     init {
         onlyIf(SwiftExportConstants.MACOS_HOST_REQUIRED) { HostManager.hostIsMac }
         collectIncludes.convention(false)
@@ -199,6 +204,7 @@ internal abstract class GenerateSPMPackageFromSwiftExport @Inject constructor(
 
     @TaskAction
     fun generate() {
+        val metrics = registerBuildMetricsReporter()
         val targetModules = deserializeTargetModules()
         val packageModules = if (targetModules.isEmpty()) {
             deserializeSwiftModules().map { SwiftPackageModule(it, variants = emptyMap(), dependencyPlatforms = emptyMap()) }
@@ -208,9 +214,11 @@ internal abstract class GenerateSPMPackageFromSwiftExport @Inject constructor(
 
         // Gradle keeps what a previous run left in an output directory, such as the sources of a renamed module.
         fileSystem.delete { it.delete(sourcesPath, includesPath, subpackagesPath) }
-        createSPMSources(packageModules, packageTargets = targetModules.map { it.target }.toSet())
-        createPackageManifest(packageModules)
-        createKotlinRuntimeTarget()
+        metrics.measure(SWIFT_EXPORT_PACKAGE_SOURCES_GENERATION) {
+            createSPMSources(packageModules, packageTargets = targetModules.map { it.target }.toSet())
+            createKotlinRuntimeTarget()
+        }
+        metrics.measure(SWIFT_EXPORT_PACKAGE_MANIFEST_GENERATION) { createPackageManifest(packageModules) }
     }
 
     private fun deserializeSwiftModules(): List<GradleSwiftExportModule> {
