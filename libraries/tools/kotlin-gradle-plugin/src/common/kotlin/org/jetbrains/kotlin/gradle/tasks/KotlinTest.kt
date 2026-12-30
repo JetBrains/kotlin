@@ -13,7 +13,6 @@ import org.gradle.api.tasks.Optional
 import org.gradle.api.tasks.testing.AbstractTestTask
 import org.gradle.process.ExecOperations
 import org.gradle.work.DisableCachingByDefault
-import org.jetbrains.kotlin.gradle.internal.testing.KotlinTestRunnerListener
 import org.jetbrains.kotlin.gradle.internal.testing.TCServiceMessagesTestExecutor
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider
 import javax.inject.Inject
@@ -42,14 +41,13 @@ internal constructor(
     val excludePatterns: Set<String>
         @Input get() = filterExt.excludePatterns
 
-    private val runListeners = mutableListOf<KotlinTestRunnerListener>()
-
+    @Deprecated("No longer used. Scheduled for removal in Kotlin 2.6.20.")
     @Internal
     var ignoreRunFailures: Boolean = false
 
-    fun addRunListener(listener: KotlinTestRunnerListener) {
-        runListeners.add(listener)
-    }
+    @Suppress("DEPRECATION")
+    @Deprecated("No longer used. Scheduled for removal in Kotlin 2.6.20.")
+    fun addRunListener(listener: org.jetbrains.kotlin.gradle.internal.testing.KotlinTestRunnerListener) = Unit
 
     private val ignoreTcsmOverflow = PropertiesProvider(project).ignoreTcsmOverflow
 
@@ -57,9 +55,7 @@ internal constructor(
     override fun createTestExecuter(): TestExecuter<*> =
         TCServiceMessagesTestExecutor(
             description = path,
-            runListeners = runListeners,
             ignoreTcsmOverflow = ignoreTcsmOverflow.get(),
-            ignoreRunFailures = ignoreRunFailures,
             execOps = execOps,
         )
 }
