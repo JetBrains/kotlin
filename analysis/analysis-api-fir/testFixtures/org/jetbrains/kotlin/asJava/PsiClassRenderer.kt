@@ -68,6 +68,7 @@ class PsiClassRenderer private constructor(
 
         append(psiClass.extendsList.renderRefList("extends"))
         append(psiClass.implementsList.renderRefList("implements"))
+        append(psiClass.permitsList.renderRefList("permits"))
         appendLine(" {")
         withIndent {
             if (psiClass.isEnum) {

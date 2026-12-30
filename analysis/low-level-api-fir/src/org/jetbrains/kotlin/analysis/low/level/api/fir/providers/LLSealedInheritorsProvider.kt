@@ -15,43 +15,49 @@ import org.jetbrains.kotlin.analysis.low.level.api.fir.projectStructure.llFirMod
 import org.jetbrains.kotlin.analysis.low.level.api.fir.sessions.cache.LLFirSessionCache
 import org.jetbrains.kotlin.fir.declarations.FirClass
 import org.jetbrains.kotlin.fir.declarations.FirRegularClass
+import org.jetbrains.kotlin.fir.declarations.FirResolvePhase
 import org.jetbrains.kotlin.fir.declarations.SealedClassInheritorsProvider
 import org.jetbrains.kotlin.fir.declarations.SealedClassInheritorsProviderInternals
+import org.jetbrains.kotlin.fir.declarations.expectForActual
 import org.jetbrains.kotlin.fir.declarations.sealedInheritorsAttr
 import org.jetbrains.kotlin.fir.declarations.utils.classId
+import org.jetbrains.kotlin.fir.declarations.utils.isActual
 import org.jetbrains.kotlin.fir.declarations.utils.isExpect
 import org.jetbrains.kotlin.fir.psi
 import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
+import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
+import org.jetbrains.kotlin.fir.symbols.lazyResolveToPhase
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.psi.KtClass
 import java.util.concurrent.ConcurrentHashMap
-import kotlin.collections.filter
-import kotlin.collections.map
-import kotlin.collections.mapNotNull
-import kotlin.collections.plus
-import kotlin.collections.sortedBy
-import kotlin.let
 
 /**
  * [LLSealedInheritorsProvider] is the LL FIR implementation of [SealedClassInheritorsProvider] for both the IDE and Standalone mode.
  */
 @OptIn(SealedClassInheritorsProviderInternals::class)
 internal class LLSealedInheritorsProvider(private val project: Project) : SealedClassInheritorsProvider() {
-    val cache = ConcurrentHashMap<ClassId, List<ClassId>>()
+    val cache = ConcurrentHashMap<FirRegularClassSymbol, List<ClassId>>()
 
     override fun getSealedClassInheritors(firClass: FirRegularClass): List<ClassId> {
         // Classes from binary libraries which are deserialized from class files (but not stubs) will have their `sealedInheritorsAttr` set
         // from metadata.
         firClass.sealedInheritorsAttr?.let { return it.value }
 
-        val classId = firClass.classId
-
         // Local classes cannot be sealed.
         if (firClass.isLocal) {
             return emptyList()
         }
 
-        return cache.computeIfAbsent(classId) { searchInheritors(firClass) }
+        return cache.computeIfAbsent(firClass.symbol) {
+            val inheritorsForExpect = if (firClass.isActual) {
+                firClass.lazyResolveToPhase(FirResolvePhase.EXPECT_ACTUAL_MATCHING)
+                firClass.expectForActual?.values?.flatten().orEmpty().mapNotNull { (it as? FirClassSymbol<*>)?.fir }
+            } else emptyList()
+            return@computeIfAbsent (searchInheritors(firClass) + inheritorsForExpect.flatMap(::searchInheritors))
+                .distinctBy { it.toString() }
+                .sortedBy { it.toString() }
+        }
     }
 
     /**

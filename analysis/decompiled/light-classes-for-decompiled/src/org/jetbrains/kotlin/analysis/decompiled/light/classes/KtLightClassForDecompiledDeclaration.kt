@@ -85,6 +85,8 @@ open class KtLightClassForDecompiledDeclaration(
 
     override fun getImplementsList(): PsiReferenceList? = clsDelegate.implementsList
 
+    override fun getPermitsList(): PsiReferenceList? = clsDelegate.permitsList
+
     override fun getRBrace(): PsiElement? = null
 
     override fun getLBrace(): PsiElement? = null
