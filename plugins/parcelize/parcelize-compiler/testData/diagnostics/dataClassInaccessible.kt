@@ -2,7 +2,6 @@
 // RUN_PIPELINE_TILL: FRONTEND
 // WITH_STDLIB
 // RENDER_DIAGNOSTICS_FULL_TEXT
-@file:OptIn(kotlinx.parcelize.Experimental::class)
 
 import android.os.Parcelable
 import kotlinx.parcelize.DataClass

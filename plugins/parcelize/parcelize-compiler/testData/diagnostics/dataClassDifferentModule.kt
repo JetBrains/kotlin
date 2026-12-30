@@ -23,8 +23,6 @@ data class Nested(val accepted: Accepted, val unsupported: UnsupportedField)
 // MODULE: main(lib)
 // FILE: main.kt
 
-@file:OptIn(kotlinx.parcelize.Experimental::class)
-
 package test
 
 import kotlinx.parcelize.*
