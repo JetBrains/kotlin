@@ -82,7 +82,7 @@ class UninitializedStoresProcessor(private val methodNode: MethodNode) {
     private val isInSpecialMethod = methodNode.name == "<init>" || methodNode.name == "<clinit>"
 
     fun run() {
-        if (methodNode.instructions.none { it.opcode == Opcodes.NEW })
+        if (!mayStoreOrPopUninitializedValue())
             return
 
         val interpreter = UninitializedNewValueMarkerInterpreter(methodNode.instructions)
@@ -128,6 +128,32 @@ class UninitializedStoresProcessor(private val methodNode: MethodNode) {
                 methodNode.instructions.insertBefore(insn, VarInsnNode(type.getOpcode(Opcodes.ILOAD), nextVarIndex))
             }
         }
+    }
+
+    /**
+     * Cheap over-approximation of "some value created by `NEW` is stored to a local variable or popped before its `<init>` call".
+     * If that can't happen, there is nothing to transform, and the data flow analysis is not needed.
+     *
+     * Code for `NEW C; DUP; <arguments>; INVOKESPECIAL C.<init>` is generated contiguously (and so is everything inlined into
+     * the arguments), so an uninitialized value can be stored or popped only by an instruction located between `NEW`
+     * and the corresponding `<init>` call.
+     */
+    private fun mayStoreOrPopUninitializedValue(): Boolean {
+        var uninitializedValues = 0
+        var insn = methodNode.instructions.first
+        while (insn != null) {
+            when (insn.opcode) {
+                Opcodes.NEW ->
+                    uninitializedValues++
+                Opcodes.INVOKESPECIAL ->
+                    if (uninitializedValues > 0 && (insn as MethodInsnNode).name == "<init>") uninitializedValues--
+                Opcodes.ASTORE, Opcodes.POP, Opcodes.POP2 ->
+                    if (uninitializedValues > 0) return true
+            }
+            insn = insn.next
+        }
+        // `NEW` without `<init>`: can't say anything, run the analysis.
+        return uninitializedValues > 0
     }
 
     private inner class UninitializedNewValueFrame(nLocals: Int, nStack: Int) : Frame<BasicValue>(nLocals, nStack) {
