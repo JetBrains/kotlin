@@ -25,6 +25,7 @@ import org.jetbrains.kotlin.ir.types.makeNotNull
 import org.jetbrains.kotlin.ir.util.*
 import org.jetbrains.kotlin.ir.visitors.*
 import org.jetbrains.kotlin.name.Name
+import java.util.IdentityHashMap
 
 @PhasePrerequisites(LocalDeclarationPopupLowering::class, FinallyBlocksLowering::class, KotlinNothingValueExceptionLowering::class)
 internal class NativeSuspendFunctionsLowering(
@@ -188,18 +189,39 @@ internal class NativeSuspendFunctionsLowering(
             val thisReceiver: IrValueParameter,
             val labelField: IrField,
     ) : IrElementTransformerVoid() {
-        // TODO: optimize - it has square complexity.
+        private val hasSuspendCallInSubtree = IdentityHashMap<IrElement, Boolean>()
+
+        override fun visitElement(element: IrElement): IrElement {
+            element.transformChildrenVoid(this)
+            recordHasSuspendCalls(element)
+            return element
+        }
+
+        override fun visitExpression(expression: IrExpression): IrExpression {
+            expression.transformChildrenVoid(this)
+            recordHasSuspendCalls(expression)
+            return expression
+        }
 
         override fun visitSetField(expression: IrSetField): IrExpression {
             expression.transformChildrenVoid(this)
+            recordHasSuspendCalls(expression)
 
-            return sliceExpression(expression)
+            return sliceAndRecord(expression)
         }
 
         override fun visitMemberAccess(expression: IrMemberAccessExpression<*>): IrExpression {
             expression.transformChildrenVoid(this)
+            recordHasSuspendCalls(expression)
 
-            return sliceExpression(expression)
+            return sliceAndRecord(expression)
+        }
+
+        private fun sliceAndRecord(expression: IrExpression): IrExpression {
+            val hasSuspendCall = hasSuspendCallInSubtree[expression] == true
+            val result = sliceExpression(expression)
+            hasSuspendCallInSubtree[result] = hasSuspendCall
+            return result
         }
 
         private fun sliceExpression(expression: IrExpression): IrExpression {
@@ -215,7 +237,8 @@ internal class NativeSuspendFunctionsLowering(
 
                 val hasSuspendCallInTail = BooleanArray(numberOfChildren + 1)
                 for (i in numberOfChildren - 1 downTo 0)
-                    hasSuspendCallInTail[i] = hasSuspendCallInTail[i + 1] || children[i].let { it != null && it.hasSuspendCalls() }
+                    hasSuspendCallInTail[i] = hasSuspendCallInTail[i + 1] ||
+                            children[i]?.let { hasSuspendCallInSubtree[it] == true } == true
 
                 val newChildren = arrayOfNulls<IrExpression?>(numberOfChildren)
                 val tempStatements = mutableListOf<IrStatement>()
@@ -340,6 +363,16 @@ internal class NativeSuspendFunctionsLowering(
             }
 
         }
+
+        private fun recordHasSuspendCalls(element: IrElement) {
+            var result = element is IrSuspensionPointImpl || (element as? IrExpression)?.isSuspendCall == true
+            element.acceptChildrenVoid(object : IrVisitorVoid() {
+                override fun visitElement(child: IrElement) {
+                    result = result || hasSuspendCallInSubtree[child] == true
+                }
+            })
+            hasSuspendCallInSubtree[element] = result
+        }
     }
 
     private fun IrBuilderWithScope.irWrap(expression: IrExpression, tempStatements: List<IrStatement>)
@@ -364,27 +397,6 @@ internal class NativeSuspendFunctionsLowering(
 
     private fun IrElement.isSpecialBlock()
             = this is IrBlock && this.origin == STATEMENT_ORIGIN_COROUTINE_IMPL
-
-    private fun IrElement.hasSuspendCalls(): Boolean {
-        var hasSuspendCalls = false
-        acceptVoid(object : IrVisitorVoid() {
-            override fun visitElement(element: IrElement) {
-                element.acceptChildrenVoid(this)
-            }
-
-            override fun visitCall(expression: IrCall) {
-                expression.acceptChildrenVoid(this)
-                hasSuspendCalls = hasSuspendCalls || expression.isSuspendCall
-            }
-
-            override fun visitExpression(expression: IrExpression) {
-                expression.acceptChildrenVoid(this)
-                hasSuspendCalls = hasSuspendCalls || expression is IrSuspensionPointImpl
-            }
-        })
-
-        return hasSuspendCalls
-    }
 
     private val IrExpression.isReturnIfSuspendedCall: Boolean
         get() = this is IrCall && isReturnIfSuspendedCall()
