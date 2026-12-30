@@ -296,11 +296,8 @@ class Kapt3GradleSubplugin @Inject internal constructor() :
                 task.defaultJavaSourceCompatibility.set(javaCompile.map { it.sourceCompatibility })
             }
 
-            task.incAptCache.value(
-                KaptProperties.isIncrementalKapt(project).flatMap {
-                    if (it) getKaptIncrementalAnnotationProcessingCache() else project.provider { null }
-                }
-            ).disallowChanges()
+            // Set even if incremental annotation processing is off: the task then has to clear the data of earlier incremental runs
+            task.incAptCache.value(getKaptIncrementalAnnotationProcessingCache()).disallowChanges()
 
             task.kaptClasspath.from(kaptClasspathConfiguration).disallowChanges()
             task.kaptExternalClasspath.from(

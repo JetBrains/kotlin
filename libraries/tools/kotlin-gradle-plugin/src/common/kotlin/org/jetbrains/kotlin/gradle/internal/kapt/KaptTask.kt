@@ -47,12 +47,13 @@ abstract class KaptTask @Inject constructor(
     @get:NormalizeLineEndings
     abstract val compilerClasspath: ConfigurableFileCollection
 
-    @get:PathSensitive(PathSensitivity.NONE)
-    @get:Incremental
-    @get:IgnoreEmptyDirectories
-    @get:NormalizeLineEndings
-    @get:Optional
-    @get:InputFiles
+    /**
+     * The class structure of the [classpath] entries, only filled in if [isIncremental].
+     *
+     * It is not an input, as it would give incremental and full builds different build cache keys (KT-33605).
+     * The [classpath] it is derived from is already tracked.
+     */
+    @get:Internal
     abstract val classpathStructure: ConfigurableFileCollection
 
     @get:Nested
@@ -69,7 +70,8 @@ abstract class KaptTask @Inject constructor(
         .propertyWithConvention(true)
         .chainedFinalizeValueOnRead()
 
-    @get:Input
+    // Not an input: it affects how the task runs, but not its result (KT-33605).
+    @get:Internal
     internal var isIncremental = true
 
     @get:Internal
@@ -163,8 +165,7 @@ abstract class KaptTask @Inject constructor(
             val changedFiles = listOf(
                 source,
                 internalNonAbiClasspath,
-                internalAbiClasspath,
-                classpathStructure
+                internalAbiClasspath
             ).fold(mutableSetOf<File>()) { acc, prop ->
                 inputChanges.getFileChanges(prop).forEach { acc.add(it.file) }
                 acc

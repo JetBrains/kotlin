@@ -128,6 +128,31 @@ class ClasspathSnapshotTest : WithTemporaryFolder {
     }
 
     @Test
+    fun testChangedClassesFoundByNewStructureFile() {
+        val dataFile = generateStructureData(
+            ClassData("first/A"),
+            ClassData("first/B").also { it.withAbiDependencies("first/A") }
+        )
+        val unchangedDataFile = generateStructureData(ClassData("second/A"))
+        val firstSnapshot = ClasspathSnapshot.ClasspathSnapshotFactory.createCurrent(
+            newTempDirectory().toFile(), listOf(), listOf(), setOf(dataFile, unchangedDataFile)
+        )
+        firstSnapshot.writeToCache()
+
+        // Gradle writes the structure of a changed classpath entry to a new file, so kapt has to notice the change by the path
+        val changedDataFile = generateStructureData(
+            ClassData("first/A", ByteArray(1)),
+            ClassData("first/B").also { it.withAbiDependencies("first/A") }
+        )
+        val changedSnapshot = ClasspathSnapshot.ClasspathSnapshotFactory.createCurrent(
+            newTempDirectory().toFile(), listOf(), listOf(), setOf(changedDataFile, unchangedDataFile)
+        )
+
+        val diff = changedSnapshot.diff(firstSnapshot, changedFiles = emptySet()) as KaptClasspathChanges.Known
+        assertEquals(setOf("first/A", "first/B"), diff.names)
+    }
+
+    @Test
     fun testChangedClassesAcrossEntries() {
         val dataFile = generateStructureData(
             ClassData("first/A").also { it.withAbiDependencies("library/C") },

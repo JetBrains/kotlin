@@ -156,7 +156,7 @@ abstract class KaptWithoutKotlincTask @Inject constructor(
 
             changedFiles,
             compiledSources.toList(),
-            incAptCache.orNull?.asFile,
+            if (isIncremental) incAptCache.orNull?.asFile else null,
             classpathChanges.toList(),
 
             destinationDir.get().asFile,

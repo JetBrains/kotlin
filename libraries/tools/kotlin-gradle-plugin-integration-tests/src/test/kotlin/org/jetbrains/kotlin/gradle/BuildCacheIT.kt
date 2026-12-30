@@ -354,6 +354,36 @@ class BuildCacheIT : KGPBaseTest() {
         }
     }
 
+    @TestMetadata("kapt/kaptAvoidance")
+    @DisplayName("KT-33605: kapt cache entries are shared between builds with incremental annotation processing on and off")
+    @GradleTest
+    fun testKaptCacheEntriesAreSharedBetweenIncrementalAndFullBuilds(gradleVersion: GradleVersion) {
+        val incrementalBuild = defaultBuildOptions.copy(kaptOptions = BuildOptions.KaptOptions(incrementalKapt = true))
+        val fullBuild = defaultBuildOptions.copy(kaptOptions = BuildOptions.KaptOptions(incrementalKapt = false))
+
+        project("kapt/kaptAvoidance", gradleVersion) {
+            enableLocalBuildCache(localBuildCacheDir)
+
+            build(":app:kaptKotlin", buildOptions = fullBuild) {
+                assertTasksPackedToCache(":app:kaptKotlin")
+            }
+            build("clean", ":app:kaptKotlin", buildOptions = incrementalBuild) {
+                assertTasksFromCache(":app:kaptKotlin")
+            }
+
+            // The other direction needs a new cache entry
+            subProject("app").kotlinSourcesDir().resolve("AppClass.kt").modify {
+                it.replace("val testVal: String = \"text\"", "val testVal: Int = 1")
+            }
+            build("clean", ":app:kaptKotlin", buildOptions = incrementalBuild) {
+                assertTasksPackedToCache(":app:kaptKotlin")
+            }
+            build("clean", ":app:kaptKotlin", buildOptions = fullBuild) {
+                assertTasksFromCache(":app:kaptKotlin")
+            }
+        }
+    }
+
     @TestMetadata("simpleProject")
     @DisplayName("GRADLE_BUILD_CACHE_USED fus metric should be reported when build cache is enabled")
     @GradleTest
