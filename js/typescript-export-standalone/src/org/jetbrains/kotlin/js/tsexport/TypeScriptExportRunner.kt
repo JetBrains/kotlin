@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.js.tsexport
 
+import org.jetbrains.kotlin.analysis.api.klib.reader.KaModules
 import org.jetbrains.kotlin.analysis.api.klib.reader.createKaModulesForStandaloneAnalysis
 import org.jetbrains.kotlin.analysis.api.projectStructure.KaLibraryModule
 import org.jetbrains.kotlin.analysis.api.session.analyze
@@ -13,6 +14,7 @@ import org.jetbrains.kotlin.diagnostics.impl.deduplicating
 import org.jetbrains.kotlin.ir.backend.js.tsexport.ExportedDeclaration
 import org.jetbrains.kotlin.ir.backend.js.tsexport.toTypeScript
 import org.jetbrains.kotlin.ir.backend.js.tsexport.toTypeScriptFragment
+import org.jetbrains.kotlin.js.common.safeModuleName
 import org.jetbrains.kotlin.js.config.JsGenerationGranularity
 import org.jetbrains.kotlin.js.config.TsCompilationStrategy
 import org.jetbrains.kotlin.js.config.WebArtifactConfiguration
@@ -59,13 +61,9 @@ public fun runTypeScriptExport(
     }
 
     val kaModules = createKaModulesForStandaloneAnalysis(klibs, config.targetPlatform)
+    val context = TypeScriptExportContext(config, diagnosticReporter.deduplicating(), kaModules)
     val exportModel = kaModules.use { kaModules ->
-        val generator = ExportModelGenerator(
-            TypeScriptExportContext(
-                config,
-                diagnosticReporter.deduplicating()
-            )
-        )
+        val generator = ExportModelGenerator(context)
         analyze(kaModules.useSiteModule) {
             generator.generateExport(kaModules)
         }
@@ -90,8 +88,13 @@ public fun runTypeScriptExport(
                     val jsFileName = config.artifactConfiguration.outputJsFile(artifact.externalModuleName).name
                     val dtsFile = config.artifactConfiguration.outputDtsFile(artifact.externalModuleName).normalizedAbsoluteFile
                     dtsFile.parentFile?.mkdirs()
-                    val tsDefinitions = listOf(artifact.exportModel.toTypeScriptFragment(config.artifactConfiguration.moduleKind))
-                        .toTypeScript(jsFileName, config.artifactConfiguration.moduleKind)
+                    val tsDefinitions = buildString {
+                        append(context.imports.renderImports(artifact.externalModuleName))
+                        append(
+                            listOf(artifact.exportModel.toTypeScriptFragment(config.artifactConfiguration.moduleKind))
+                                .toTypeScript(jsFileName, config.artifactConfiguration.moduleKind)
+                        )
+                    }
                     dtsFile.writeText(tsDefinitions)
                     dtsFile
                 }
@@ -141,3 +144,20 @@ internal data class FileArtifactKey(
     val packageFqName: FqName,
     val fileName: String,
 )
+
+internal fun FileArtifactKey.externalModuleName(jsOutputName: String): String = buildString {
+    append(jsOutputName)
+    append("/")
+    val prefix = packageFqName.asString().replace('.', '/')
+    append(prefix)
+    if (prefix.isNotEmpty()) {
+        append("/")
+    }
+    append(fileName)
+    append(".export")
+}
+
+internal fun KaModules<TypeScriptModuleConfig>.jsOutputNameOf(library: KaLibraryModule): String? {
+    if (library !in mainModules) return null
+    return configFor(library).outputName ?: library.libraryName.safeModuleName
+}

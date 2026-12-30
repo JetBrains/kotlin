@@ -11,3 +11,6 @@ fun takeAny(x: Any): Any = x
 
 @JsExport
 fun takeDynamic(x: dynamic): dynamic = x
+
+@JsExport
+fun boxOf(value: Int): Box = Box(value)

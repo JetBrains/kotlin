@@ -2,6 +2,7 @@ STEP 0:
     modifications:
         U : l1.0.4.kt -> l1.kt
     added file: l1.kt
+    expected dts: l1.0.4.d.ts
 STEP 1:
     modifications:
         U : l1.1.kt -> l1.kt

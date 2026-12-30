@@ -104,6 +104,37 @@ class JsDtsGenerationTest : BaseCompilationTest() {
 
     @BtaV2StrategyAgnosticCompilationTest
     @TestMetadata("js-ts-generation")
+    @DisplayName("Per-file declarations import types from other files")
+    fun perFileDeclarationsImportTypesFromOtherFiles(strategyConfig: CompilerExecutionStrategyConfiguration) {
+        strategyConfig.first.assumeJsDtsGenerationIsSupported()
+        strategyConfig.first.assumeCrossFileDtsImportsAreSupported()
+
+        jsProject(strategyConfig) {
+            val module = module("js-ts-generation")
+            module.compile()
+
+            val outputDirectory = module.buildDirectory.resolve("dts-per-file-es")
+            outputDirectory.createDirectories()
+            module.generateDts(
+                outputDirectory = outputDirectory,
+                compilationConfigAction = {
+                    it[JsDtsGenerationOperation.GRANULARITY] = JsDtsGranularity.PER_FILE
+                    it[JsDtsGenerationOperation.TS_COMPILATION_STRATEGY] = JsDtsCompilationStrategy.EACH_FILE
+                    it[JsDtsGenerationOperation.MODULE_KIND] = JsModuleKind.ES
+                },
+            )
+
+            val declarationFiles = outputDirectory.walk().filter { it.isRegularFile() }.associateBy { it.fileName.toString() }
+            val apiDeclarations = declarationFiles.getValue("Api.export.d.mts").readText()
+            val boxDeclarations = declarationFiles.getValue("Box.export.d.mts").readText()
+
+            assertTrue(apiDeclarations.contains("import { Box } from \"./Box.export.mjs\";"))
+            assertFalse(boxDeclarations.contains("import "))
+        }
+    }
+
+    @BtaV2StrategyAgnosticCompilationTest
+    @TestMetadata("js-ts-generation")
     @DisplayName("Declaration file name is taken from IR_OUTPUT_NAME of the KLIB")
     fun outputNameIsTakenFromIrOutputName(strategyConfig: CompilerExecutionStrategyConfiguration) {
         strategyConfig.first.assumeJsDtsGenerationIsSupported()
@@ -610,6 +641,12 @@ class JsDtsGenerationTest : BaseCompilationTest() {
     private fun KotlinToolchains.assumeJsDtsConfigureFromArgumentResolutionIsSupported() {
         assumeTrue(KotlinToolingVersion(getCompilerVersion()) >= KotlinToolingVersion(2, 5, 20, "Beta1")) {
             "Resolving JS linking arguments in JsDtsGenerationOperation.Builder.configureFrom is not supported on Kotlin versions before 2.5.20-Beta1"
+        }
+    }
+
+    private fun KotlinToolchains.assumeCrossFileDtsImportsAreSupported() {
+        assumeTrue(KotlinToolingVersion(getCompilerVersion()) >= KotlinToolingVersion(2, 5, 255, "snapshot")) {
+            "Cross-file imports in JS declarations are not supported on Kotlin versions before 2.5.255-SNAPSHOT"
         }
     }
 }

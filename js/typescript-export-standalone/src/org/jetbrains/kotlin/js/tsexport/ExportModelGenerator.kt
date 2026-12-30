@@ -38,6 +38,29 @@ public const val EXTENSION_RECEIVER_NAME: String = "_this_"
 
 private typealias WholeWorldExportModel = Map<KaLibraryModule, MutableMap<FileArtifactKey, MutableList<ExportedDeclaration>>>
 
+context(_: KaSession)
+internal fun KaDeclarationSymbol.fileArtifactKey(): FileArtifactKey? {
+    val topLevelDeclaration = parentDeclarationsWithSelf.last()
+
+    // Both [classId] and [callableId] are nullable only in case the declaration is local,
+    // so we can assert them to be non-null since we're working with top-level declaration.
+    val packageFqName = when (topLevelDeclaration) {
+        is KaClassLikeSymbol -> topLevelDeclaration.classId!!.packageFqName
+        is KaCallableSymbol -> topLevelDeclaration.callableId!!.packageName
+        else -> error("Unexpected declaration kind: $topLevelDeclaration")
+    }
+
+    @OptIn(KaNonPublicApi::class)
+    val sourceFileName = topLevelDeclaration.klibSourceFileName
+
+    @OptIn(KaNonPublicApi::class)
+    val fileName = topLevelDeclaration.containingFileAnnotations?.getJsFileName()
+        ?: sourceFileName?.removeSuffix(".kt")
+        ?: return null
+
+    return FileArtifactKey(packageFqName, fileName)
+}
+
 internal class ExportModelGenerator(private val context: TypeScriptExportContext) {
     private val config = context.config
     private var pendingTransitivelyExportedClasses = linkedSetOf<KaClassLikeSymbol>()
@@ -92,36 +115,28 @@ internal class ExportModelGenerator(private val context: TypeScriptExportContext
                         }
                     }
                 },
-                jsOutputName = modules.configFor(library).outputName ?: library.libraryName.safeModuleName,
+                jsOutputName = modules.jsOutputNameOf(library)
+                    ?: error("Module '${library.libraryName}' is not an input module"),
             )
         }
     }
 
     context(_: KaSession)
     private fun exportTopLevelDeclaration(declaration: KaDeclarationSymbol): Pair<FileArtifactKey, List<ExportedDeclaration>>? {
-        val packageFqName = when (declaration) {
-            is KaClassLikeSymbol -> declaration.classId!!.packageFqName
-            is KaCallableSymbol -> declaration.callableId!!.packageName
-            else -> error("Unexpected declaration kind: $declaration")
-        }
-
         @OptIn(KaNonPublicApi::class)
         val sourceFileName = declaration.klibSourceFileName
-
-        @OptIn(KaNonPublicApi::class)
-        val fileName = declaration.containingFileAnnotations?.getJsFileName()
-            ?: sourceFileName?.removeSuffix(".kt")
-            ?: return null
-
-        val key = FileArtifactKey(packageFqName, fileName)
+        val key = declaration.fileArtifactKey() ?: return null
+        val module = declaration.containingModule as KaLibraryModule
         // Analysis API doesn't have any source location information except source file name
-        val exportedDeclarations = context.withSourceFile(sourceFileName) {
-            when (declaration) {
-                is KaNamedFunctionSymbol -> listOfNotNull(exportFunction(declaration, parent = null, classTypeParameterScope = emptyMap()))
-                is KaPropertySymbol -> exportProperty(declaration, parent = null, classTypeParameterScope = emptyMap())
-                is KaNamedClassSymbol -> listOfNotNull(exportClass(declaration, parent = null, outerClassTypeParameterScope = emptyMap()))
-                is KaTypeAliasSymbol -> listOf(exportTypeAlias(declaration))
-                else -> null
+        val exportedDeclarations = context.imports.withDeclarationLocation(module, key) {
+            context.withSourceFile(sourceFileName) {
+                when (declaration) {
+                    is KaNamedFunctionSymbol -> listOfNotNull(exportFunction(declaration, parent = null, classTypeParameterScope = emptyMap()))
+                    is KaPropertySymbol -> exportProperty(declaration, parent = null, classTypeParameterScope = emptyMap())
+                    is KaNamedClassSymbol -> listOfNotNull(exportClass(declaration, parent = null, outerClassTypeParameterScope = emptyMap()))
+                    is KaTypeAliasSymbol -> listOf(exportTypeAlias(declaration))
+                    else -> null
+                }
             }
         } ?: return null
 
