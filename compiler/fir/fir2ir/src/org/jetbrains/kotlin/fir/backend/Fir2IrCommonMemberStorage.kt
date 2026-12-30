@@ -28,7 +28,7 @@ import java.util.concurrent.ConcurrentHashMap
 class Fir2IrCommonMemberStorage {
     val lock: IrLock = IrLock()
 
-    val classCache: MutableMap<FirRegularClass, IrClassSymbol> = mutableMapOf()
+    val classCache: ConcurrentHashMap<FirRegularClass, IrClassSymbol> = ConcurrentHashMap()
     val notFoundClassCache: ConcurrentHashMap<ConeClassLikeLookupTag, IrClass> = ConcurrentHashMap()
 
     val typeParameterCache: MutableMap<FirTypeParameter, IrTypeParameter> = mutableMapOf()

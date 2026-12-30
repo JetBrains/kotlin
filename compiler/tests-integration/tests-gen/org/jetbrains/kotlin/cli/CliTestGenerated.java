@@ -2057,6 +2057,12 @@ public class CliTestGenerated extends AbstractCliTest {
     }
 
     @Test
+    @TestMetadata("kt72823.args")
+    public void testKt72823() {
+      run("kt72823.args");
+    }
+
+    @Test
     @TestMetadata("kt77220.args")
     public void testKt77220() {
       run("kt77220.args");
