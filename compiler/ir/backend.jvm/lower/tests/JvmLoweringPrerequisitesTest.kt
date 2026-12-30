@@ -6,14 +6,14 @@
 package org.jetbrains.kotlin.backend.jvm.lower.test
 
 import org.jetbrains.kotlin.backend.common.LoweringPrerequisitesTest
-import org.jetbrains.kotlin.backend.jvm.getJvmLoweringPhaseListsForTests
+import org.jetbrains.kotlin.backend.jvm.jvmEvaluatorLoweringPhases
+import org.jetbrains.kotlin.backend.jvm.jvmLoweringPhases
 import kotlin.test.Test
 
-@Suppress("JUnitTestCaseWithNoTests")
 class JvmLoweringPrerequisitesTest : LoweringPrerequisitesTest() {
     @Test
     fun checkPrerequisites() {
-        val allPhases = getJvmLoweringPhaseListsForTests().flatten()
-        checkPrerequisites(allPhases)
+        checkPrerequisites(jvmLoweringPhases)
+        checkPrerequisites(jvmEvaluatorLoweringPhases)
     }
 }
