@@ -60,13 +60,10 @@ class EqualsAndHashCodeExampleError(val x: Int)
 <!FLAG_USAGE_ERROR!>@Builder<!>
 class BuilderExampleError(val x: Int)
 
-// `@SuperBuilder` isn't supported on Kotlin-origin classes yet (ANNOTATION_IS_NOT_SUPPORTED),
-// but `lombok.superBuilder.flagUsage` is still wired up and fires independently.
-<!ANNOTATION_IS_NOT_SUPPORTED, FLAG_USAGE_ERROR!>@SuperBuilder<!>
+<!FLAG_USAGE_ERROR!>@SuperBuilder<!>
 class SuperBuilderExampleError
 
-// The same for `@SuperBuilder` from the main package (since Lombok 1.18.48).
-<!ANNOTATION_IS_NOT_SUPPORTED, FLAG_USAGE_ERROR!>@lombok.SuperBuilder<!>
+<!FLAG_USAGE_ERROR!>@lombok.SuperBuilder<!>
 class SuperBuilderFromMainPackageExampleError
 
 // `lombok.anyConstructor.flagUsage` covers every `@XArgsConstructor`, and its `error` outranks the `warning` of

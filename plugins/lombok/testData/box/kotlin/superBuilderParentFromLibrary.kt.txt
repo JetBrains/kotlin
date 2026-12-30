@@ -1,0 +1,421 @@
+// MODULE: lib
+// FILE: lib.kt
+
+@SuperBuilder(toBuilder = true)
+abstract class AbstractParent {
+  val x: Int
+    field = x
+    get
+
+  abstract class AbstractParentBuilder<C : AbstractParent, B : AbstractParentBuilder<C, B>> {
+    constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    abstract fun build(): C
+
+    protected abstract fun self(): B
+
+    open fun x(x: Int): B {
+      <this>.#x = x
+      return <this>
+    }
+
+    open var x: Int
+      open get
+      open set
+
+  }
+
+  companion object Companion {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+  }
+
+  protected constructor(b: AbstractParentBuilder<*, *>) {
+    val tmp_0: Int = b.#x
+    this/*AbstractParent*/(x = tmp_0)
+  }
+
+  constructor(x: Int) /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+  abstract fun toBuilder(): AbstractParentBuilder<*, *>
+
+}
+
+@SuperBuilder(toBuilder = true)
+open class Parent {
+  val a: String
+    field = a
+    get
+
+  val defaulted: Int
+    field = defaulted
+    get
+
+  val tags: List<String>
+    field = tags
+    get
+
+  abstract class ParentBuilder<C : Parent, B : ParentBuilder<C, B>> {
+    constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    open fun a(a: String): B {
+      <this>.#a = a
+      return <this>
+    }
+
+    abstract fun build(): C
+
+    open fun clearTags(): B {
+      val tmp_1: MutableList<String>? = <this>.#tags
+      when {
+        EQEQ(arg0 = tmp_1, arg1 = null).not() -> tmp_1 /*as MutableList<String> */.clear()
+      }
+      return <this>
+    }
+
+    open fun defaulted(defaulted: Int): B {
+      <this>.#defaulted = defaulted
+      <this>.#defaulted$set = true
+      return <this>
+    }
+
+    protected abstract fun self(): B
+
+    open fun tag(tag: String): B {
+      when {
+        EQEQ(arg0 = <this>.#tags, arg1 = null) -> <this>.#tags = ArrayList<String>()
+      }
+      <this>.#tags /*as MutableList<String> */.add(element = tag)
+      return <this>
+    }
+
+    open fun tags(tags: Collection<String>): B {
+      // COMPOSITE {
+      when {
+        EQEQ(arg0 = <this>.#tags, arg1 = null) -> <this>.#tags = ArrayList<String>()
+      }
+      <this>.#tags /*as MutableList<String> */.addAll(elements = tags)
+      // }
+      return <this>
+    }
+
+    open var a: String
+      open get
+      open set
+
+    open var defaulted: Int
+      open get
+      open set
+
+    open var defaulted$set: Boolean
+      open get
+      open set
+
+    open var tags: MutableList<String>?
+      open get
+      open set
+
+  }
+
+  private class ParentBuilderImpl : ParentBuilder<Parent, ParentBuilderImpl> {
+    constructor() /* primary */ {
+      super/*ParentBuilder*/<Parent, ParentBuilderImpl>()
+      /* <init>() */
+
+    }
+
+    override fun build(): Parent {
+      val tmp_2: String = <this>.<get-a>()
+      val tmp_3: Int = when {
+        <this>.<get-defaulted$set>() -> <this>.<get-defaulted>()
+        else -> 42
+      }
+      val tmp_4: MutableList<String>? = <this>.<get-tags>()
+      val tmp_5: Int = when {
+        EQEQ(arg0 = tmp_4, arg1 = null) -> 0
+        else -> tmp_4 /*as MutableList<String> */.<get-size>()
+      }
+      val tmp_6: List<String> = when {
+        EQEQ(arg0 = tmp_5, arg1 = 0) -> emptyList<String>()
+        EQEQ(arg0 = tmp_5, arg1 = 1) -> listOf<String>(element = tmp_4 /*as MutableList<String> */.iterator().next())
+        else -> unmodifiableList<String>(p0 = { // BLOCK
+          val tmp_7: ArrayList<String> = ArrayList<String>()
+          tmp_7.addAll(elements = tmp_4 /*as MutableList<String> */)
+          tmp_7
+        })
+      }
+      return Parent(a = tmp_2, defaulted = tmp_3, tags = tmp_6)
+    }
+
+    protected override fun self(): ParentBuilderImpl {
+      return <this>
+    }
+
+  }
+
+  companion object Companion {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    @JvmStatic
+    open fun builder(): ParentBuilder<*, *> {
+      return ParentBuilderImpl()
+    }
+
+  }
+
+  protected constructor(b: ParentBuilder<*, *>) {
+    val tmp_8: String = b.#a
+    val tmp_9: Int = when {
+      b.<get-defaulted$set>() -> b.#defaulted
+      else -> 42
+    }
+    val tmp_10: MutableList<String>? = b.#tags
+    val tmp_11: Int = when {
+      EQEQ(arg0 = tmp_10, arg1 = null) -> 0
+      else -> tmp_10 /*as MutableList<String> */.<get-size>()
+    }
+    val tmp_12: List<String> = when {
+      EQEQ(arg0 = tmp_11, arg1 = 0) -> emptyList<String>()
+      EQEQ(arg0 = tmp_11, arg1 = 1) -> listOf<String>(element = tmp_10 /*as MutableList<String> */.iterator().next())
+      else -> unmodifiableList<String>(p0 = { // BLOCK
+        val tmp_13: ArrayList<String> = ArrayList<String>()
+        tmp_13.addAll(elements = tmp_10 /*as MutableList<String> */)
+        tmp_13
+      })
+    }
+    this/*Parent*/(a = tmp_8, defaulted = tmp_9, tags = tmp_12)
+  }
+
+  constructor(a: String, defaulted: Int = 42, tags: List<String>) /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+  open fun toBuilder(): ParentBuilder<*, *> {
+    val tmp_14: ParentBuilder<*, *> = ParentBuilderImpl()
+    tmp_14.<set-a>(<set-?> = <this>.<get-a>())
+    tmp_14.<set-defaulted>(<set-?> = <this>.<get-defaulted>())
+    tmp_14.#defaulted$set = true
+    tmp_14.<set-tags>(<set-?> = { // BLOCK
+      val tmp_15: ArrayList<String> = ArrayList<String>()
+      tmp_15.addAll(elements = <this>.<get-tags>())
+      tmp_15
+    })
+    return tmp_14
+  }
+
+}
+
+// MODULE: main
+// FILE: main.kt
+
+@SuperBuilder(toBuilder = true)
+class Child : Parent {
+  val b: Int
+    field = b
+    get
+
+  abstract class ChildBuilder<C : Child, B : ChildBuilder<C, B>> : ParentBuilder<C, B> {
+    constructor() /* primary */ {
+      super/*ParentBuilder*/<C, B>()
+      /* <init>() */
+
+    }
+
+    open fun b(b: Int): B {
+      <this>.#b = b
+      return <this>
+    }
+
+    abstract override fun build(): C
+
+    protected abstract override fun self(): B
+
+    open var b: Int
+      open get
+      open set
+
+  }
+
+  private class ChildBuilderImpl : ChildBuilder<Child, ChildBuilderImpl> {
+    constructor() /* primary */ {
+      super/*ChildBuilder*/<Child, ChildBuilderImpl>()
+      /* <init>() */
+
+    }
+
+    override fun build(): Child {
+      val tmp_0: String = <this>.<get-a>()
+      val tmp_1: Int = <this>.<get-defaulted>()
+      val tmp_2: MutableList<String>? = <this>.<get-tags>()
+      val tmp_3: Int = <this>.<get-b>()
+      return Child(a = tmp_0, defaulted = tmp_1, tags = tmp_2, b = tmp_3)
+    }
+
+    protected override fun self(): ChildBuilderImpl {
+      return <this>
+    }
+
+  }
+
+  companion object Companion {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    @JvmStatic
+    open fun builder(): ChildBuilder<*, *> {
+      return ChildBuilderImpl()
+    }
+
+  }
+
+  protected constructor(b: ChildBuilder<*, *>) {
+    val tmp_4: String = b.<get-a>()
+    val tmp_5: Int = b.<get-defaulted>()
+    val tmp_6: MutableList<String>? = b.<get-tags>()
+    val tmp_7: Int = b.#b
+    this/*Child*/(a = tmp_4, defaulted = tmp_5, tags = tmp_6, b = tmp_7)
+  }
+
+  constructor(a: String, defaulted: Int, tags: List<String>, b: Int) /* primary */ {
+    super/*Parent*/(a = a, defaulted = defaulted, tags = tags)
+    /* <init>() */
+
+  }
+
+  override fun toBuilder(): ChildBuilder<*, *> {
+    val tmp_8: ChildBuilder<*, *> = ChildBuilderImpl()
+    tmp_8.<set-b>(<set-?> = <this>.<get-b>())
+    tmp_8.<set-a>(<set-?> = <this>.<get-a>())
+    tmp_8.<set-defaulted>(<set-?> = <this>.<get-defaulted>())
+    tmp_8.<set-tags>(<set-?> = <this>.<get-tags>())
+    return tmp_8
+  }
+
+}
+
+@SuperBuilder(toBuilder = true)
+class ConcreteChild : AbstractParent {
+  val y: Int
+    field = y
+    get
+
+  abstract class ConcreteChildBuilder<C : ConcreteChild, B : ConcreteChildBuilder<C, B>> : AbstractParentBuilder<C, B> {
+    constructor() /* primary */ {
+      super/*AbstractParentBuilder*/<C, B>()
+      /* <init>() */
+
+    }
+
+    abstract override fun build(): C
+
+    protected abstract override fun self(): B
+
+    open fun y(y: Int): B {
+      <this>.#y = y
+      return <this>
+    }
+
+    open var y: Int
+      open get
+      open set
+
+  }
+
+  private class ConcreteChildBuilderImpl : ConcreteChildBuilder<ConcreteChild, ConcreteChildBuilderImpl> {
+    constructor() /* primary */ {
+      super/*ConcreteChildBuilder*/<ConcreteChild, ConcreteChildBuilderImpl>()
+      /* <init>() */
+
+    }
+
+    override fun build(): ConcreteChild {
+      val tmp_9: Int = <this>.<get-x>()
+      val tmp_10: Int = <this>.<get-y>()
+      return ConcreteChild(x = tmp_9, y = tmp_10)
+    }
+
+    protected override fun self(): ConcreteChildBuilderImpl {
+      return <this>
+    }
+
+  }
+
+  companion object Companion {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    @JvmStatic
+    open fun builder(): ConcreteChildBuilder<*, *> {
+      return ConcreteChildBuilderImpl()
+    }
+
+  }
+
+  protected constructor(b: ConcreteChildBuilder<*, *>) {
+    val tmp_11: Int = b.<get-x>()
+    val tmp_12: Int = b.#y
+    this/*ConcreteChild*/(x = tmp_11, y = tmp_12)
+  }
+
+  constructor(x: Int, y: Int) /* primary */ {
+    super/*AbstractParent*/(x = x)
+    /* <init>() */
+
+  }
+
+  override fun toBuilder(): ConcreteChildBuilder<*, *> {
+    val tmp_13: ConcreteChildBuilder<*, *> = ConcreteChildBuilderImpl()
+    tmp_13.<set-y>(<set-?> = <this>.<get-y>())
+    tmp_13.<set-x>(<set-?> = <this>.<get-x>())
+    return tmp_13
+  }
+
+}
+
+fun box(): String {
+  val parent: Parent = Companion.builder().a(a = "1").tag(tag = "t").build()
+  assertEquals<String>(expected = "1", actual = parent.<get-a>())
+  assertEquals<Int>(expected = 42, actual = parent.<get-defaulted>())
+  assertEquals<List<String>>(expected = listOf<String>(element = "t"), actual = parent.<get-tags>())
+  val child: Child = Companion.builder().b(b = 1).a(a = "2").tag(tag = "x").tag(tag = "y").build()
+  assertEquals<String>(expected = "2", actual = child.<get-a>())
+  assertEquals<Int>(expected = 1, actual = child.<get-b>())
+  assertEquals<List<String>>(expected = listOf<String>(elements = ["x", "y"]), actual = child.<get-tags>())
+  val child2: Child = child.toBuilder().defaulted(defaulted = 0).build()
+  assertEquals<Int>(expected = 0, actual = child2.<get-defaulted>())
+  assertEquals<Int>(expected = 1, actual = child2.<get-b>())
+  val concrete: ConcreteChild = Companion.builder().x(x = 3).y(y = 4).build()
+  assertEquals<Int>(expected = 3, actual = concrete.<get-x>())
+  assertEquals<Int>(expected = 4, actual = concrete.<get-y>())
+  assertEquals<Int>(expected = 5, actual = concrete.toBuilder().x(x = 5).build().<get-x>())
+  return "OK"
+}
+

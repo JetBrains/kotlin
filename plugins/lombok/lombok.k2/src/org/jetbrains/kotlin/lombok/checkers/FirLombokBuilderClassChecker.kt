@@ -21,8 +21,12 @@ object FirLombokBuilderClassChecker : FirRegularClassChecker(MppCheckerKind.Plat
     override fun check(declaration: FirRegularClass) {
         val lombokService = context.session.lombokService
 
-        val classBuilder = lombokService.getBuilder(declaration.symbol) ?: lombokService.getSuperBuilder(declaration.symbol)
-        if (classBuilder != null && declaration.isBuilderCapableClass) {
+        val classBuilder = lombokService.getBuilder(declaration.symbol).takeIf {
+            declaration.isBuilderCapableClass
+        } ?: lombokService.getSuperBuilder(declaration.symbol).takeIf {
+            declaration.isSuperBuilderCapableClass
+        }
+        if (classBuilder != null) {
             val primaryConstructor = declaration.primaryConstructorIfAny(context.session)
             if (primaryConstructor == null) {
                 val annotationName = classBuilder.annotation.toAnnotationClassId(context.session)?.shortClassName
