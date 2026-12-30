@@ -35,7 +35,7 @@ actual class Test1 {
 
 actual class Test2 {
     context(a: Int)
-    actual fun foo() {}
+    actual <!CONTEXTUAL_OVERLOAD_SHADOWED!>fun foo()<!> {}
 
     fun foo() {}
 }
@@ -50,7 +50,7 @@ actual class Test3 {
 
 actual class Test4 {
     context(a: Int)
-    actual val a: String
+    actual <!CONTEXTUAL_OVERLOAD_SHADOWED!>val a: String<!>
         get() = ""
 
     val a: String = ""

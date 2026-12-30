@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.fir.analysis.checkers.declaration
 
 import org.jetbrains.kotlin.KtFakeSourceElementKind
+import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.config.LanguageFeature
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.diagnostics.KtDiagnosticFactory1
@@ -16,6 +17,7 @@ import org.jetbrains.kotlin.fir.FirSessionComponent
 import org.jetbrains.kotlin.fir.analysis.checkers.*
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.analysis.diagnostics.FirErrors
+import org.jetbrains.kotlin.fir.containingClassLookupTag
 import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.declarations.utils.getDestructuredParameter
 import org.jetbrains.kotlin.fir.declarations.utils.isExpect
@@ -135,24 +137,12 @@ sealed class FirConflictsDeclarationChecker(kind: MppCheckerKind) : FirBasicDecl
         container: FirDeclaration,
     ) {
         declarationConflictingSymbols.forEach { [conflictingDeclaration, symbols] ->
-            @OptIn(DelicateConstructorApi::class)
-            val typeAliasForConstructorSource =
-                (conflictingDeclaration as? FirConstructorSymbol)?.typeAliasConstructorInfo?.typeAliasSymbol?.source
-            val origin = conflictingDeclaration.origin
-            val source = when {
-                conflictingDeclaration !is FirCallableSymbol<*> -> conflictingDeclaration.source
-                origin == FirDeclarationOrigin.Source -> conflictingDeclaration.source
-                origin == FirDeclarationOrigin.Library -> return@forEach
-                origin == FirDeclarationOrigin.Synthetic.TypeAliasConstructor -> typeAliasForConstructorSource
-                else -> container.source
-            }
-            if (
-                symbols.isEmpty() ||
-                // For every primary constructor there is a parent,
-                // FirRegularClass declaration, and those clash too,
-                // resulting in REDECLARATION.
-                conflictingDeclaration.isPrimaryConstructor && symbols.all { it.isPrimaryConstructor }
-            ) return@forEach
+            if (symbols.isEmpty() || conflictingDeclaration.isInheritedUnchanged(container)) return@forEach
+            val source = conflictingDeclaration.getSourceForReporting(container)
+            // For every primary constructor there is a parent,
+            // FirRegularClass declaration, and those clash too,
+            // resulting in REDECLARATION.
+            if (conflictingDeclaration.isPrimaryConstructor && symbols.all { it.isPrimaryConstructor }) return@forEach
 
             if (symbols.singleOrNull()?.let { isExpectAndNonExpect(conflictingDeclaration, it) } == true) {
                 reporter.reportOn(source, FirErrors.EXPECT_AND_ACTUAL_IN_THE_SAME_MODULE, conflictingDeclaration)
@@ -177,10 +167,34 @@ sealed class FirConflictsDeclarationChecker(kind: MppCheckerKind) : FirBasicDecl
         }
 
         declarationShadowedViaContextParameters.forEach { [conflictingDeclaration, symbols] ->
-            if (symbols.isNotEmpty()) {
-                reporter.reportOn(conflictingDeclaration.source, FirErrors.CONTEXTUAL_OVERLOAD_SHADOWED, symbols)
+            if (symbols.isNotEmpty() && !conflictingDeclaration.isInheritedUnchanged(container)) {
+                val source = conflictingDeclaration.getSourceForReporting(container)
+                reporter.reportOn(source, FirErrors.CONTEXTUAL_OVERLOAD_SHADOWED, symbols)
             }
         }
+    }
+
+    /**
+     * Whether [container] inherits this member as it is declared in the superclass, so its conflicts aren't caused by [container].
+     *
+     * Substituted and delegated members are created for the derived class, which is their containing class. They may only conflict there.
+     */
+    private fun FirBasedSymbol<*>.isInheritedUnchanged(container: FirDeclaration): Boolean =
+        container is FirClass &&
+                this is FirCallableSymbol<*> &&
+                // Constructors aren't inherited, but the ones of nested classes are checked together with the members of the outer class.
+                this !is FirConstructorSymbol &&
+                containingClassLookupTag() != container.symbol.toLookupTag()
+
+    @OptIn(DelicateConstructorApi::class)
+    private fun FirBasedSymbol<*>.getSourceForReporting(container: FirDeclaration): KtSourceElement? = when {
+        this !is FirCallableSymbol<*> -> source
+        origin == FirDeclarationOrigin.Source -> source
+        origin == FirDeclarationOrigin.Synthetic.TypeAliasConstructor ->
+            (this as? FirConstructorSymbol)?.typeAliasConstructorInfo?.typeAliasSymbol?.source
+        // Generated constructors may belong to a class nested in the container, see `isInheritedUnchanged`.
+        this is FirConstructorSymbol -> getContainingClassSymbol()?.source ?: container.source
+        else -> container.source
     }
 
     private fun isExpectAndNonExpect(first: FirBasedSymbol<*>, second: FirBasedSymbol<*>): Boolean {

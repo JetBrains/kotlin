@@ -33,13 +33,13 @@ interface IntersectionInterfaceWithSameContext: First, Third
 
 class IntersectionClass : First, Second {
     context(a: A)
-    override fun foo() { }
+    override <!CONTEXTUAL_OVERLOAD_SHADOWED!>fun foo()<!> { }
 
     context(a: Any)
     override fun foo() { }
 
     context(a: A)
-    override val b: String
+    override <!CONTEXTUAL_OVERLOAD_SHADOWED!>val b: String<!>
         get() = ""
 
     context(a: Any)
