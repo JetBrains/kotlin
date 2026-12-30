@@ -319,6 +319,12 @@ public class LLSerializationBlackBoxTestGenerated extends AbstractLLSerializatio
     }
 
     @Test
+    @TestMetadata("kt93258.kt")
+    public void testKt93258() {
+      run("kt93258.kt");
+    }
+
+    @Test
     @TestMetadata("localSerializable.kt")
     public void testLocalSerializable() {
       run("localSerializable.kt");

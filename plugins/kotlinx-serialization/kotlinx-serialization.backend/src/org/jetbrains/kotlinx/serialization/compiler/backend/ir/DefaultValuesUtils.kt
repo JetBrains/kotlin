@@ -60,7 +60,7 @@ fun IrBuilderWithScope.createPropertyByParamReplacer(
             .toSet()
 
     return { vpd ->
-        val propertyDescriptor = irClass.properties.find { it.name == vpd.owner.name }
+        val propertyDescriptor = irClass.nonStaticFieldBackedProperties.find { it.name == vpd.owner.name }
         if (propertyDescriptor != null) {
             val value = serialPropertiesMap[propertyDescriptor]
             value?.irGet() ?: run {

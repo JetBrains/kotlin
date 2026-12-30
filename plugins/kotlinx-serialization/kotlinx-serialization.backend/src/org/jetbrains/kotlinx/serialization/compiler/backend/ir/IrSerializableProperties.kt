@@ -97,7 +97,7 @@ internal fun serializablePropertiesForIrBackend(
     irClass: IrClass,
     typeReplacement: Map<IrProperty, IrSimpleType>? = null
 ): IrSerializableProperties {
-    val properties = irClass.properties.toList()
+    val properties = irClass.nonStaticFieldBackedProperties.toList()
     val primaryConstructorParams = irClass.primaryConstructor?.parameters.orEmpty()
     val primaryParamsAsProps = properties.associateBy { it.name }.let { namesMap ->
         primaryConstructorParams.mapNotNull {
@@ -114,7 +114,6 @@ internal fun serializablePropertiesForIrBackend(
     val [primaryCtorSerializableProps, bodySerializableProps] = properties
         .asSequence()
         .filter { !it.isFakeOverride && !it.isDelegated && it.origin != IrDeclarationOrigin.DELEGATED_MEMBER }
-        .filter { it.isNonStaticWithField /* Compose plugin may generate static properties. Also, we are having companion blocks soon. */ }
         .filter(::isPropSerializable)
         .map {
             val isConstructorParameterWithDefault = primaryParamsAsProps[it] ?: false
@@ -134,12 +133,12 @@ internal fun serializablePropertiesForIrBackend(
         .filterNot { it.transient }
         .partition { primaryParamsAsProps.contains(it.ir) }
 
-    var serializableProps = run {
+    val serializableProps = run {
         val supers = irClass.getSuperClassNotAny()
         if (supers == null || !supers.shouldHaveGeneratedMethods()) {
             primaryCtorSerializableProps + bodySerializableProps
         } else {
-            val originalToTypeFromFO = typeReplacement ?: buildMap<IrProperty, IrSimpleType> {
+            val originalToTypeFromFO = typeReplacement ?: buildMap {
                 irClass.properties.filter { it.isFakeOverride }.forEach { prop ->
                     val orig = prop.resolveFakeOverride()
                     val type = prop.getter?.returnType as? IrSimpleType

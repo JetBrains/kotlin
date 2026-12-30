@@ -18,6 +18,7 @@ import org.jetbrains.kotlin.ir.types.IrSimpleType
 import org.jetbrains.kotlin.ir.types.getClass
 import org.jetbrains.kotlin.ir.util.classId
 import org.jetbrains.kotlin.ir.util.primaryConstructor
+import org.jetbrains.kotlin.ir.util.properties
 import org.jetbrains.kotlin.ir.util.superTypes
 
 fun IrPluginContext.generateBodyForDefaultConstructor(declaration: IrConstructor): IrBody? {
@@ -128,3 +129,12 @@ internal fun IrProperty.isJvmOptimizableDelegate(): Boolean =
 
 
 internal val IrProperty.isNonStaticWithField get() = backingField != null && getter?.dispatchReceiverParameter != null
+
+/**
+ * Return properties that have a backing field and are non-static. Prefer it over [IrClass.properties] unless you really need all properties.
+ *
+ * Plugins (Compose in particular) and the compiler itself (in case of companion block properties)
+ * can declare static properties. Such properties are not serializable, but they can interfere with regular member properties
+ * when processed without additional checks.
+ */
+internal val IrClass.nonStaticFieldBackedProperties: Sequence<IrProperty> get() = properties.filter { it.isNonStaticWithField }

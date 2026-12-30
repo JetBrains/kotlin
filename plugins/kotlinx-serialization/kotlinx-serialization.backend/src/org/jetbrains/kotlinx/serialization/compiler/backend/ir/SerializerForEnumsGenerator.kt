@@ -35,6 +35,7 @@ class SerializerForEnumsGenerator(
         val serialDescGetter = irGet(descriptorGetterSymbol.owner.returnType, irThis(), descriptorGetterSymbol)
 
         val serializableIrClass = requireNotNull(serializableIrClass) { "Enums do not support external serialization" }
+        // Enum `ordinal` is a fake override without a backing field, so `nonStaticFieldBackedProperties` must not be used here
         val ordinalProp = serializableIrClass.properties.single { it.name == Name.identifier("ordinal") }.getter!!
         val getOrdinal = irInvoke(ordinalProp.symbol, irGet(saveFunc.parameters[2]))
         val call = irInvoke(encodeEnum, irGet(saveFunc.parameters[1]), serialDescGetter, getOrdinal)
