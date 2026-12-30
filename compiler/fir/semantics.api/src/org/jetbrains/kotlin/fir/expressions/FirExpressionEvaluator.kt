@@ -599,16 +599,46 @@ object FirExpressionEvaluator {
         }
 
         override fun visitComparisonExpression(comparisonExpression: FirComparisonExpression, data: Nothing?): FirEvaluatorResult {
-            val evaluated = evaluateOr<FirLiteralExpression>(comparisonExpression.compareToCall) { return it }
-            val intResult = evaluated.value as? Int ?: return NotConst(comparisonExpression.source)
-            val compareToResult = when (comparisonExpression.operation) {
-                FirOperation.LT -> intResult < 0
-                FirOperation.LT_EQ -> intResult <= 0
-                FirOperation.GT -> intResult > 0
-                FirOperation.GT_EQ -> intResult >= 0
-                else -> return NotConst(comparisonExpression.source)
+            val compareToCall = comparisonExpression.compareToCall
+            val evaluated = evaluateOr<FirLiteralExpression>(compareToCall) { return it }
+            val floatingPointOperands = evaluateFloatingPointOperandsOrNull(compareToCall)
+            val compareToResult = if (floatingPointOperands != null) {
+                val (left, right) = floatingPointOperands
+                when (comparisonExpression.operation) {
+                    FirOperation.LT -> left < right
+                    FirOperation.LT_EQ -> left <= right
+                    FirOperation.GT -> left > right
+                    FirOperation.GT_EQ -> left >= right
+                    else -> return NotConst(comparisonExpression.source)
+                }
+            } else {
+                val intResult = evaluated.value as? Int ?: return NotConst(comparisonExpression.source)
+                when (comparisonExpression.operation) {
+                    FirOperation.LT -> intResult < 0
+                    FirOperation.LT_EQ -> intResult <= 0
+                    FirOperation.GT -> intResult > 0
+                    FirOperation.GT_EQ -> intResult >= 0
+                    else -> return NotConst(comparisonExpression.source)
+                }
             }
             return compareToResult.toConstExpression(ConstantValueKind.Boolean, comparisonExpression).wrap()
+        }
+
+        /**
+         * `compareTo` of `Float` and `Double` uses total order, where `NaN` is greater than any other value and `-0.0` is less
+         * than `0.0`, while comparison operators on these types follow IEEE 754.
+         *
+         * If at least one operand of [compareToCall] is floating-point, returns the values of both operands converted to `Double`
+         * (which preserves the result of IEEE 754 comparison for `Float` operands), so the caller can compare them directly.
+         * Otherwise, returns `null`.
+         */
+        private fun evaluateFloatingPointOperandsOrNull(compareToCall: FirFunctionCall): Pair<Double, Double>? {
+            val receiver = compareToCall.dispatchReceiver ?: return null
+            val argument = compareToCall.arguments.singleOrNull() ?: return null
+            if (!receiver.hasFloatingPointType() && !argument.hasFloatingPointType()) return null
+            val left = evaluateOr<FirLiteralExpression>(receiver) { return null }.value as? Number ?: return null
+            val right = evaluateOr<FirLiteralExpression>(argument) { return null }.value as? Number ?: return null
+            return left.toDouble() to right.toDouble()
         }
 
         override fun visitEqualityOperatorCall(equalityOperatorCall: FirEqualityOperatorCall, data: Nothing?): FirEvaluatorResult {
@@ -627,8 +657,8 @@ object FirExpressionEvaluator {
             val opr2 = evaluatedArgs[1]
 
             val result = when (equalityOperatorCall.operation) {
-                FirOperation.EQ -> opr1.value == opr2.value
-                FirOperation.NOT_EQ -> opr1.value != opr2.value
+                FirOperation.EQ -> constantValuesEqual(opr1.value, opr2.value)
+                FirOperation.NOT_EQ -> !constantValuesEqual(opr1.value, opr2.value)
                 else -> return NotConst(equalityOperatorCall.source)
             }
 
@@ -1048,6 +1078,22 @@ private fun ConstantValueKind.canHold(value: Any?): Boolean {
 }
 
 private fun CompileTimeType.isFloatingPoint(): Boolean = this == CompileTimeType.FLOAT || this == CompileTimeType.DOUBLE
+
+context(sessionHolder: SessionHolder)
+private fun FirExpression.hasFloatingPointType(): Boolean = getExpandedType().toCompileTimeType()?.isFloatingPoint() == true
+
+/**
+ * `equals` of `Float` and `Double` uses total order, where `NaN` is equal to itself and `-0.0` is not equal to `0.0`,
+ * while `==` on these types follows IEEE 754.
+ */
+private fun constantValuesEqual(left: Any?, right: Any?): Boolean {
+    if ((left is Float || left is Double) && (right is Float || right is Double)) {
+        val leftDouble: Double = (left as Number).toDouble()
+        val rightDouble: Double = (right as Number).toDouble()
+        return leftDouble == rightDouble
+    }
+    return left == right
+}
 
 context(sessionHolder: SessionHolder)
 private fun Any?.toConstExpression(
