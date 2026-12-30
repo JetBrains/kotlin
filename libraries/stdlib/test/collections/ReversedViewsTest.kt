@@ -213,6 +213,18 @@ class ReversedViewsTest {
         assertEquals(listOf(0, 1, 2, 3, 4, 5), original)
     }
 
+    @Test fun testIteratorRemoveAfterAdd() {
+        val iter = mutableListOf(1, 2, 3).asReversed().listIterator()
+        iter.add(4)
+        assertFailsWith<IllegalStateException> { iter.remove() }
+    }
+
+    @Test fun testIteratorSetAfterAdd() {
+        val iter = mutableListOf(1, 2, 3).asReversed().listIterator()
+        iter.add(4)
+        assertFailsWith<IllegalStateException> { iter.set(5) }
+    }
+
     @Test fun testIteratorRemove() {
         val original = mutableListOf(0, 1, 2, 3, 4)
         val reversedView = original.asReversed()
