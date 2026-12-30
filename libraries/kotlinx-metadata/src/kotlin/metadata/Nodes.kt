@@ -9,7 +9,6 @@ package kotlin.metadata
 
 import org.jetbrains.kotlin.metadata.deserialization.Flags
 import kotlin.contracts.ExperimentalContracts
-import kotlin.experimental.ExperimentalRichErrors
 import kotlin.metadata.internal.FlagImpl
 import kotlin.metadata.internal.extensions.*
 import kotlin.metadata.internal.propertyBooleanFlag
@@ -726,7 +725,7 @@ public class KmType internal constructor(
      *
      * For example, if this type is `T | E1 | E2`, then `richErrors` will contain `E1` and `E2`.
      */
-    @ExperimentalRichErrors
+    @ExperimentalRichErrorApi
     public var richErrors: List<KmType> = emptyList()
 
     /**
@@ -736,7 +735,7 @@ public class KmType internal constructor(
      *
      * Here, `unionTypeAnnotations` will contain `@Ann1`.
      */
-    @ExperimentalRichErrors
+    @ExperimentalRichErrorApi
     public var unionTypeAnnotations: List<KmAnnotation> = emptyList()
 
     /**

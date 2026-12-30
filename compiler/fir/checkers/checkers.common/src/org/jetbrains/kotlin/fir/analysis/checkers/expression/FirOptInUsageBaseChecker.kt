@@ -469,6 +469,9 @@ object FirOptInUsageBaseChecker {
         if (LanguageFeature.CollectionLiterals.isEnabled() && annotationClassId == ExperimentalCollectionLiteralsApi) {
             return true
         }
+        if (LanguageFeature.RichErrors.isEnabled() && annotationClassId == ExperimentalRichErrorApi) {
+            return true
+        }
         for (annotationContainer in context.annotationContainers) {
             if (annotationContainer is FirDeclaration &&
                 annotationContainer.symbol.isExperimentalityAcceptable(annotationClassId, fromSupertype)
@@ -567,4 +570,6 @@ object FirOptInUsageBaseChecker {
     private val MESSAGE = Name.identifier("message")
     private val ExperimentalCollectionLiteralsApi =
         ClassId(StandardClassIds.BASE_KOTLIN_PACKAGE, topLevelName = Name.identifier("ExperimentalCollectionLiteralsApi"))
+    private val ExperimentalRichErrorApi =
+        ClassId(StandardClassIds.BASE_KOTLIN_PACKAGE, topLevelName = Name.identifier("ExperimentalRichErrorApi"))
 }
