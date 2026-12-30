@@ -50,7 +50,7 @@ enum KotlinCompilerPlugin {
      * Enable automatic provisioning of compiler plugin dependencies.
      */
     private static final String ENABLE_COMPILER_PLUGIN_DEPENDENCY_INJECTION = "kotlin.enable.compiler.plugin.dependency.injection";
-    private static boolean isCompilerPluginDependencyInjectionEnabled(MavenProject project) {
+    static boolean isCompilerPluginDependencyInjectionEnabled(MavenProject project) {
         return getBooleanProperty(project, ENABLE_COMPILER_PLUGIN_DEPENDENCY_INJECTION, true);
     }
 
