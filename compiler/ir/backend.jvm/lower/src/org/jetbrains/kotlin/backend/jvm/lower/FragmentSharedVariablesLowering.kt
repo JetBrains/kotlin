@@ -51,6 +51,8 @@ internal class FragmentSharedVariablesLowering(
     }
 
     override fun lower(irFile: IrFile) {
+        // Code fragments are compiled only for the evaluator.
+        if (context.evaluatorData == null) return
         irFile.transformChildrenVoid(this)
     }
 
