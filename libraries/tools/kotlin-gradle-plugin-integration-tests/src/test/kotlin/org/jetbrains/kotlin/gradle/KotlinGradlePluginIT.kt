@@ -843,6 +843,8 @@ class KotlinGradleIT : KGPBaseTest() {
         }
     }
 
+    // TODO: remove this test and the `compilerPlugins/pluginUsesLz4Class` test project if
+    //  `CompilerEmbeddableSmokeTests.testLz4CompressionRoundTrip` sufficiently replaces it.
     @TestMetadata("compilerPlugins/pluginUsesLz4Class")
     @DisplayName("Test compatibility LZ4 Java is present in compiler embeddable")
     @GradleTest

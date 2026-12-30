@@ -16,26 +16,31 @@
 
 package org.jetbrains.kotlin.compiler.embeddable
 
-import org.junit.jupiter.api.Assertions.assertEquals
+import org.jetbrains.kotlin.com.intellij.util.CompressionUtil
+import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.io.TempDir
-import java.io.File
-import java.io.FileNotFoundException
-import java.io.InputStream
+import java.io.*
+import java.net.URL
+import java.net.URLClassLoader
 
+private const val COMPILER_CLASS_FQN = "org.jetbrains.kotlin.cli.jvm.K2JVMCompiler"
+private const val RELOCATED_LZ4_PACKAGE_PREFIX = "org.jetbrains.kotlin.net.jpountz."
 
-private val COMPILER_CLASS_FQN = "org.jetbrains.kotlin.cli.jvm.K2JVMCompiler"
-
-public class CompilerEmbeddableSmokeTests {
+class CompilerEmbeddableSmokeTests {
 
     @field:TempDir
     lateinit var tmpDir: File
 
-    private val javaExecutable = File( File(System.getProperty("java.home"), "bin"), "java")
+    private val javaExecutable = File(File(System.getProperty("java.home"), "bin"), "java")
 
     private val compilerClasspath: List<File> by lazy {
         filesFromProp("compilerClasspath", "kotlin-compiler-embeddable.jar")
     }
+
+    private val compilerClasspathUrls: Array<URL>
+        get() = compilerClasspath.map { it.toURI().toURL() }.toTypedArray()
 
     private val compilationClasspath: List<File> by lazy {
         filesFromProp("compilationClasspath", "kotlin-stdlib.jar", "kotlin-script-runtime.jar")
@@ -53,6 +58,59 @@ public class CompilerEmbeddableSmokeTests {
         assertEquals(0, code, "compilation failed:\n" + out)
     }
 
+    /**
+     * Checks that the lz4 compression used by incremental compilation works in the embeddable jar.
+     *
+     * IC compresses its caches with lz4 through IntelliJ's `CompressionUtil`. If lz4 is missing from the jar, or its API
+     * doesn't match the one IntelliJ was compiled against, IC throws `NoClassDefFoundError` or `NoSuchMethodError` when it
+     * compresses a cache. The compiler then falls back to a full rebuild with only a warning,
+     * or the build fails on Gradle 9.6+ (KT-87824).
+     */
+    @Test
+    fun testLz4CompressionRoundTrip() {
+        val fooClasses = List(100) { "class Foo$it { fun bar() = $it }" }
+        val originalBytes = fooClasses.joinToString("\n").toByteArray()
+
+        // The methods IC uses, through `PersistentHashMapValueStorage` and `CompressedAppendableFile`
+        val compressedOutput = ByteArrayOutputStream()
+        DataOutputStream(compressedOutput).use {
+            CompressionUtil.writeCompressedWithoutOriginalBufferLength(it, originalBytes, originalBytes.size)
+        }
+        val compressedBytes = compressedOutput.toByteArray()
+        val restoredBytes = DataInputStream(ByteArrayInputStream(compressedBytes)).use {
+            CompressionUtil.readCompressedWithoutOriginalBufferLength(it, originalBytes.size)
+        }
+
+        assertTrue(
+            compressedBytes.size < originalBytes.size,
+            "expected lz4 to compress ${originalBytes.size} bytes, got ${compressedBytes.size}"
+        )
+        assertArrayEquals(originalBytes, restoredBytes)
+    }
+
+    /**
+     * Checks that [testLz4CompressionRoundTrip] would catch lz4 missing from the embeddable jar,
+     * by hiding the relocated lz4 classes and expecting compression to fail.
+     */
+    @Test
+    // TODO maybe this could more easily tested by launching a thread with a custom classloader?
+    fun testLz4CompressionFailsWithoutLz4() {
+        val fooClasses = List(100) { "class Foo$it { fun bar() = $it }" }
+        val originalBytes = fooClasses.joinToString("\n").toByteArray()
+
+        HidingClassLoader(compilerClasspathUrls, hiddenPrefix = RELOCATED_LZ4_PACKAGE_PREFIX).use { classLoader ->
+            val error = assertThrows<Throwable> {
+                EmbeddedCompressionUtil(classLoader).compress(originalBytes)
+            }
+
+            val noClassDefFoundError = generateSequence(error) { it.cause }.filterIsInstance<NoClassDefFoundError>().firstOrNull()
+            assertNotNull(noClassDefFoundError, "expected a NoClassDefFoundError, got: $error")
+            assertTrue(
+                noClassDefFoundError!!.message.orEmpty().replace('/', '.').startsWith(RELOCATED_LZ4_PACKAGE_PREFIX),
+                "expected a missing lz4 class, got: $noClassDefFoundError"
+            )
+        }
+    }
 
     private fun createProcess(cmd: List<String>, projectDir: File): Process {
         val builder = ProcessBuilder(cmd)
@@ -89,5 +147,33 @@ public class CompilerEmbeddableSmokeTests {
 
         val result = process.waitFor()
         return stdout to result
+    }
+}
+
+/**
+ * Calls `CompressionUtil` as loaded by [classLoader], through the method IC uses to compress its caches.
+ */
+private class EmbeddedCompressionUtil(classLoader: ClassLoader) {
+    private val compressionUtil = Class.forName(CompressionUtil::class.java.name, true, classLoader)
+    private val write = compressionUtil.getMethod(
+        "writeCompressedWithoutOriginalBufferLength", DataOutput::class.java, ByteArray::class.java, Int::class.javaPrimitiveType,
+    )
+
+    fun compress(bytes: ByteArray): ByteArray {
+        val output = ByteArrayOutputStream()
+        DataOutputStream(output).use { write.invoke(null, it, bytes, bytes.size) }
+        return output.toByteArray()
+    }
+}
+
+/**
+ * Loads classes from [urls], except those whose names start with [hiddenPrefix], as if they were missing.
+ *
+ * Its parent is the bootstrap class loader, because the test class loader has the embeddable jar, lz4 included.
+ */
+private class HidingClassLoader(urls: Array<URL>, private val hiddenPrefix: String) : URLClassLoader(urls, null) {
+    override fun loadClass(name: String, resolve: Boolean): Class<*> {
+        if (name.startsWith(hiddenPrefix)) throw ClassNotFoundException(name)
+        return super.loadClass(name, resolve)
     }
 }
