@@ -60,6 +60,8 @@ dependencies {
 
     constraints {
         api(libs.apache.commons.lang)
+        // Bump a transitive Ant version from the Shadow plugin
+        api(libs.ant)
     }
 }
 
