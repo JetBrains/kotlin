@@ -47,6 +47,27 @@ enum KotlinCompilerPlugin {
     ));
 
     /**
+     * Before compiler plugins were resolved at Mojo runtime, these artifacts had to be added to the dependencies of kotlin-maven-plugin
+     * to apply the corresponding compiler plugin. Now they are no-ops.
+     */
+    private static final Set<String> LEGACY_WRAPPER_ARTIFACT_IDS = new HashSet<>(Arrays.asList(
+            "kotlin-maven-allopen",
+            "kotlin-maven-noarg",
+            "kotlin-maven-dataframe",
+            "kotlin-maven-lombok",
+            "kotlin-maven-power-assert",
+            "kotlin-maven-sam-with-receiver",
+            "kotlin-maven-serialization"
+    ));
+
+    /**
+     * Whether the dependency of kotlin-maven-plugin is a legacy kotlin-maven-* wrapper of a bundled compiler plugin.
+     */
+    static boolean isLegacyWrapperDependency(Dependency dependency) {
+        return KOTLIN_GROUP_ID.equals(dependency.getGroupId()) && LEGACY_WRAPPER_ARTIFACT_IDS.contains(dependency.getArtifactId());
+    }
+
+    /**
      * Enable automatic provisioning of compiler plugin dependencies.
      */
     private static final String ENABLE_COMPILER_PLUGIN_DEPENDENCY_INJECTION = "kotlin.enable.compiler.plugin.dependency.injection";

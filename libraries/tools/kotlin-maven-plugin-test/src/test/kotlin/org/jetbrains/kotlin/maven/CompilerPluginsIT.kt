@@ -179,6 +179,56 @@ class CompilerPluginsIT : KotlinMavenTestBase() {
     }
 
     @MavenTest
+    @DisplayName("KT-92434: legacy compilerPlugins/pluginOptions syntax reports a warning and a migration once per project")
+    fun testLegacyPluginSyntaxMigrationWarning(mavenVersion: TestVersions.Maven) {
+        testProject("test-legacy-compiler-plugins", mavenVersion) {
+            build("test-compile") {
+                assertBuildLogLineCount("[WARNING] [LegacyCompilerPluginsConfiguration] Legacy Kotlin Compiler Plugins Configuration", 1)
+                assertBuildLogLineCount("[WARNING] [CompilerPluginsSettingsDslMigration] Migration to the Kotlin Compiler Plugins Settings DSL", 1)
+                assertBuildLogContains("    <allOpen>")
+                assertBuildLogContains("<config>${'$'}{project.basedir}/lombok.config</config>")
+            }
+        }
+    }
+
+    @MavenTest
+    @DisplayName("KT-92434, KT-92372: the settings DSL without kotlin-maven-* dependencies reports no configuration warnings")
+    fun testSettingsDslReportsNoConfigurationWarnings(mavenVersion: TestVersions.Maven) {
+        testProject("test-allopen-simple", mavenVersion) {
+            build("test-compile") {
+                assertBuildLogDoesNotContain(
+                    "[LegacyCompilerPluginsConfiguration]",
+                    "[CompilerPluginsSettingsDslMigration]",
+                    "[RedundantKotlinMavenPluginDependencies]",
+                )
+            }
+        }
+    }
+
+    @MavenTest
+    @DisplayName("KT-92372: a kotlin-maven-* dependency of kotlin-maven-plugin is reported as redundant once per project")
+    fun testRedundantKotlinMavenDependencyWarning(mavenVersion: TestVersions.Maven) {
+        testProject("test-allopen-simple", mavenVersion) {
+            modifyPomXml {
+                findKotlinPlugin().getOrCreateChild("dependencies").appendXmlFragment(
+                    """
+                    <dependency>
+                        <groupId>org.jetbrains.kotlin</groupId>
+                        <artifactId>kotlin-maven-allopen</artifactId>
+                        <version>${'$'}{kotlin.version}</version>
+                    </dependency>
+                    """.trimIndent()
+                )
+            }
+            build("test-compile") {
+                assertBuildLogLineCount("[WARNING] [RedundantKotlinMavenPluginDependencies] Redundant kotlin-maven-* Dependencies", 1)
+                assertBuildLogContains("    org.jetbrains.kotlin:kotlin-maven-allopen:")
+                assertFileExists("target/classes/test/OpenClass.class")
+            }
+        }
+    }
+
+    @MavenTest
     @DisplayName("Disabling compiler plugin dependency injection requires an explicit compiler plugin dependency")
     fun testCompilerPluginDependencyInjectionDisabled(mavenVersion: TestVersions.Maven) {
         testProject("test-allopen-simple", mavenVersion) {
