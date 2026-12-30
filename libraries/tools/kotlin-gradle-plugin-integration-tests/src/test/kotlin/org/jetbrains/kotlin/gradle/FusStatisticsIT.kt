@@ -524,7 +524,7 @@ class FusStatisticsIT : KGPBaseTest() {
             // KT-75899 Support Gradle Project Isolation in KGP JS & Wasm
             buildOptions = defaultBuildOptions.disableIsolatedProjectsBecauseOfJsAndWasmKT75899(),
         ) {
-            gradleProperties.writeText("kotlin.incremental.wasm=true")
+            setGradleProperty("kotlin.incremental.wasm", "true")
 
             buildGradleKts.modify {
                 it

@@ -12,7 +12,6 @@ import org.jetbrains.kotlin.gradle.testbase.applyMultiplatform
 import org.jetbrains.kotlin.gradle.testbase.include
 import org.jetbrains.kotlin.gradle.testbase.publish
 import org.jetbrains.kotlin.testFederation.MustRunOnChangesInGradle
-import kotlin.io.path.writeText
 
 @MppGradlePluginTests
 @MustRunOnChangesInGradle
@@ -160,7 +159,7 @@ class PreHmppDependenciesDeprecationIT : KGPBaseTest() {
             plugins {
                 kotlin("multiplatform")
             }
-            gradleProperties.writeText("kotlin.mpp.allow.legacy.dependencies=true")
+            setGradleProperty("kotlin.mpp.allow.legacy.dependencies", "true")
             buildScriptInjection {
                 project.applyMultiplatform {
                     jvm()
