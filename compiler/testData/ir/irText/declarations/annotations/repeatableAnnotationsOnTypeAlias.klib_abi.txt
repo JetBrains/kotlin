@@ -1,0 +1,15 @@
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: false
+// - Show declarations: true
+
+// Library unique name: <main>
+open annotation class /R : kotlin/Annotation { // /R|null[0]
+    final val v // /R.v|{}v[0]
+        final fun <get-v>(): kotlin/Int // /R.v.<get-v>|<get-v>(){}[0]
+    constructor <init>(kotlin/Int) // /R.<init>|<init>(kotlin.Int){}[0]
+}
+final fun /annotatedUse(): kotlin/String // /annotatedUse|annotatedUse(){}[0]
+final fun /repeatedAtUse(): kotlin/String // /repeatedAtUse|repeatedAtUse(){}[0]
+final fun /repeatedOnAlias(): kotlin/String // /repeatedOnAlias|repeatedOnAlias(){}[0]
+final fun /sameArguments(): kotlin/String // /sameArguments|sameArguments(){}[0]
