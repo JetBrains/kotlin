@@ -754,6 +754,7 @@ import org.jetbrains.kotlin.fir.analysis.diagnostics.FirErrors.PRIVATE_SETTER_FO
 import org.jetbrains.kotlin.fir.analysis.diagnostics.FirErrors.PROJECTION_IN_IMMEDIATE_ARGUMENT_TO_SUPERTYPE
 import org.jetbrains.kotlin.fir.analysis.diagnostics.FirErrors.PROJECTION_IN_TYPE_OF_ANNOTATION_MEMBER
 import org.jetbrains.kotlin.fir.analysis.diagnostics.FirErrors.PROJECTION_ON_NON_CLASS_TYPE_ARGUMENT
+import org.jetbrains.kotlin.fir.analysis.diagnostics.FirErrors.PROPERTY_ANNOTATION_ON_NON_PROPERTY_PARAMETER_WARNING
 import org.jetbrains.kotlin.fir.analysis.diagnostics.FirErrors.PROPERTY_FIELD_DECLARATION_MISSING_INITIALIZER
 import org.jetbrains.kotlin.fir.analysis.diagnostics.FirErrors.PROPERTY_INITIALIZER_IN_INTERFACE
 import org.jetbrains.kotlin.fir.analysis.diagnostics.FirErrors.PROPERTY_INITIALIZER_NO_BACKING_FIELD
@@ -1532,6 +1533,11 @@ object FirErrorsDefaultMessages : BaseDiagnosticRendererFactory() {
         map.put(
             INAPPLICABLE_PARAM_TARGET,
             "'@param:' annotations can only be applied to primary constructor parameters.",
+        )
+        map.put(
+            PROPERTY_ANNOTATION_ON_NON_PROPERTY_PARAMETER_WARNING,
+            "Annotations with property-related use-site targets have no effect on constructor parameters without 'val' or 'var'."
+                .toDeprecationWarningMessage(LanguageFeature.ReportPropertyAnnotationsOnNonPropertyParameters),
         )
         map.put(
             INAPPLICABLE_FILE_TARGET,

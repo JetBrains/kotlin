@@ -1,0 +1,5 @@
+KtAnnotationEntry(35,46): '@field:Anno'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      <constructor>(): Anno
+    ]

@@ -1732,6 +1732,13 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
 
     @KaUnstableDiagnosticApi
     @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface PropertyAnnotationOnNonPropertyParameterWarning : KaFirDiagnostic<KtAnnotationEntry> {
+        override val diagnosticClass: KClass<PropertyAnnotationOnNonPropertyParameterWarning>
+            get() = PropertyAnnotationOnNonPropertyParameterWarning::class
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
     public interface InapplicableFileTarget : KaFirDiagnostic<KtAnnotationEntry> {
         override val diagnosticClass: KClass<InapplicableFileTarget>
             get() = InapplicableFileTarget::class

@@ -23,6 +23,7 @@ import org.jetbrains.kotlin.fir.declarations.impl.FirCallableDeclarationStatusIm
 import org.jetbrains.kotlin.fir.declarations.impl.FirDefaultPropertyBackingField
 import org.jetbrains.kotlin.fir.declarations.impl.FirDefaultPropertyGetter
 import org.jetbrains.kotlin.fir.declarations.impl.FirDefaultPropertySetter
+import org.jetbrains.kotlin.fir.declarations.utils.appliesToPrimaryConstructorParameter
 import org.jetbrains.kotlin.fir.declarations.utils.fromPrimaryConstructor
 import org.jetbrains.kotlin.fir.declarations.utils.isFromVararg
 import org.jetbrains.kotlin.fir.diagnostics.ConeContextParameterWithDefaultValue
@@ -71,7 +72,7 @@ class ValueParameter<Node : Any>(
 
     val annotations: List<FirAnnotation> by lazy(LazyThreadSafetyMode.NONE) {
         buildList {
-            if (!isFromPrimaryConstructor)
+            if (!isFromPrimaryConstructor || !hasValOrVar())
                 addAll(valueParameterAnnotations)
             else
                 valueParameterAnnotations.filterTo(this) { it.useSiteTarget.appliesToPrimaryConstructorParameter() }

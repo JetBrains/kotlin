@@ -13,6 +13,7 @@ import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirDestructuringDe
 import org.jetbrains.kotlin.fir.analysis.checkers.context.createInlineFunctionBodyContext
 import org.jetbrains.kotlin.fir.analysis.checkers.context.createInlinableParameterContext
 import org.jetbrains.kotlin.fir.analysis.checkers.context.createLambdaBodyContext
+import org.jetbrains.kotlin.fir.analysis.checkers.isIgnoredPropertyAnnotation
 import org.jetbrains.kotlin.fir.contracts.FirContractDescription
 import org.jetbrains.kotlin.fir.contracts.FirLazyContractDescription
 import org.jetbrains.kotlin.fir.declarations.*
@@ -292,6 +293,10 @@ abstract class AbstractDiagnosticCollectorVisitor(
     }
 
     override fun visitAnnotationCall(annotationCall: FirAnnotationCall, data: Nothing?) {
+        context(context) {
+            if (context.annotationContainers.lastOrNull()?.isIgnoredPropertyAnnotation(annotationCall) == true) return
+        }
+
         suppressInlineFunctionBodyContext {
             visitWithCallOrAssignment(annotationCall)
         }

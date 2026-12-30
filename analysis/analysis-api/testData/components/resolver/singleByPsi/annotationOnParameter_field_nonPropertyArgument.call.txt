@@ -1,0 +1,16 @@
+KtNameReferenceExpression(84,89): 'CONST'
+  KaSimpleCallResolutionSuccess:
+    call = KaSimpleVariableAccessCall:
+      contextArguments = []
+      dispatchReceiver = null
+      extensionReceiver = null
+      isContextSensitive = false
+      kind = Read
+      signature = KaVariableSignature:
+        name = CONST
+        receiverType = null
+        returnType = kotlin.String
+        symbol = val CONST: kotlin.String
+        contextParameters = []
+        callableId = /CONST
+      typeArgumentsMapping = {}

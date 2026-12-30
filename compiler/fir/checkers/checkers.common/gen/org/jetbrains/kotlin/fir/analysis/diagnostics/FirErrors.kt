@@ -314,6 +314,7 @@ object FirErrors : KtDiagnosticsContainer() {
     val INAPPLICABLE_TARGET_PROPERTY_HAS_NO_DELEGATE: KtDiagnosticFactory0 = KtDiagnosticFactory0("INAPPLICABLE_TARGET_PROPERTY_HAS_NO_DELEGATE", ERROR, PositioningStrategyKinds.DEFAULT, getRendererFactory())
     val INAPPLICABLE_TARGET_PROPERTY_HAS_NO_BACKING_FIELD: KtDiagnosticFactory0 = KtDiagnosticFactory0("INAPPLICABLE_TARGET_PROPERTY_HAS_NO_BACKING_FIELD", ERROR, PositioningStrategyKinds.DEFAULT, getRendererFactory())
     val INAPPLICABLE_PARAM_TARGET: KtDiagnosticFactory0 = KtDiagnosticFactory0("INAPPLICABLE_PARAM_TARGET", ERROR, PositioningStrategyKinds.DEFAULT, getRendererFactory())
+    val PROPERTY_ANNOTATION_ON_NON_PROPERTY_PARAMETER_WARNING: KtDiagnosticFactory0 = KtDiagnosticFactory0("PROPERTY_ANNOTATION_ON_NON_PROPERTY_PARAMETER_WARNING", WARNING, PositioningStrategyKinds.DEFAULT, getRendererFactory())
     val INAPPLICABLE_FILE_TARGET: KtDiagnosticFactory0 = KtDiagnosticFactory0("INAPPLICABLE_FILE_TARGET", ERROR, PositioningStrategyKinds.ANNOTATION_USE_SITE, getRendererFactory())
     val INAPPLICABLE_ALL_TARGET: KtDiagnosticFactory1<String> = KtDiagnosticFactory1("INAPPLICABLE_ALL_TARGET", ERROR, PositioningStrategyKinds.ANNOTATION_USE_SITE, getRendererFactory())
     val INAPPLICABLE_ALL_TARGET_IN_MULTI_ANNOTATION: KtDiagnosticFactory0 = KtDiagnosticFactory0("INAPPLICABLE_ALL_TARGET_IN_MULTI_ANNOTATION", ERROR, PositioningStrategyKinds.DEFAULT, getRendererFactory())

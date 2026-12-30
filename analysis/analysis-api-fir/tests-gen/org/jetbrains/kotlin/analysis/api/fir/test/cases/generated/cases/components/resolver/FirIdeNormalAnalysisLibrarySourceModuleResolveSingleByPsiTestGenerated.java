@@ -177,6 +177,18 @@ public class FirIdeNormalAnalysisLibrarySourceModuleResolveSingleByPsiTestGenera
   }
 
   @Test
+  @TestMetadata("annotationOnParameter_field_nonProperty.kt")
+  public void testAnnotationOnParameter_field_nonProperty() {
+    run("annotationOnParameter_field_nonProperty.kt");
+  }
+
+  @Test
+  @TestMetadata("annotationOnParameter_field_nonPropertyArgument.kt")
+  public void testAnnotationOnParameter_field_nonPropertyArgument() {
+    run("annotationOnParameter_field_nonPropertyArgument.kt");
+  }
+
+  @Test
   @TestMetadata("annotationOnParameter_param.kt")
   public void testAnnotationOnParameter_param() {
     run("annotationOnParameter_param.kt");

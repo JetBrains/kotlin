@@ -9,6 +9,7 @@ import org.jetbrains.kotlin.fir.FirAnnotationContainer
 import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.SessionHolder
+import org.jetbrains.kotlin.fir.declarations.utils.isMisplacedPropertyAnnotation
 import org.jetbrains.kotlin.fir.expressions.*
 import org.jetbrains.kotlin.fir.references.FirErrorNamedReference
 import org.jetbrains.kotlin.fir.references.FirResolvedNamedReference
@@ -77,7 +78,10 @@ fun List<FirAnnotation>.nonSourceAnnotations(session: FirSession): List<FirAnnot
     }
 
 fun FirAnnotationContainer.nonSourceAnnotations(session: FirSession): List<FirAnnotation> =
-    annotations.nonSourceAnnotations(session)
+    when (this) {
+        is FirValueParameter -> annotations.filterNot { isMisplacedPropertyAnnotation(it) }
+        else -> annotations
+    }.nonSourceAnnotations(session)
 
 fun FirDeclaration?.hasAnnotation(classId: ClassId, session: FirSession): Boolean {
     return this != null && annotations.hasAnnotation(classId, session)

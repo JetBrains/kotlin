@@ -13,6 +13,7 @@ import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.analysis.checkers.getAllowedAnnotationTargets
 import org.jetbrains.kotlin.fir.analysis.checkers.getAnnotationClassForOptInMarker
+import org.jetbrains.kotlin.fir.analysis.checkers.isIgnoredPropertyAnnotation
 import org.jetbrains.kotlin.fir.analysis.diagnostics.FirErrors
 import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.symbols.impl.FirLocalPropertySymbol
@@ -21,6 +22,7 @@ object FirOptInMarkedDeclarationChecker : FirBasicDeclarationChecker(MppCheckerK
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirDeclaration) {
         for (annotation in declaration.annotations) {
+            if (declaration.isIgnoredPropertyAnnotation(annotation)) continue
             if (annotation.getAnnotationClassForOptInMarker(context.session) == null) continue
 
             val useSiteTarget = annotation.useSiteTarget

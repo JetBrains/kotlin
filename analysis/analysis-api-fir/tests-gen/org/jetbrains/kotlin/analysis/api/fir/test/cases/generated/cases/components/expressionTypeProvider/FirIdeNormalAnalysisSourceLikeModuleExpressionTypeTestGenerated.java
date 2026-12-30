@@ -51,6 +51,12 @@ public class FirIdeNormalAnalysisSourceLikeModuleExpressionTypeTestGenerated ext
   }
 
   @Test
+  @TestMetadata("annotationArgumentOnNonPropertyParameter.kt")
+  public void testAnnotationArgumentOnNonPropertyParameter() {
+    run("annotationArgumentOnNonPropertyParameter.kt");
+  }
+
+  @Test
   @TestMetadata("anonymousFunction.kt")
   public void testAnonymousFunction() {
     run("anonymousFunction.kt");

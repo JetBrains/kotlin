@@ -1560,6 +1560,12 @@ public class FirSourceLikeLazyDeclarationResolveTestGenerated extends AbstractFi
     }
 
     @Test
+    @TestMetadata("annotationArgumentOnNonPropertyParameter.kt")
+    public void testAnnotationArgumentOnNonPropertyParameter() {
+      run("annotationArgumentOnNonPropertyParameter.kt");
+    }
+
+    @Test
     @TestMetadata("annotationConstructorProperty_all.kt")
     public void testAnnotationConstructorProperty_all() {
       run("annotationConstructorProperty_all.kt");

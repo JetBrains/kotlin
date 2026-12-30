@@ -277,6 +277,7 @@ internal val diagnosticFactoryToPsiElementMap: Map<KtDiagnosticFactoryN, Class<o
     FirErrors.INAPPLICABLE_TARGET_PROPERTY_HAS_NO_DELEGATE to KtAnnotationEntry::class.java,
     FirErrors.INAPPLICABLE_TARGET_PROPERTY_HAS_NO_BACKING_FIELD to KtAnnotationEntry::class.java,
     FirErrors.INAPPLICABLE_PARAM_TARGET to KtAnnotationEntry::class.java,
+    FirErrors.PROPERTY_ANNOTATION_ON_NON_PROPERTY_PARAMETER_WARNING to KtAnnotationEntry::class.java,
     FirErrors.INAPPLICABLE_FILE_TARGET to KtAnnotationEntry::class.java,
     FirErrors.INAPPLICABLE_ALL_TARGET to KtAnnotationEntry::class.java,
     FirErrors.INAPPLICABLE_ALL_TARGET_IN_MULTI_ANNOTATION to KtAnnotationEntry::class.java,
