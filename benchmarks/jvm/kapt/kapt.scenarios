@@ -23,7 +23,7 @@ common {
         "--no-build-cache",
         "-Pkotlin.build.report.output=json",
     ]
-    warm-ups = 2
+    warm-ups = 50
     iterations = 20
 }
 
