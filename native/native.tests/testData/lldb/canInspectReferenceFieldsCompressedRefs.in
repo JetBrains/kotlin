@@ -1,4 +1,4 @@
-b main.kt:11
+b main.kt:13
 r
 v node->next
 v node->next->value

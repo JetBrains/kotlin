@@ -2,6 +2,8 @@
 // DISABLE_NATIVE: gcType=NOOP
 // DISABLE_NATIVE: gcType=STWMS
 // DISABLE_NATIVE: gcType=PMCS
+// DISABLE_NATIVE: alloc=NOT_PAGED
+// DISABLE_NATIVE: alloc=STD
 // FREE_COMPILER_ARGS: -Xbinary=compressedRefs=true
 // INPUT_DATA_FILE: canInspectReferenceFieldsCompressedRefs.in
 // OUTPUT_DATA_FILE: canInspectReferenceFieldsCompressedRefs.out
