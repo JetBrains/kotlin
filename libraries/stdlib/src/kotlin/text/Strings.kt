@@ -107,6 +107,8 @@ public inline fun String.trim(predicate: (Char) -> Boolean): String =
 
 /**
  * Returns a subsequence of this char sequence having leading characters matching the [predicate] removed.
+ *
+ * @sample samples.text.Strings.trimStartAndEnd
  */
 public inline fun CharSequence.trimStart(predicate: (Char) -> Boolean): CharSequence {
     for (index in this.indices)
@@ -118,12 +120,16 @@ public inline fun CharSequence.trimStart(predicate: (Char) -> Boolean): CharSequ
 
 /**
  * Returns a string having leading characters matching the [predicate] removed.
+ *
+ * @sample samples.text.Strings.trimStartAndEnd
  */
 public inline fun String.trimStart(predicate: (Char) -> Boolean): String =
     (this as CharSequence).trimStart(predicate).toString()
 
 /**
  * Returns a subsequence of this char sequence having trailing characters matching the [predicate] removed.
+ *
+ * @sample samples.text.Strings.trimStartAndEnd
  */
 public inline fun CharSequence.trimEnd(predicate: (Char) -> Boolean): CharSequence {
     for (index in this.indices.reversed())
@@ -135,6 +141,8 @@ public inline fun CharSequence.trimEnd(predicate: (Char) -> Boolean): CharSequen
 
 /**
  * Returns a string having trailing characters matching the [predicate] removed.
+ *
+ * @sample samples.text.Strings.trimStartAndEnd
  */
 public inline fun String.trimEnd(predicate: (Char) -> Boolean): String =
     (this as CharSequence).trimEnd(predicate).toString()
@@ -151,21 +159,29 @@ public fun String.trim(vararg chars: Char): String = trim { it in chars }
 
 /**
  * Returns a subsequence of this char sequence having leading characters from the [chars] array removed.
+ *
+ * @sample samples.text.Strings.trimStartAndEnd
  */
 public fun CharSequence.trimStart(vararg chars: Char): CharSequence = trimStart { it in chars }
 
 /**
  * Returns a string having leading characters from the [chars] array removed.
+ *
+ * @sample samples.text.Strings.trimStartAndEnd
  */
 public fun String.trimStart(vararg chars: Char): String = trimStart { it in chars }
 
 /**
  * Returns a subsequence of this char sequence having trailing characters from the [chars] array removed.
+ *
+ * @sample samples.text.Strings.trimStartAndEnd
  */
 public fun CharSequence.trimEnd(vararg chars: Char): CharSequence = trimEnd { it in chars }
 
 /**
  * Returns a string having trailing characters from the [chars] array removed.
+ *
+ * @sample samples.text.Strings.trimStartAndEnd
  */
 public fun String.trimEnd(vararg chars: Char): String = trimEnd { it in chars }
 
@@ -182,22 +198,30 @@ public inline fun String.trim(): String = (this as CharSequence).trim().toString
 
 /**
  * Returns a subsequence of this char sequence having leading whitespace removed.
+ *
+ * @sample samples.text.Strings.trimStartAndEnd
  */
 public fun CharSequence.trimStart(): CharSequence = trimStart(Char::isWhitespace)
 
 /**
  * Returns a string having leading whitespace removed.
+ *
+ * @sample samples.text.Strings.trimStartAndEnd
  */
 @kotlin.internal.InlineOnly
 public inline fun String.trimStart(): String = (this as CharSequence).trimStart().toString()
 
 /**
  * Returns a subsequence of this char sequence having trailing whitespace removed.
+ *
+ * @sample samples.text.Strings.trimStartAndEnd
  */
 public fun CharSequence.trimEnd(): CharSequence = trimEnd(Char::isWhitespace)
 
 /**
  * Returns a string having trailing whitespace removed.
+ *
+ * @sample samples.text.Strings.trimStartAndEnd
  */
 @kotlin.internal.InlineOnly
 public inline fun String.trimEnd(): String = (this as CharSequence).trimEnd().toString()

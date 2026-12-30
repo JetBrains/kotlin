@@ -61,6 +61,27 @@ class Strings {
     }
 
     @Sample
+    fun trimStartAndEnd() {
+        val text = "  Kotlin  "
+        assertPrints(text.trimStart(), "Kotlin  ")
+        assertPrints(text.trimEnd(), "  Kotlin")
+
+        val charSequence: CharSequence = text
+        assertPrints(charSequence.trimStart(), "Kotlin  ")
+        assertPrints(charSequence.trimEnd(), "  Kotlin")
+
+        assertPrints("123Kotlin".trimStart { it.isDigit() }, "Kotlin")
+        assertPrints("Kotlin456".trimEnd { it.isDigit() }, "Kotlin")
+
+        val emSpace = '\u2003'
+        val textWithEmSpaces = "${emSpace}Kotlin${emSpace}"
+        assertPrints(textWithEmSpaces.trimStart(), "Kotlin$emSpace")
+        assertPrints(textWithEmSpaces.trimEnd(), "${emSpace}Kotlin")
+
+        assertPrints("+-Kotlin-+".trimStart('+', '-').trimEnd('+', '-'), "Kotlin")
+    }
+
+    @Sample
     fun chunked() {
         val dnaFragment = "ATTCGCGGCCGCCAA"
 
