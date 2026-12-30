@@ -59,3 +59,9 @@ func stateFlowValueAndReplayCache() async throws {
     #expect(stateFlow().replayCache == ["next"])
     #expect(stateNothing().value == nil)
 }
+
+@Test
+func unitFlowParameters() async throws {
+    #expect(try await countUnits(flow: flowOfUnits()) == 2)
+    #expect(holdsUnit(flow: stateFlowOfUnit()))
+}

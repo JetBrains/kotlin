@@ -82,19 +82,18 @@ public class SirCustomTypeTranslatorImpl(
                     ).wrapper()
                 }
 
-                classId == ClassId.topLevel(openEndRangeFqName) || classId == ClassId.topLevel(closedRangeFqName) -> {
-                    val argumentType = typeArguments.single()
-                    if (argumentType is KaTypeArgumentWithVariance && !argumentType.type.isNumber) return null
-                    val swiftArgumentType = argumentType.sirType(ctx)
-                    val inclusive = classId != ClassId.topLevel(openEndRangeFqName)
+                isRangeInterface(classId) -> {
+                    // Other ranges, e.g. `ClosedRange<String>` or `ClosedRange<*>`, are unsupported, see [isRangeInterface].
+                    val elementType = bridgedRangeElementType(this) ?: return null
+                    val inclusive = classId == CLOSED_RANGE
                     swiftType = SirNominalType(
                         typeDeclaration = if (inclusive) SirSwiftModule.closedRange else SirSwiftModule.range,
-                        typeArguments = listOf(swiftArgumentType)
+                        typeArguments = listOf(typeArguments.single().sirType(ctx))
                     )
                     RangeBridge(
                         swiftType,
                         kotlinRangeClassId = classId,
-                        kotlinRangeElementClassId = (argumentType.type as KaClassType).classId,
+                        kotlinRangeElementClassId = elementType.classId,
                         inclusive
                     ).wrapper()
                 }
@@ -132,9 +131,6 @@ public class SirCustomTypeTranslatorImpl(
             }
         }
     }
-
-    private val KaType.isNumber: Boolean
-        get() = this is KaUsualClassType && this.classId in classIdToWrapperMap
 
     context(kaSession: KaSession)
     private fun KaUsualClassType.toPrimitiveTypeBridge(): SirCustomTypeTranslator.BridgeWrapper? {
@@ -309,8 +305,10 @@ public class SirCustomTypeTranslatorImpl(
 
     public companion object {
         private val openEndRangeFqName = RANGES_PACKAGE_FQ_NAME.child(Name.identifier("OpenEndRange"))
+        private val OPEN_END_RANGE = ClassId.topLevel(openEndRangeFqName)
 
         private val closedRangeFqName = RANGES_PACKAGE_FQ_NAME.child(Name.identifier("ClosedRange"))
+        private val CLOSED_RANGE = ClassId.topLevel(closedRangeFqName)
 
         private val collectionFqNames: List<FqName> =
             listOf(
@@ -379,6 +377,33 @@ public class SirCustomTypeTranslatorImpl(
             ClassId.fromString("kotlin/UShort") to Pair(KotlinType.UShort, CType.UInt16),
             ClassId.fromString("kotlin/UByte") to Pair(KotlinType.UByte, CType.UInt8),
         )
+
+        /**
+         * Returns the element type of a range that [RangeBridge] bridges to a Swift range, keeping the element type:
+         * ```kotlin
+         * fun take(range: ClosedRange<Int>)     // Swift: range: ClosedRange<Int32>
+         * fun take(range: OpenEndRange<Long>)   // Swift: range: Range<Int64>
+         * ```
+         * Returns `null` for other ranges, which are unsupported, see [isRangeInterface]:
+         * ```kotlin
+         * fun take(range: ClosedRange<String>)  // Swift: unavailable stub
+         * fun take(range: ClosedRange<*>)       // Swift: unavailable stub
+         * ```
+         * Both [RangeBridge] and `SirTypeProviderImpl.typeParametersKeptInSwift`, which the visibility checker relies on, use it,
+         * so the translator and the checker always agree on which ranges keep their element type.
+         */
+        internal fun bridgedRangeElementType(type: KaClassType): KaUsualClassType? {
+            if (!isRangeInterface(type.classId)) return null
+            val argument = type.typeArguments.singleOrNull() as? KaTypeArgumentWithVariance ?: return null
+            return (argument.type as? KaUsualClassType)?.takeIf { it.classId in classIdToWrapperMap }
+        }
+
+        /**
+         * Checks whether [classId] is `ClosedRange` or `OpenEndRange`. Only ranges of numbers are bridged, see [bridgedRangeElementType].
+         * Other ranges are unsupported rather than exported as erased `any ClosedRange` / `any OpenEndRange`:
+         * Swift can't receive such a value, because the cast to the Swift protocol fails at runtime.
+         */
+        internal fun isRangeInterface(classId: ClassId): Boolean = classId == OPEN_END_RANGE || classId == CLOSED_RANGE
 
         private fun BidirectionalBridge.wrapper(): SirCustomTypeTranslator.BridgeWrapper = SirCustomTypeTranslator.BridgeWrapper(this)
     }

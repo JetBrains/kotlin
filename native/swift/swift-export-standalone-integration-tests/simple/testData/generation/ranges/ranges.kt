@@ -18,7 +18,13 @@ fun accept(range: IntRange): LongRange = range.start.toLong() .. range.endInclus
 
 fun acceptClosed(range: ClosedRange<Int>): OpenEndRange<Int> = range.start ..< range.endInclusive
 
-fun unsupported(): ClosedRange<String> = "alpha" .. "omega"
+fun unsupported(): ClosedRange<String> = "alpha" .. "omega" // unsupported type: only ranges of numbers are bridged
+
+fun acceptUnsupported(range: ClosedRange<String>): Unit = TODO() // unsupported input generic
+
+fun acceptStarProjected(range: ClosedRange<*>): Unit = TODO() // unsupported type: only ranges of numbers are bridged
+
+fun returnStarProjected(): OpenEndRange<*> = TODO() // unsupported type: only ranges of numbers are bridged
 
 // MODULE: another
 // FILE: another.kt

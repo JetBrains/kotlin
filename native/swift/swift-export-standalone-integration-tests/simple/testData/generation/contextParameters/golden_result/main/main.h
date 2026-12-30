@@ -3,9 +3,13 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-_Bool main_internal_functional_type_callee_SwiftU2EVoid__TypesOfArguments__Swift_UnsafeMutableRawPointer_main_ContextA_main_ContextB_Swift_Int32_Swift_String__(void * pointerToClosure, void * ctx0, void * ctx1, int32_t _3, NSString * _4);
+_Bool main_internal_functional_type_callee_SwiftU2EVoid__TypesOfArguments__Swift_UnsafeMutableRawPointer_main_ContextA_main_ContextB_Swift_Int32_Swift_String__(void * pointerToClosure, void * _1, void * _2, int32_t _3, NSString * _4);
 
-_Bool main_internal_functional_type_callee_SwiftU2EVoid__TypesOfArguments__Swift_UnsafeMutableRawPointer_main_Context_Swift_String__(void * pointerToClosure, void * ctx0, NSString * _2);
+_Bool main_internal_functional_type_callee_SwiftU2EVoid__TypesOfArguments__Swift_UnsafeMutableRawPointer_main_Context_Swift_String__(void * pointerToClosure, void * _1, NSString * _2);
+
+_Bool main_internal_functional_type_callee_context1_SwiftU2EVoid__TypesOfArguments__Swift_UnsafeMutableRawPointer_main_Context_Swift_String__(void * pointerToClosure, void * ctx0, NSString * _2);
+
+_Bool main_internal_functional_type_callee_context2_SwiftU2EVoid__TypesOfArguments__Swift_UnsafeMutableRawPointer_main_ContextA_main_ContextB_Swift_Int32_Swift_String__(void * pointerToClosure, void * ctx0, void * ctx1, int32_t _3, NSString * _4);
 
 void * Foo_bar__TypesOfArgumentsC1__main_Context_anyU20KotlinRuntimeSupport__KotlinBridgeable__(void * self, void * ctx, void * arg);
 
@@ -69,14 +73,22 @@ void * __root___contextBlockD();
 
 _Bool __root___foo__TypesOfArgumentsC1__main_Context__(void * ctx);
 
+_Bool __root___plainBlockA__TypesOfArguments__U28main_ContextA_U20main_ContextB_U20Swift_Int32_U20Swift_StringU29202D_U20Swift_Void__(void * block);
+
+void * __root___plainBlockB();
+
+_Bool __root___plainBlockC__TypesOfArguments__U28main_Context_U20Swift_StringU29202D_U20Swift_Void__(void * block);
+
 _Bool __root___unnamedContextParametersFunction__TypesOfArgumentsC2__main_Context_main_ContextB__(void * ctx, void * _1);
 
 int32_t __root___unnamedContextParametersProperty_get__TypesOfArgumentsC2__main_ContextA_main_Context__(void * _0, void * ctx);
 
 _Bool __root___unnamedContextParametersProperty_set__TypesOfArgumentsC2__main_ContextA_main_Context_Swift_Int32__(void * _0, void * ctx, int32_t value);
 
-_Bool main_internal_functional_type_caller_SwiftU2EVoid__TypesOfArguments__Swift_UnsafeMutableRawPointer_main_ContextB_main_ContextA_Swift_String_Swift_Int32__(void * pointerToBlock, void * ctx0, void * ctx1, NSString * _3, int32_t _4);
+_Bool main_internal_functional_type_caller_SwiftU2EVoid__TypesOfArguments__Swift_UnsafeMutableRawPointer_main_ContextB_main_ContextA_Swift_String_Swift_Int32__(void * pointerToBlock, void * _1, void * _2, NSString * _3, int32_t _4);
 
-_Bool main_internal_functional_type_caller_SwiftU2EVoid__TypesOfArguments__Swift_UnsafeMutableRawPointer_main_Context_Swift_Int32__(void * pointerToBlock, void * ctx0, int32_t _2);
+_Bool main_internal_functional_type_caller_context1_SwiftU2EVoid__TypesOfArguments__Swift_UnsafeMutableRawPointer_main_Context_Swift_Int32__(void * pointerToBlock, void * ctx0, int32_t _2);
+
+_Bool main_internal_functional_type_caller_context2_SwiftU2EVoid__TypesOfArguments__Swift_UnsafeMutableRawPointer_main_ContextB_main_ContextA_Swift_String_Swift_Int32__(void * pointerToBlock, void * ctx0, void * ctx1, NSString * _3, int32_t _4);
 
 NS_ASSUME_NONNULL_END

@@ -24,6 +24,18 @@ fun testStarList(l: List<*>) = l
 
 fun foo(): MutableList<String> = TODO()
 
+// Typed lists keep their element type, so only the element types are checked against erasure (KT-92013)
+
+class Box<T>(val t: T)
+
+fun takeMutableListOfStrings(l: MutableList<String>): Unit = TODO()
+
+fun takeListOfBoxes(l: List<Box<String>>): Unit = TODO() // unsupported input generic
+
+fun takeListOfUnit(l: List<Unit>): Unit = TODO() // unsupported input generic: Swift sees List_Typed<any _KotlinBridgeable>
+
+fun returnListOfUnit(): List<Unit> = TODO()
+
 // MODULE: ListExport_2
 // EXPORT_TO_SWIFT
 // SWIFT_EXPORT_CONFIG: collectionsV2=true
@@ -70,6 +82,8 @@ class Hidden
 
 fun badHiddenList(): List<Hidden> = TODO()
 
+fun takeBadHiddenList(l: List<Hidden>): Unit = TODO() // unsupported type: `l: any List` would accept any list
+
 // MODULE: CollectionsV2
 // EXPORT_TO_SWIFT
 // SWIFT_EXPORT_CONFIG: collectionsV2=true
@@ -82,3 +96,15 @@ fun testMyListImplInt(l: MyListImpl<Int>) = l
 class MyMutableListImpl<T>(impl: MutableList<T>) : MyListImpl<T>(impl), MutableList<T> by impl
 
 fun testMyMutableListImplInt(l: MyMutableListImpl<Int>) = l
+
+// A generic list keeps only its element type in Swift, so its other type arguments are erased
+
+class Tagged<E, T>(impl: List<E>, val tag: T) : List<E> by impl
+
+fun takeTagged(l: Tagged<String, Int>): Unit = TODO() // unsupported input generic: Swift erases `T`
+
+fun takeTaggedUpperBound(l: Tagged<String, Any?>): Unit = TODO()
+
+class Wrapper<T>(val t: T)
+
+fun takeMyListImplOfWrappers(l: MyListImpl<Wrapper<String>>): Unit = TODO() // unsupported input generic: Swift erases the Wrapper argument

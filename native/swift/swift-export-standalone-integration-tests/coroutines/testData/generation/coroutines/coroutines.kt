@@ -15,6 +15,22 @@ fun closure_returning_flow(i: (Flow<Foo>) -> Unit): Unit = TODO()
 
 fun consume_flow(flow: Flow<Foo>): Unit = TODO()
 
+class Box<T>(val t: T)
+
+fun consume_flow_of_boxes(flow: Flow<Box<String>>): Unit = TODO() // unsupported input generic
+
+fun consume_flow_of_upper_bound_boxes(flow: Flow<Box<Any?>>): Unit = TODO()
+
+fun consume_flow_of_unit(flow: Flow<Unit>): Unit = TODO() // exported as KotlinTypedFlow<any _KotlinBridgeable>
+
+fun consume_state_flow_of_unit(flow: StateFlow<Unit>): Unit = TODO() // the same for every Flow type
+
+interface NotHashable
+
+fun consume_flow_of_unsupported_type(flow: Flow<Set<NotHashable>>): Unit = TODO() // unsupported type: `flow: any KotlinFlow` would accept any flow
+
+fun produce_flow_of_unsupported_type(): Flow<Set<NotHashable>> = TODO() // erased to `any KotlinFlow`: the value goes to Swift
+
 fun produce_flow(): Flow<Int> = TODO()
 
 fun produce_function(): suspend (Int) -> Int = TODO()

@@ -11,17 +11,21 @@
 @file:kotlin.native.internal.objc.BindClassToObjCName(Holder::class, "4main6HolderC")
 @file:kotlin.native.internal.objc.BindClassToObjCName(HolderConstrained::class, "4main17HolderConstrainedC")
 @file:kotlin.native.internal.objc.BindClassToObjCName(IdentityProcessor::class, "4main17IdentityProcessorC")
+@file:kotlin.native.internal.objc.BindClassToObjCName(OpenRegistry::class, "4main12OpenRegistryC")
 @file:kotlin.native.internal.objc.BindClassToObjCName(Pair::class, "4main4PairC")
+@file:kotlin.native.internal.objc.BindClassToObjCName(SimpleClass::class, "4main11SimpleClassC")
 @file:kotlin.native.internal.objc.BindClassToObjCName(StringProducer::class, "4main14StringProducerC")
 @file:kotlin.native.internal.objc.BindClassToObjCName(TripleBox::class, "4main9TripleBoxC")
 @file:kotlin.native.internal.objc.BindClassToObjCName(A::class, "_main_A")
 @file:kotlin.native.internal.objc.BindClassToObjCName(AFactory::class, "_main_AFactory")
 @file:kotlin.native.internal.objc.BindClassToObjCName(B::class, "_main_B")
+@file:kotlin.native.internal.objc.BindClassToObjCName(BoxSource::class, "_main_BoxSource")
 @file:kotlin.native.internal.objc.BindClassToObjCName(Consumer::class, "_main_Consumer")
 @file:kotlin.native.internal.objc.BindClassToObjCName(ConsumerProducer::class, "_main_ConsumerProducer")
 @file:kotlin.native.internal.objc.BindClassToObjCName(Foo::class, "_main_Foo")
 @file:kotlin.native.internal.objc.BindClassToObjCName(Processor::class, "_main_Processor")
 @file:kotlin.native.internal.objc.BindClassToObjCName(Producer::class, "_main_Producer")
+@file:kotlin.native.internal.objc.BindClassToObjCName(Registry::class, "_main_Registry")
 
 import kotlin.native.internal.objc.BindReverseBridgeToMethod
 import kotlin.native.internal.ImportedBridge
@@ -58,6 +62,16 @@ public fun B_foo_get__reverse(self: B<kotlin.Any?>): kotlin.Any? {
     return if (_result == kotlin.native.internal.NativePtr.NULL) null else kotlin.native.internal.ref.dereferenceExternalRCRef(_result) as kotlin.Any
 }
 
+@ImportedBridge("BoxSource_box__reverse_swift")
+internal external fun BoxSource_box__reverse_swift(self: kotlin.native.internal.NativePtr): kotlin.native.internal.NativePtr
+
+@BindReverseBridgeToMethod(BoxSource::class, "box")
+public fun BoxSource_box__reverse(self: BoxSource): Box<kotlin.Any?> {
+    val __self = kotlin.native.internal.ref.createRetainedExternalRCRef(self)
+    val _result = BoxSource_box__reverse_swift(__self)
+    return kotlin.native.internal.ref.dereferenceExternalRCRef(_result) as Box<kotlin.Any?>
+}
+
 @ImportedBridge("Consumer_consume__TypesOfArguments__Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable_____reverse_swift")
 internal external fun Consumer_consume__TypesOfArguments__Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable_____reverse_swift(self: kotlin.native.internal.NativePtr, item: kotlin.native.internal.NativePtr): Boolean
 
@@ -90,6 +104,46 @@ public fun Producer_produce__reverse(self: Producer<kotlin.Any?>): kotlin.Any? {
     return if (_result == kotlin.native.internal.NativePtr.NULL) null else kotlin.native.internal.ref.dereferenceExternalRCRef(_result) as kotlin.Any
 }
 
+@ImportedBridge("Registry_callbackUpperBound_get__reverse_swift")
+internal external fun Registry_callbackUpperBound_get__reverse_swift(self: kotlin.native.internal.NativePtr): kotlin.native.internal.NativePtr
+
+@BindReverseBridgeToMethod(Registry::class, "<get-callbackUpperBound>")
+public fun Registry_callbackUpperBound_get__reverse(self: Registry): Function1<Box<*>, Unit> {
+    val __self = kotlin.native.internal.ref.createRetainedExternalRCRef(self)
+    val _result = Registry_callbackUpperBound_get__reverse_swift(__self)
+    return run {
+        val closurePtr = _result;
+        val closureBox = interpretObjCPointer<kotlin.Any>(closurePtr).also { objc_release(closurePtr) };
+        { arg0: Box<*> ->
+            val _arg0 = kotlin.native.internal.ref.createRetainedExternalRCRef(arg0)
+            val _result = main_internal_functional_type_callee_SwiftU2EVoid__TypesOfArguments__Swift_UnsafeMutableRawPointer_main_Box__(closureBox.objcPtr(), _arg0)
+            run<Unit> { _result }
+        }
+    }
+}
+
+@ImportedBridge("Registry_callbackUpperBound_set__TypesOfArguments__U28main_BoxU29202D_U20Swift_Void____reverse_swift")
+internal external fun Registry_callbackUpperBound_set__TypesOfArguments__U28main_BoxU29202D_U20Swift_Void____reverse_swift(self: kotlin.native.internal.NativePtr, newValue: kotlin.native.internal.NativePtr): Boolean
+
+@BindReverseBridgeToMethod(Registry::class, "<set-callbackUpperBound>")
+public fun Registry_callbackUpperBound_set__TypesOfArguments__U28main_BoxU29202D_U20Swift_Void____reverse(self: Registry, newValue: Function1<Box<*>, Unit>): Unit {
+    val __self = kotlin.native.internal.ref.createRetainedExternalRCRef(self)
+    val __newValue = kotlin.native.internal.ref.createRetainedExternalRCRef(newValue)
+    val _result = Registry_callbackUpperBound_set__TypesOfArguments__U28main_BoxU29202D_U20Swift_Void____reverse_swift(__self, __newValue)
+    return run<Unit> { _result }
+}
+
+@ImportedBridge("Registry_registerUpperBound__TypesOfArguments__U28main_BoxU29202D_U20Swift_Void____reverse_swift")
+internal external fun Registry_registerUpperBound__TypesOfArguments__U28main_BoxU29202D_U20Swift_Void____reverse_swift(self: kotlin.native.internal.NativePtr, callback: kotlin.native.internal.NativePtr): Boolean
+
+@BindReverseBridgeToMethod(Registry::class, "registerUpperBound")
+public fun Registry_registerUpperBound__TypesOfArguments__U28main_BoxU29202D_U20Swift_Void____reverse(self: Registry, callback: Function1<Box<*>, Unit>): Unit {
+    val __self = kotlin.native.internal.ref.createRetainedExternalRCRef(self)
+    val __callback = kotlin.native.internal.ref.createRetainedExternalRCRef(callback)
+    val _result = Registry_registerUpperBound__TypesOfArguments__U28main_BoxU29202D_U20Swift_Void____reverse_swift(__self, __callback)
+    return run<Unit> { _result }
+}
+
 @ImportedBridge("StringProducer_produce__reverse_swift")
 internal external fun StringProducer_produce__reverse_swift(self: kotlin.native.internal.NativePtr): kotlin.native.internal.NativePtr
 
@@ -100,11 +154,20 @@ public fun StringProducer_produce__reverse(self: StringProducer): kotlin.String 
     return interpretObjCPointer<kotlin.String>(_result)
 }
 
+@ImportedBridge("main_internal_functional_type_callee_SwiftU2EArrayU3CSwiftU2EStringU3E__TypesOfArguments__Swift_UnsafeMutableRawPointer__")
+internal external fun main_internal_functional_type_callee_SwiftU2EArrayU3CSwiftU2EStringU3E__TypesOfArguments__Swift_UnsafeMutableRawPointer__(pointerToClosure: kotlin.native.internal.NativePtr): kotlin.native.internal.NativePtr
+
 @ImportedBridge("main_internal_functional_type_callee_SwiftU2EBool__TypesOfArguments__Swift_UnsafeMutableRawPointer_Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___")
 internal external fun main_internal_functional_type_callee_SwiftU2EBool__TypesOfArguments__Swift_UnsafeMutableRawPointer_Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(pointerToClosure: kotlin.native.internal.NativePtr, _1: kotlin.native.internal.NativePtr): Boolean
 
+@ImportedBridge("main_internal_functional_type_callee_SwiftU2EVoid__TypesOfArguments__Swift_UnsafeMutableRawPointer_Swift_Array_Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable____")
+internal external fun main_internal_functional_type_callee_SwiftU2EVoid__TypesOfArguments__Swift_UnsafeMutableRawPointer_Swift_Array_Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable____(pointerToClosure: kotlin.native.internal.NativePtr, _1: kotlin.native.internal.NativePtr): Boolean
+
 @ImportedBridge("main_internal_functional_type_callee_SwiftU2EVoid__TypesOfArguments__Swift_UnsafeMutableRawPointer_main_Box__")
 internal external fun main_internal_functional_type_callee_SwiftU2EVoid__TypesOfArguments__Swift_UnsafeMutableRawPointer_main_Box__(pointerToClosure: kotlin.native.internal.NativePtr, _1: kotlin.native.internal.NativePtr): Boolean
+
+@ImportedBridge("main_internal_functional_type_callee_context1_SwiftU2EVoid__TypesOfArguments__Swift_UnsafeMutableRawPointer_main_Box__")
+internal external fun main_internal_functional_type_callee_context1_SwiftU2EVoid__TypesOfArguments__Swift_UnsafeMutableRawPointer_main_Box__(pointerToClosure: kotlin.native.internal.NativePtr, ctx0: kotlin.native.internal.NativePtr): Boolean
 
 @ImportedBridge("main_internal_functional_type_callee_mainU2EBox__TypesOfArguments__Swift_UnsafeMutableRawPointer__")
 internal external fun main_internal_functional_type_callee_mainU2EBox__TypesOfArguments__Swift_UnsafeMutableRawPointer__(pointerToClosure: kotlin.native.internal.NativePtr): kotlin.native.internal.NativePtr
@@ -143,6 +206,13 @@ public fun B_foo_get(self: kotlin.native.internal.NativePtr): kotlin.native.inte
     val __self = kotlin.native.internal.ref.dereferenceExternalRCRef(self) as B<kotlin.Any?>
     val _result = __self.foo
     return if (_result == null) kotlin.native.internal.NativePtr.NULL else kotlin.native.internal.ref.createRetainedExternalRCRef(_result)
+}
+
+@ExportedBridge("BoxSource_box")
+public fun BoxSource_box(self: kotlin.native.internal.NativePtr): kotlin.native.internal.NativePtr {
+    val __self = kotlin.native.internal.ref.dereferenceExternalRCRef(self) as BoxSource
+    val _result = __self.box()
+    return kotlin.native.internal.ref.createRetainedExternalRCRef(_result)
 }
 
 @ExportedBridge("Box_t_get")
@@ -211,6 +281,22 @@ public fun IdentityProcessor_process__TypesOfArguments__Swift_Optional_anyU20Kot
     return if (_result == null) kotlin.native.internal.NativePtr.NULL else kotlin.native.internal.ref.createRetainedExternalRCRef(_result)
 }
 
+@ExportedBridge("OpenRegistry_registerFinal__TypesOfArguments__U28main_BoxU29202D_U20Swift_Void__")
+public fun OpenRegistry_registerFinal__TypesOfArguments__U28main_BoxU29202D_U20Swift_Void__(self: kotlin.native.internal.NativePtr, callback: kotlin.native.internal.NativePtr): Boolean {
+    val __self = kotlin.native.internal.ref.dereferenceExternalRCRef(self) as OpenRegistry
+    val __callback = run {
+        val closurePtr = callback;
+        val closureBox = interpretObjCPointer<kotlin.Any>(closurePtr).also { objc_release(closurePtr) };
+        { arg0: Box<*> ->
+            val _arg0 = kotlin.native.internal.ref.createRetainedExternalRCRef(arg0)
+            val _result = main_internal_functional_type_callee_SwiftU2EVoid__TypesOfArguments__Swift_UnsafeMutableRawPointer_main_Box__(closureBox.objcPtr(), _arg0)
+            run<Unit> { _result }
+        }
+    }
+    __self.registerFinal(__callback)
+    return true
+}
+
 @ExportedBridge("Pair_first_get")
 public fun Pair_first_get(self: kotlin.native.internal.NativePtr): kotlin.native.internal.NativePtr {
     val __self = kotlin.native.internal.ref.dereferenceExternalRCRef(self) as Pair<kotlin.Any?, kotlin.Any?>
@@ -238,6 +324,45 @@ public fun Producer_produce(self: kotlin.native.internal.NativePtr): kotlin.nati
     val __self = kotlin.native.internal.ref.dereferenceExternalRCRef(self) as Producer<kotlin.Any?>
     val _result = __self.produce()
     return if (_result == null) kotlin.native.internal.NativePtr.NULL else kotlin.native.internal.ref.createRetainedExternalRCRef(_result)
+}
+
+@ExportedBridge("Registry_callbackUpperBound_get")
+public fun Registry_callbackUpperBound_get(self: kotlin.native.internal.NativePtr): kotlin.native.internal.NativePtr {
+    val __self = kotlin.native.internal.ref.dereferenceExternalRCRef(self) as Registry
+    val _result = __self.callbackUpperBound
+    return kotlin.native.internal.ref.createRetainedExternalRCRef(_result)
+}
+
+@ExportedBridge("Registry_callbackUpperBound_set__TypesOfArguments__U28main_BoxU29202D_U20Swift_Void__")
+public fun Registry_callbackUpperBound_set__TypesOfArguments__U28main_BoxU29202D_U20Swift_Void__(self: kotlin.native.internal.NativePtr, newValue: kotlin.native.internal.NativePtr): Boolean {
+    val __self = kotlin.native.internal.ref.dereferenceExternalRCRef(self) as Registry
+    val __newValue = run {
+        val closurePtr = newValue;
+        val closureBox = interpretObjCPointer<kotlin.Any>(closurePtr).also { objc_release(closurePtr) };
+        { arg0: Box<*> ->
+            val _arg0 = kotlin.native.internal.ref.createRetainedExternalRCRef(arg0)
+            val _result = main_internal_functional_type_callee_SwiftU2EVoid__TypesOfArguments__Swift_UnsafeMutableRawPointer_main_Box__(closureBox.objcPtr(), _arg0)
+            run<Unit> { _result }
+        }
+    }
+    __self.callbackUpperBound = __newValue
+    return true
+}
+
+@ExportedBridge("Registry_registerUpperBound__TypesOfArguments__U28main_BoxU29202D_U20Swift_Void__")
+public fun Registry_registerUpperBound__TypesOfArguments__U28main_BoxU29202D_U20Swift_Void__(self: kotlin.native.internal.NativePtr, callback: kotlin.native.internal.NativePtr): Boolean {
+    val __self = kotlin.native.internal.ref.dereferenceExternalRCRef(self) as Registry
+    val __callback = run {
+        val closurePtr = callback;
+        val closureBox = interpretObjCPointer<kotlin.Any>(closurePtr).also { objc_release(closurePtr) };
+        { arg0: Box<*> ->
+            val _arg0 = kotlin.native.internal.ref.createRetainedExternalRCRef(arg0)
+            val _result = main_internal_functional_type_callee_SwiftU2EVoid__TypesOfArguments__Swift_UnsafeMutableRawPointer_main_Box__(closureBox.objcPtr(), _arg0)
+            run<Unit> { _result }
+        }
+    }
+    __self.registerUpperBound(__callback)
+    return true
 }
 
 @ExportedBridge("StringProducer_produce")
@@ -354,20 +479,6 @@ public fun __root___FunctionalBox_init_initialize__TypesOfArguments__Swift_Unsaf
     return true
 }
 
-@ExportedBridge("__root___GenericWithComparableUpperBound_init_allocate")
-public fun __root___GenericWithComparableUpperBound_init_allocate(): kotlin.native.internal.NativePtr {
-    val _result = kotlin.native.internal.createUninitializedInstance<GenericWithComparableUpperBound<kotlin.Comparable<kotlin.Any?>>>()
-    return kotlin.native.internal.ref.createRetainedExternalRCRef(_result)
-}
-
-@ExportedBridge("__root___GenericWithComparableUpperBound_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer_anyU20ExportedKotlinPackages_kotlin_Comparable__")
-public fun __root___GenericWithComparableUpperBound_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer_anyU20ExportedKotlinPackages_kotlin_Comparable__(__kt: kotlin.native.internal.NativePtr, t: kotlin.native.internal.NativePtr): Boolean {
-    val ____kt = kotlin.native.internal.ref.dereferenceExternalRCRef(__kt)!!
-    val __t = kotlin.native.internal.ref.dereferenceExternalRCRef(t) as kotlin.Comparable<kotlin.Any?>
-    kotlin.native.internal.initInstance(____kt, GenericWithComparableUpperBound<kotlin.Comparable<kotlin.Any?>>(__t))
-    return true
-}
-
 @ExportedBridge("__root___Holder_init_allocate")
 public fun __root___Holder_init_allocate(): kotlin.native.internal.NativePtr {
     val _result = kotlin.native.internal.createUninitializedInstance<Holder<kotlin.Any?>>()
@@ -395,6 +506,19 @@ public fun __root___IdentityProcessor_init_initialize__TypesOfArguments__Swift_U
     return true
 }
 
+@ExportedBridge("__root___OpenRegistry_init_allocate")
+public fun __root___OpenRegistry_init_allocate(): kotlin.native.internal.NativePtr {
+    val _result = kotlin.native.internal.createUninitializedInstance<OpenRegistry>()
+    return kotlin.native.internal.ref.createRetainedExternalRCRef(_result)
+}
+
+@ExportedBridge("__root___OpenRegistry_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer__")
+public fun __root___OpenRegistry_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer__(__kt: kotlin.native.internal.NativePtr): Boolean {
+    val ____kt = kotlin.native.internal.ref.dereferenceExternalRCRef(__kt)!!
+    kotlin.native.internal.initInstance(____kt, OpenRegistry())
+    return true
+}
+
 @ExportedBridge("__root___Pair_init_allocate")
 public fun __root___Pair_init_allocate(): kotlin.native.internal.NativePtr {
     val _result = kotlin.native.internal.createUninitializedInstance<Pair<kotlin.Any?, kotlin.Any?>>()
@@ -407,6 +531,19 @@ public fun __root___Pair_init_initialize__TypesOfArguments__Swift_UnsafeMutableR
     val __first = if (first == kotlin.native.internal.NativePtr.NULL) null else kotlin.native.internal.ref.dereferenceExternalRCRef(first) as kotlin.Any
     val __second = if (second == kotlin.native.internal.NativePtr.NULL) null else kotlin.native.internal.ref.dereferenceExternalRCRef(second) as kotlin.Any
     kotlin.native.internal.initInstance(____kt, Pair<kotlin.Any?, kotlin.Any?>(__first, __second))
+    return true
+}
+
+@ExportedBridge("__root___SimpleClass_init_allocate")
+public fun __root___SimpleClass_init_allocate(): kotlin.native.internal.NativePtr {
+    val _result = kotlin.native.internal.createUninitializedInstance<SimpleClass>()
+    return kotlin.native.internal.ref.createRetainedExternalRCRef(_result)
+}
+
+@ExportedBridge("__root___SimpleClass_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer__")
+public fun __root___SimpleClass_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer__(__kt: kotlin.native.internal.NativePtr): Boolean {
+    val ____kt = kotlin.native.internal.ref.dereferenceExternalRCRef(__kt)!!
+    kotlin.native.internal.initInstance(____kt, SimpleClass())
     return true
 }
 
@@ -487,6 +624,21 @@ public fun __root___foo__TypesOfArguments__Swift_Optional_anyU20KotlinRuntimeSup
     return if (_result == null) kotlin.native.internal.NativePtr.NULL else kotlin.native.internal.ref.createRetainedExternalRCRef(_result)
 }
 
+@ExportedBridge("__root___produceBox__TypesOfArguments__U28main_BoxU29202D_U20Swift_Void__")
+public fun __root___produceBox__TypesOfArguments__U28main_BoxU29202D_U20Swift_Void__(box: kotlin.native.internal.NativePtr): Boolean {
+    val __box = run {
+        val closurePtr = box;
+        val closureBox = interpretObjCPointer<kotlin.Any>(closurePtr).also { objc_release(closurePtr) };
+        { arg0: Box<*> ->
+            val _arg0 = kotlin.native.internal.ref.createRetainedExternalRCRef(arg0)
+            val _result = main_internal_functional_type_callee_SwiftU2EVoid__TypesOfArguments__Swift_UnsafeMutableRawPointer_main_Box__(closureBox.objcPtr(), _arg0)
+            run<Unit> { _result }
+        }
+    }
+    produceBox(__box)
+    return true
+}
+
 @ExportedBridge("__root___produceBoxStar__TypesOfArguments__U28main_BoxU29202D_U20Swift_Void__")
 public fun __root___produceBoxStar__TypesOfArguments__U28main_BoxU29202D_U20Swift_Void__(box: kotlin.native.internal.NativePtr): Boolean {
     val __box = run {
@@ -517,6 +669,36 @@ public fun __root___produceBoxUpperBound__TypesOfArguments__U28main_BoxU29202D_U
     return true
 }
 
+@ExportedBridge("__root___produceCtxBox__TypesOfArguments__U28main_BoxU29202D_U20Swift_Void__")
+public fun __root___produceCtxBox__TypesOfArguments__U28main_BoxU29202D_U20Swift_Void__(box: kotlin.native.internal.NativePtr): Boolean {
+    val __box = run {
+        val closurePtr = box;
+        val closureBox = interpretObjCPointer<kotlin.Any>(closurePtr).also { objc_release(closurePtr) };
+        { ctx0: Box<*> ->
+            val _ctx0 = kotlin.native.internal.ref.createRetainedExternalRCRef(ctx0)
+            val _result = main_internal_functional_type_callee_context1_SwiftU2EVoid__TypesOfArguments__Swift_UnsafeMutableRawPointer_main_Box__(closureBox.objcPtr(), _ctx0)
+            run<Unit> { _result }
+        }
+    }
+    produceCtxBox(__box)
+    return true
+}
+
+@ExportedBridge("__root___produceExtBox__TypesOfArguments__U28main_BoxU29202D_U20Swift_Void__")
+public fun __root___produceExtBox__TypesOfArguments__U28main_BoxU29202D_U20Swift_Void__(box: kotlin.native.internal.NativePtr): Boolean {
+    val __box = run {
+        val closurePtr = box;
+        val closureBox = interpretObjCPointer<kotlin.Any>(closurePtr).also { objc_release(closurePtr) };
+        { arg0: Box<*> ->
+            val _arg0 = kotlin.native.internal.ref.createRetainedExternalRCRef(arg0)
+            val _result = main_internal_functional_type_callee_SwiftU2EVoid__TypesOfArguments__Swift_UnsafeMutableRawPointer_main_Box__(closureBox.objcPtr(), _arg0)
+            run<Unit> { _result }
+        }
+    }
+    produceExtBox(__box)
+    return true
+}
+
 @ExportedBridge("__root___returnBFun")
 public fun __root___returnBFun(): kotlin.native.internal.NativePtr {
     val _result = returnBFun()
@@ -537,10 +719,40 @@ public fun __root___returnGenericConstraintToGeneric__TypesOfArguments__Swift_Op
     return if (_result == null) kotlin.native.internal.NativePtr.NULL else kotlin.native.internal.ref.createRetainedExternalRCRef(_result)
 }
 
+@ExportedBridge("__root___returnListAlias")
+public fun __root___returnListAlias(): kotlin.native.internal.NativePtr {
+    val _result = returnListAlias()
+    return _result.objcPtr()
+}
+
+@ExportedBridge("__root___returnMutableList")
+public fun __root___returnMutableList(): kotlin.native.internal.NativePtr {
+    val _result = returnMutableList()
+    return kotlin.native.internal.ref.createRetainedExternalRCRef(_result)
+}
+
+@ExportedBridge("__root___returnProduceBoxToCallback")
+public fun __root___returnProduceBoxToCallback(): kotlin.native.internal.NativePtr {
+    val _result = returnProduceBoxToCallback()
+    return kotlin.native.internal.ref.createRetainedExternalRCRef(_result)
+}
+
+@ExportedBridge("__root___returnRetListAlias")
+public fun __root___returnRetListAlias(): kotlin.native.internal.NativePtr {
+    val _result = returnRetListAlias()
+    return kotlin.native.internal.ref.createRetainedExternalRCRef(_result)
+}
+
 @ExportedBridge("__root___returnSomeBoxForArg__TypesOfArguments__Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___")
 public fun __root___returnSomeBoxForArg__TypesOfArguments__Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(arg: kotlin.native.internal.NativePtr): kotlin.native.internal.NativePtr {
     val __arg = if (arg == kotlin.native.internal.NativePtr.NULL) null else kotlin.native.internal.ref.dereferenceExternalRCRef(arg) as kotlin.Any
     val _result = returnSomeBoxForArg<kotlin.Any?, Box<kotlin.Any?>>(__arg)
+    return kotlin.native.internal.ref.createRetainedExternalRCRef(_result)
+}
+
+@ExportedBridge("__root___returnTakeList")
+public fun __root___returnTakeList(): kotlin.native.internal.NativePtr {
+    val _result = returnTakeList()
     return kotlin.native.internal.ref.createRetainedExternalRCRef(_result)
 }
 
@@ -572,11 +784,114 @@ public fun __root___takeBoxUpperBoundClosure__TypesOfArguments__U2829202D_U20mai
     return true
 }
 
+@ExportedBridge("__root___takeConsumerUpperBound__TypesOfArguments__anyU20main_Consumer__")
+public fun __root___takeConsumerUpperBound__TypesOfArguments__anyU20main_Consumer__(consumer: kotlin.native.internal.NativePtr): Boolean {
+    val __consumer = kotlin.native.internal.ref.dereferenceExternalRCRef(consumer) as Consumer<kotlin.Any?>
+    takeConsumerUpperBound(__consumer)
+    return true
+}
+
+@ExportedBridge("__root___takeListAliasUpperBound__TypesOfArguments__Swift_Array_Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable____")
+public fun __root___takeListAliasUpperBound__TypesOfArguments__Swift_Array_Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable____(list: kotlin.native.internal.NativePtr): Boolean {
+    val __list = interpretObjCPointer<kotlin.collections.List<kotlin.Any?>>(list)
+    takeListAliasUpperBound(__list)
+    return true
+}
+
+@ExportedBridge("__root___takeListOfStrings__TypesOfArguments__Swift_Array_Swift_String___")
+public fun __root___takeListOfStrings__TypesOfArguments__Swift_Array_Swift_String___(list: kotlin.native.internal.NativePtr): Boolean {
+    val __list = interpretObjCPointer<kotlin.collections.List<kotlin.String>>(list)
+    takeListOfStrings(__list)
+    return true
+}
+
+@ExportedBridge("__root___takeMutableListStarProjection__TypesOfArguments__anyU20ExportedKotlinPackages_kotlin_collections_MutableList__")
+public fun __root___takeMutableListStarProjection__TypesOfArguments__anyU20ExportedKotlinPackages_kotlin_collections_MutableList__(list: kotlin.native.internal.NativePtr): Boolean {
+    val __list = kotlin.native.internal.ref.dereferenceExternalRCRef(list) as kotlin.collections.MutableList<kotlin.Any?>
+    takeMutableListStarProjection(__list)
+    return true
+}
+
+@ExportedBridge("__root___takeMutableListUpperBound__TypesOfArguments__anyU20ExportedKotlinPackages_kotlin_collections_MutableList__")
+public fun __root___takeMutableListUpperBound__TypesOfArguments__anyU20ExportedKotlinPackages_kotlin_collections_MutableList__(list: kotlin.native.internal.NativePtr): Boolean {
+    val __list = kotlin.native.internal.ref.dereferenceExternalRCRef(list) as kotlin.collections.MutableList<kotlin.Any?>
+    takeMutableListUpperBound(__list)
+    return true
+}
+
+@ExportedBridge("__root___takeRetList__TypesOfArguments__U2829202D_U20Swift_Array_Swift_String___")
+public fun __root___takeRetList__TypesOfArguments__U2829202D_U20Swift_Array_Swift_String___(f: kotlin.native.internal.NativePtr): Boolean {
+    val __f = run {
+        val closurePtr = f;
+        val closureBox = interpretObjCPointer<kotlin.Any>(closurePtr).also { objc_release(closurePtr) };
+        {
+            val _result = main_internal_functional_type_callee_SwiftU2EArrayU3CSwiftU2EStringU3E__TypesOfArguments__Swift_UnsafeMutableRawPointer__(closureBox.objcPtr())
+            interpretObjCPointer<kotlin.collections.List<kotlin.String>>(_result)
+        }
+    }
+    takeRetList(__f)
+    return true
+}
+
+@ExportedBridge("__root___takeTakeListAlias__TypesOfArguments__U28Swift_Array_Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable__U29202D_U20Swift_Void__")
+public fun __root___takeTakeListAlias__TypesOfArguments__U28Swift_Array_Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable__U29202D_U20Swift_Void__(f: kotlin.native.internal.NativePtr): Boolean {
+    val __f = run {
+        val closurePtr = f;
+        val closureBox = interpretObjCPointer<kotlin.Any>(closurePtr).also { objc_release(closurePtr) };
+        { arg0: kotlin.collections.List<kotlin.Any?> ->
+            val _arg0 = arg0.objcPtr()
+            val _result = main_internal_functional_type_callee_SwiftU2EVoid__TypesOfArguments__Swift_UnsafeMutableRawPointer_Swift_Array_Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable____(closureBox.objcPtr(), _arg0)
+            run<Unit> { _result }
+        }
+    }
+    takeTakeListAlias(__f)
+    return true
+}
+
+@ExportedBridge("main_internal_functional_type_caller_SwiftU2EArrayU3CSwiftU2EOptionalU3CanyU20KotlinRuntimeSupportU2E_KotlinBridgeableU3E3E__TypesOfArguments__Swift_UnsafeMutableRawPointer__")
+public fun main_internal_functional_type_caller_SwiftU2EArrayU3CSwiftU2EOptionalU3CanyU20KotlinRuntimeSupportU2E_KotlinBridgeableU3E3E__TypesOfArguments__Swift_UnsafeMutableRawPointer__(pointerToBlock: kotlin.native.internal.NativePtr): kotlin.native.internal.NativePtr {
+    val __pointerToBlock = kotlin.native.internal.ref.dereferenceExternalRCRef(pointerToBlock)!!
+    val _result = (__pointerToBlock as Function0<kotlin.collections.List<kotlin.Any?>>).invoke()
+    return _result.objcPtr()
+}
+
 @ExportedBridge("main_internal_functional_type_caller_SwiftU2EVoid__TypesOfArguments__Swift_UnsafeMutableRawPointer_anyU20main_B__")
 public fun main_internal_functional_type_caller_SwiftU2EVoid__TypesOfArguments__Swift_UnsafeMutableRawPointer_anyU20main_B__(pointerToBlock: kotlin.native.internal.NativePtr, _1: kotlin.native.internal.NativePtr): Boolean {
     val __pointerToBlock = kotlin.native.internal.ref.dereferenceExternalRCRef(pointerToBlock)!!
     val ___1 = kotlin.native.internal.ref.dereferenceExternalRCRef(_1) as B<kotlin.Any?>
     (__pointerToBlock as Function1<B<*>, Unit>).invoke(___1)
+    return true
+}
+
+@ExportedBridge("main_internal_functional_type_caller_SwiftU2EVoid__TypesOfArguments__Swift_UnsafeMutableRawPointer_Swift_Array_Swift_String___")
+public fun main_internal_functional_type_caller_SwiftU2EVoid__TypesOfArguments__Swift_UnsafeMutableRawPointer_Swift_Array_Swift_String___(pointerToBlock: kotlin.native.internal.NativePtr, _1: kotlin.native.internal.NativePtr): Boolean {
+    val __pointerToBlock = kotlin.native.internal.ref.dereferenceExternalRCRef(pointerToBlock)!!
+    val ___1 = interpretObjCPointer<kotlin.collections.List<kotlin.String>>(_1)
+    (__pointerToBlock as Function1<kotlin.collections.List<kotlin.String>, Unit>).invoke(___1)
+    return true
+}
+
+@ExportedBridge("main_internal_functional_type_caller_SwiftU2EVoid__TypesOfArguments__Swift_UnsafeMutableRawPointer_U28main_BoxU29202D_U20Swift_Void__")
+public fun main_internal_functional_type_caller_SwiftU2EVoid__TypesOfArguments__Swift_UnsafeMutableRawPointer_U28main_BoxU29202D_U20Swift_Void__(pointerToBlock: kotlin.native.internal.NativePtr, _1: kotlin.native.internal.NativePtr): Boolean {
+    val __pointerToBlock = kotlin.native.internal.ref.dereferenceExternalRCRef(pointerToBlock)!!
+    val ___1 = run {
+        val closurePtr = _1;
+        val closureBox = interpretObjCPointer<kotlin.Any>(closurePtr).also { objc_release(closurePtr) };
+        { arg0: Box<*> ->
+            val _arg0 = kotlin.native.internal.ref.createRetainedExternalRCRef(arg0)
+            val _result = main_internal_functional_type_callee_SwiftU2EVoid__TypesOfArguments__Swift_UnsafeMutableRawPointer_main_Box__(closureBox.objcPtr(), _arg0)
+            run<Unit> { _result }
+        }
+    }
+    (__pointerToBlock as Function1<Function1<Box<*>, Unit>, Unit>).invoke(___1)
+    return true
+}
+
+@ExportedBridge("main_internal_functional_type_caller_SwiftU2EVoid__TypesOfArguments__Swift_UnsafeMutableRawPointer_main_Box__")
+public fun main_internal_functional_type_caller_SwiftU2EVoid__TypesOfArguments__Swift_UnsafeMutableRawPointer_main_Box__(pointerToBlock: kotlin.native.internal.NativePtr, _1: kotlin.native.internal.NativePtr): Boolean {
+    val __pointerToBlock = kotlin.native.internal.ref.dereferenceExternalRCRef(pointerToBlock)!!
+    val ___1 = kotlin.native.internal.ref.dereferenceExternalRCRef(_1) as Box<kotlin.Any?>
+    (__pointerToBlock as Function1<Box<*>, Unit>).invoke(___1)
     return true
 }
 
