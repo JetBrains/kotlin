@@ -30,7 +30,7 @@ data class MethodId(val ownerInternalName: String, val method: Method)
  */
 class InlineCache(val provider: CompiledCodeProvider) : CompiledCodeProvider {
     private val classBytes: SLRUMap<String, ByteArray> = SLRUMap(30, 20)
-    private val methodNodeById: SLRUMap<MethodId, SMAPAndMethodNode> = SLRUMap(60, 50)
+    private val methodNodeById: SLRUMap<MethodId, SMAPAndMethodNode> = SLRUMap(300, 200)
 
     override fun getClassBytes(className: String): ByteArray? {
         return provider.getClassBytes(className)

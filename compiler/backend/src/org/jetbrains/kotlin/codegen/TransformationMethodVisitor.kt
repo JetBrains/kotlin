@@ -47,6 +47,37 @@ abstract class TransformationMethodVisitor(
 
         super.visitEnd()
 
+        transformAndAccept(methodNode)
+    }
+
+    /**
+     * Does the same as `node.accept(this)`, but transforms the given [node] in place instead of copying it
+     * to the method node of this visitor first.
+     *
+     * @return `false` if [node] cannot be transformed in place; nothing is done in this case.
+     */
+    fun acceptInPlace(node: MethodNode): Boolean {
+        if (node.instructions.size() == 0 ||
+            // `maxStack` and `maxLocals` are not calculated (e.g. for `$$forInline` methods).
+            node.maxLocals <= 0 || node.maxStack <= 0 ||
+            node.access != methodNode.access || node.name != methodNode.name || node.desc != methodNode.desc ||
+            // Something is already visited by this visitor, and it would be lost.
+            !methodNode.isEmpty()
+        ) return false
+        transformAndAccept(node)
+        return true
+    }
+
+    private fun MethodNode.isEmpty(): Boolean =
+        instructions.size() == 0 && tryCatchBlocks.isNullOrEmpty() && localVariables.isNullOrEmpty() &&
+                parameters == null && annotationDefault == null && attrs == null &&
+                visibleAnnotations == null && invisibleAnnotations == null &&
+                visibleTypeAnnotations == null && invisibleTypeAnnotations == null &&
+                visibleAnnotableParameterCount == 0 && invisibleAnnotableParameterCount == 0 &&
+                visibleParameterAnnotations == null && invisibleParameterAnnotations == null &&
+                visibleLocalVariableAnnotations == null && invisibleLocalVariableAnnotations == null
+
+    private fun transformAndAccept(methodNode: MethodNode) {
         try {
             if (shouldBeTransformed(methodNode)) {
                 performTransformations(methodNode)

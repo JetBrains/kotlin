@@ -8,6 +8,7 @@
 
 package org.jetbrains.kotlin.ir.expressions
 
+import org.jetbrains.kotlin.ir.util.acceptAll
 import org.jetbrains.kotlin.ir.util.transformInPlace
 import org.jetbrains.kotlin.ir.visitors.IrTransformer
 import org.jetbrains.kotlin.ir.visitors.IrVisitor
@@ -19,7 +20,7 @@ abstract class IrContainerExpression : IrExpression(), IrStatementContainer {
     abstract var origin: IrStatementOrigin?
 
     override fun <D> acceptChildren(visitor: IrVisitor<Unit, D>, data: D) {
-        statements.forEach { it.accept(visitor, data) }
+        statements.acceptAll(visitor, data)
     }
 
     override fun <D> transformChildren(transformer: IrTransformer<D>, data: D) {

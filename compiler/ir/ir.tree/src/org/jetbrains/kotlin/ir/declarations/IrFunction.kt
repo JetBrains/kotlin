@@ -10,6 +10,7 @@ import org.jetbrains.kotlin.ir.ObsoleteDescriptorBasedAPI
 import org.jetbrains.kotlin.ir.expressions.IrBody
 import org.jetbrains.kotlin.ir.symbols.IrFunctionSymbol
 import org.jetbrains.kotlin.ir.types.IrType
+import org.jetbrains.kotlin.ir.util.acceptAll
 import org.jetbrains.kotlin.ir.util.transformIfNeeded
 import org.jetbrains.kotlin.ir.util.transformInPlace
 import org.jetbrains.kotlin.ir.visitors.IrTransformer
@@ -62,8 +63,8 @@ sealed class IrFunction : IrDeclarationBase(), IrPossiblyExternalDeclaration, Ir
     abstract var body: IrBody?
 
     override fun <D> acceptChildren(visitor: IrVisitor<Unit, D>, data: D) {
-        typeParameters.forEach { it.accept(visitor, data) }
-        _parameters.forEach { it.accept(visitor, data) }
+        typeParameters.acceptAll(visitor, data)
+        _parameters.acceptAll(visitor, data)
         body?.accept(visitor, data)
     }
 

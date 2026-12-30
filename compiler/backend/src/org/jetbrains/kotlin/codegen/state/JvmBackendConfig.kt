@@ -59,6 +59,9 @@ class JvmBackendConfig(configuration: CompilerConfiguration) {
         (minorVersion shl 16) + target.majorVersion
     }
 
+    val isJvmTargetValhallaCompatible: Boolean =
+        isJvmTargetValhallaCompatible(target, configuration.getBoolean(JVMConfigurationKeys.ENABLE_JVM_PREVIEW))
+
     val generateParametersMetadata: Boolean = configuration.getBoolean(JVMConfigurationKeys.PARAMETERS_METADATA)
 
     val jvmDefaultMode: JvmDefaultMode = languageVersionSettings.jvmDefaultMode

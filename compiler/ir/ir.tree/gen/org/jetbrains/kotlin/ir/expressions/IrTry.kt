@@ -8,6 +8,7 @@
 
 package org.jetbrains.kotlin.ir.expressions
 
+import org.jetbrains.kotlin.ir.util.acceptAll
 import org.jetbrains.kotlin.ir.util.transformInPlace
 import org.jetbrains.kotlin.ir.visitors.IrTransformer
 import org.jetbrains.kotlin.ir.visitors.IrVisitor
@@ -27,7 +28,7 @@ abstract class IrTry : IrExpression() {
 
     override fun <D> acceptChildren(visitor: IrVisitor<Unit, D>, data: D) {
         tryResult.accept(visitor, data)
-        catches.forEach { it.accept(visitor, data) }
+        catches.acceptAll(visitor, data)
         finallyExpression?.accept(visitor, data)
     }
 

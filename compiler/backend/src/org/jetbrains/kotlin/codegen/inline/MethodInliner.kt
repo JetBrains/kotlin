@@ -1074,10 +1074,11 @@ class MethodInliner(
         //  to GETFIELD $$$$captured
         // On future decoding this field could be inlined or unfolded to another field access chain
         // (this chain could differ cause some of this$0 could be inlined)
-        val thisAliasFrames = analyzeThisAliases(node)
+        // There's no `this` in a static method (e.g. in an inline lambda), so there's nothing to analyze.
+        val thisAliasFrames = if (node.access and Opcodes.ACC_STATIC == 0) analyzeThisAliases(node) else null
         for ([index, cur] in node.instructions.toArray().withIndex()) {
             if (cur is VarInsnNode && cur.opcode == Opcodes.ALOAD) {
-                val isLoadThis = cur.`var` == 0 || thisAliasFrames[index]?.isThisValue(cur.`var`) == true
+                val isLoadThis = cur.`var` == 0 || thisAliasFrames?.get(index)?.isThisValue(cur.`var`) == true
                 if (isLoadThis || nodeRemapper.shouldProcessNonAload0FieldAccessChains()) {
                     val accessChain = getCapturedFieldAccessChain((cur as VarInsnNode?)!!)
                     nodeRemapper.foldFieldAccessChainIfNeeded(accessChain, node)

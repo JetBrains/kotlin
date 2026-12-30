@@ -35,19 +35,32 @@ class TemporaryValsAnalyzer {
 
     fun analyze(internalClassName: String, methodNode: MethodNode): List<TemporaryVal> {
         val insnList = methodNode.instructions
-        val insnArray = insnList.toArray()
 
-        val potentiallyTemporaryStores = insnList.filterIsInstance<VarInsnNode>().filterTo(LinkedHashSet()) { it.isStoreOperation() }
+        val potentiallyTemporaryStores = LinkedHashSet<VarInsnNode>()
+        var insn = insnList.first
+        while (insn != null) {
+            if (insn.isStoreOperation()) {
+                potentiallyTemporaryStores.add(insn as VarInsnNode)
+            }
+            insn = insn.next
+        }
+
+        // Don't look at local variables and try-catch blocks if there are no stores at all.
+        if (potentiallyTemporaryStores.isEmpty())
+            return emptyList()
+
+        // Exclude stores within LVT entry liveness ranges.
+        val localVariables = methodNode.localVariables
+        if (localVariables.isNotEmpty()) {
+            val starts = IntArray(localVariables.size) { insnList.indexOf(localVariables[it].start) }
+            val ends = IntArray(localVariables.size) { insnList.indexOf(localVariables[it].end) }
+            potentiallyTemporaryStores.removeIf { store ->
+                val storeIndex = insnList.indexOf(store)
+                localVariables.indices.any { localVariables[it].index == store.`var` && storeIndex >= starts[it] && storeIndex < ends[it] }
+            }
+        }
 
         for (lv in methodNode.localVariables) {
-            // Exclude stores within LVT entry liveness ranges.
-            for (i in insnList.indexOf(lv.start) until insnList.indexOf(lv.end)) {
-                val insn = insnArray[i]
-                if (insn.isStoreOperation() && (insn as VarInsnNode).`var` == lv.index) {
-                    potentiallyTemporaryStores.remove(insn)
-                }
-            }
-
             // Remove 1st store that would definitely be observed at local variable liveness start.
             var p = lv.start.previous
             while (p != null) {
@@ -82,10 +95,10 @@ class TemporaryValsAnalyzer {
                 potentiallyTemporaryStores.remove(handlerFirstInsn)
             }
             // Don't touch stack spilling at TCB start
-            var insn = tcb.start.previous
-            while (insn != null && insn.isStoreOperation()) {
-                potentiallyTemporaryStores.remove(insn)
-                insn = insn.previous
+            var spillInsn = tcb.start.previous
+            while (spillInsn != null && spillInsn.isStoreOperation()) {
+                potentiallyTemporaryStores.remove(spillInsn)
+                spillInsn = spillInsn.previous
             }
         }
 

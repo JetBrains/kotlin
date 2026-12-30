@@ -15,6 +15,7 @@ import org.jetbrains.kotlin.descriptors.ValueClassRepresentation
 import org.jetbrains.kotlin.ir.symbols.IrClassSymbol
 import org.jetbrains.kotlin.ir.types.IrSimpleType
 import org.jetbrains.kotlin.ir.types.IrType
+import org.jetbrains.kotlin.ir.util.acceptAll
 import org.jetbrains.kotlin.ir.util.transformIfNeeded
 import org.jetbrains.kotlin.ir.util.transformInPlace
 import org.jetbrains.kotlin.ir.visitors.IrTransformer
@@ -73,8 +74,8 @@ abstract class IrClass : IrDeclarationBase(), IrPossiblyExternalDeclaration, IrD
         visitor.visitClass(this, data)
 
     override fun <D> acceptChildren(visitor: IrVisitor<Unit, D>, data: D) {
-        typeParameters.forEach { it.accept(visitor, data) }
-        declarations.forEach { it.accept(visitor, data) }
+        typeParameters.acceptAll(visitor, data)
+        declarations.acceptAll(visitor, data)
         thisReceiver?.accept(visitor, data)
     }
 

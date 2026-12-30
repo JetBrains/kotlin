@@ -45,10 +45,11 @@
  */
 package org.jetbrains.kotlin.codegen.inline
 
+import org.jetbrains.kotlin.codegen.optimization.common.nodeType
 import org.jetbrains.kotlin.utils.SmartIdentityTable
 import org.jetbrains.kotlin.utils.SmartList
 import org.jetbrains.org.objectweb.asm.*
-import java.util.*
+import org.jetbrains.org.objectweb.asm.tree.*
 import kotlin.math.max
 
 /**
@@ -62,7 +63,7 @@ class MaxStackFrameSizeAndLocalsCalculator(api: Int, access: Int, descriptor: St
     MaxLocalsCalculator(api, access, descriptor, mv) {
 
     private val basicBlocks = SmartIdentityTable<Label, BasicBlock>()
-    private val stack = Stack<BasicBlock>()
+    private val stack = ArrayList<BasicBlock>()
 
     private var currentBlockStackDelta = 0
     private var currentBlock: BasicBlock? = BasicBlock().apply { fixInputStackSize(0) }
@@ -103,26 +104,17 @@ class MaxStackFrameSizeAndLocalsCalculator(api: Int, access: Int, descriptor: St
     }
 
     override fun visitFieldInsn(opcode: Int, owner: String, name: String, desc: String) {
-        val c = desc[0]
-        val stackSizeVariation = when (opcode) {
-            Opcodes.GETSTATIC -> if (c == 'D' || c == 'J') 2 else 1
-            Opcodes.PUTSTATIC -> if (c == 'D' || c == 'J') -2 else -1
-            Opcodes.GETFIELD -> if (c == 'D' || c == 'J') 1 else 0
-            else /* Opcodes.PUTFIELD */ -> if (c == 'D' || c == 'J') -3 else -2
-        }
-        increaseStackSize(stackSizeVariation)
+        increaseStackSize(fieldInsnStackSizeVariation(opcode, desc))
         super.visitFieldInsn(opcode, owner, name, desc)
     }
 
     override fun visitMethodInsn(opcode: Int, owner: String, name: String, desc: String, itf: Boolean) {
-        val argSize = Type.getArgumentsAndReturnSizes(desc)
-        increaseStackSize((argSize and 0x03) - (argSize shr 2) + (if (opcode == Opcodes.INVOKESTATIC) 1 else 0))
+        increaseStackSize(methodInsnStackSizeVariation(desc) + (if (opcode == Opcodes.INVOKESTATIC) 1 else 0))
         super.visitMethodInsn(opcode, owner, name, desc, itf)
     }
 
     override fun visitInvokeDynamicInsn(name: String, desc: String, bsm: Handle, vararg bsmArgs: Any) {
-        val argSize = Type.getArgumentsAndReturnSizes(desc)
-        increaseStackSize((argSize and 0x03) - (argSize shr 2) + 1)
+        increaseStackSize(methodInsnStackSizeVariation(desc) + 1)
         super.visitInvokeDynamicInsn(name, desc, bsm, *bsmArgs)
     }
 
@@ -183,8 +175,8 @@ class MaxStackFrameSizeAndLocalsCalculator(api: Int, access: Int, descriptor: St
         // Blocks should be entered with a consistent stack state, otherwise the frame map
         // will not be valid. This means we can use a simple DFS/BFS because the moment
         // we reach a block through any path we know the size of the stack for all paths.
-        while (!stack.empty()) {
-            val current = stack.pop()
+        while (stack.isNotEmpty()) {
+            val current = stack.removeAt(stack.lastIndex)
             val start = current.inputStackSize
             max = max(max, start + current.maxStackDelta)
             for ([successor, deltaAtJump] in current.successors) {
@@ -234,7 +226,212 @@ class MaxStackFrameSizeAndLocalsCalculator(api: Int, access: Int, descriptor: St
         } // else assert(inputStackSize == value)
     }
 
+    /**
+     * Does the same as [MaxStackFrameSizeAndLocalsCalculator] that visits the given method node, but without visiting it:
+     * basic blocks are identified by indices of their labels, so they don't need to be looked up by [Label].
+     */
+    private class CalculatorForMethodNode(private val node: MethodNode) {
+        private val instructions = node.instructions
+        private val size = instructions.size()
+
+        // A basic block is identified by the index of its label, the first basic block of the method has the index `size`.
+        private val inputStackSizes = IntArray(size + 1).also { it.fill(-1) }
+        private val maxStackDeltas = IntArray(size + 1)
+
+        // Successors of a basic block are added only while it's the current one, so they follow each other.
+        private val firstSuccessors = IntArray(size + 1)
+        private val successorCounts = IntArray(size + 1)
+        private var successors = IntArray(16)
+        private var stackDeltasAtJump = IntArray(16)
+        private var successorsSize = 0
+
+        // Basic blocks with a known input stack size that are not processed yet.
+        private val stack = IntArray(size + 1)
+        private var stackSize = 0
+
+        private var currentBlock = size
+        private var currentBlockStackDelta = 0
+
+        /**
+         * @return the max stack size, or [UNKNOWN] if it cannot be calculated without visiting the method.
+         */
+        fun calculate(): Int {
+            fixInputStackSize(size, 0)
+            for (tryCatchBlock in node.tryCatchBlocks.orEmpty()) {
+                val handler = indexOf(tryCatchBlock.handler)
+                if (handler < 0) return UNKNOWN
+                fixInputStackSize(handler, 1)
+            }
+
+            var index = 0
+            var insn = instructions.first
+            while (insn != null) {
+                val opcode = insn.opcode
+                when (insn.nodeType) {
+                    AbstractInsnNode.LABEL -> {
+                        if (currentBlock >= 0) {
+                            addSuccessor(index)
+                        }
+                        currentBlock = index
+                        currentBlockStackDelta = 0
+                        firstSuccessors[index] = successorsSize
+                    }
+                    AbstractInsnNode.LINE, AbstractInsnNode.IINC_INSN -> {}
+                    AbstractInsnNode.INSN -> {
+                        increaseStackSize(FRAME_SIZE_CHANGE_BY_OPCODE[opcode])
+                        if ((opcode >= Opcodes.IRETURN && opcode <= Opcodes.RETURN) || opcode == Opcodes.ATHROW) {
+                            currentBlock = -1
+                        }
+                    }
+                    AbstractInsnNode.INT_INSN ->
+                        if (opcode != Opcodes.NEWARRAY) { // BIPUSH or SIPUSH
+                            increaseStackSize(1)
+                        }
+                    AbstractInsnNode.VAR_INSN ->
+                        increaseStackSize(FRAME_SIZE_CHANGE_BY_OPCODE[opcode])
+                    AbstractInsnNode.TYPE_INSN ->
+                        if (opcode == Opcodes.NEW) {
+                            increaseStackSize(1)
+                        } // else ANEWARRAY, CHECKCAST, or INSTANCEOF
+                    AbstractInsnNode.FIELD_INSN ->
+                        increaseStackSize(fieldInsnStackSizeVariation(opcode, (insn as FieldInsnNode).desc))
+                    AbstractInsnNode.METHOD_INSN ->
+                        increaseStackSize(
+                            methodInsnStackSizeVariation((insn as MethodInsnNode).desc) + (if (opcode == Opcodes.INVOKESTATIC) 1 else 0)
+                        )
+                    AbstractInsnNode.INVOKE_DYNAMIC_INSN ->
+                        increaseStackSize(methodInsnStackSizeVariation((insn as InvokeDynamicInsnNode).desc) + 1)
+                    AbstractInsnNode.JUMP_INSN ->
+                        if (currentBlock >= 0) {
+                            // This is always negative so no need to update the maximum
+                            currentBlockStackDelta += FRAME_SIZE_CHANGE_BY_OPCODE[opcode]
+                            if (!addSuccessor((insn as JumpInsnNode).label)) return UNKNOWN
+                            if (opcode == Opcodes.GOTO) {
+                                currentBlock = -1
+                            }
+                        }
+                    AbstractInsnNode.LDC_INSN -> {
+                        val cst = (insn as LdcInsnNode).cst
+                        increaseStackSize(if (cst is Long || cst is Double) 2 else 1)
+                    }
+                    AbstractInsnNode.TABLESWITCH_INSN ->
+                        if (!visitSwitchInsn((insn as TableSwitchInsnNode).dflt, insn.labels)) return UNKNOWN
+                    AbstractInsnNode.LOOKUPSWITCH_INSN ->
+                        if (!visitSwitchInsn((insn as LookupSwitchInsnNode).dflt, insn.labels)) return UNKNOWN
+                    AbstractInsnNode.MULTIANEWARRAY_INSN ->
+                        increaseStackSize((insn as MultiANewArrayInsnNode).dims - 1)
+                    else ->
+                        // `visitFrame` is not supported, and there are no other instructions.
+                        return UNKNOWN
+                }
+                insn = insn.next
+                index++
+            }
+
+            var max = 0
+            // Put normal path before exception handlers (this makes the failsafe below trigger less)
+            stack.reverse(0, stackSize)
+            // See `visitMaxs`.
+            while (stackSize > 0) {
+                val current = stack[--stackSize]
+                val start = inputStackSizes[current]
+                max = max(max, start + maxStackDeltas[current])
+                val firstSuccessor = firstSuccessors[current]
+                for (i in firstSuccessor until firstSuccessor + successorCounts[current]) {
+                    fixInputStackSize(successors[i], max(0, start + stackDeltasAtJump[i]))
+                }
+            }
+            return max
+        }
+
+        private fun visitSwitchInsn(dflt: LabelNode, labels: List<LabelNode>): Boolean {
+            if (currentBlock >= 0) {
+                --currentBlockStackDelta
+                if (!addSuccessor(dflt)) return false
+                for (label in labels) {
+                    if (!addSuccessor(label)) return false
+                }
+            }
+            currentBlock = -1
+            return true
+        }
+
+        private fun increaseStackSize(variation: Int) {
+            val block = currentBlock
+            if (block >= 0) {
+                val size = currentBlockStackDelta + variation
+                if (variation > 0 && maxStackDeltas[block] < size) {
+                    maxStackDeltas[block] = size
+                }
+                currentBlockStackDelta = size
+            }
+        }
+
+        private fun addSuccessor(label: LabelNode): Boolean {
+            val successor = indexOf(label)
+            if (successor < 0) return false
+            addSuccessor(successor)
+            return true
+        }
+
+        private fun addSuccessor(successor: Int) {
+            if (successorsSize == successors.size) {
+                successors = successors.copyOf(successorsSize * 2)
+                stackDeltasAtJump = stackDeltasAtJump.copyOf(successorsSize * 2)
+            }
+            successors[successorsSize] = successor
+            stackDeltasAtJump[successorsSize] = currentBlockStackDelta
+            successorsSize++
+            successorCounts[currentBlock]++
+        }
+
+        private fun fixInputStackSize(block: Int, value: Int) {
+            if (inputStackSizes[block] < 0) {
+                inputStackSizes[block] = value
+                stack[stackSize++] = block
+            } // else assert(inputStackSize == value)
+        }
+
+        // Returns a negative number if the label doesn't belong to the method.
+        private fun indexOf(label: LabelNode): Int {
+            val index = instructions.indexOf(label)
+            return if (index in 0 until size && instructions.get(index) === label) index else -1
+        }
+    }
+
     companion object {
+        private const val UNKNOWN = -1
+
+        /**
+         * Calculates the max stack size of [node] in the same way as [MaxStackFrameSizeAndLocalsCalculator] does
+         * when the instructions of the method are visited by it and the max stack size of the method is unknown.
+         */
+        fun calculateMaxStackSize(node: MethodNode): Int {
+            val maxStack = CalculatorForMethodNode(node).calculate()
+            if (maxStack != UNKNOWN) return maxStack
+
+            val calculator = MaxStackFrameSizeAndLocalsCalculator(Opcodes.API_VERSION, node.access, node.desc, null)
+            node.tryCatchBlocks?.forEach { it.accept(calculator) }
+            node.instructions.accept(calculator)
+            calculator.visitMaxs(-1, -1)
+            return calculator.result
+        }
+
+        private fun fieldInsnStackSizeVariation(opcode: Int, desc: String): Int {
+            val c = desc[0]
+            return when (opcode) {
+                Opcodes.GETSTATIC -> if (c == 'D' || c == 'J') 2 else 1
+                Opcodes.PUTSTATIC -> if (c == 'D' || c == 'J') -2 else -1
+                Opcodes.GETFIELD -> if (c == 'D' || c == 'J') 1 else 0
+                else /* Opcodes.PUTFIELD */ -> if (c == 'D' || c == 'J') -3 else -2
+            }
+        }
+
+        private fun methodInsnStackSizeVariation(desc: String): Int {
+            val argSize = Type.getArgumentsAndReturnSizes(desc)
+            return (argSize and 0x03) - (argSize shr 2)
+        }
+
         private val FRAME_SIZE_CHANGE_BY_OPCODE: IntArray
 
         init {

@@ -22,7 +22,10 @@ abstract class FastAnalyzer<V : Value, F : Frame<V>>(
     private val pruneExceptionEdges: Boolean,
     private val useFastComputeExceptionHandlers: Boolean,
     private val useFastMergeControlFlowEdge: Boolean,
-    private val newFrame: (Int, Int) -> F
+    private val newFrame: (Int, Int) -> F,
+    // Whether frames track only local variables, so that they are changed only by instructions that read or write a local variable.
+    // Any other instruction then shares its frame with the next instruction instead of copying it.
+    private val onlyLocalsAreTracked: Boolean = false,
 ) {
     private val nInsns = method.instructions.size()
     private val frames: Array<Frame<V>?> = arrayOfNulls(nInsns)
@@ -101,9 +104,27 @@ abstract class FastAnalyzer<V : Value, F : Frame<V>>(
         if (insnType == AbstractInsnNode.LABEL ||
             insnType == AbstractInsnNode.LINE ||
             insnType == AbstractInsnNode.FRAME ||
-            insnOpcode == Opcodes.NOP
+            insnOpcode == Opcodes.NOP ||
+            onlyLocalsAreTracked && isFallThroughInsnWithoutLocalAccess(insnType, insnOpcode)
         ) {
             visitNopInsn(insnNode, currentlyAnalyzing, insnIndex)
+        } else if (hasSingleSuccessorWithoutFrame(insnType, insnOpcode, insnIndex)) {
+            // The frame of the successor would be a copy of the frame after the instruction,
+            // so the instruction is executed in the frame of the successor right away.
+            val successor = insnIndex + 1
+            val successorFrame = newFrame(currentlyAnalyzing.locals, currentlyAnalyzing.maxStackSize)
+            successorFrame.init(currentlyAnalyzing)
+            try {
+                successorFrame.execute(insnNode, interpreter)
+            } catch (e: Exception) {
+                // The frame is reported by `analyzeMainLoop`.
+                current.init(successorFrame)
+                throw e
+            }
+            if (visitControlFlowEdge(insnNode, successor)) {
+                frames[successor] = successorFrame
+                updateQueue(true, successor)
+            }
         } else {
             current.init(currentlyAnalyzing)
             if (insnOpcode != Opcodes.RETURN) {
@@ -135,6 +156,27 @@ abstract class FastAnalyzer<V : Value, F : Frame<V>>(
             }
         }
     }
+
+    // Whether the instruction passes control only to the next instruction (and to exception handlers),
+    // which is reached for the first time and only from this instruction.
+    private fun hasSingleSuccessorWithoutFrame(insnType: Int, insnOpcode: Int, insnIndex: Int): Boolean =
+        insnType != AbstractInsnNode.JUMP_INSN &&
+                insnType != AbstractInsnNode.LOOKUPSWITCH_INSN &&
+                insnType != AbstractInsnNode.TABLESWITCH_INSN &&
+                insnOpcode != Opcodes.ATHROW &&
+                (insnOpcode < Opcodes.IRETURN || insnOpcode > Opcodes.RETURN) &&
+                frames[insnIndex + 1] == null && !isMergeNode[insnIndex + 1]
+
+    // Such an instruction passes control only to the next instruction (and to exception handlers),
+    // and doesn't change a frame that tracks only local variables.
+    private fun isFallThroughInsnWithoutLocalAccess(insnType: Int, insnOpcode: Int): Boolean =
+        insnType != AbstractInsnNode.VAR_INSN &&
+                insnType != AbstractInsnNode.IINC_INSN &&
+                insnType != AbstractInsnNode.JUMP_INSN &&
+                insnType != AbstractInsnNode.LOOKUPSWITCH_INSN &&
+                insnType != AbstractInsnNode.TABLESWITCH_INSN &&
+                insnOpcode != Opcodes.ATHROW &&
+                (insnOpcode < Opcodes.IRETURN || insnOpcode > Opcodes.RETURN)
 
     private fun checkAssertions() {
         if (method.instructions.any { it.opcode == Opcodes.JSR || it.opcode == Opcodes.RET })

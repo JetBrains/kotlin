@@ -273,18 +273,19 @@ abstract class InventNamesForLocalClasses(private val shouldIncludeVariableName:
 
         private fun NameBuilder.appendName(declaration: IrDeclarationWithName?): NameBuilder {
             val name = declaration?.name
-            val enclosingName = build()
             check(parent != null || declaration.isSuspendNonLocal()) {
                 """
                     There should be at least one name in the stack for every local declaration that needs a name
                     Source name: $name
-                    Enclosing name: $enclosingName
+                    Enclosing name: ${build()}
                 """.trimIndent()
             }
 
             val simpleName = if (name == null || name.isSpecial) {
-                val count = (anonymousClassesCount[enclosingName.toUpperCaseAsciiOnly()] ?: 0) + 1
-                anonymousClassesCount[enclosingName.toUpperCaseAsciiOnly()] = count
+                // The enclosing name is built only here: this function is called for each named declaration.
+                val enclosingName = build().toUpperCaseAsciiOnly()
+                val count = (anonymousClassesCount[enclosingName] ?: 0) + 1
+                anonymousClassesCount[enclosingName] = count
                 count.toString()
             } else {
                 name.toString()
