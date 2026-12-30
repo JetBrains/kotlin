@@ -232,6 +232,7 @@ internal open class FirElementsRecorder : FirVisitor<Unit, MutableMap<KtElement,
                     KtRealSourceElementKind,
                     KtFakeSourceElementKind.ReferenceInAtomicQualifiedAccess,
                     KtFakeSourceElementKind.FromUseSiteTarget,
+                    KtFakeSourceElementKind.FromAllSiteTarget,
                         // To allow type retrieval from erroneous typealias even though it is erroneous
                     KtFakeSourceElementKind.ErroneousTypealiasExpansion,
                         // For secondary constructors without explicit delegated constructor call, the PSI tree always create an empty

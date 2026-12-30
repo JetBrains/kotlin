@@ -764,6 +764,17 @@ sealed class KtFakeSourceElementKind(final override val shouldSkipErrorTypeRepor
     object FromUseSiteTarget : KtFakeSourceElementKind()
 
     /**
+     * for annotation moved to another element due to annotation all use-site target
+     *
+     * Note: while multiplexing `@all:` targeted annotation we retain original source
+     * for its first copy. The first copy is currently located on (in the given priority order):
+     * getter (if any and getter is allowed target), or setter parameter (if has a setter and parameter is allowed target),
+     * or parameter (if it's property from primary constructor and parameter is allowed target),
+     * or backing field (if any and field is allowed target), or, at last, property itself (fallback variant).
+     */
+    object FromAllSiteTarget : KtFakeSourceElementKind()
+
+    /**
      * for annotation on constructor property when the use site target allows both the parameter and the property,
      * in that case the annotation on the parameter keeps the real source kind and the copy on the property
      * gets this fake kind.

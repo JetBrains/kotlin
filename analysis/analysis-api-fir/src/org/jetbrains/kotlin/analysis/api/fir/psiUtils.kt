@@ -50,6 +50,7 @@ import org.jetbrains.kotlin.utils.exceptions.withPsiEntry
 private val allowedFakeElementKinds: Set<KtFakeSourceElementKind> =
     setOf(
         KtFakeSourceElementKind.FromUseSiteTarget,
+        KtFakeSourceElementKind.FromAllSiteTarget,
         KtFakeSourceElementKind.PropertyFromParameter,
         KtFakeSourceElementKind.ItLambdaParameter,
         KtFakeSourceElementKind.ImplicitConstructor,

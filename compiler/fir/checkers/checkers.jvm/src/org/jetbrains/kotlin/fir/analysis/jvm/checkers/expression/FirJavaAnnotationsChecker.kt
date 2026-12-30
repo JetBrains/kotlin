@@ -45,7 +45,9 @@ object FirJavaAnnotationsChecker : FirAnnotationChecker(MppCheckerKind.Common) {
             JvmStandardClassIds.Annotations.Java.Documented to Annotations.MustBeDocumented,
         )
 
-    private val allowedSourceKinds = setOf(KtRealSourceElementKind, KtFakeSourceElementKind.FromUseSiteTarget)
+    private val allowedSourceKinds = setOf(
+        KtRealSourceElementKind, KtFakeSourceElementKind.FromUseSiteTarget, KtFakeSourceElementKind.FromAllSiteTarget
+    )
 
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(expression: FirAnnotation) {
