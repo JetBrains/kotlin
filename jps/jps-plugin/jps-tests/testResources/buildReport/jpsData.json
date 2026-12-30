@@ -1,0 +1,51 @@
+{
+  "projectName": "project",
+  "label": "label",
+  "taskName": "module",
+  "taskResult": "OK",
+  "startTimeMs": 1,
+  "durationMs": 2,
+  "tags": [
+    "INCREMENTAL"
+  ],
+  "changes": [
+    "a.kt"
+  ],
+  "buildUuid": "uuid",
+  "kotlinVersion": "2.5.20",
+  "kotlinLanguageVersion": "2.5",
+  "hostName": "host",
+  "finishTime": 3,
+  "compilerArguments": [
+    "-Xfoo=<\"bar\">"
+  ],
+  "nonIncrementalAttributes": [
+    "NO_BUILD_HISTORY"
+  ],
+  "buildTimesMetrics": [
+    [
+      {
+        "name": "JPS_ITERATION",
+        "readableString": "Jps iteration",
+        "type": "NANOSECONDS"
+      },
+      5
+    ]
+  ],
+  "performanceMetrics": {},
+  "gcTimeMetrics": {
+    "G1": 6
+  },
+  "gcCountMetrics": {
+    "G1": 7
+  },
+  "type": "JPS_DATA",
+  "fromKotlinPlugin": true,
+  "compiledSources": [
+    "b.kt"
+  ],
+  "skipMessage": "skipped",
+  "icLogLines": [
+    "log"
+  ]
+}

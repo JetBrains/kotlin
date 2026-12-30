@@ -24,6 +24,9 @@ class BuildTimes<T : BuildTimeMetric> : Serializable {
 
     fun buildTimesMapMs(): Map<T, Long> = buildTimesNs.mapValues { it.value / 1_000_000 }
 
+    /** Exact values for the JSON build report. [buildTimesMapMs] rounds them down to milliseconds. */
+    fun buildTimesMapNs(): Map<T, Long> = buildTimesNs
+
     companion object {
         const val serialVersionUID = 1L
     }

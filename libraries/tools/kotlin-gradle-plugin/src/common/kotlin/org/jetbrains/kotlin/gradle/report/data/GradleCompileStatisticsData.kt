@@ -54,6 +54,13 @@ class GradleCompileStatisticsData(
 
     override fun getChanges(): List<String> = changes
 
+    override fun getBuildUuid(): String = buildUuid
+
+    override fun getHostName(): String? = hostName
+
+    override fun getType(): String = type
+
+    override fun getCompiledSources(): List<String> = compiledSources
 
     override fun getKotlinVersion(): String = kotlinVersion
 

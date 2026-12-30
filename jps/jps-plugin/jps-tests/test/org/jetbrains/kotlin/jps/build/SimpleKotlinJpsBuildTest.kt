@@ -17,15 +17,24 @@
 package org.jetbrains.kotlin.jps.build
 
 import com.intellij.util.PathUtilRt
+import com.sun.net.httpserver.HttpServer
+import kotlinx.serialization.json.*
 import org.jetbrains.jps.model.java.JpsJavaExtensionService
 import org.jetbrains.kotlin.cli.common.CompilerSystemProperties
 import org.jetbrains.kotlin.compilerRunner.JpsKotlinCompilerRunner
 import org.jetbrains.kotlin.daemon.common.OSKind
 import org.jetbrains.kotlin.test.KotlinTestUtils
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInfo
 import java.io.File
+import java.net.InetAddress
+import java.net.InetSocketAddress
+import java.util.concurrent.LinkedBlockingQueue
+import java.util.concurrent.TimeUnit
 
 class SimpleKotlinJpsBuildTest : AbstractKotlinJpsBuildTestCase() {
     @BeforeEach
@@ -80,6 +89,35 @@ class SimpleKotlinJpsBuildTest : AbstractKotlinJpsBuildTestCase() {
                     testLoadingKotlinFromDifferentModules()
                 }
             }
+        }
+    }
+
+    @Test
+    fun testHttpReport() {
+        val reports = LinkedBlockingQueue<String>()
+        val server = HttpServer.create(InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0)
+        server.createContext("/") { exchange ->
+            reports.add(exchange.requestBody.bufferedReader().readText())
+            exchange.sendResponseHeaders(200, -1)
+            exchange.close()
+        }
+        server.start()
+        try {
+            addModule("m", PathUtilRt.getParentPath(createFile("m/a.kt", "class A")))
+            addKotlinStdlibDependency()
+            withSystemProperty("kotlin.build.report.http.url", "http://127.0.0.1:${server.address.port}/") {
+                rebuildAllModules()
+            }
+
+            // Reports are sent from another thread, one for each build target. Some targets have nothing to compile.
+            val report = generateSequence { reports.poll(1, TimeUnit.MINUTES) }
+                .map { Json.parseToJsonElement(it).jsonObject }
+                .firstOrNull { it.getValue("taskResult").jsonPrimitive.content == "OK" }
+            assertNotNull(report, "No HTTP report was sent for the compiled module")
+            assertEquals("JPS_DATA", report!!.getValue("type").jsonPrimitive.content)
+            assertTrue(report.getValue("buildTimesMetrics").jsonArray.isNotEmpty())
+        } finally {
+            server.stop(0)
         }
     }
 }

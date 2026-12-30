@@ -1,0 +1,71 @@
+{
+  "projectName": "project",
+  "label": "label",
+  "taskName": ":compileKotlin",
+  "taskResult": "SUCCESS",
+  "startTimeMs": 1,
+  "durationMs": 2,
+  "tags": [
+    "INCREMENTAL",
+    "KOTLIN_2"
+  ],
+  "changes": [
+    "a.kt"
+  ],
+  "buildUuid": "uuid",
+  "kotlinVersion": "2.5.20",
+  "kotlinLanguageVersion": "2.5",
+  "hostName": "host",
+  "finishTime": 3,
+  "compilerArguments": [
+    "-Xfoo=<bar>"
+  ],
+  "nonIncrementalAttributes": [
+    "NO_BUILD_HISTORY"
+  ],
+  "buildTimesMetrics": [
+    [
+      {
+        "name": "child",
+        "readableString": "child",
+        "type": "NANOSECONDS",
+        "parent": {
+          "name": "parent",
+          "readableString": "parent",
+          "type": "NANOSECONDS"
+        }
+      },
+      1
+    ]
+  ],
+  "performanceMetrics": [
+    [
+      {
+        "name": "KLIB directory cumulative size/ir",
+        "readableString": "KLIB directory cumulative size/ir",
+        "type": "BYTES",
+        "parent": {
+          "name": "KLIB directory cumulative size",
+          "readableString": "KLIB directory cumulative size",
+          "type": "BYTES"
+        }
+      },
+      7
+    ]
+  ],
+  "gcTimeMetrics": {
+    "G1": 4
+  },
+  "gcCountMetrics": {
+    "G1": 5
+  },
+  "type": "CUSTOM_TYPE",
+  "fromKotlinPlugin": true,
+  "compiledSources": [
+    "b.kt"
+  ],
+  "skipMessage": "skipped",
+  "icLogLines": [
+    "log"
+  ]
+}

@@ -14,7 +14,6 @@ dependencies {
 
     compileOnly(kotlinStdlib())
     implementation(project(":compiler:build-tools:kotlin-build-tools-api"))
-    implementation(commonDependency("com.google.code.gson:gson"))
 }
 
 sourceSets {

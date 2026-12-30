@@ -36,7 +36,7 @@ class BuildReportsService {
     private val startTime = System.nanoTime()
     internal val buildUuid = UUID.randomUUID().toString()
 
-    private val httpReportService = HttpReportService()
+    private val httpReportService = HttpReportService(::encodeBuildReportToJson)
 
     private val tags = LinkedHashSet<StatTag>()
     private var customValues = 0 // doesn't need to be thread-safe
@@ -88,7 +88,7 @@ class BuildReportsService {
         }
 
         reportingSettings.jsonOutputDir?.also {
-            JsonReportService(it, parameters.projectName).process(buildData, loggerAdapter)
+            JsonReportService(it, parameters.projectName, ::encodeBuildReportToJson).process(buildData, loggerAdapter)
         }
 
         //It's expected that bad internet connection can cause a significant delay for big project
