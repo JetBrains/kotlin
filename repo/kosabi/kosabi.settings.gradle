@@ -1,0 +1,58 @@
+/*
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
+ */
+
+// Kosabi source-only ABIs (proof of concept, see repo/kosabi/README.md). Applied from settings.gradle.kts only when
+// -Pkotlin.build.kosabi.plugin=<path list> names the Kosabi Gradle plugin jar and its runtime dependencies.
+// The plugin's own settings (kosabi.*) are in gradle.properties.
+
+def pluginJars = providers.gradleProperty("kotlin.build.kosabi.plugin").get().tokenize(File.pathSeparator)
+def bootstrapStdlib = ["org.jetbrains.kotlin:kotlin-stdlib", providers.gradleProperty("bootstrap.kotlin.default.version").get()].join(":")
+def stdlibProjects = [":kotlin-stdlib", ":kotlin-stdlib-jdk7", ":kotlin-stdlib-jdk8"]
+
+gradle.allprojects { p ->
+    // Of :dependencies:*, only the two Kotlin projects that read :kotlin-stdlib take part (as `class` consumers).
+    if (p == p.rootProject || p.path ==~ /:dependencies:(?!intellij-core-implementation$|intellij-java-psi-api$).*/) return
+    // The jars go on each project's own buildscript classpath, never on the root project's: there they would make
+    // the build's in-process Build Tools API compilations cold for the whole build.
+    p.buildscript.dependencies.add("classpath", p.files(pluginJars))
+    ["org.jetbrains.kotlin.jvm", "org.jetbrains.kotlin.multiplatform"].each { id ->
+        p.pluginManager.withPlugin(id) {
+            p.pluginManager.apply(p.buildscript.classLoader.loadClass("com.facebook.kosabi.gradle.KosabiPlugin"))
+        }
+    }
+
+    // The code generators run on the bootstrap standard library instead of the build's own, so that they do not wait
+    // for its compilation (the Kosabi ABIs no longer do).
+    p.configurations.matching { it.name.endsWith("GeneratorClasspath") || it.name == "generatorClasspath" }.configureEach { c ->
+        c.resolutionStrategy.dependencySubstitution { s ->
+            stdlibProjects.each { s.substitute(s.project(it)).using(s.module(bootstrapStdlib)) }
+        }
+    }
+
+    // :compiler:arguments runs generateJson on its compile classpath, which with Kosabi holds ABI jars. Give it a
+    // runtime classpath of its own, on the bootstrap standard library.
+    if (p.path == ":compiler:arguments") {
+        p.afterEvaluate {
+            def classpath = p.configurations.create("kosabiGenerateJsonClasspath") { c ->
+                c.canBeConsumed = false
+                c.canBeResolved = true
+                c.extendsFrom(p.configurations.getByName("api"), p.configurations.getByName("implementation"), p.configurations.getByName("compileOnly"))
+                c.attributes { a ->
+                    a.attribute(Usage.USAGE_ATTRIBUTE, p.objects.named(Usage, Usage.JAVA_RUNTIME))
+                    a.attribute(Category.CATEGORY_ATTRIBUTE, p.objects.named(Category, Category.LIBRARY))
+                    a.attribute(LibraryElements.LIBRARY_ELEMENTS_ATTRIBUTE, p.objects.named(LibraryElements, LibraryElements.JAR))
+                    a.attribute(Bundling.BUNDLING_ATTRIBUTE, p.objects.named(Bundling, Bundling.EXTERNAL))
+                    a.attribute(TargetJvmEnvironment.TARGET_JVM_ENVIRONMENT_ATTRIBUTE, p.objects.named(TargetJvmEnvironment, TargetJvmEnvironment.STANDARD_JVM))
+                }
+                c.resolutionStrategy.dependencySubstitution { s ->
+                    stdlibProjects.each { s.substitute(s.project(it)).using(s.module(bootstrapStdlib)) }
+                }
+            }
+            p.tasks.named("generateJson", JavaExec) { t ->
+                t.classpath = p.files(p.sourceSets.main.kotlin.classesDirectory, classpath)
+            }
+        }
+    }
+}
