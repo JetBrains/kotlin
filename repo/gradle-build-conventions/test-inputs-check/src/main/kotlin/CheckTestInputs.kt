@@ -29,16 +29,10 @@ abstract class CheckTestInputs : DefaultTask() {
     abstract val undeclaredInputsFile: RegularFileProperty
 
     @get:Input
-    abstract val verificationTasksDisabled: Property<Boolean>
-
-    @get:Input
     abstract val teamcityBuild: Property<Boolean>
 
     @TaskAction
     fun execute() {
-        if (shouldSkip()) {
-            return
-        }
         val jfrFile = jfrFile.singleFile
 
         val undeclaredInputs = buildSet {
@@ -67,17 +61,5 @@ abstract class CheckTestInputs : DefaultTask() {
                 undeclaredInputs.take(100).forEach { appendLine(it) }
             })
         }
-    }
-
-    private fun shouldSkip(): Boolean {
-        if (verificationTasksDisabled.get()) {
-            logger.warn("Skipping test inputs checking because `kotlin.build.disable.verification.tasks` is true")
-            return true
-        }
-        if (!jfrFile.singleFile.exists()) {
-            logger.warn("Skipping test inputs checking because JFR file doesn't exist")
-            return true
-        }
-        return false
     }
 }
