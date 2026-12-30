@@ -109,10 +109,8 @@ internal fun TestProject.parse(logger: DokkaLogger = defaultAnalysisLogger): DMo
  * }
  *
  * testProject.useServices { context ->
- *     val pckg: DPackage = context.module.packages.single()
- *
- *     // use `moduleAndPackageDocumentationReader` service to get documentation of a package
- *     val allPackageDocs: SourceSetDependent<DocumentationNode> = moduleAndPackageDocumentationReader.read(pckg)
+ *     // use `externalDocumentableProvider` service to get a documentable from the classpath
+ *     val classlike: DClasslike? = externalDocumentableProvider.getClasslike(dri, sourceSet)
  * }
  * ```
  *

@@ -49,12 +49,6 @@ internal class DokkaBase : DokkaPlugin() {
         }
     }
 
-    val modulesAndPackagesDocumentation: Extension<PreMergeDocumentableTransformer, *, *> by extending {
-        preMergeDocumentableTransformer providing ::ModuleAndPackageDocumentationTransformer order {
-            after(emptyModulesFilter)
-        }
-    }
-
     val actualTypealiasAdder: Extension<DocumentableTransformer, *, *> by extending {
         CoreExtensions.documentableTransformer with ActualTypealiasAdder()
     }

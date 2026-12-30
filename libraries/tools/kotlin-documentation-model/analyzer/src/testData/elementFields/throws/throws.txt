@@ -5,7 +5,10 @@ fun annotated(): Unit [sample//annotated/#/PointingToDeclaration/].throws:
     "classLikeId": "sample/FirstException///PointingToDeclaration/"
   },
   {
-    "classLikeId": "sample/SecondException///PointingToDeclaration/"
+    "classLikeId": "sample/FirstException"
+  },
+  {
+    "classLikeId": "sample/SecondException"
   }
 ]
 
@@ -22,14 +25,14 @@ fun plain(): Unit [sample//plain/#/PointingToDeclaration/].throws:
 fun getDocumentedProperty(): String [sample//getDocumentedProperty/#/PointingToDeclaration/].throws:
 [
   {
-    "classLikeId": "sample/SecondException///PointingToDeclaration/"
+    "classLikeId": "sample/SecondException"
   }
 ]
 
 val documentedProperty: String [sample//documentedProperty/#/PointingToDeclaration/].throws:
 [
   {
-    "classLikeId": "sample/SecondException///PointingToDeclaration/"
+    "classLikeId": "sample/SecondException"
   }
 ]
 
@@ -37,6 +40,9 @@ fun getAccessors(): String [sample//getAccessors/#/PointingToDeclaration/].throw
 [
   {
     "classLikeId": "sample/FirstException///PointingToDeclaration/"
+  },
+  {
+    "classLikeId": "sample/FirstException"
   }
 ]
 
@@ -44,6 +50,9 @@ fun setAccessors(value: String): Unit [sample//setAccessors/#kotlin.String/Point
 [
   {
     "classLikeId": "sample/SecondException///PointingToDeclaration/"
+  },
+  {
+    "classLikeId": "sample/SecondException"
   }
 ]
 
@@ -161,3 +170,4 @@ embeddedElements: constructor(cause: Throwable?) [kotlin/Throwable/Throwable/#ko
 
 embeddedElements: constructor() [kotlin/Throwable/Throwable/#/PointingToDeclaration/].throws:
 []
+

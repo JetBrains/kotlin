@@ -6,8 +6,7 @@ package utils
 
 import org.jetbrains.dokka.base.testApi.testRunner.BaseAbstractTest
 import org.jetbrains.dokka.model.*
-import org.jetbrains.dokka.model.doc.*
-import org.jetbrains.dokka.model.doc.P
+import org.jetbrains.kotlin.documentation.KdDocumentationNode
 import org.jetbrains.kotlin.documentation.KdVisibility
 import kotlin.collections.orEmpty
 import kotlin.contracts.ExperimentalContracts
@@ -78,24 +77,21 @@ inline fun <reified T : Any> Any?.assertIsInstance(name: String? = ""): T {
     return this.let { it as? T } ?: throw AssertionError("$name should not be null")
 }
 
-internal fun TagWrapper.text(): String = when (val t = this) {
-    is NamedTagWrapper -> "${t.name}: [${t.root.text()}]"
-    else -> t.root.text()
+internal fun KdDocumentationNode.text(): String = when (this) {
+    is KdDocumentationNode.Text -> content
+    is KdDocumentationNode.Markdown -> content
+    is KdDocumentationNode.Html -> content
+    is KdDocumentationNode.Tag -> this.content.joinToString("") { it.text() }
+    is KdDocumentationNode.Link -> label.joinToString("") { it.text() }
+    is KdDocumentationNode.Sample -> text
 }
 
-internal fun DocTag.text(): String = when (val t = this) {
-    is Text -> t.body
-    is Code -> t.children.joinToString("\n") { it.text() }
-    is P -> t.children.joinToString("") { it.text() } + "\n"
-    else -> t.children.joinToString("") { it.text() }
-}
-
-internal fun <T : Documentable> T?.comments(): String = docs().map { it.text() }
-    .joinToString(separator = "\n") { it }
+internal fun <T : Documentable> T?.comments(): String = docs().joinToString("") { it.text() }.trim()
 
 fun <T> T?.assertNotNull(name: String = ""): T = this ?: throw AssertionError("$name should not be null")
 
-internal fun <T : Documentable> T?.docs() = this?.documentation.orEmpty().values.flatMap { it.children }
+internal fun <T : Documentable> T?.docs(): List<KdDocumentationNode> =
+    this?.documentation.orEmpty().values.flatMap { it.content }
 
 internal val DClass.supers
     get() = supertypes.flatMap { it.component2() }

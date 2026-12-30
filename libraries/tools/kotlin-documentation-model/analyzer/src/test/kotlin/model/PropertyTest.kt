@@ -8,7 +8,7 @@ import org.jetbrains.dokka.model.*
 import utils.AbstractModelTest
 import utils.assertNotNull
 import utils.name
-import utils.text
+import utils.comments
 import kotlin.test.Test
 import org.jetbrains.dokka.links.Nullable
 import org.jetbrains.dokka.links.TypeConstructor
@@ -168,12 +168,12 @@ class PropertyTest : AbstractModelTest("/src/main/kotlin/property/Test.kt", "pro
         ) {
             with((this / "property").cast<DPackage>()) {
                 with((this / "Child" / "v").cast<DProperty>()) {
-                    documentation.values.single().children.single().text().trim() equals "child property docs"
+                    comments() equals "child property docs"
                     with(getter.assertNotNull("Getter")) {
-                        documentation.values.single().children.single().text().trim() equals "child property docs"
+                        comments() equals "child property docs"
                     }
                     with(setter.assertNotNull("Setter")) {
-                        documentation.values.single().children.single().text().trim() equals "child property docs"
+                        comments() equals "child property docs"
                     }
                 }
             }
@@ -443,7 +443,7 @@ class PropertyTest : AbstractModelTest("/src/main/kotlin/property/Test.kt", "pro
                     ),
                     isProperty = true
                 )
-                documentation.values.single().children.single().text() equals "Some doc\n"
+                comments() equals "Some doc"
                 contextParameters counts 2
                 contextParameters[0].name equals "s"
                 contextParameters[1].name equals "_"

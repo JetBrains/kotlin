@@ -44,14 +44,10 @@ import org.jetbrains.kotlin.psi.KtPsiFactory
  * The documentation is represented as [KdDocumentationNode]s: the description and block-tag
  * contents are kept as raw Markdown as written in the source, with only KDoc links extracted as
  * structured link nodes. Markdown and HTML parsing of the raw text runs is left to the consumer.
- *
- * @param isJavaDocEnabled mirrors the availability of Java analysis: JavaDoc is only considered
- *   when it is `true` (i.e., on the JVM platform).
  */
 context(_: KaSession)
 internal fun getKdDocumentationFrom(
     symbol: KaDeclarationSymbol,
-    isJavaDocEnabled: Boolean,
     syntheticJavaDocProvider: SyntheticElementDocumentationProvider?,
 ): KdParsedDocumentation? =
 //Builds the KDM documentation of a symbol, mirroring the origin dispatch of the translator
@@ -71,7 +67,7 @@ internal fun getKdDocumentationFrom(
         // the raw JavaDoc comment of the declaration, falling back to the KDoc resolved by the
         // Analysis API (including KDoc inherited from an overridden Kotlin declaration)
         JAVA_SOURCE ->
-            (if (isJavaDocEnabled) getKdJavaDocDocumentationFrom(symbol) else null)
+            getKdJavaDocDocumentationFrom(symbol)
                 ?: getKdKDocDocumentationFrom(symbol)
         // raw comments are not extracted from compiled declarations
         JAVA_LIBRARY, LIBRARY -> null
@@ -79,7 +75,7 @@ internal fun getKdDocumentationFrom(
         // declarations), falling back to the JavaDoc inherited from an overridden Java declaration
         else ->
             getKdKDocDocumentationFrom(symbol)
-                ?: if (isJavaDocEnabled) getKdJavaDocDocumentationFrom(symbol) else null
+                ?: getKdJavaDocDocumentationFrom(symbol)
     }
 
 /** The KDM documentation built from the KDoc resolved for the symbol by the Analysis API. */
