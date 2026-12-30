@@ -28,10 +28,12 @@ class LabelNormalizationMethodTransformer : MethodTransformer() {
 
     private class TransformerForMethod(val methodNode: MethodNode) {
         val instructions = methodNode.instructions
+
+        // Maps the removed labels to the labels that replace them.
         val newLabelNodes = SmartIdentityTable<LabelNode, LabelNode>()
 
         fun transform() {
-            if (rewriteLabelInstructions()) {
+            if (removeRedundantLabels()) {
                 rewriteNonLabelInstructions()
                 rewriteTryCatchBlocks()
                 rewriteLocalVars()
@@ -39,7 +41,7 @@ class LabelNormalizationMethodTransformer : MethodTransformer() {
             }
         }
 
-        private fun rewriteLabelInstructions(): Boolean {
+        private fun removeRedundantLabels(): Boolean {
             var removedAnyLabels = false
             var thisNode = instructions.first
             while (thisNode != null) {
@@ -49,13 +51,10 @@ class LabelNormalizationMethodTransformer : MethodTransformer() {
                         newLabelNodes[thisNode] = prevNode
                         removedAnyLabels = true
                         thisNode = instructions.removeNodeGetNext(thisNode)
-                    } else {
-                        newLabelNodes[thisNode] = thisNode
-                        thisNode = thisNode.next
+                        continue
                     }
-                } else {
-                    thisNode = thisNode.next
                 }
+                thisNode = thisNode.next
             }
             return removedAnyLabels
         }
@@ -63,99 +62,56 @@ class LabelNormalizationMethodTransformer : MethodTransformer() {
         private fun rewriteNonLabelInstructions() {
             var thisNode = instructions.first
             while (thisNode != null) {
-                thisNode = when (thisNode) {
+                when (thisNode) {
                     is JumpInsnNode ->
-                        rewriteJumpInsn(thisNode)
+                        thisNode.label = getNewOrOld(thisNode.label)
                     is LineNumberNode ->
-                        rewriteLineNumberNode(thisNode)
-                    is LookupSwitchInsnNode ->
-                        rewriteLookupSwitchInsn(thisNode)
-                    is TableSwitchInsnNode ->
-                        rewriteTableSwitchInsn(thisNode)
-                    is FrameNode ->
-                        rewriteFrameNode(thisNode)
-                    else ->
-                        thisNode.next
+                        thisNode.start = getNewOrOld(thisNode.start)
+                    is LookupSwitchInsnNode -> {
+                        thisNode.dflt = getNewOrOld(thisNode.dflt)
+                        thisNode.labels.rewriteLabels()
+                    }
+                    is TableSwitchInsnNode -> {
+                        thisNode.dflt = getNewOrOld(thisNode.dflt)
+                        thisNode.labels.rewriteLabels()
+                    }
+                    is FrameNode -> {
+                        thisNode.local?.rewriteLabels()
+                        thisNode.stack?.rewriteLabels()
+                    }
                 }
+                thisNode = thisNode.next
             }
         }
 
-        private fun rewriteLineNumberNode(oldLineNode: LineNumberNode): AbstractInsnNode? =
-            instructions.replaceNodeGetNext(oldLineNode, oldLineNode.rewriteLabels())
-
-        private fun rewriteJumpInsn(oldJumpNode: JumpInsnNode): AbstractInsnNode? =
-            instructions.replaceNodeGetNext(oldJumpNode, oldJumpNode.rewriteLabels())
-
-        private fun rewriteLookupSwitchInsn(oldSwitchNode: LookupSwitchInsnNode): AbstractInsnNode? =
-            instructions.replaceNodeGetNext(oldSwitchNode, oldSwitchNode.rewriteLabels())
-
-        private fun rewriteTableSwitchInsn(oldSwitchNode: TableSwitchInsnNode): AbstractInsnNode? =
-            instructions.replaceNodeGetNext(oldSwitchNode, oldSwitchNode.rewriteLabels())
-
-        private fun rewriteFrameNode(oldFrameNode: FrameNode): AbstractInsnNode? =
-            instructions.replaceNodeGetNext(oldFrameNode, oldFrameNode.rewriteLabels())
-
         private fun rewriteTryCatchBlocks() {
-            methodNode.tryCatchBlocks = methodNode.tryCatchBlocks.map { oldTcb ->
-                val newTcb = TryCatchBlockNode(getNew(oldTcb.start), getNew(oldTcb.end), getNew(oldTcb.handler), oldTcb.type)
-                newTcb.visibleTypeAnnotations = oldTcb.visibleTypeAnnotations
-                newTcb.invisibleTypeAnnotations = oldTcb.invisibleTypeAnnotations
-                newTcb
+            for (tcb in methodNode.tryCatchBlocks) {
+                tcb.start = getNewOrOld(tcb.start)
+                tcb.end = getNewOrOld(tcb.end)
+                tcb.handler = getNewOrOld(tcb.handler)
             }
         }
 
         private fun rewriteLocalVars() {
-            methodNode.localVariables = methodNode.localVariables.map { oldVar ->
-                LocalVariableNode(
-                    oldVar.name,
-                    oldVar.desc,
-                    oldVar.signature,
-                    getNew(oldVar.start),
-                    getNew(oldVar.end),
-                    oldVar.index
-                )
+            for (localVar in methodNode.localVariables) {
+                localVar.start = getNewOrOld(localVar.start)
+                localVar.end = getNewOrOld(localVar.end)
             }
         }
 
-        private fun LineNumberNode.rewriteLabels(): AbstractInsnNode =
-            LineNumberNode(line, getNewOrOld(start))
-
-        private fun JumpInsnNode.rewriteLabels(): AbstractInsnNode =
-            JumpInsnNode(opcode, getNew(label))
-
-        private fun LookupSwitchInsnNode.rewriteLabels(): AbstractInsnNode {
-            val switchNode = LookupSwitchInsnNode(getNew(dflt), keys.toIntArray(), emptyArray())
-            switchNode.labels = labels.map { getNew(it) }
-            return switchNode
-        }
-
-        private fun TableSwitchInsnNode.rewriteLabels(): AbstractInsnNode {
-            val switchNode = TableSwitchInsnNode(min, max, getNew(dflt))
-            switchNode.labels = labels.map { getNew(it) }
-            return switchNode
-        }
-
-        private fun FrameNode.rewriteLabels(): AbstractInsnNode {
-            val frameNode = FrameNode(type, 0, emptyArray(), 0, emptyArray())
-            frameNode.local = local.map { if (it is LabelNode) getNewOrOld(it) else it }
-            frameNode.stack = stack.map { if (it is LabelNode) getNewOrOld(it) else it }
-            return frameNode
-        }
-
-        private fun getNew(oldLabelNode: LabelNode): LabelNode {
-            return newLabelNodes[oldLabelNode]
-                ?: throw IllegalStateException("Label wasn't found during iterating through instructions")
+        private fun <T> MutableList<T>.rewriteLabels() {
+            for (i in indices) {
+                val element = this[i]
+                if (element is LabelNode) {
+                    @Suppress("UNCHECKED_CAST")
+                    this[i] = getNewOrOld(element) as T
+                }
+            }
         }
 
         private fun getNewOrOld(oldLabelNode: LabelNode): LabelNode =
             newLabelNodes[oldLabelNode] ?: oldLabelNode
     }
-}
-
-fun InsnList.replaceNodeGetNext(oldNode: AbstractInsnNode, newNode: AbstractInsnNode): AbstractInsnNode? {
-    insertBefore(oldNode, newNode)
-    remove(oldNode)
-    return newNode.next
 }
 
 fun InsnList.removeNodeGetNext(oldNode: AbstractInsnNode): AbstractInsnNode? {
