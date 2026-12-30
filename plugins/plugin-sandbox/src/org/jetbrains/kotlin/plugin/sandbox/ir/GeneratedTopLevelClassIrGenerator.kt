@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.plugin.sandbox.ir
 
 import org.jetbrains.kotlin.backend.common.extensions.IrPluginContext
+import org.jetbrains.kotlin.config.LanguageFeature
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
 import org.jetbrains.kotlin.descriptors.Modality
@@ -20,6 +21,7 @@ import org.jetbrains.kotlin.ir.builders.declarations.buildFun
 import org.jetbrains.kotlin.ir.builders.declarations.buildProperty
 import org.jetbrains.kotlin.ir.builders.declarations.buildReceiverParameter
 import org.jetbrains.kotlin.ir.declarations.*
+import org.jetbrains.kotlin.ir.expressions.IrExpression
 import org.jetbrains.kotlin.ir.expressions.impl.IrConstImpl
 import org.jetbrains.kotlin.ir.expressions.impl.IrDelegatingConstructorCallImpl
 import org.jetbrains.kotlin.ir.expressions.impl.IrGetFieldImpl
@@ -256,6 +258,30 @@ class GeneratedTopLevelClassIrGenerator(val context: IrPluginContext) : IrVisito
         deepOuter.declarations += deepInner
         file.declarations += deepOuter
         context.metadataDeclarationRegistrar.registerClassAsMetadataVisible(deepOuter)
+
+        // (15) Full value classes: without constructor parameters, and with exactly one, like an inline class has.
+        if (context.languageVersionSettings.supportsFeature(LanguageFeature.FullValueClasses)) {
+            val fullValue = buildGeneratedClass(
+                file, "GeneratedFullValue", isGeneric = false, superClass = null,
+                includeXAndFoo = true, modality = Modality.FINAL,
+            )
+            fullValue.valueClassKind = IrValueClassKind.Full
+            file.declarations += fullValue
+            context.metadataDeclarationRegistrar.registerClassAsMetadataVisible(fullValue)
+
+            val fullValueWithParameter = buildGeneratedClass(
+                file, "GeneratedFullValueWithParameter", isGeneric = false, superClass = null,
+                includeXAndFoo = false, modality = Modality.FINAL,
+            )
+            fullValueWithParameter.valueClassKind = IrValueClassKind.Full
+            val parameter = fullValueWithParameter.constructors.single().addValueParameter("x", context.irBuiltIns.intType)
+            fullValueWithParameter.declarations += buildXProperty(
+                fullValueWithParameter,
+                initializer = IrGetValueImpl(SYNTHETIC_OFFSET, SYNTHETIC_OFFSET, parameter.symbol),
+            )
+            file.declarations += fullValueWithParameter
+            context.metadataDeclarationRegistrar.registerClassAsMetadataVisible(fullValueWithParameter)
+        }
 
         generateInnerBoxFamily(file)
     }
@@ -592,7 +618,10 @@ class GeneratedTopLevelClassIrGenerator(val context: IrPluginContext) : IrVisito
         }
     }
 
-    private fun buildXProperty(klass: IrClass): IrProperty {
+    private fun buildXProperty(
+        klass: IrClass,
+        initializer: IrExpression = IrConstImpl.int(SYNTHETIC_OFFSET, SYNTHETIC_OFFSET, context.irBuiltIns.intType, 42),
+    ): IrProperty {
         return context.irFactory.buildProperty {
             startOffset = SYNTHETIC_OFFSET
             endOffset = SYNTHETIC_OFFSET
@@ -605,9 +634,7 @@ class GeneratedTopLevelClassIrGenerator(val context: IrPluginContext) : IrVisito
                 type = context.irBuiltIns.intType
                 isFinal = true
             }
-            field.initializer = context.irFactory.createExpressionBody(
-                IrConstImpl.int(SYNTHETIC_OFFSET, SYNTHETIC_OFFSET, context.irBuiltIns.intType, 42)
-            )
+            field.initializer = context.irFactory.createExpressionBody(initializer)
             addGetter {
                 startOffset = SYNTHETIC_OFFSET
                 endOffset = SYNTHETIC_OFFSET

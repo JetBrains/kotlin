@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: CODEGEN
+// RUN_PIPELINE_TILL: FIR2IR
 // LANGUAGE: +FullValueClasses +AllowExpectValueClassesWithNoPrimaryConstructor
 // LANGUAGE: -StrictEquals
 //  ^^^ KT-88389
@@ -15,18 +15,18 @@ import kotlin.jvm.JvmInline
 expect <!INLINE_CLASS_DEPRECATED!>inline<!> class E_inline_A_inline
 expect <!INLINE_CLASS_DEPRECATED!>inline<!> class E_inline_A_JvmInline_value
 expect <!INLINE_CLASS_DEPRECATED!>inline<!> class E_inline_A_inline_value
-expect <!INLINE_CLASS_DEPRECATED!>inline<!> class E_inline_A_value
+<!EXPECT_ACTUAL_IR_INCOMPATIBILITY{JVM}!>expect<!> <!INLINE_CLASS_DEPRECATED!>inline<!> class E_inline_A_value
 expect @JvmInline value class E_JvmInline_value_A_inline
 expect @JvmInline value class E_JvmInline_value_A_JvmInline_value
 expect @JvmInline value class E_JvmInline_value_A_inline_value
-expect @JvmInline value class E_JvmInline_value_A_value
+<!EXPECT_ACTUAL_IR_INCOMPATIBILITY{JVM}!>expect<!> @JvmInline value class E_JvmInline_value_A_value
 expect inline value class E_inline_value_A_inline
 expect inline value class E_inline_value_A_JvmInline_value
 expect inline value class E_inline_value_A_inline_value
-expect inline value class E_inline_value_A_value
-expect value class E_value_A_inline
-expect value class E_value_A_JvmInline_value
-expect value class E_value_A_inline_value
+<!EXPECT_ACTUAL_IR_INCOMPATIBILITY{JVM}!>expect<!> inline value class E_inline_value_A_value
+<!EXPECT_ACTUAL_IR_INCOMPATIBILITY{JVM}!>expect<!> value class E_value_A_inline
+<!EXPECT_ACTUAL_IR_INCOMPATIBILITY{JVM}!>expect<!> value class E_value_A_JvmInline_value
+<!EXPECT_ACTUAL_IR_INCOMPATIBILITY{JVM}!>expect<!> value class E_value_A_inline_value
 expect value class E_value_A_value
 
 // MODULE: jvm()()(common)

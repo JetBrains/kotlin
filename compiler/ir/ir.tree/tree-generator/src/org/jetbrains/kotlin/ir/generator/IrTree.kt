@@ -8,7 +8,6 @@ package org.jetbrains.kotlin.ir.generator
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.descriptors.SourceElement
-import org.jetbrains.kotlin.descriptors.ValueClassRepresentation
 import org.jetbrains.kotlin.generators.tree.ImplementationKind
 import org.jetbrains.kotlin.generators.tree.StandardTypes
 import org.jetbrains.kotlin.generators.tree.imports.ArbitraryImportable
@@ -294,7 +293,7 @@ object IrTree : AbstractTreeBuilder() {
         +field("isCompanion", boolean)
         +field("isInner", boolean)
         +field("isData", boolean)
-        +field("isValue", boolean)
+        +field("valueClassKind", irValueClassKindType)
         +field("isExpect", boolean)
         +field("isFun", boolean)
         +field("isError", boolean)
@@ -309,11 +308,6 @@ object IrTree : AbstractTreeBuilder() {
         +field("source", type<SourceElement>(), mutable = false)
         +listField("superTypes", irTypeType, mutability = Var)
         +field("thisReceiver", valueParameter, nullable = true)
-        +field(
-            "valueClassRepresentation",
-            type<ValueClassRepresentation<*>>().withArgs(type(Packages.types, "IrSimpleType")),
-            nullable = true,
-        )
         +referencedSymbolList("sealedSubclasses", classSymbol) {
             kDoc = """
             If this is a sealed class or interface, this list contains symbols of all its immediate subclasses.
@@ -322,6 +316,36 @@ object IrTree : AbstractTreeBuilder() {
             NOTE: If this [${render()}] was deserialized from a klib, this list will always be empty!
             See [KT-54028](https://youtrack.jetbrains.com/issue/KT-54028).
             """.trimIndent()
+        }
+
+        addImport(ArbitraryImportable("org.jetbrains.kotlin", "DeprecatedCompilerApi"))
+        addImport(ArbitraryImportable("org.jetbrains.kotlin", "CompilerVersionOfApiDeprecation"))
+        addImport(ArbitraryImportable("org.jetbrains.kotlin.descriptors", "InlineClassRepresentation"))
+        addImport(irSimpleTypeType)
+        generationCallback = {
+            // Kept only to hint how to use the updated API. Neither source nor binary compatibility is guaranteed.
+            printlnMultiLine(
+                """
+
+                @DeprecatedCompilerApi(
+                    CompilerVersionOfApiDeprecation._2_5_20,
+                    message = "Use `valueClassKind` instead. " +
+                            "To make a class a value class, set it to `IrValueClassKind.Inline(...)` or `IrValueClassKind.Full`",
+                    replaceWith = "valueClassKind != IrValueClassKind.NonValue",
+                )
+                val isValue: Boolean
+                    get() = valueClassKind != IrValueClassKind.NonValue
+
+                @DeprecatedCompilerApi(
+                    CompilerVersionOfApiDeprecation._2_5_20,
+                    message = "Use `valueClassKind` instead: `IrValueClassKind.Inline` stores the underlying property of an inline class. " +
+                            "The underlying properties of a full value class are the parameters of its primary constructor",
+                    replaceWith = "inlineClassRepresentation",
+                )
+                val valueClassRepresentation: InlineClassRepresentation<IrSimpleType>?
+                    get() = inlineClassRepresentation
+                """
+            )
         }
     }
     val mutableAnnotationContainer: Element by element(Declaration) {

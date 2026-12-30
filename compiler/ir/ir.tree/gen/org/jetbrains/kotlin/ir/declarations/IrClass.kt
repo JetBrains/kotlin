@@ -8,10 +8,12 @@
 
 package org.jetbrains.kotlin.ir.declarations
 
+import org.jetbrains.kotlin.CompilerVersionOfApiDeprecation
+import org.jetbrains.kotlin.DeprecatedCompilerApi
 import org.jetbrains.kotlin.descriptors.ClassKind
+import org.jetbrains.kotlin.descriptors.InlineClassRepresentation
 import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.descriptors.SourceElement
-import org.jetbrains.kotlin.descriptors.ValueClassRepresentation
 import org.jetbrains.kotlin.ir.symbols.IrClassSymbol
 import org.jetbrains.kotlin.ir.types.IrSimpleType
 import org.jetbrains.kotlin.ir.types.IrType
@@ -36,7 +38,7 @@ abstract class IrClass : IrDeclarationBase(), IrPossiblyExternalDeclaration, IrD
 
     abstract var isData: Boolean
 
-    abstract var isValue: Boolean
+    abstract var valueClassKind: IrValueClassKind
 
     abstract var isExpect: Boolean
 
@@ -58,8 +60,6 @@ abstract class IrClass : IrDeclarationBase(), IrPossiblyExternalDeclaration, IrD
 
     abstract var thisReceiver: IrValueParameter?
 
-    abstract var valueClassRepresentation: ValueClassRepresentation<IrSimpleType>?
-
     /**
      * If this is a sealed class or interface, this list contains symbols of all its immediate subclasses.
      * Otherwise, this is an empty list.
@@ -68,6 +68,24 @@ abstract class IrClass : IrDeclarationBase(), IrPossiblyExternalDeclaration, IrD
      * See [KT-54028](https://youtrack.jetbrains.com/issue/KT-54028).
      */
     abstract var sealedSubclasses: List<IrClassSymbol>
+
+    @DeprecatedCompilerApi(
+        CompilerVersionOfApiDeprecation._2_5_20,
+        message = "Use `valueClassKind` instead. " +
+                "To make a class a value class, set it to `IrValueClassKind.Inline(...)` or `IrValueClassKind.Full`",
+        replaceWith = "valueClassKind != IrValueClassKind.NonValue",
+    )
+    val isValue: Boolean
+        get() = valueClassKind != IrValueClassKind.NonValue
+
+    @DeprecatedCompilerApi(
+        CompilerVersionOfApiDeprecation._2_5_20,
+        message = "Use `valueClassKind` instead: `IrValueClassKind.Inline` stores the underlying property of an inline class. " +
+                "The underlying properties of a full value class are the parameters of its primary constructor",
+        replaceWith = "inlineClassRepresentation",
+    )
+    val valueClassRepresentation: InlineClassRepresentation<IrSimpleType>?
+        get() = inlineClassRepresentation
 
     override fun <R, D> accept(visitor: IrVisitor<R, D>, data: D): R =
         visitor.visitClass(this, data)

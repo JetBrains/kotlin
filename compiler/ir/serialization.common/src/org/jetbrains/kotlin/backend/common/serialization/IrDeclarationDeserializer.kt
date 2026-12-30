@@ -363,6 +363,14 @@ class IrDeclarationDeserializer(
             } else {
                 flags.modality
             }
+            val valueClassKind = when {
+                !flags.isValue -> IrValueClassKind.NonValue
+                proto.hasInlineClassRepresentation() -> IrValueClassKind.Inline(
+                    lazy(LazyThreadSafetyMode.NONE) { deserializeInlineClassRepresentation(proto.inlineClassRepresentation) }
+                )
+                // Inline classes with KLib version <= 1.5.20 are no longer supported
+                else -> IrValueClassKind.Full
+            }
             symbolTable.declareClass(signature, { symbol.checkSymbolType(CLASS_SYMBOL) }) {
                 irFactory.createClass(
                     startOffset = startOffset,
@@ -377,7 +385,7 @@ class IrDeclarationDeserializer(
                     isCompanion = flags.isCompanion,
                     isInner = flags.isInner,
                     isData = flags.isData,
-                    isValue = flags.isValue,
+                    valueClassKind = valueClassKind,
                     isExpect = flags.isExpect,
                     isFun = flags.isFun,
                     isError = flags.isError,
@@ -400,11 +408,11 @@ class IrDeclarationDeserializer(
 
                 thisReceiver = deserializeIrValueParameter(proto.thisReceiver, IrParameterKind.DispatchReceiver, startOffset)
 
-                valueClassRepresentation = when {
-                    !flags.isValue -> null
-                    proto.hasInlineClassRepresentation() -> deserializeInlineClassRepresentation(proto.inlineClassRepresentation)
-                    // Inline classes with KLib version <= 1.5.20 are no longer supported
-                    else -> deserializeFullValueClassRepresentation(this)
+                // Force the lazy underlying type while the type parameters are in scope.
+                (valueClassKind as? IrValueClassKind.Inline)?.representation
+
+                if (valueClassKind == IrValueClassKind.Full && modality != Modality.ABSTRACT && modality != Modality.SEALED) {
+                    checkNotNull(primaryConstructor) { "Full value class has no primary constructor: ${render()}" }
                 }
 
                 // It has been decided not to deserialize the list of sealed subclasses because of KT-54028
@@ -419,12 +427,6 @@ class IrDeclarationDeserializer(
             deserializeName(proto.underlyingPropertyName),
             deserializeIrType(proto.underlyingPropertyType) as IrSimpleType,
         )
-
-    private fun deserializeFullValueClassRepresentation(irClass: IrClass): FullValueClassRepresentation<IrSimpleType> {
-        if (irClass.modality == Modality.ABSTRACT || irClass.modality == Modality.SEALED) return FullValueClassRepresentation(null)
-        val ctor = irClass.primaryConstructor ?: error("Full value class has no primary constructor: ${irClass.render()}")
-        return FullValueClassRepresentation(ctor.parameters.map { it.name to it.type as IrSimpleType })
-    }
 
     internal val deserializeTypeAliases: Boolean get() = settings.deserializeTypeAliases
 

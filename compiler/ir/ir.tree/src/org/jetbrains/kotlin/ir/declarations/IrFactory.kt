@@ -6,6 +6,8 @@
 
 package org.jetbrains.kotlin.ir.declarations
 
+import org.jetbrains.kotlin.CompilerVersionOfApiDeprecation
+import org.jetbrains.kotlin.DeprecatedForRemovalCompilerApi
 import org.jetbrains.kotlin.descriptors.*
 import org.jetbrains.kotlin.ir.IrImplementationDetail
 import org.jetbrains.kotlin.ir.declarations.impl.*
@@ -19,6 +21,10 @@ import org.jetbrains.kotlin.ir.types.IrType
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.serialization.deserialization.descriptors.DeserializedContainerSource
 import org.jetbrains.kotlin.types.Variance
+
+private const val CREATE_CLASS_WITH_IS_VALUE_MESSAGE =
+    "`IrFactory.createClass()` with `isValue` is no longer supported. Pass `valueClassKind` instead: " +
+            "`IrValueClassKind.NonValue`, `IrValueClassKind.Inline(...)` or `IrValueClassKind.Full`"
 
 @OptIn(IrImplementationDetail::class)
 open class IrFactory(
@@ -57,7 +63,7 @@ open class IrFactory(
         isCompanion: Boolean = false,
         isInner: Boolean = false,
         isData: Boolean = false,
-        isValue: Boolean = false,
+        valueClassKind: IrValueClassKind = IrValueClassKind.NonValue,
         isExpect: Boolean = false,
         isFun: Boolean = false,
         isError: Boolean = false,
@@ -80,12 +86,39 @@ open class IrFactory(
             this.isInner = isInner
             this.isData = isData
             this.isExternal = isExternal
-            this.isValue = isValue
+            this.valueClassKind = valueClassKind
             this.isExpect = isExpect
             this.isFun = isFun
             this.isError = isError
             this.hasEnumEntries = hasEnumEntries
         }
+
+    @DeprecatedForRemovalCompilerApi(
+        CompilerVersionOfApiDeprecation._2_5_20,
+        message = CREATE_CLASS_WITH_IS_VALUE_MESSAGE,
+        replaceWith = "createClass(..., valueClassKind = ..., ...)",
+    )
+    fun createClass(
+        startOffset: Int,
+        endOffset: Int,
+        origin: IrDeclarationOrigin,
+        name: Name,
+        visibility: DescriptorVisibility,
+        symbol: IrClassSymbol,
+        kind: ClassKind,
+        modality: Modality,
+        isExternal: Boolean = false,
+        isCompanion: Boolean = false,
+        isInner: Boolean = false,
+        isData: Boolean = false,
+        isValue: Boolean, // No default value, so that calls without it resolve to the overload with `valueClassKind`.
+        isExpect: Boolean = false,
+        isFun: Boolean = false,
+        isError: Boolean = false,
+        hasEnumEntries: Boolean = false,
+        source: SourceElement = SourceElement.NO_SOURCE,
+    ): IrClass =
+        error(CREATE_CLASS_WITH_IS_VALUE_MESSAGE)
 
     fun createConstructorWithLateBinding(
         startOffset: Int,

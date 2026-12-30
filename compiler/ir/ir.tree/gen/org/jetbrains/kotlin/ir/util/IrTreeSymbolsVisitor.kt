@@ -46,7 +46,7 @@ abstract class IrTreeSymbolsVisitor : IrTypeVisitorVoid(), SymbolVisitor {
     override fun visitClass(declaration: IrClass) {
         visitDeclaredClass(declaration, declaration.symbol)
         declaration.sealedSubclasses.forEach { visitReferencedClass(declaration, it) }
-        declaration.valueClassRepresentation?.mapUnderlyingType {
+        declaration.valueClassKind.mapUnderlyingType {
             visitTypeRecursively(declaration, it)
             it
         }

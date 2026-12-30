@@ -34,14 +34,17 @@ object InlineClassAbi {
     ): Name {
         if (irFunction is IrConstructor) {
             // Note that we might drop this convention and use standard mangling for constructors too, see KT-37186.
-            assert(irFunction.constructedClass.isInlineClass) {
+            assert(irFunction.constructedClass.valueClassKind is IrValueClassKind.Inline) {
                 "Should not mangle names of non-inline class constructors: ${irFunction.render()}"
             }
             return Name.identifier("constructor-impl")
         }
 
         val suffix = hashSuffix(irFunction, typeMapper, mangleReturnTypes, useOldInlineClassMangleRules)
-        if (suffix == null && ((irFunction.parent as? IrClass)?.isInlineClass != true || irFunction.origin == IrDeclarationOrigin.IR_BUILTINS_STUB)) {
+        if (suffix == null &&
+            ((irFunction.parent as? IrClass)?.valueClassKind !is IrValueClassKind.Inline ||
+                    irFunction.origin == IrDeclarationOrigin.IR_BUILTINS_STUB)
+        ) {
             return irFunction.name
         }
 
@@ -124,13 +127,13 @@ fun IrType.getRequiresMangling(): Boolean =
 private val IrType.requiresInlineClassMangling: Boolean
     get() {
         val irClass = erasedUpperBound
-        return irClass.isInlineClass && !irClass.isClassWithFqName(StandardNames.RESULT_FQ_NAME)
+        return irClass.valueClassKind is IrValueClassKind.Inline && !irClass.isClassWithFqName(StandardNames.RESULT_FQ_NAME)
     }
 
 fun IrFunction.hasMangledParameters(): Boolean =
-    (dispatchReceiverParameter != null && parentAsClass.isInlineClass) ||
+    (dispatchReceiverParameter != null && parentAsClass.valueClassKind is IrValueClassKind.Inline) ||
             nonDispatchParameters.any { it.type.getRequiresMangling() } ||
-            (this is IrConstructor && constructedClass.isInlineClass)
+            (this is IrConstructor && constructedClass.valueClassKind is IrValueClassKind.Inline)
 
 val IrFunction.hasMangledReturnType: Boolean
     get() = returnTypeForMangling != null
@@ -152,12 +155,12 @@ val IrClass.inlineClassField: IrField
     get() = fields.singleOrNull { it.isInlineClassField } ?: error("Not an inline class: ${render()}")
 
 val IrFunction.isInlineClassFieldGetter: Boolean
-    get() = (parent as? IrClass)?.isInlineClass == true && this is IrSimpleFunction &&
+    get() = (parent as? IrClass)?.valueClassKind is IrValueClassKind.Inline && this is IrSimpleFunction &&
             hasShape(dispatchReceiver = true) &&
             correspondingPropertySymbol?.let { it.owner.getter == this && it.owner.name == parentAsClass.inlineClassPropertyName } == true
 
 val IrField.isInlineClassField: Boolean
-    get() = (parent as? IrClass)?.isInlineClass == true &&
+    get() = (parent as? IrClass)?.valueClassKind is IrValueClassKind.Inline &&
             origin == IrDeclarationOrigin.PROPERTY_BACKING_FIELD &&
             correspondingPropertySymbol?.owner?.name == parentAsClass.inlineClassPropertyName &&
             !isStatic

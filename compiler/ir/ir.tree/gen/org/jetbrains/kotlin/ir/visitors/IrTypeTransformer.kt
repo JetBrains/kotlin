@@ -27,7 +27,7 @@ abstract class IrTypeTransformer<out R, in D> : IrVisitor<R, D>() {
     }
 
     override fun visitClass(declaration: IrClass, data: D): R {
-        declaration.valueClassRepresentation = declaration.valueClassRepresentation?.mapUnderlyingType {
+        declaration.valueClassKind = declaration.valueClassKind.mapUnderlyingType {
             transformTypeRecursively(declaration, it, data)
         }
         declaration.superTypes = declaration.superTypes.memoryOptimizedMap {

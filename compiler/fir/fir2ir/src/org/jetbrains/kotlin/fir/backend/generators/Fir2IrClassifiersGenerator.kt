@@ -99,7 +99,7 @@ class Fir2IrClassifiersGenerator(private val c: Fir2IrComponents) : Fir2IrCompon
                 isCompanion = regularClass.isCompanion,
                 isInner = regularClass.isInner,
                 isData = regularClass.isData,
-                isValue = regularClass.isValue,
+                valueClassKind = computeValueClassKind(regularClass),
                 isExpect = regularClass.isExpect,
                 isFun = regularClass.isFun,
                 isError = regularClass.isRichError,
@@ -123,8 +123,9 @@ class Fir2IrClassifiersGenerator(private val c: Fir2IrComponents) : Fir2IrCompon
         irClass.declareTypeParameters(klass)
         irClass.setThisReceiver(klass.typeParameters)
         irClass.declareSupertypes(klass)
-        if (klass is FirRegularClass) {
-            irClass.declareValueClassRepresentation(klass)
+        if (irClass !is Fir2IrLazyClass) {
+            // Force the lazy underlying type, now that the type parameters are declared.
+            irClass.inlineClassRepresentation
         }
         return irClass
     }
@@ -138,12 +139,6 @@ class Fir2IrClassifiersGenerator(private val c: Fir2IrComponents) : Fir2IrCompon
 
     private fun IrClass.declareSupertypes(klass: FirClass) {
         superTypes = klass.superTypeRefs.map { superTypeRef -> superTypeRef.toIrType() }
-    }
-
-    private fun IrClass.declareValueClassRepresentation(klass: FirRegularClass) {
-        if (this !is Fir2IrLazyClass) {
-            valueClassRepresentation = computeValueClassRepresentation(klass)
-        }
     }
 
     private fun FirRegularClass.enumClassModality(): Modality {
@@ -317,7 +312,7 @@ class Fir2IrClassifiersGenerator(private val c: Fir2IrComponents) : Fir2IrCompon
                 isCompanion = false,
                 isInner = false,
                 isData = false,
-                isValue = false,
+                valueClassKind = IrValueClassKind.NonValue,
                 isExpect = false,
                 isFun = false,
                 hasEnumEntries = false,
