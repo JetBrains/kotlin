@@ -13,6 +13,8 @@ import org.jetbrains.kotlin.cli.common.arguments.CommonCompilerArguments
 import org.jetbrains.kotlin.cli.common.environment.setIdeaIoUseFallback
 import org.jetbrains.kotlin.cli.common.fir.FirDiagnosticsCompilerResultsReporter
 import org.jetbrains.kotlin.cli.common.messages.CompilerMessageSeverity
+import org.jetbrains.kotlin.cli.common.messages.CompilerMessageSeverity.WARNING
+import org.jetbrains.kotlin.cli.common.messages.FilteringMessageCollector
 import org.jetbrains.kotlin.cli.common.messages.GroupingMessageCollector
 import org.jetbrains.kotlin.cli.common.messages.MessageCollector
 import org.jetbrains.kotlin.cli.common.messages.MessageCollectorUtil
@@ -29,14 +31,22 @@ import org.jetbrains.kotlin.util.CompilerType
 import org.jetbrains.kotlin.util.PerformanceManager
 import org.jetbrains.kotlin.util.forEachStringMeasurement
 import org.jetbrains.kotlin.utils.addToStdlib.shouldNotBeCalled
+import java.net.URL
+import java.net.URLConnection
+import java.util.function.Predicate
 
 abstract class AbstractCliPipeline<A : CommonCompilerArguments> {
     fun execute(
         arguments: A,
         services: Services,
         originalMessageCollector: MessageCollector,
-    ): ExitCode =
-        executeAndReturnPipeLineArtifact(arguments, services, originalMessageCollector).exitCode
+    ): ExitCode {
+        disableURLConnectionCaches()
+
+        val fixedMessageCollector = wrapInFilterCollectorIfNeeded(arguments, originalMessageCollector)
+
+        return executeAndReturnPipeLineArtifact(arguments, services, fixedMessageCollector).exitCode
+    }
 
     /**
      * Executes the pipeline and returns the artifact of the last phase if successful. Returns an `ExitCodeArtifact` with an appropriate
@@ -187,4 +197,25 @@ abstract class AbstractCliPipeline<A : CommonCompilerArguments> {
      * In Native CLI there is a one-stage compilation mode, which is used when producing a binary from sources directly.
      */
     protected open val isNativeOneStage = false
+}
+
+fun disableURLConnectionCaches() {
+    // We disable caches to avoid problems with compiler under daemon, see https://youtrack.jetbrains.com/issue/KT-22513
+    // For some inexplicable reason, URLConnection.setDefaultUseCaches is an instance method modifying a static field,
+    // so we have to create a dummy instance to call that method
+
+    object : URLConnection(URL("file:.")) {
+        override fun connect() = throw UnsupportedOperationException()
+    }.defaultUseCaches = false
+}
+
+fun wrapInFilterCollectorIfNeeded(
+    arguments: CommonCompilerArguments,
+    messageCollector: MessageCollector,
+): MessageCollector {
+    return if (arguments.suppressWarnings && !arguments.allWarningsAsErrors) {
+        FilteringMessageCollector(messageCollector, Predicate.isEqual(WARNING))
+    } else {
+        messageCollector
+    }
 }
