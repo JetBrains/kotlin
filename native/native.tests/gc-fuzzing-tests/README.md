@@ -36,6 +36,9 @@ At a glance:
   - the only failure condition is a crash (or a runtime assertion)
   - timeouts are okay: as long as the program didn't crash, it's okay if we didn't finish it
   - stack overflow (e.g. from infinite recursion) is avoided by tracking the stack size and immediately returning from functions that allocate more
+  - to reduce the risk of stack overflow during recursive ARC destruction, ObjC constructors and field updates skip
+    strong ObjC references to objects whose estimated depth has reached `maximumObjCReferenceDepth`. Concurrent
+    writes can lose an update, and later changes to descendants do not propagate to their parents.
   - in the same way, the maximum amount of concurrently working threads is limited; when the limit is reached, spawn thread instructions are ignored
   - we can get data races by concurrently updating global objects, the GC should survive this
   - these races are not handled by ObjC, so every field and every global is atomically updated (automatically by using `@property`)

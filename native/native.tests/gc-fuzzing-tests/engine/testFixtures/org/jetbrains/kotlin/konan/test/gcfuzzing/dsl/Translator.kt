@@ -25,6 +25,7 @@ private val Double.GiB: Long get() = (this * 1024 * 1024 * 1024).roundToLong()
 
 class Config(
     val maximumStackDepth: Int,
+    val maximumObjCReferenceDepth: Int,
     val mainLoopRepeatCount: Int,
     val maxThreadCount: Int,
     val memoryPressureHazardZoneBytes: LongRange,
@@ -34,6 +35,7 @@ class Config(
     companion object {
         val DEFAULT = Config(
             maximumStackDepth = 200,
+            maximumObjCReferenceDepth = 256,
             mainLoopRepeatCount = 100000,
             maxThreadCount = 100,
             memoryPressureHazardZoneBytes = 2.5.GiB..3.0.GiB,
@@ -66,6 +68,7 @@ fun Program.translate(config: Config = Config.DEFAULT): Output {
     )
     val kotlinModuleCapitalized = kotlinConfig.moduleName.replaceFirstChar { it.uppercase() }
     val objcConfig = ObjCConfig(
+        maximumObjCReferenceDepth = config.maximumObjCReferenceDepth,
         cinteropHeaderFilename = cinteropConfig.headerFilename,
         kotlinHeaderFilename = "${kotlinConfig.moduleName}.h",
         kotlinIdentifierPrefix = kotlinModuleCapitalized,
