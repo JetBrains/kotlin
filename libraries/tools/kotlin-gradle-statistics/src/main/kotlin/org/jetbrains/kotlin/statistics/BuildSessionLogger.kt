@@ -29,13 +29,18 @@ class BuildSessionLogger(
         private const val DEFAULT_MAX_PROFILE_FILES = 1_000
         private const val DEFAULT_MAX_FILE_AGE = 30 * 24 * 3600 * 1000L //30 days
 
-        fun listProfileFiles(statisticsFolder: File): List<File> {
+        fun listProfileFiles(statisticsFolder: File): List<File> =
+            listProfileFilesWithLastModified(statisticsFolder).map { it.first }
+
+        // Each timestamp is read once: a comparator that calls lastModified() reads it from the file system on every comparison.
+        private fun listProfileFilesWithLastModified(statisticsFolder: File): List<Pair<File, Long>> {
             if (!statisticsFolder.isDirectory) return emptyList()
             return Files.newDirectoryStream(statisticsFolder.toPath()).use { dirStream ->
                 dirStream.map { it.toFile() }
                     .filter { it.name.matches(STATISTICS_FILE_NAME_PATTERN) }
                     .filter { it.isFile }
-                    .sortedBy { it.lastModified() }
+                    .map { it to it.lastModified() }
+                    .sortedBy { it.second }
             }
         }
     }
@@ -83,14 +88,15 @@ class BuildSessionLogger(
 
     private fun clearOldFiles() {
         // Get list of existing files. Try to create folder if possible, return from function if failed to create folder
-        val fileCandidates = listProfileFiles(statisticsFolder)
+        val fileCandidates = listProfileFilesWithLastModified(statisticsFolder)
 
-        for ((index, file) in fileCandidates.withIndex()) {
+        for ((index, candidate) in fileCandidates.withIndex()) {
+            val (file, lastModified) = candidate
             val toDelete = if (index < fileCandidates.size - maxProfileFiles)
                 true
             else {
-                val lastModified = file.lastModified()
-                (lastModified > 0) && (System.currentTimeMillis() - maxFileAge > lastModified)
+                // Another process can add metrics to a file after the listing, so the timestamp is read again before a deletion for age.
+                isOlderThanMaxFileAge(lastModified) && isOlderThanMaxFileAge(file.lastModified())
             }
             if (toDelete) {
                 file.delete()
@@ -98,6 +104,8 @@ class BuildSessionLogger(
         }
     }
 
+    private fun isOlderThanMaxFileAge(lastModified: Long) =
+        (lastModified > 0) && (System.currentTimeMillis() - maxFileAge > lastModified)
 
     @Synchronized
     fun finishBuildSession() {

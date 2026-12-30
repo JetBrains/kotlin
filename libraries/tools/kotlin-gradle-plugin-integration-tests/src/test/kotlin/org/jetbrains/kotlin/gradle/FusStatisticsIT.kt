@@ -302,11 +302,7 @@ class FusStatisticsIT : KGPBaseTest() {
             validateFusFiles(
                 "compileKotlin",
                 buildAction = BuildActions.build,
-                buildOptions = defaultBuildOptions
-                    .copy(buildReport = listOf(BuildReportType.FILE))
-                    // With isolated projects enabled, it creates 2 profile files,
-                    // this behavior is tested in [org.jetbrains.kotlin.gradle.FusPluginIT.withConfigurationCacheAndProjectIsolation]
-                    .disableIsolatedProjects(),
+                buildOptions = defaultBuildOptions.copy(buildReport = listOf(BuildReportType.FILE)),
             ) { fusFiles ->
                 assertFilesCombinedContains(
                     fusFiles,
@@ -314,6 +310,38 @@ class FusStatisticsIT : KGPBaseTest() {
                     "NUMBER_OF_SUBPROJECTS=2",
                     "COMPILATIONS_COUNT=2"
                 )
+            }
+        }
+    }
+
+    @JvmGradlePluginTests
+    @DisplayName("one profile file when isolated projects are configured in parallel")
+    @GradleTest
+    fun testOneProfileFileWithParallelConfigurationOfIsolatedProjects(gradleVersion: GradleVersion) {
+        project(
+            "empty",
+            gradleVersion,
+            buildOptions = defaultBuildOptions.copy(isolatedProjects = IsolatedProjectsMode.ENABLED, maxWorkers = 8),
+        ) {
+            val subprojects = (1..12).map { "p$it" }
+            subprojects.forEach {
+                projectPath.resolve(it).createDirectories().resolve("build.gradle.kts").writeText("plugins { kotlin(\"jvm\") }\n")
+            }
+            settingsBuildScriptInjection {
+                settings.include(subprojects)
+            }
+
+            // Which projects register the service at the same time differs between builds.
+            // Each build has its own report directory, so none of them reuses the configuration cache.
+            repeat(5) {
+                validateFusFiles("help", fusFilesType = listOf(FusFileType.KOTLIN_PROFILE_FILES)) { fusFiles ->
+                    assertEquals(1, fusFiles.size, "Expected one profile file for the build, but found: $fusFiles")
+                    // The projects that did not register the service are counted in the one file too.
+                    assertEquals(
+                        listOf("NUMBER_OF_SUBPROJECTS=${subprojects.size}"),
+                        fusFiles.single().readLines().filter { it.startsWith("NUMBER_OF_SUBPROJECTS=") },
+                    )
+                }
             }
         }
     }
@@ -1002,8 +1030,7 @@ class FusStatisticsIT : KGPBaseTest() {
             }
 
             val fusDirectory = fusReportRootDirectory.resolve("kotlin-profile")
-            //every submodule will create a separate file. There are two modules in the project
-            assertEquals(rounds * 2, fusDirectory.filterKotlinFusFiles().size)
+            assertEquals(rounds, fusDirectory.filterKotlinFusFiles().size)
 
             fusDirectory.assertFusReportContains(
                 "CONFIGURATION_IMPLEMENTATION_COUNT",
