@@ -521,16 +521,32 @@ internal constructor(private val rawValue: Long) :
         return result.toDuration(storageUnit)
     }
 
-    /** Returns true, if the duration value is less than zero. */
+    /**
+     * Returns true, if the duration value is less than zero.
+     *
+     * @sample samples.time.Durations.isNegativeAndIsPositive
+     */
     public fun isNegative(): Boolean = rawValue < 0
 
-    /** Returns true, if the duration value is greater than zero. */
+    /**
+     * Returns true, if the duration value is greater than zero.
+     *
+     * @sample samples.time.Durations.isNegativeAndIsPositive
+     */
     public fun isPositive(): Boolean = rawValue > 0
 
-    /** Returns true, if the duration value is infinite. */
+    /**
+     * Returns true, if the duration value is infinite.
+     *
+     * @sample samples.time.Durations.isInfiniteAndIsFinite
+     */
     public fun isInfinite(): Boolean = rawValue == INFINITE.rawValue || rawValue == NEG_INFINITE.rawValue
 
-    /** Returns true, if the duration value is finite. */
+    /**
+     * Returns true, if the duration value is finite.
+     *
+     * @sample samples.time.Durations.isInfiniteAndIsFinite
+     */
     public fun isFinite(): Boolean = !isInfinite()
 
     /** Returns the absolute value of this value. The returned value is always non-negative. */
@@ -564,6 +580,8 @@ internal constructor(private val rawValue: Long) :
      *
      *   Infinite durations are represented as either [Long.MAX_VALUE] days, or [Long.MIN_VALUE] days (depending on the sign of infinity),
      *   and zeroes in the lower components.
+     *
+     * @sample samples.time.Durations.toComponentsDays
      */
     public inline fun <T> toComponents(action: (days: Long, hours: Int, minutes: Int, seconds: Int, nanoseconds: Int) -> T): T {
         contract { callsInPlace(action, InvocationKind.EXACTLY_ONCE) }
@@ -581,6 +599,8 @@ internal constructor(private val rawValue: Long) :
      *
      *   Infinite durations are represented as either [Long.MAX_VALUE] hours, or [Long.MIN_VALUE] hours (depending on the sign of infinity),
      *   and zeroes in the lower components.
+     *
+     * @sample samples.time.Durations.toComponentsHours
      */
     public inline fun <T> toComponents(action: (hours: Long, minutes: Int, seconds: Int, nanoseconds: Int) -> T): T {
         contract { callsInPlace(action, InvocationKind.EXACTLY_ONCE) }
@@ -597,6 +617,8 @@ internal constructor(private val rawValue: Long) :
      *
      *   Infinite durations are represented as either [Long.MAX_VALUE] minutes, or [Long.MIN_VALUE] minutes (depending on the sign of infinity),
      *   and zeroes in the lower components.
+     *
+     * @sample samples.time.Durations.toComponentsMinutes
      */
     public inline fun <T> toComponents(action: (minutes: Long, seconds: Int, nanoseconds: Int) -> T): T {
         contract { callsInPlace(action, InvocationKind.EXACTLY_ONCE) }
@@ -612,6 +634,8 @@ internal constructor(private val rawValue: Long) :
      *
      *   Infinite durations are represented as either [Long.MAX_VALUE] seconds, or [Long.MIN_VALUE] seconds (depending on the sign of infinity),
      *   and zero nanoseconds.
+     *
+     * @sample samples.time.Durations.toComponentsSeconds
      */
     public inline fun <T> toComponents(action: (seconds: Long, nanoseconds: Int) -> T): T {
         contract { callsInPlace(action, InvocationKind.EXACTLY_ONCE) }

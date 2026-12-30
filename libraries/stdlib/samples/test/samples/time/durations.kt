@@ -225,6 +225,79 @@ class Durations {
     }
 
     @Sample
+    fun isNegativeAndIsPositive() {
+        val timeLeft = 10.minutes - 12.minutes
+        assertPrints(timeLeft, "-2m")
+        assertTrue(timeLeft.isNegative())
+        assertFalse(timeLeft.isPositive())
+
+        assertTrue(30.seconds.isPositive())
+
+        // Zero is neither negative nor positive
+        assertFalse(Duration.ZERO.isNegative())
+        assertFalse(Duration.ZERO.isPositive())
+    }
+
+    @Sample
+    fun isInfiniteAndIsFinite() {
+        assertTrue(Duration.INFINITE.isInfinite())
+        assertTrue((-Duration.INFINITE).isInfinite())
+        assertTrue(1.hours.isFinite())
+
+        // Adding a finite duration to an infinite one keeps it infinite
+        val result = Duration.INFINITE + 1.days
+        assertTrue(result.isInfinite())
+        assertFalse(result.isFinite())
+    }
+
+    @Sample
+    fun toComponentsDays() {
+        val duration = 2.days + 3.hours + 15.minutes + 30.seconds + 500.milliseconds
+
+        val text = duration.toComponents { days, hours, minutes, seconds, nanoseconds ->
+            "${days}d ${hours}h ${minutes}m ${seconds}s ${nanoseconds}ns"
+        }
+        assertPrints(text, "2d 3h 15m 30s 500000000ns")
+
+        // An infinite duration has Long.MAX_VALUE days and zeroes in the other components
+        Duration.INFINITE.toComponents { days, hours, minutes, seconds, nanoseconds ->
+            assertTrue(days == Long.MAX_VALUE)
+            assertTrue(hours == 0 && minutes == 0 && seconds == 0 && nanoseconds == 0)
+        }
+    }
+
+    @Sample
+    fun toComponentsHours() {
+        // Hours are not wrapped into days, which is handy for an "hh:mm:ss" format
+        val duration = 26.hours + 5.minutes + 9.seconds
+
+        val text = duration.toComponents { hours, minutes, seconds, _ ->
+            "$hours:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}"
+        }
+        assertPrints(text, "26:05:09")
+    }
+
+    @Sample
+    fun toComponentsMinutes() {
+        val duration = 125.seconds
+
+        val text = duration.toComponents { minutes, seconds, _ ->
+            "$minutes min $seconds sec"
+        }
+        assertPrints(text, "2 min 5 sec")
+    }
+
+    @Sample
+    fun toComponentsSeconds() {
+        val duration = 1234.milliseconds
+
+        duration.toComponents { seconds, nanoseconds ->
+            assertPrints(seconds, "1")
+            assertPrints(nanoseconds, "234000000")
+        }
+    }
+
+    @Sample
     fun toIntUnits() {
         assertPrints(2900.milliseconds.toInt(DurationUnit.SECONDS), "2")
         assertPrints(3.hours.toInt(DurationUnit.MINUTES), "180")
