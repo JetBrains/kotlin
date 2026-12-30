@@ -17,8 +17,8 @@ fun interface SamContainer<T : Element<K>, K : Key> {
 typealias SamTA<A, B> = SamContainer<A, B>
 
 fun main() {
-    SamTA<<!UPPER_BOUND_VIOLATED_IN_TYPEALIAS_EXPANSION!>Alpha<!>, BetaKey> <!ARGUMENT_TYPE_MISMATCH!>{ }<!> // no diagnostic
-    SamTA<<!UPPER_BOUND_VIOLATED_IN_TYPEALIAS_EXPANSION!>Alpha<!>, <!UPPER_BOUND_VIOLATED_IN_TYPEALIAS_EXPANSION!>String<!>> <!ARGUMENT_TYPE_MISMATCH!>{ }<!> // no diagnostic
+    SamTA<<!UPPER_BOUND_VIOLATED_IN_TYPEALIAS_EXPANSION!>Alpha<!>, BetaKey> { } // no diagnostic
+    SamTA<<!UPPER_BOUND_VIOLATED_IN_TYPEALIAS_EXPANSION!>Alpha<!>, <!UPPER_BOUND_VIOLATED_IN_TYPEALIAS_EXPANSION!>String<!>> { } // no diagnostic
 }
 
 /* GENERATED_FIR_TAGS: classDeclaration, funInterface, functionDeclaration, interfaceDeclaration, lambdaLiteral,

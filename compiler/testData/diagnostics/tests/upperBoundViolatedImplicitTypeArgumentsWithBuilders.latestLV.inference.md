@@ -161,10 +161,6 @@ R|<local>/shape|.removeTraitIfPresent#<R|OperationShape|, R|AbstractShapeBuilder
 14. __NewConstraintError: `SmithyBuilder<OperationShape> <: AbstractShapeBuilder<TypeVariable(B), TypeVariable(T)>`__
 15. __NewConstraintError: `SmithyBuilder<OperationShape> <: AbstractShapeBuilder<SmithyBuilder<OperationShape>, OperationShape>`__
 
-##### Resolution Stages > CheckExtensionReceiver:
-
-1. `OperationShape <: TypeVariable(T)` _from Receiver R|<local>/shape|_
-
 ##### Call Completion:
 
 1. Choose `TypeVariable(T)` with `Readiness(

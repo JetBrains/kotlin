@@ -28,8 +28,8 @@ fun main() {
     TA<<!UPPER_BOUND_VIOLATED_IN_TYPEALIAS_EXPANSION!>Alpha<!>, BetaKey>()
     TA<<!UPPER_BOUND_VIOLATED_IN_TYPEALIAS_EXPANSION!>Alpha<!>, <!UPPER_BOUND_VIOLATED_IN_TYPEALIAS_EXPANSION!>String<!>>()
 
-    SamContainer<<!UPPER_BOUND_VIOLATED!>Alpha<!>, BetaKey> <!ARGUMENT_TYPE_MISMATCH!>{ }<!>
-    SamContainer<<!UPPER_BOUND_VIOLATED!>Alpha<!>, <!UPPER_BOUND_VIOLATED!>String<!>> <!ARGUMENT_TYPE_MISMATCH!>{ }<!>
+    SamContainer<<!UPPER_BOUND_VIOLATED!>Alpha<!>, BetaKey> { }
+    SamContainer<<!UPPER_BOUND_VIOLATED!>Alpha<!>, <!UPPER_BOUND_VIOLATED!>String<!>> { }
     SamTA<Alpha, BetaKey> { }
     SamTA<Alpha, String> { }
 }
