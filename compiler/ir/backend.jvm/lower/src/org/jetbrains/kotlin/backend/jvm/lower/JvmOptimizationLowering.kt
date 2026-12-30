@@ -24,14 +24,22 @@ import org.jetbrains.kotlin.ir.declarations.*
 import org.jetbrains.kotlin.ir.declarations.impl.IrVariableImpl
 import org.jetbrains.kotlin.ir.expressions.*
 import org.jetbrains.kotlin.ir.expressions.impl.*
+import org.jetbrains.kotlin.ir.symbols.IrClassSymbol
 import org.jetbrains.kotlin.ir.symbols.impl.IrVariableSymbolImpl
+import org.jetbrains.kotlin.ir.types.IrType
 import org.jetbrains.kotlin.ir.types.classifierOrNull
 import org.jetbrains.kotlin.ir.types.isBoolean
 import org.jetbrains.kotlin.ir.types.isInt
+import org.jetbrains.kotlin.ir.types.isMarkedNullable
+import org.jetbrains.kotlin.ir.types.isNothing
 import org.jetbrains.kotlin.ir.types.isNullableAny
+import org.jetbrains.kotlin.ir.types.makeNullable
 import org.jetbrains.kotlin.ir.util.*
+import org.jetbrains.kotlin.ir.visitors.IrElementTransformerVoid
 import org.jetbrains.kotlin.ir.visitors.IrTransformer
+import org.jetbrains.kotlin.ir.visitors.transformChildrenVoid
 import org.jetbrains.kotlin.util.OperatorNameConventions
+import org.jetbrains.org.objectweb.asm.Type
 
 internal class JvmOptimizationLowering(val context: JvmBackendContext) : FileLoweringPass {
     private companion object {
@@ -58,6 +66,7 @@ internal class JvmOptimizationLowering(val context: JvmBackendContext) : FileLow
 
     override fun lower(irFile: IrFile) {
         irFile.transformChildren(Transformer(irFile.fileEntry, irFile.findInlineCallSites(context)), null)
+        irFile.transformChildrenVoid(BoxBranchesTransformer())
     }
 
     private inner class Transformer(
@@ -405,6 +414,92 @@ internal class JvmOptimizationLowering(val context: JvmBackendContext) : FileLow
 
         private fun getLineNumberForOffset(offset: Int): Int =
             fileEntry.getLineNumber(offset) + 1
+    }
+
+    /**
+     * Moves boxing of a `when` result into its branches if some branch already produces a boxed value.
+     *
+     * `fun foo(): Int? = x ?: 0` with `x: Int?` is a `when` of type `Int` whose result is boxed on return,
+     * so the branch returning `x` unboxes it only for it to be boxed again.
+     * Retyping the `when` to `Int?` boxes only the `0` branch and passes `x` through as is.
+     */
+    private inner class BoxBranchesTransformer : IrElementTransformerVoid() {
+        override fun visitReturn(expression: IrReturn): IrExpression {
+            expression.transformChildrenVoid()
+            val target = expression.returnTargetSymbol.owner
+            if (target is IrFunction) {
+                expression.value.boxBranchesIfProfitable(target.returnType)
+            }
+            return expression
+        }
+
+        override fun visitVariable(declaration: IrVariable): IrStatement {
+            declaration.transformChildrenVoid()
+            declaration.initializer?.boxBranchesIfProfitable(declaration.type)
+            return declaration
+        }
+
+        override fun visitSetValue(expression: IrSetValue): IrExpression {
+            expression.transformChildrenVoid()
+            expression.value.boxBranchesIfProfitable(expression.symbol.owner.type)
+            return expression
+        }
+
+        override fun visitSetField(expression: IrSetField): IrExpression {
+            expression.transformChildrenVoid()
+            expression.value.boxBranchesIfProfitable(expression.symbol.owner.type)
+            return expression
+        }
+
+        override fun visitFunctionAccess(expression: IrFunctionAccessExpression): IrExpression {
+            expression.transformChildrenVoid()
+            for (parameter in expression.symbol.owner.parameters) {
+                expression.arguments[parameter.indexInParameters]?.boxBranchesIfProfitable(parameter.type)
+            }
+            return expression
+        }
+
+        private fun IrExpression.boxBranchesIfProfitable(expectedType: IrType) {
+            if (this !is IrWhen && this !is IrContainerExpression) return
+            // The nullable type of the `when` is a subtype of the expected type only if the latter is a nullable class type.
+            if (!expectedType.isMarkedNullable() || expectedType.classifierOrNull !is IrClassSymbol) return
+            val type = type
+            if (type.isNullable()) return
+            val typeMapper = context.defaultTypeMapper
+            val unboxedType = typeMapper.mapType(type)
+            val boxedType = typeMapper.boxType(type)
+            if (unboxedType == boxedType || typeMapper.mapType(expectedType) == unboxedType) return
+            if (resultsOf(type).none { it.producesBoxed(boxedType) }) return
+            setResultContainerTypes(type, type.makeNullable())
+        }
+
+        private fun IrExpression.producesBoxed(boxedType: Type): Boolean =
+            !type.isNothing() && context.defaultTypeMapper.mapType(type) == boxedType
+
+        // The expressions whose values become the value of this one: results of `when` branches
+        // and last statements of blocks, through nested `when`s and blocks of the same type.
+        private fun IrExpression.resultsOf(containerType: IrType): Sequence<IrExpression> = when {
+            type != containerType -> sequenceOf(this)
+            this is IrWhen -> branches.asSequence().flatMap { it.result.resultsOf(containerType) }
+            this is IrContainerExpression && this !is IrReturnableBlock ->
+                (statements.lastOrNull() as? IrExpression)?.resultsOf(containerType) ?: sequenceOf(this)
+            else -> sequenceOf(this)
+        }
+
+        private fun IrExpression.setResultContainerTypes(containerType: IrType, newType: IrType) {
+            if (type != containerType) return
+            when (this) {
+                is IrWhen -> {
+                    type = newType
+                    branches.forEach { it.result.setResultContainerTypes(containerType, newType) }
+                }
+                is IrContainerExpression -> if (this !is IrReturnableBlock) {
+                    (statements.lastOrNull() as? IrExpression ?: return).setResultContainerTypes(containerType, newType)
+                    type = newType
+                }
+                else -> {}
+            }
+        }
     }
 }
 
