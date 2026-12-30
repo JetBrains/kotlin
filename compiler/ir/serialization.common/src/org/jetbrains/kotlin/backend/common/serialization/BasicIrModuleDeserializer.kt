@@ -109,7 +109,7 @@ abstract class BasicIrModuleDeserializer(
         val fileLocalDeserializationState = moduleReversedFileIndex[topLevel] ?: return null
         fileLocalDeserializationState.deserializationQueue.enqueue(topLevel)
 
-        return fileLocalDeserializationState.fileDeserializer.symbolDeserializer.deserializeSymbolWithOwnerInCurrentFile(signatureAndKind)
+        return fileLocalDeserializationState.fileDeserializer.symbolDeserializer.deserializeDeclaredSymbol(signatureAndKind)
     }
 
     private fun deserializeIrFile(

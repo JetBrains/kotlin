@@ -9,6 +9,7 @@ import org.jetbrains.kotlin.backend.common.linkage.issues.IrDisallowedErrorNode
 import org.jetbrains.kotlin.backend.common.linkage.issues.IrSymbolTypeMismatchException
 import org.jetbrains.kotlin.backend.common.serialization.IrDeserializationSettings.DeserializeFunctionBodies
 import org.jetbrains.kotlin.backend.common.serialization.encodings.*
+import org.jetbrains.kotlin.backend.common.serialization.encodings.BinarySymbolData
 import org.jetbrains.kotlin.backend.common.serialization.encodings.BinarySymbolData.SymbolKind
 import org.jetbrains.kotlin.backend.common.serialization.proto.IrDeclaration.DeclaratorCase.*
 import org.jetbrains.kotlin.descriptors.*
@@ -236,7 +237,7 @@ class IrDeclarationDeserializer(
         }
 
     internal fun deserializeIrSymbol(code: Long): IrSymbol {
-        return symbolDeserializer.deserializeSymbolWithOwnerMaybeInOtherFile(code)
+        return symbolDeserializer.deserializeReferencedSymbol(code)
     }
 
     private var isEffectivelyExternal = false
@@ -257,7 +258,7 @@ class IrDeclarationDeserializer(
         setParent: Boolean = true,
         block: (IrSymbol, IdSignature, Int, Int, IrDeclarationOrigin, Long) -> T,
     ): T where T : IrDeclaration, T : IrSymbolOwner {
-        val [s, uid] = symbolDeserializer.deserializeSymbolToDeclareInCurrentFile(proto.symbol)
+        val [s, uid] = symbolDeserializer.deserializeDeclaredSymbol(proto.symbol)
         val coords = deserializeCoordinates(
             proto.hasGlobalCoordinates(), proto.globalCoordinates, proto.localCoordinates, parentStart
         )
@@ -290,11 +291,11 @@ class IrDeclarationDeserializer(
         val flags = TypeParameterFlags.decode(proto.base.flags)
 
         val signature: IdSignature = symbolDeserializer.deserializeIdSignature(
-            symbolDeserializer.parseSymbolData(proto.base.symbol).signatureId
+            BinarySymbolData.decode(proto.base.symbol).signatureId
         )
 
         val symbolFactory: () -> IrTypeParameterSymbol = {
-            symbolDeserializer.deserializeSymbolWithOwnerInCurrentFile(signature and TYPE_PARAMETER_SYMBOL)
+            symbolDeserializer.deserializeDeclaredSymbol(signature and TYPE_PARAMETER_SYMBOL)
                 .checkSymbolType(TYPE_PARAMETER_SYMBOL)
         }
 
@@ -877,8 +878,8 @@ class IrDeclarationDeserializer(
         if (needToDeserializeFakeOverrides(parent)) return false
 
         val symbol = when (fakeOverrideProto.declaratorCase!!) {
-            IR_FUNCTION -> symbolDeserializer.deserializeSymbolToDeclareInCurrentFile(fakeOverrideProto.irFunction.base.base.symbol).first
-            IR_PROPERTY -> symbolDeserializer.deserializeSymbolToDeclareInCurrentFile(fakeOverrideProto.irProperty.base.symbol).first
+            IR_FUNCTION -> symbolDeserializer.deserializeDeclaredSymbol(fakeOverrideProto.irFunction.base.base.symbol).first
+            IR_PROPERTY -> symbolDeserializer.deserializeDeclaredSymbol(fakeOverrideProto.irProperty.base.symbol).first
             // Don't consider IR_FIELDS here.
             else -> return false
         }

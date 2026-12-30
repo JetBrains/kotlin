@@ -145,7 +145,7 @@ internal class JKlibIrOnlyDeclarationDeserializer(
             reader,
             irFile.symbol,
             irInterner,
-            deserializePublicSymbolWithOwnerInUnknownFile = { signatureAndKind ->
+            lookupSymbolGlobally = { signatureAndKind ->
                 resolvePublicSymbol(signatureAndKind) ?: referenceUnbound(signatureAndKind)
             },
         )

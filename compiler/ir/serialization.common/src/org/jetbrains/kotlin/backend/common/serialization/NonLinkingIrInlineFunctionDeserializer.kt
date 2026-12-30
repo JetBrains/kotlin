@@ -210,7 +210,7 @@ class NonLinkingIrInlineFunctionDeserializer(
             fileReader,
             dummyFileSymbol,
             irInterner,
-            deserializePublicSymbolWithOwnerInUnknownFile = { signatureAndKind ->
+            lookupSymbolGlobally = { signatureAndKind ->
                 symbolResolver?.invoke(signatureAndKind) ?: referenceDeserializedSymbol(detachedSymbolTable, signatureAndKind)
             }
         )

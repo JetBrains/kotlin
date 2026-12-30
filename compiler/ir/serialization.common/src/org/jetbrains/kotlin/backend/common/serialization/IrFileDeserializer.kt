@@ -175,11 +175,16 @@ class FileDeserializationState(
         fileSymbol = file.symbol,
         deserializedSymbolPostProcessor = linker.deserializedSymbolPostProcessor,
         irInterner = linker.irInterner,
-        deserializePublicSymbolWithOwnerInUnknownFile = { signatureAndKind ->
+        lookupSymbolGlobally = { signatureAndKind ->
             // Dispatch it through IR linker to find the concrete file deserializer, and then deserialize the symbol
             // with the associated symbol deserialized.
             linker.findAndEnqueueSymbolOrUnbound(signatureAndKind)
-        })
+        },
+        enqueueInCurrentFile = { signatureAndKind ->
+            // Enqueue just deserialized signature and kind pair to be deserialized.
+            deserializationQueue.enqueue(signatureAndKind)
+        },
+    )
 
     val declarationDeserializer = IrDeclarationDeserializer(
         linker.unitClass.defaultTypeWithoutArguments,
@@ -212,7 +217,9 @@ class FileDeserializationState(
 
     val fileDeserializer = IrFileDeserializer(file, fileReader, fileProto, symbolDeserializer, declarationDeserializer)
 
-    internal val deserializationQueue = object : IrFileDeserializationQueue(parent = moduleDeserializer.deserializationQueue) {
+    internal val deserializationQueue: IrFileDeserializationQueue = object : IrFileDeserializationQueue(
+        parent = moduleDeserializer.deserializationQueue
+    ) {
         override fun processFileOnce() {
             if (fileDeserializer.deserializeFileImplicitDataIfFirstUse()) {
                 // Schedule the IR file for processing by the PL engine only when the implicit file data
