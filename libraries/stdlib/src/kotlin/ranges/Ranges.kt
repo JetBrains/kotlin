@@ -93,6 +93,12 @@ public interface ClosedFloatingPointRange<T : Comparable<T>> : ClosedRange<T> {
     public fun lessThanOrEquals(a: T, b: T): Boolean
 }
 
+@kotlin.internal.InlineOnly
+private inline fun Double.hashCodeNormalized(): Int = if (this == 0.0) 0 else hashCode()
+
+@kotlin.internal.InlineOnly
+private inline fun Float.hashCodeNormalized(): Int = if (this == 0.0f) 0 else hashCode()
+
 
 /**
  * A closed range of values of type `Double`.
@@ -119,7 +125,7 @@ private class ClosedDoubleRange(
     }
 
     override fun hashCode(): Int {
-        return if (isEmpty()) -1 else 31 * _start.hashCode() + _endInclusive.hashCode()
+        return if (isEmpty()) -1 else 31 * _start.hashCodeNormalized() + _endInclusive.hashCodeNormalized()
     }
 
     override fun toString(): String = "$_start..$_endInclusive"
@@ -163,7 +169,7 @@ private class OpenEndDoubleRange(
     }
 
     override fun hashCode(): Int {
-        return if (isEmpty()) -1 else 31 * _start.hashCode() + _endExclusive.hashCode()
+        return if (isEmpty()) -1 else 31 * _start.hashCodeNormalized() + _endExclusive.hashCodeNormalized()
     }
 
     override fun toString(): String = "$_start..<$_endExclusive"
@@ -209,7 +215,7 @@ private class ClosedFloatRange(
     }
 
     override fun hashCode(): Int {
-        return if (isEmpty()) -1 else 31 * _start.hashCode() + _endInclusive.hashCode()
+        return if (isEmpty()) -1 else 31 * _start.hashCodeNormalized() + _endInclusive.hashCodeNormalized()
     }
 
     override fun toString(): String = "$_start..$_endInclusive"
@@ -254,7 +260,7 @@ private class OpenEndFloatRange(
     }
 
     override fun hashCode(): Int {
-        return if (isEmpty()) -1 else 31 * _start.hashCode() + _endExclusive.hashCode()
+        return if (isEmpty()) -1 else 31 * _start.hashCodeNormalized() + _endExclusive.hashCodeNormalized()
     }
 
     override fun toString(): String = "$_start..<$_endExclusive"
