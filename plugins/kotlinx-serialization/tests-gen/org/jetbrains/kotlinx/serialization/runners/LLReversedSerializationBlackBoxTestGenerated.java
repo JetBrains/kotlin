@@ -379,9 +379,93 @@ public class LLReversedSerializationBlackBoxTestGenerated extends AbstractLLReve
     }
 
     @Test
+    @TestMetadata("pinnedBugSerializationGh2196.kt")
+    public void testPinnedBugSerializationGh2196() {
+      run("pinnedBugSerializationGh2196.kt");
+    }
+
+    @Test
     @TestMetadata("pinnedBugSerializationGh2241.kt")
     public void testPinnedBugSerializationGh2241() {
       run("pinnedBugSerializationGh2241.kt");
+    }
+
+    @Test
+    @TestMetadata("pinnedBugSerializationGh2365.kt")
+    public void testPinnedBugSerializationGh2365() {
+      run("pinnedBugSerializationGh2365.kt");
+    }
+
+    @Test
+    @TestMetadata("pinnedBugSerializationGh2489.kt")
+    public void testPinnedBugSerializationGh2489() {
+      run("pinnedBugSerializationGh2489.kt");
+    }
+
+    @Test
+    @TestMetadata("pinnedBugSerializationGh2857.kt")
+    public void testPinnedBugSerializationGh2857() {
+      run("pinnedBugSerializationGh2857.kt");
+    }
+
+    @Test
+    @TestMetadata("pinnedBugSerializationGh3118.kt")
+    public void testPinnedBugSerializationGh3118() {
+      run("pinnedBugSerializationGh3118.kt");
+    }
+
+    @Test
+    @TestMetadata("pinnedBugSerializationKt57774.kt")
+    public void testPinnedBugSerializationKt57774() {
+      run("pinnedBugSerializationKt57774.kt");
+    }
+
+    @Test
+    @TestMetadata("pinnedBugSerializationKt62141.kt")
+    public void testPinnedBugSerializationKt62141() {
+      run("pinnedBugSerializationKt62141.kt");
+    }
+
+    @Test
+    @TestMetadata("pinnedBugSerializationKt70398.kt")
+    public void testPinnedBugSerializationKt70398() {
+      run("pinnedBugSerializationKt70398.kt");
+    }
+
+    @Test
+    @TestMetadata("pinnedBugSerializationKt73733.kt")
+    public void testPinnedBugSerializationKt73733() {
+      run("pinnedBugSerializationKt73733.kt");
+    }
+
+    @Test
+    @TestMetadata("pinnedBugSerializationKt80220.kt")
+    public void testPinnedBugSerializationKt80220() {
+      run("pinnedBugSerializationKt80220.kt");
+    }
+
+    @Test
+    @TestMetadata("pinnedBugSerializationKt81747.kt")
+    public void testPinnedBugSerializationKt81747() {
+      run("pinnedBugSerializationKt81747.kt");
+    }
+
+    @Test
+    @TestMetadata("pinnedBugSerializationKt81774.kt")
+    public void testPinnedBugSerializationKt81774() {
+      run("pinnedBugSerializationKt81774.kt");
+    }
+
+    @Test
+    @TestMetadata("pinnedBugSerializationKt84555.kt")
+    public void testPinnedBugSerializationKt84555() {
+      run("pinnedBugSerializationKt84555.kt");
+    }
+
+    @Test
+    @TestMetadata("pinnedBugSerializationKt89677.kt")
+    public void testPinnedBugSerializationKt89677() {
+      run("pinnedBugSerializationKt89677.kt");
     }
 
     @Test
