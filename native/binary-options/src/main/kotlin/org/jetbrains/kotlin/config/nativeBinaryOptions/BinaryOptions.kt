@@ -79,6 +79,9 @@ object BinaryOptions : BinaryOptionRegistry() {
 
     val compileBitcodeWithXcodeLlvm by booleanOption(CachePolicy.PROPAGATED)
 
+    /** Number of partitions emitted concurrently after LLVM optimization. Requires in-process emission. */
+    val objectFileThreads by uintOption(CachePolicy.PROPAGATED)
+
     val objcDisposeOnMain by booleanOption(CachePolicy.NOT_PROPAGATED)
 
     val objcDisposeWithRunLoop by booleanOption(CachePolicy.NOT_PROPAGATED)
