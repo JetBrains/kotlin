@@ -30,6 +30,13 @@
                 },
                 {
                     "group": "org.jetbrains.kotlin",
+                    "module": "build-tools-native-host",
+                    "version": {
+                        "requires": "ArtifactsTest.version"
+                    }
+                },
+                {
+                    "group": "org.jetbrains.kotlin",
                     "module": "compose-compiler-gradle-plugin",
                     "version": {
                         "requires": "ArtifactsTest.version"
@@ -152,6 +159,13 @@
                 {
                     "group": "org.jetbrains.kotlin",
                     "module": "atomicfu",
+                    "version": {
+                        "requires": "ArtifactsTest.version"
+                    }
+                },
+                {
+                    "group": "org.jetbrains.kotlin",
+                    "module": "build-tools-native-host",
                     "version": {
                         "requires": "ArtifactsTest.version"
                     }
