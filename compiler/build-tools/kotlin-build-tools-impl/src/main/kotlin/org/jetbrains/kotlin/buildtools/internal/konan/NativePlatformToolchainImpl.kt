@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.buildtools.internal.konan
 
+import org.jetbrains.kotlin.buildtools.api.konan.NativeHost
 import org.jetbrains.kotlin.buildtools.api.konan.NativePlatformToolchain
 import org.jetbrains.kotlin.buildtools.api.konan.operations.NativeKlibCompilationOperation
 import org.jetbrains.kotlin.buildtools.internal.konan.operations.NativeKlibCompilationOperationImpl
@@ -20,4 +21,6 @@ internal class NativePlatformToolchainImpl(private val compilerVersion: String) 
             destination,
             compilerVersion = compilerVersion,
         )
+
+    override val supportedHosts: List<NativeHost> by lazy { supportedNativeHosts() }
 }
