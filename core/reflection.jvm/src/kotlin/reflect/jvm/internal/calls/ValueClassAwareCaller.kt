@@ -45,6 +45,8 @@ internal class ValueClassAwareCaller<out M : Member?>(
         val box: Method?,
     )
 
+    private val isReturnTypeNullable: Boolean = callable.returnType.isNullableType()
+
     private val data: BoxUnboxData = run {
         val returnType = callable.returnType
         val box = if (callable is ReflectKFunction && callable.isSuspend &&
@@ -143,6 +145,8 @@ internal class ValueClassAwareCaller<out M : Member?>(
 
         val result = caller.call(unboxedArguments)
         if (result === COROUTINE_SUSPENDED) return result
+        // A null unboxed value of a nullable inline class type is the null value itself, not an instance wrapping null.
+        if (result == null && isReturnTypeNullable) return null
 
         return box?.invoke(null, result) ?: result
     }
