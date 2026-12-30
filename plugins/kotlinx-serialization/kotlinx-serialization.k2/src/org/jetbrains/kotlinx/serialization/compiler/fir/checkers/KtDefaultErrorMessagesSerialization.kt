@@ -71,6 +71,11 @@ object KtDefaultErrorMessagesSerialization : BaseDiagnosticRendererFactory() {
             CommonRenderers.STRING
         )
         map.put(
+            FirSerializationErrors.COMPANION_BLOCK_SERIALIZER_PROVIDER_UNSUPPORTED,
+            "Serializer providers declared in a companion block are unsupported and have no effect. " +
+                    "Declare the function in companion object instead."
+        )
+        map.put(
             FirSerializationErrors.PRIVATE_COMPANION_OF_SERIALIZABLE,
             "The companion object of serializable class ''{0}'' is private, which makes the generated " +
                     "''{1}.serializer'' function inaccessible from other classes, from ''serializer<T>()'', " +

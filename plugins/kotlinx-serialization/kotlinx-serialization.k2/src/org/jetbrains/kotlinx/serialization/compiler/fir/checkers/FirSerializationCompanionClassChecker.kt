@@ -13,6 +13,7 @@ import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
 import org.jetbrains.kotlin.fir.declarations.declaredFunctions
 import org.jetbrains.kotlin.fir.declarations.utils.effectiveVisibility
+import org.jetbrains.kotlin.fir.declarations.utils.isCompanionBlockMember
 import org.jetbrains.kotlin.fir.declarations.utils.visibility
 import org.jetbrains.kotlin.fir.resolve.defaultType
 import org.jetbrains.kotlin.fir.resolve.fullyExpandedType
@@ -173,4 +174,18 @@ internal fun CheckerContext.checkCompanionSerializerDependency(
             )
         }
     }
+}
+
+internal fun CheckerContext.checkCompanionBlockSerializerProvider(
+    classSymbol: FirRegularClassSymbol,
+    reporter: DiagnosticReporter
+) {
+    val serializerProvider = classSymbol.declaredFunctions(session)
+        .find { it.isCompanionBlockMember && it.name == SerialEntityNames.SERIALIZER_PROVIDER_NAME }
+    if (serializerProvider == null) return
+
+    reporter.reportOn(
+        serializerProvider.source,
+        FirSerializationErrors.COMPANION_BLOCK_SERIALIZER_PROVIDER_UNSUPPORTED
+    )
 }
