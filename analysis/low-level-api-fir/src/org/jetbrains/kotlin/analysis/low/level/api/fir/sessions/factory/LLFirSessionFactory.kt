@@ -398,11 +398,10 @@ internal class LLFirSessionFactory(
                 )
             )
 
-            register(FirPredicateBasedProvider::class, FirEmptyPredicateBasedProvider)
             register(DEPENDENCIES_SYMBOL_PROVIDER_QUALIFIED_KEY, dependencyProvider)
-            register(FirRegisteredPluginAnnotations::class, FirRegisteredPluginAnnotationsImpl(this))
             register(FirJvmTypeMapper::class, FirJvmTypeMapper(this))
 
+            registerCompilerPluginServices(project, resolutionScope)
             FirSessionConfigurator(session).apply {
                 registerCompilerPluginExtensions(project, module)
                 registerScriptExtensions(module)
@@ -515,9 +514,6 @@ internal class LLFirSessionFactory(
             register(FirProvider::class, firProvider)
             register(FirLazyDeclarationResolver::class, LLFirLazyDeclarationResolver())
 
-            register(FirRegisteredPluginAnnotations::class, FirRegisteredPluginAnnotationsImpl(session))
-            register(FirPredicateBasedProvider::class, FirEmptyPredicateBasedProvider)
-
             val contextModule = module.contextModule
             when (contextModule) {
                 is KaSourceModule -> {
@@ -525,10 +521,16 @@ internal class LLFirSessionFactory(
                     registerCompilerPluginExtensions(project, contextModule)
                 }
                 is KaScriptModule -> {
+                    registerCompilerPluginServices(project, resolutionScope)
                     FirSessionConfigurator(session).apply {
                         registerScriptExtensions(contextModule)
                         registerCompilerPluginExtensions(project, contextModule)
                     }.configure()
+                }
+                else -> {
+                    // No compiler plugin extensions are registered for other context modules.
+                    register(FirRegisteredPluginAnnotations::class, FirRegisteredPluginAnnotations.Empty)
+                    register(FirPredicateBasedProvider::class, FirEmptyPredicateBasedProvider)
                 }
             }
 
