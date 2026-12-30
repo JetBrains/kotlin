@@ -13,13 +13,17 @@ import org.jetbrains.kotlin.ir.declarations.IrClass
 import org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin
 import org.jetbrains.kotlin.ir.declarations.isInlineClass
 import org.jetbrains.kotlin.ir.expressions.IrAnnotation
+import org.jetbrains.kotlin.ir.isInferredTypeAnnotation
 import org.jetbrains.kotlin.ir.symbols.IrClassSymbol
 import org.jetbrains.kotlin.ir.symbols.IrTypeParameterSymbol
 import org.jetbrains.kotlin.ir.types.*
+import org.jetbrains.kotlin.ir.util.fqNameWhenAvailable
 import org.jetbrains.kotlin.ir.util.hasAnnotation
 import org.jetbrains.kotlin.ir.util.isBoxedArray
 import org.jetbrains.kotlin.ir.util.isSuspendFunction
 import org.jetbrains.kotlin.load.java.JvmAnnotationNames
+import org.jetbrains.kotlin.load.java.NOT_NULL_ANNOTATIONS
+import org.jetbrains.kotlin.load.java.NULLABLE_ANNOTATIONS
 import org.jetbrains.kotlin.load.kotlin.FileBasedKotlinClass
 import org.jetbrains.kotlin.load.kotlin.KotlinJvmBinarySourceElement
 import org.jetbrains.kotlin.load.kotlin.TypeMappingMode
@@ -81,18 +85,18 @@ internal class IrTypeAnnotationCollector(private val context: JvmBackendContext)
             return
         }
 
-        extractAnnotations().ifNotEmpty(state::rememberAnnotations)
-
-        if (this !is IrSimpleType) return
-
-        if (classOrNull?.owner?.isInlineClass == true && !typeMappingMode.needInlineClassWrapping) {
+        if (this is IrSimpleType && classOrNull?.owner?.isInlineClass == true && !typeMappingMode.needInlineClassWrapping) {
             val expandedType = context.typeSystem.computeExpandedTypeForInlineClass(this) as? IrType
             if (expandedType != null && expandedType != this) {
-                // annotations shall be gathered using the substituted underlying type
+                // annotations shall be gathered and filtered using the substituted underlying type
+                annotations.filterForJvmType(expandedType).ifNotEmpty(state::rememberAnnotations)
                 expandedType.gatherTypeAnnotations(typeMappingMode.wrapInlineClassesMode())
                 return
             }
         }
+
+        annotations.filterForJvmType(this).ifNotEmpty(state::rememberAnnotations)
+        if (this !is IrSimpleType) return
 
         if (isContravariantArray()) {
             // the element's type is erased to Object (see `AbstractTypeMapper.mapArrayType`), so no annotations survive
@@ -150,8 +154,11 @@ internal class IrTypeAnnotationCollector(private val context: JvmBackendContext)
     private fun IrSimpleType.isContravariantArray(): Boolean =
         isBoxedArray && (arguments.single() as? IrTypeProjection)?.variance == Variance.IN_VARIANCE
 
-    private fun IrType.extractAnnotations(): List<IrAnnotation> {
-        return annotations.filter {
+    private fun List<IrAnnotation>.filterForJvmType(jvmType: IrType): List<IrAnnotation> {
+        return filter {
+            // Do not generate nullability annotations contradicting to the actual type nullability until they are explicitly specified
+            if (it.isInferredTypeAnnotation && it.contradictsNullabilityOf(jvmType)) return@filter false
+
             val annotationClass = it.classSymbol.owner
 
             // We only generate annotations which have the TYPE_USE Java target.
@@ -159,6 +166,14 @@ internal class IrTypeAnnotationCollector(private val context: JvmBackendContext)
             (annotationClass.origin != IrDeclarationOrigin.IR_EXTERNAL_DECLARATION_STUB &&
                     annotationClass.origin != IrDeclarationOrigin.IR_EXTERNAL_JAVA_DECLARATION_STUB) ||
                     annotationClass.isCompiledToJvm8OrHigher
+        }
+    }
+
+    private fun IrAnnotation.contradictsNullabilityOf(type: IrType): Boolean {
+        return when (classSymbol.owner.fqNameWhenAvailable) {
+            in NOT_NULL_ANNOTATIONS -> type.nullabilityForAnnotation() == true
+            in NULLABLE_ANNOTATIONS -> type.nullabilityForAnnotation() == false
+            else -> false
         }
     }
 

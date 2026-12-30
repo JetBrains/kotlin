@@ -19,6 +19,7 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirClassifierSymbol
 import org.jetbrains.kotlin.fir.types.*
 import org.jetbrains.kotlin.fir.types.impl.*
 import org.jetbrains.kotlin.ir.expressions.IrAnnotation
+import org.jetbrains.kotlin.ir.isInferredTypeAnnotation
 import org.jetbrains.kotlin.ir.symbols.IrClassSymbol
 import org.jetbrains.kotlin.ir.types.*
 import org.jetbrains.kotlin.ir.types.impl.*
@@ -83,7 +84,14 @@ class Fir2IrTypeConverter(
         capturedTypeCache.clear()
         return when (this) {
             !is FirResolvedTypeRef -> createErrorType()
-            !is FirImplicitBuiltinTypeRef -> coneType.toIrType(typeOrigin, annotations)
+            !is FirImplicitBuiltinTypeRef -> coneType.toIrType(typeOrigin, annotations).also { type ->
+                if (delegatedTypeRef == null) { // inferred (or deserialized, that can also be treated as inferred if copied to this module)
+                    for (annotation in type.annotations) {
+                        // we only need isInferredTypeAnnotation on source (non-synthetic annotations)
+                        if (annotation.source is FirAnnotationSourceElement) annotation.isInferredTypeAnnotation = true
+                    }
+                }
+            }
             is FirImplicitNothingTypeRef -> builtins.nothingType
             is FirImplicitUnitTypeRef -> builtins.unitType
             is FirImplicitBooleanTypeRef -> builtins.booleanType

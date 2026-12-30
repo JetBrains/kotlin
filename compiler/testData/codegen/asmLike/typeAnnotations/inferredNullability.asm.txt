@@ -1,0 +1,167 @@
+public final class Box : java/lang/Object {
+  @Lkotlin/jvm/JvmInline;([])
+
+    private final java.lang.String value
+      @Lorg/jetbrains/annotations/Nullable;([]) // invisible
+      @Lorg/jetbrains/annotations/Nullable;([]) : FIELD, null // invisible
+
+    private void <init>(java.lang.String value)
+      @Lorg/jetbrains/annotations/Nullable;([]) : METHOD_RETURN, null // invisible
+      @Lorg/jetbrains/annotations/Nullable;([]) : METHOD_FORMAL_PARAMETER 0, null // invisible
+
+    public final static Box box-impl(java.lang.String v)
+      @Lorg/jetbrains/annotations/Nullable;([]) : METHOD_FORMAL_PARAMETER 0, null // invisible
+
+    public static java.lang.String constructor-impl(java.lang.String value)
+      @Lorg/jetbrains/annotations/Nullable;([]) // invisible
+      @Lorg/jetbrains/annotations/Nullable;([]) : METHOD_RETURN, null // invisible
+      @Lorg/jetbrains/annotations/Nullable;([]) : METHOD_FORMAL_PARAMETER 0, null // invisible
+        @Lorg/jetbrains/annotations/Nullable;([]) // invisible, parameter 0
+
+    public boolean equals(java.lang.Object other)
+
+    public static boolean equals-impl(java.lang.String $v$c$Box$$this, java.lang.Object other)
+      @Lorg/jetbrains/annotations/Nullable;([]) : METHOD_FORMAL_PARAMETER 0, null // invisible
+
+    public final static boolean equals-impl0(java.lang.String p1, java.lang.String p2)
+      @Lorg/jetbrains/annotations/Nullable;([]) : METHOD_FORMAL_PARAMETER 0, null // invisible
+      @Lorg/jetbrains/annotations/Nullable;([]) : METHOD_FORMAL_PARAMETER 1, null // invisible
+
+    public final java.lang.String getValue()
+      @Lorg/jetbrains/annotations/Nullable;([]) // invisible
+      @Lorg/jetbrains/annotations/Nullable;([]) : METHOD_RETURN, null // invisible
+
+    public int hashCode()
+
+    public static int hashCode-impl(java.lang.String $v$c$Box$$this)
+      @Lorg/jetbrains/annotations/Nullable;([]) : METHOD_FORMAL_PARAMETER 0, null // invisible
+
+    public java.lang.String toString()
+
+    public static java.lang.String toString-impl(java.lang.String $v$c$Box$$this)
+      @Lorg/jetbrains/annotations/Nullable;([]) : METHOD_FORMAL_PARAMETER 0, null // invisible
+
+    public final java.lang.String unbox-impl()
+      @Lorg/jetbrains/annotations/Nullable;([]) : METHOD_RETURN, null // invisible
+}
+
+public final class InferredNullabilityKt : java/lang/Object {
+  @Lkotlin/jvm/internal/SourceDebugExtension;([value={, ["SMAP\ninferredNullability.kt\nKotlin\n*S Kotlin\n*F\n+ 1 inferredNullability.kt\nInferredNullabilityKt\n+ 2 fake.kt\nkotlin/jvm/internal/FakeKt\n*L\n1#1,74:1\n1#2:75\n*E\n"], }]) // invisible
+
+    private static java.lang.String asserted
+      @Lorg/jetbrains/annotations/NotNull;([]) // invisible
+
+    private static java.lang.String explicitNullable
+      @Lorg/jetbrains/annotations/Nullable;([]) // invisible
+      @Lorg/jetbrains/annotations/NotNull;([]) : FIELD, null // invisible
+
+    private final static java.lang.String nonNull
+      @Lorg/jetbrains/annotations/NotNull;([]) // invisible
+      @Lorg/jetbrains/annotations/NotNull;([]) : FIELD, null // invisible
+
+    static void <clinit>()
+
+    public final static java.lang.String annotatedBox()
+      @Lorg/jetbrains/annotations/Nullable;([]) // invisible
+      @Lorg/jetbrains/annotations/NotNull;([]) : METHOD_RETURN, null // invisible
+      @Lorg/jetbrains/annotations/Nullable;([]) : METHOD_RETURN, null // invisible
+
+    public final static java.lang.String conditional(boolean flag)
+      @Lorg/jetbrains/annotations/Nullable;([]) // invisible
+
+    public final static java.lang.String contract(java.lang.String value)
+      @Lorg/jetbrains/annotations/NotNull;([]) // invisible
+      @Lorg/jetbrains/annotations/Nullable;([]) : METHOD_FORMAL_PARAMETER 0, null // invisible
+        @Lorg/jetbrains/annotations/Nullable;([]) // invisible, parameter 0
+
+    public final static java.lang.String elvis()
+      @Lorg/jetbrains/annotations/NotNull;([]) // invisible
+
+    public final static java.lang.String explicitNonNull()
+      @Lorg/jetbrains/annotations/NotNull;([]) // invisible
+      @Lorg/jetbrains/annotations/Nullable;([]) : METHOD_RETURN, null // invisible
+
+    public final static java.lang.String getAsserted()
+      @Lorg/jetbrains/annotations/NotNull;([]) // invisible
+
+    public final static java.lang.String getExplicitNullable()
+      @Lorg/jetbrains/annotations/Nullable;([]) // invisible
+      @Lorg/jetbrains/annotations/NotNull;([]) : METHOD_RETURN, null // invisible
+
+    public final static java.lang.String getNonNull()
+      @Lorg/jetbrains/annotations/NotNull;([]) // invisible
+      @Lorg/jetbrains/annotations/NotNull;([]) : METHOD_RETURN, null // invisible
+
+    public final static java.lang.String inferredBox()
+      @Lorg/jetbrains/annotations/Nullable;([]) // invisible
+      @Lorg/jetbrains/annotations/Nullable;([]) : METHOD_RETURN, null // invisible
+
+    public final static java.lang.String inferredNonNull()
+      @Lorg/jetbrains/annotations/NotNull;([]) // invisible
+      @Lorg/jetbrains/annotations/NotNull;([]) : METHOD_RETURN, null // invisible
+
+    public final static java.lang.String inferredNullable()
+      @Lorg/jetbrains/annotations/Nullable;([]) // invisible
+      @Lorg/jetbrains/annotations/Nullable;([]) : METHOD_RETURN, null // invisible
+
+    public final static java.lang.String jspecifyNonNull(java.lang.String value, boolean flag)
+      @Lorg/jetbrains/annotations/Nullable;([]) // invisible
+      @Lorg/jspecify/annotations/NonNull;([]) : METHOD_FORMAL_PARAMETER 0, null
+        @Lorg/jetbrains/annotations/NotNull;([]) // invisible, parameter 0
+
+    public final static java.lang.String jspecifyNullable(java.lang.String value)
+      @Lorg/jetbrains/annotations/NotNull;([]) // invisible
+      @Lorg/jspecify/annotations/Nullable;([]) : METHOD_FORMAL_PARAMETER 0, null
+        @Lorg/jetbrains/annotations/Nullable;([]) // invisible, parameter 0
+
+    (Ljava/util/List<Ljava/lang/String;>;)Ljava/util/List<Ljava/lang/String;>;
+    public final static java.util.List nested(java.util.List values)
+      @Lorg/jetbrains/annotations/NotNull;([]) // invisible
+      @Lorg/jetbrains/annotations/Nullable;([]) : METHOD_RETURN, 0; // invisible
+      @Lorg/jetbrains/annotations/Nullable;([]) : METHOD_FORMAL_PARAMETER 0, 0; // invisible
+        @Lorg/jetbrains/annotations/Nullable;([]) // invisible, parameter 0
+
+    public final static java.lang.String nullable()
+      @Lorg/jetbrains/annotations/Nullable;([]) // invisible
+      @Lorg/jetbrains/annotations/Nullable;([]) : METHOD_RETURN, null // invisible
+
+    public final static java.lang.String requireNonNull()
+      @Lorg/jetbrains/annotations/NotNull;([]) // invisible
+
+    public final static java.lang.String safeCall(java.lang.String value)
+      @Lorg/jetbrains/annotations/Nullable;([]) // invisible
+        @Lorg/jetbrains/annotations/Nullable;([]) // invisible, parameter 0
+
+    public final static void setAsserted(java.lang.String <set-?>)
+        @Lorg/jetbrains/annotations/NotNull;([]) // invisible, parameter 0
+
+    public final static void setExplicitNullable(java.lang.String <set-?>)
+      @Lorg/jetbrains/annotations/NotNull;([]) : METHOD_FORMAL_PARAMETER 0, null // invisible
+        @Lorg/jetbrains/annotations/Nullable;([]) // invisible, parameter 0
+
+    public final static java.lang.String smartCast(java.lang.String value)
+      @Lorg/jetbrains/annotations/NotNull;([]) // invisible
+      @Lorg/jetbrains/annotations/Nullable;([]) : METHOD_FORMAL_PARAMETER 0, null // invisible
+        @Lorg/jetbrains/annotations/Nullable;([]) // invisible, parameter 0
+
+    <T:Ljava/lang/Object;>(TT;)TT;
+    public final static java.lang.Object unconstrained(java.lang.Object value)
+      @Lorg/jetbrains/annotations/Nullable;([]) : METHOD_RETURN, null // invisible
+      @Lorg/jetbrains/annotations/Nullable;([]) : METHOD_FORMAL_PARAMETER 0, null // invisible
+}
+
+public abstract interface org/jetbrains/annotations/NotNull : java/lang/Object, java/lang/annotation/Annotation {
+
+}
+
+public abstract interface org/jetbrains/annotations/Nullable : java/lang/Object, java/lang/annotation/Annotation {
+
+}
+
+public abstract interface org/jspecify/annotations/NonNull : java/lang/Object, java/lang/annotation/Annotation {
+
+}
+
+public abstract interface org/jspecify/annotations/Nullable : java/lang/Object, java/lang/annotation/Annotation {
+
+}
