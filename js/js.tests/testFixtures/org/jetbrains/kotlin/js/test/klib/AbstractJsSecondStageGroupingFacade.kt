@@ -35,7 +35,7 @@ import java.io.File
  * It decides how a batch is linked and prepares what a grouped batch is linked from,
  * while an implementation chooses the compiler that links: the current one in-process, or a released one via CLI.
  *
- * An isolated test is linked exactly as in the one-stage pipeline: its main KLIB is the included one.
+ * An isolated test is linked on its own: its main KLIB is the included one.
  *
  * A grouped batch is linked from a synthesized launcher: the driver that calls `box()` of every test by the fully
  * qualified name, checks its result and prints a structured result line per test (see [GroupedTestsResultProtocol]).
@@ -122,7 +122,7 @@ abstract class AbstractJsSecondStageGroupingFacade(
     }
 
     private companion object {
-        /** The function of the launcher checking the result of `box()` of a test, as the one-stage `JsBoxRunner` does. */
+        /** The function of the launcher checking the result of `box()` of a test, as `JsBoxRunner` does for an isolated test. */
         const val CHECK_BOX_RESULT_FUNCTION_NAME: String = "__jsCheckBoxResult"
     }
 
@@ -149,7 +149,7 @@ abstract class AbstractJsSecondStageGroupingFacade(
             // The launcher merely forwards to `box()` of every test, whatever opt-in the test has required for it.
             appendLine("@file:Suppress(\"OPT_IN_USAGE\", \"OPT_IN_USAGE_ERROR\")")
             appendLine()
-            appendLine("private fun $CHECK_BOX_RESULT_FUNCTION_NAME(result: String) {")
+            appendLine("private fun $CHECK_BOX_RESULT_FUNCTION_NAME(result: Any?) {")
             appendLine("    if (result != \"OK\") throw AssertionError(\"Test failed with: \$result. Expected <OK>, actual <\$result>.\")")
             appendLine("}")
             appendLine()

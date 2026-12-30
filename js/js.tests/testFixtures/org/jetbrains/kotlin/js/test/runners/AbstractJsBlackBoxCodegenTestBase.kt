@@ -7,15 +7,12 @@ package org.jetbrains.kotlin.js.test.runners
 
 import org.jetbrains.kotlin.js.test.JsAdditionalSourceProvider
 import org.jetbrains.kotlin.js.test.converters.*
-import org.jetbrains.kotlin.js.test.converters.incremental.RecompileModuleJsIrBackendFacade
 import org.jetbrains.kotlin.js.test.handlers.*
-import org.jetbrains.kotlin.js.test.runners.AbstractJsBlackBoxCodegenTestBase.JsBackendFacades
 import org.jetbrains.kotlin.platform.js.JsPlatforms
 import org.jetbrains.kotlin.test.Constructor
 import org.jetbrains.kotlin.test.TargetBackend
 import org.jetbrains.kotlin.test.backend.BlackBoxCodegenSuppressor
 import org.jetbrains.kotlin.test.backend.handlers.*
-import org.jetbrains.kotlin.test.backend.ir.IrBackendInput
 import org.jetbrains.kotlin.test.backend.ir.IrDiagnosticsHandler
 import org.jetbrains.kotlin.test.builders.*
 import org.jetbrains.kotlin.test.configuration.commonCodegenConfiguration
@@ -33,7 +30,6 @@ import org.jetbrains.kotlin.test.services.configuration.JsFirstStageEnvironmentC
 import org.jetbrains.kotlin.test.services.configuration.JsSecondStageEnvironmentConfigurator
 import org.jetbrains.kotlin.test.services.sourceProviders.AdditionalDiagnosticsSourceFilesProvider
 import org.jetbrains.kotlin.test.services.sourceProviders.CoroutineHelpersSourceFilesProvider
-import org.jetbrains.kotlin.utils.addToStdlib.runIf
 import org.jetbrains.kotlin.utils.bind
 import java.lang.Boolean.getBoolean
 
@@ -42,64 +38,13 @@ abstract class AbstractJsBlackBoxCodegenTestBase(
     private val pathToTestDir: String,
     private val testGroupOutputDirPrefix: String,
 ) : AbstractKotlinCompilerJsTest(targetBackend) {
-    /**
-     * There can be several configurations of JS codegen/box tests, which differ in a way how backend part
-     * of the test pipeline is executed.
-     *
-     * [JsBackendFacades] helps to configure the backend part of the test pipeline.
-     */
-    sealed interface JsBackendFacades {
-        /**
-         * The backend part of the pipeline consists of the unified KLIB deserializer+lowerings facade [deserializerAndLoweringFacade]
-         * and a recompilation facade [recompileFacade].
-         *
-         * The output artifact of [deserializerAndLoweringFacade] is [BinaryArtifacts.Js], which helps to avoid re-registering
-         * [IrBackendInput] for the module from [org.jetbrains.kotlin.test.backend.ir.JsIrAfterFrontendBackendInput] to
-         * [IrBackendInput.JsIrDeserializedFromKlibBackendInput], which is essential for [recompileFacade].
-         */
-        object WithRecompilation : JsBackendFacades {
-            val deserializerAndLoweringFacade: Constructor<AbstractTestFacade<BinaryArtifacts.KLib, BinaryArtifacts.Js>>
-                get() = ::JsUnifiedIrDeserializerAndLoweringFacade
-
-            val recompileFacade: Constructor<AbstractTestFacade<BinaryArtifacts.Js, BinaryArtifacts.Js>>
-                get() = ::RecompileModuleJsIrBackendFacade
-        }
-
-        /**
-         * The backend part that consists of a separated KLIB deserializer facade wrapped by [preSerializationHandler] and
-         * [postDeserializationHandler] handlers. Used for testing IR deserialization.
-         */
-        object WithSeparatedDeserialization : JsBackendFacades {
-            val preSerializationHandler: Constructor<AbstractIrHandler>
-                get() = { SerializedIrDumpHandler(it, isAfterDeserialization = false) }
-
-            val deserializerFacade: Constructor<AbstractTestFacade<BinaryArtifacts.KLib, IrBackendInput>>
-                get() = ::JsIrDeserializerFacade
-
-            val postDeserializationHandler: Constructor<AbstractIrHandler>
-                get() = { SerializedIrDumpHandler(it, isAfterDeserialization = true) }
-        }
-    }
-
-    abstract val backendFacades: JsBackendFacades
-
     protected open val customIgnoreDirective: ValueDirective<TargetBackend>?
         get() = null
 
     protected open val additionalIgnoreDirectives: List<ValueDirective<TargetBackend>>?
         get() = null
 
-    protected open val enableBoxHandlers: Boolean
-        get() = true
-
     override fun configure(builder: TestConfigurationBuilder) = with(builder) {
-        commonConfigurationForJsBlackBoxCodegenTest()
-        if (enableBoxHandlers) {
-            configureJsBoxHandlers()
-        }
-    }
-
-    protected fun TestConfigurationBuilder.commonConfigurationForJsBlackBoxCodegenTest() {
         commonCodegenConfiguration()
         commonConfigurationForJsBackendFirstStageTest(
             customIgnoreDirective = customIgnoreDirective,
@@ -108,7 +53,6 @@ abstract class AbstractJsBlackBoxCodegenTestBase(
         commonConfigurationForJsBackendSecondStageTest(
             pathToTestDir,
             testGroupOutputDirPrefix,
-            backendFacades,
         )
         defaultDiagnosticsDirectivesForCodegenTest()
     }
@@ -127,37 +71,24 @@ fun TestConfigurationBuilder.commonConfigurationForJsBackendFirstStageTest(
 }
 
 /**
- * Sets up configuration for JS second compilation phase (compilation from KLib to JS code).
+ * Sets up the second phase of the IR deserialization tests: the IR is deserialized from the KLib and compared with
+ * the IR before serialization. No JS code is generated.
  * First compilation phase should be set up separately with [commonConfigurationForJsBackendFirstStageTest].
  * The configuration includes all minimally required services, handlers and defaults for such tests.
  */
 fun <FO : ResultingArtifact.FrontendOutput<FO>> TestConfigurationBuilder.commonConfigurationForJsBackendSecondStageTest(
     pathToTestDir: String,
     testGroupOutputDirPrefix: String,
-    backendFacades: JsBackendFacades,
 ) {
     defaultDirectivesForJsBackendSecondStageTest(pathToTestDir, testGroupOutputDirPrefix)
 
-    when (val backendFacades = backendFacades) {
-        is JsBackendFacades.WithRecompilation -> {
-            facadeStep(backendFacades.deserializerAndLoweringFacade)
-            facadeStep(backendFacades.recompileFacade)
-
-            jsArtifactsHandlersStep {
-                useHandlers(
-                    ::JsSourceMapPathRewriter,
-                )
-            }
-        }
-
-        is JsBackendFacades.WithSeparatedDeserialization -> {
-            configureLoweredIrHandlersStep { useHandlers(backendFacades.preSerializationHandler) }
-            facadeStep(backendFacades.deserializerFacade)
-            deserializedIrHandlersStep {
-                useHandlers(backendFacades.postDeserializationHandler)
-                useHandlers(::SignatureAndKindHandler)
-            }
-        }
+    configureLoweredIrHandlersStep {
+        useHandlers({ SerializedIrDumpHandler(it, isAfterDeserialization = false) })
+    }
+    facadeStep(::JsIrDeserializerFacade)
+    deserializedIrHandlersStep {
+        useHandlers({ SerializedIrDumpHandler(it, isAfterDeserialization = true) })
+        useHandlers(::SignatureAndKindHandler)
     }
 
     useFailureSuppressors(JsArtifactsDumpHandler::Suppressor)
@@ -179,32 +110,12 @@ fun TestConfigurationBuilder.defaultDirectivesForJsBackendSecondStageTest(
 }
 
 /**
- * Configures handlers for JS box testing
- */
-fun TestConfigurationBuilder.configureJsBoxHandlers(
-    verifyJsAst: Boolean = true,
-    verifySourceMap: Boolean = true,
-) {
-    configureJsArtifactsHandlersStep {
-        useHandlers(
-            ::JsTypeScriptCompilationHandler,
-            ::NodeJsGeneratorHandler,
-            ::JsBoxRunner,
-        )
-        runIf(verifyJsAst) {
-            useHandlers(::JsAstHandler)
-        }
-        runIf(verifySourceMap) {
-            useHandlers(::JsSourceMapValidator)
-        }
-    }
-}
-
-/**
- * Sets up the base test configuration for JS backend tests, including
- * - global defaults
- * - environment configurators
+ * Sets up the base configuration shared by JS tests with different pipelines:
+ * - global defaults: the FIR frontend, the JS platform and binary dependencies between modules
+ * - environment configurators: [customConfigurators], or by default the ones for both compilation stages
  * - additional source providers
+ *
+ * It adds no facades and no handlers.
  */
 fun TestConfigurationBuilder.commonServicesConfigurationForJsCodegenTest(
     customConfigurators: List<Constructor<AbstractEnvironmentConfigurator>>? = null,

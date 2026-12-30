@@ -51,6 +51,10 @@ class JsDebugRunner(testServices: TestServices) :
     private val artifactFileName: String
         get() = JsEnvironmentConfigurator.getJsModuleArtifactName(testServices, testModule.name) + ".js"
 
+    // The artifacts of all the stepping tests are dumped into the same directory, so the name has to be unique.
+    private val entryFileName: String
+        get() = artifactFileName.removeSuffix(".js") + "-test.js"
+
     // language=html
     override val htmlCodeToIncludeBinaryArtifact: String get() = "<script src='./$artifactFileName'></script>"
 
@@ -64,9 +68,7 @@ class JsDebugRunner(testServices: TestServices) :
     """.trimIndent()
 
     override fun saveEntryFile(outputDir: File, content: String) {
-        val testFile = File(outputDir, "test.js")
-        if (testFile.exists()) return
-        testFile.writeText(content)
+        File(outputDir, entryFileName).writeText(content)
     }
 
     override fun processAfterAllModules(someAssertionWasFailed: Boolean) {
@@ -90,7 +92,7 @@ class JsDebugRunner(testServices: TestServices) :
 
     override fun runSavedCode(outputDir: File) =
         OneShotScriptEngine.V8.run(
-            jsFiles = listOf(artifactFileName, "./test.js"),
+            jsFiles = listOf(artifactFileName, "./$entryFileName"),
             workingDirectory = outputDir,
             toolArgs = listOf("--enable-inspector", "--allow-natives-syntax")
         )

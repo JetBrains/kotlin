@@ -19,7 +19,7 @@ import java.util.regex.Pattern;
 @TestDataPath("$PROJECT_ROOT")
 public class SerializationJsBoxTestGenerated extends AbstractSerializationJsBoxTest {
   private void run(String fileName) {
-    runTest("plugins/kotlinx-serialization/testData/boxIr/" + fileName);
+    initTestRunnerAndCreateModuleStructure("plugins/kotlinx-serialization/testData/boxIr/" + fileName);
   }
 
   @Test

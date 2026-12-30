@@ -178,13 +178,31 @@ sourcesJar()
 javadocJar()
 
 projectTests {
+    // The two-stage JS box tests are a separate task to run in a JVM of their own. The tests of a JVM share one application environment,
+    // and an Analysis API test fails with "Called from a write action" if a compiler test has created it. The grouping engine makes
+    // this more likely.
+    val jsBoxTests = "androidx.compose.compiler.plugins.kotlin.JsLightTreePluginBlackBoxCodegenForComposeTestGenerated*"
+    testTask(
+        taskName = "jsBoxTest",
+        maxHeapSize = testMaxHeapSizeLarge,
+        enableGroupingTestEngine = true,
+        skipInLocalBuild = false,
+    ) {
+        groupingEngineSettings(batchSize = 1, simultaneousBatches = 8) // Every test is isolated.
+        filter.includeTestsMatching(jsBoxTests)
+        setUpJsIrBoxTests()
+
+        testFederation {
+            contractTestsFor(Js)
+        }
+    }
+
     testTask(
         defineJDKEnvVariables = listOf(JdkMajorVersion.JDK_11_0),
         maxHeapSize = testMaxHeapSizeLarge,
     ) {
-        addClasspathProperty(runtimeJar.get().outputs.files, "compose.compiler.hosted.jar.path")
-        addClasspathProperty(testJsRuntime, "compose.compiler.test.js.classpath")
-        useJsIrBoxTests(buildDir = layout.buildDirectory)
+        filter.excludeTestsMatching(jsBoxTests)
+        setUpJsIrBoxTests()
 
         useJUnitPlatform {
             // Kotlin/Native tests are launched by the `nativeTest` task.
@@ -222,4 +240,10 @@ projectTests {
 
     @OptIn(KotlinCompilerDistUsage::class)
     withDist()
+}
+
+fun Test.setUpJsIrBoxTests() {
+    addClasspathProperty(runtimeJar.get().outputs.files, "compose.compiler.hosted.jar.path")
+    addClasspathProperty(testJsRuntime, "compose.compiler.test.js.classpath")
+    useJsIrBoxTests(buildDir = layout.buildDirectory)
 }

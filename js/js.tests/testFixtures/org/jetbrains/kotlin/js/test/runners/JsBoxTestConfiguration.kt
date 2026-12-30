@@ -1,0 +1,78 @@
+/*
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
+ */
+
+package org.jetbrains.kotlin.js.test.runners
+
+import org.jetbrains.kotlin.parsing.parseBoolean
+import org.jetbrains.kotlin.test.FirParser
+import org.jetbrains.kotlin.test.backend.handlers.IrPreprocessedInlineFunctionDumpHandler
+import org.jetbrains.kotlin.test.backend.handlers.IrTextDumpHandler
+import org.jetbrains.kotlin.test.builders.*
+import org.jetbrains.kotlin.test.configuration.setupIrTextDumpHandlers
+import org.jetbrains.kotlin.test.directives.CodegenTestDirectives.DUMP_IR_AFTER_INLINE
+import org.jetbrains.kotlin.test.directives.CodegenTestDirectives.DUMP_IR_AFTER_INLINE_DIFFERENCE
+import org.jetbrains.kotlin.test.directives.DiagnosticsDirectives
+import org.jetbrains.kotlin.test.directives.FirDiagnosticsDirectives
+import org.jetbrains.kotlin.test.directives.JsEnvironmentConfigurationDirectives
+import org.jetbrains.kotlin.test.directives.KlibAbiConsistencyDirectives.CHECK_SAME_ABI_AFTER_INLINING
+import org.jetbrains.kotlin.test.directives.LanguageSettingsDirectives
+import org.jetbrains.kotlin.test.frontend.fir.handlers.FirCfgConsistencyHandler
+import org.jetbrains.kotlin.test.frontend.fir.handlers.FirCfgDumpHandler
+import org.jetbrains.kotlin.test.frontend.fir.handlers.FirDumpHandler
+import org.jetbrains.kotlin.test.frontend.fir.handlers.FirResolvedTypesVerifier
+import java.lang.Boolean.getBoolean
+
+
+fun TestConfigurationBuilder.setUpFirstStageForJsBoxTest(parser: FirParser) {
+    setUpDefaultDirectivesForJsBoxTest(parser)
+    defaultDirectives {
+        +CHECK_SAME_ABI_AFTER_INLINING
+    }
+    configureFirHandlersStep {
+        useHandlers(
+            ::FirDumpHandler,
+            ::FirCfgDumpHandler,
+            ::FirCfgConsistencyHandler,
+            ::FirResolvedTypesVerifier,
+        )
+    }
+    configureIrHandlersStep {
+        setupIrTextDumpHandlers()
+    }
+}
+
+fun TestConfigurationBuilder.setUpDefaultDirectivesForJsBoxTest(parser: FirParser) {
+    defaultDirectives {
+        val runIc = getBoolean("kotlin.js.ir.icMode")
+        if (runIc) +JsEnvironmentConfigurationDirectives.RUN_IC
+        if (getBoolean("kotlin.js.ir.klibMainModule")) +JsEnvironmentConfigurationDirectives.KLIB_MAIN_MODULE
+        +LanguageSettingsDirectives.ALLOW_KOTLIN_PACKAGE
+        -JsEnvironmentConfigurationDirectives.GENERATE_NODE_JS_RUNNER
+        DiagnosticsDirectives.DIAGNOSTICS with listOf("-infos")
+        FirDiagnosticsDirectives.FIR_PARSER with parser
+    }
+}
+
+private fun getBoolean(s: String, default: Boolean): Boolean {
+    return System.getProperty(s)?.let { parseBoolean(it) } ?: default
+}
+
+fun TestConfigurationBuilder.configureLoweredIrDumpHandlers() {
+    configureLoweredIrHandlersStep {
+        useHandlers(
+            { testServices, artifactKind ->
+                IrTextDumpHandler(
+                    testServices = testServices,
+                    artifactKind = artifactKind,
+                    customExtension = "inlined.ir",
+                    directive = DUMP_IR_AFTER_INLINE,
+                    directiveForIrDifference = DUMP_IR_AFTER_INLINE_DIFFERENCE,
+                    showOffsets = true,
+                )
+            },
+            ::IrPreprocessedInlineFunctionDumpHandler,
+        )
+    }
+}

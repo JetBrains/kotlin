@@ -179,15 +179,33 @@ sourceSets {
 optInToK1Deprecation()
 
 projectTests {
+    // The two-stage JS box tests are a separate task to run in a JVM of their own. The tests of a JVM share one application environment,
+    // and an Analysis API test fails with "Called from a write action" if a compiler test has created it. The grouping engine makes
+    // this more likely.
+    val jsBoxTests = "org.jetbrains.kotlinx.atomicfu.runners.AtomicfuJsTestGenerated*"
+    testTask(
+        taskName = "jsBoxTest",
+        enableGroupingTestEngine = true,
+        skipInLocalBuild = false,
+    ) {
+        groupingEngineSettings(batchSize = 1, simultaneousBatches = 8) // Every test is isolated.
+        filter.includeTestsMatching(jsBoxTests)
+        useJsIrBoxTests(buildDir = layout.buildDirectory)
+        addClasspathProperty(atomicfuJsIrRuntimeForTests, "atomicfuJsIrRuntimeForTests.classpath")
+        addClasspathProperty(atomicfuJsClasspath, "atomicfuJs.classpath")
+
+        testFederation {
+            contractTestsFor(Js)
+        }
+    }
+
     testTask {
         useJUnitPlatform {
             // Exclude all tests with the "atomicfu-native" tag. They should be launched by another test task.
             excludeTags("atomicfu-native")
         }
-        useJsIrBoxTests(buildDir = layout.buildDirectory)
+        filter.excludeTestsMatching(jsBoxTests)
 
-        addClasspathProperty(atomicfuJsIrRuntimeForTests, "atomicfuJsIrRuntimeForTests.classpath")
-        addClasspathProperty(atomicfuJsClasspath, "atomicfuJs.classpath")
         addClasspathProperty(atomicfuJvmClasspath, "atomicfuJvm.classpath")
         addClasspathProperty(atomicfuCompilerPluginForTests, "atomicfu.compiler.plugin")
 

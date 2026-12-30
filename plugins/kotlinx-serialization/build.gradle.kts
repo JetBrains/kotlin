@@ -165,14 +165,34 @@ artifacts {
 }
 
 projectTests {
+    // The two-stage JS box tests are a separate task to run in a JVM of their own. The tests of a JVM share one application environment,
+    // and an Analysis API test fails with "Called from a write action" if a compiler test has created it. The grouping engine makes
+    // this more likely.
+    val jsBoxTests = "org.jetbrains.kotlinx.serialization.runners.SerializationJsBoxTestGenerated*"
+    testTask(
+        taskName = "jsBoxTest",
+        maxHeapSize = testMaxHeapSizeLarge,
+        enableGroupingTestEngine = true,
+        skipInLocalBuild = false,
+    ) {
+        groupingEngineSettings(batchSize = 1, simultaneousBatches = 8) // Every test is isolated.
+        filter.includeTestsMatching(jsBoxTests)
+        setUpJsIrBoxTests()
+
+        testFederation {
+            contractTestsFor(Js)
+        }
+    }
+
     testTask(
         maxHeapSize = testMaxHeapSizeLarge,
-        defineJDKEnvVariables = listOf(JdkMajorVersion.JDK_11_0)
+        defineJDKEnvVariables = listOf(JdkMajorVersion.JDK_11_0),
     ) {
         useJUnitPlatform {
             // Exclude all tests with the "serialization-native" tag. They should be launched by another test task.
             excludeTags("serialization-native")
         }
+        filter.excludeTestsMatching(jsBoxTests)
 
         setUpJsIrBoxTests()
 

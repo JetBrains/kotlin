@@ -5,9 +5,10 @@
 
 package org.jetbrains.kotlinx.atomicfu.runners
 
-import org.jetbrains.kotlin.js.test.runners.AbstractJsTest
-import org.jetbrains.kotlin.test.builders.TestConfigurationBuilder
+import org.jetbrains.kotlin.js.test.runners.AbstractJsTwoStageCodegenBoxTestBase
+import org.jetbrains.kotlin.test.builders.TwoStageTestConfigurationBuilder
 import org.jetbrains.kotlin.test.configuration.setupDefaultDirectivesForIrDumps
+import org.jetbrains.kotlin.test.grouping.AllTestsIsolator
 import org.jetbrains.kotlin.test.model.TestModule
 import org.jetbrains.kotlin.test.services.RuntimeClasspathJsProvider
 import org.jetbrains.kotlin.test.services.TestServices
@@ -18,17 +19,19 @@ private val atomicfuJsIrRuntime = System.getProperty("atomicfuJsIrRuntimeForTest
 
 open class AbstractAtomicfuJsTest(
     testGroupOutputDirPrefix: String = "box/atomicfu"
-) : AbstractJsTest(
+) : AbstractJsTwoStageCodegenBoxTestBase(
     pathToTestDir = "plugins/atomicfu/atomicfu-compiler/testData/box/",
     testGroupOutputDirPrefix = testGroupOutputDirPrefix
 ) {
-    override fun configure(builder: TestConfigurationBuilder) {
+    override fun configure(builder: TwoStageTestConfigurationBuilder) {
         super.configure(builder)
-        with(builder) {
+        builder.nonGroupingStage {
             useConfigurators(::AtomicfuEnvironmentConfigurator)
             useCustomRuntimeClasspathProviders(::AtomicfuJsRuntimeClasspathProvider)
+            setupDefaultDirectivesForIrDumps()
+            // Every test has an expected IR dump.
+            useGroupingTestIsolators({ AllTestsIsolator(it, isolated = true) })
         }
-        builder.setupDefaultDirectivesForIrDumps()
     }
 }
 

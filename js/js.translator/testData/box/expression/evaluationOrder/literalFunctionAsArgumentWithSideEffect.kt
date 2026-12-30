@@ -1,7 +1,7 @@
 // http://youtrack.jetbrains.com/issue/KT-4225
 // Compiler to JavaScript produces semantically wrong code
 
-package  foo
+package foo
 
 var i = 0
 var j = 0

@@ -21,14 +21,8 @@ abstract class AbstractJsIrDeserializationTest(
     pathToTestDir: String,
     testGroupOutputDirPrefix: String,
 ) : AbstractJsBlackBoxCodegenTestBase(TargetBackend.JS_IR, pathToTestDir, testGroupOutputDirPrefix) {
-    override val backendFacades: JsBackendFacades
-        get() = JsBackendFacades.WithSeparatedDeserialization
-
     override val customIgnoreDirective: ValueDirective<TargetBackend>?
         get() = IGNORE_IR_DESERIALIZATION_TEST
-
-    override val enableBoxHandlers: Boolean
-        get() = false
 
     override fun configure(builder: TestConfigurationBuilder) {
         super.configure(builder)

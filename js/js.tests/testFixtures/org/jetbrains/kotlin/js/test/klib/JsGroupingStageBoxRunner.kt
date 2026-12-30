@@ -19,12 +19,12 @@ import org.jetbrains.kotlin.test.NonGroupingStageOutput
 import org.jetbrains.kotlin.test.NonGroupingTestRunner.Companion.shouldRun
 import org.jetbrains.kotlin.test.TestInfrastructureInternals
 import org.jetbrains.kotlin.test.WrappedException
-import org.jetbrains.kotlin.test.backend.handlers.JsBinaryArtifactHandler
 import org.jetbrains.kotlin.test.checkTestInfrastructure
 import org.jetbrains.kotlin.test.grouping.GroupedTestsResultProtocol
 import org.jetbrains.kotlin.test.grouping.GroupedTestsResultProtocol.ParsedBatchResult.Analysis.FailureKind
 import org.jetbrains.kotlin.test.groupingStageInputs
 import org.jetbrains.kotlin.test.model.ArtifactKinds
+import org.jetbrains.kotlin.test.model.BinaryArtifactHandler
 import org.jetbrains.kotlin.test.model.BinaryArtifacts
 import org.jetbrains.kotlin.test.model.TestModule
 import org.jetbrains.kotlin.test.model.DependencyDescription
@@ -38,19 +38,19 @@ import org.jetbrains.kotlin.utils.DFS.topologicalOrder
 /**
  * Runs the executable the grouping stage has linked, on V8.
  *
- * The executable of an isolated test is processed by the handlers of the one-stage pipeline, exactly as it is there.
+ * The executable of an isolated test is processed by [isolatedTestHandlers].
  * The executable of a grouped batch is run once per translation mode by calling its result-collecting driver; what
  * the driver prints is parsed by [GroupedTestsResultProtocol], and every failure is reported against the test it
  * belongs to, so a failed test does not fail the rest of its batch. A failed check of [groupedBatchHandlers] fails them all.
  *
- * @param isolatedTestHandlers The handlers of the one-stage pipeline to process the executable of an isolated test
- *   with. They check the executable of a single test, which a grouped batch does not have, so a test that relies on
- *   one of them for a check that none of [groupedBatchHandlers] makes has to be isolated.
+ * @param isolatedTestHandlers The handlers to process the executable of an isolated test with. They check the executable
+ *   of a single test, which a grouped batch does not have, so a test that relies on one of them for a check that none of
+ *   [groupedBatchHandlers] makes has to be isolated.
  */
 open class JsGroupingStageBoxRunner(
     testServices: TestServices,
-    private val isolatedTestHandlers: List<Constructor<JsBinaryArtifactHandler>>,
-    private val groupedBatchHandlers: List<Constructor<JsBinaryArtifactHandler>> = emptyList(),
+    private val isolatedTestHandlers: List<Constructor<BinaryArtifactHandler<BinaryArtifacts.Js>>>,
+    private val groupedBatchHandlers: List<Constructor<BinaryArtifactHandler<BinaryArtifacts.Js>>> = emptyList(),
     private val artifactsAreDumped: Boolean = false,
 ) : GroupingStageHandler<BinaryArtifacts.Js>(
     testServices,
@@ -83,18 +83,18 @@ open class JsGroupingStageBoxRunner(
     }
 
     /**
-     * Runs [handlers] the way `TestRunner` does: [JsBinaryArtifactHandler.processModule] of all of them first, then
-     * [JsBinaryArtifactHandler.processAfterAllModules], which is told whether any of the calls has failed. A handler
-     * that asks not to run after a failure is skipped then (see [JsBinaryArtifactHandler.shouldRun]).
+     * Runs [handlers] the way `TestRunner` does: [BinaryArtifactHandler.processModule] of all of them first, then
+     * [BinaryArtifactHandler.processAfterAllModules], which is told whether any of the calls has failed. A handler
+     * that asks not to run after a failure is skipped then (see [BinaryArtifactHandler.shouldRun]).
      */
     private fun runHandlers(
-        handlers: List<JsBinaryArtifactHandler>,
+        handlers: List<BinaryArtifactHandler<BinaryArtifacts.Js>>,
         module: TestModule,
         artifact: BinaryArtifacts.Js,
         reportFailure: (Throwable) -> Unit,
     ) {
         var someAssertionWasFailed = false
-        fun JsBinaryArtifactHandler.runUnlessSkipped(action: JsBinaryArtifactHandler.() -> Unit) {
+        fun BinaryArtifactHandler<BinaryArtifacts.Js>.runUnlessSkipped(action: BinaryArtifactHandler<BinaryArtifacts.Js>.() -> Unit) {
             if (!shouldRun(thereWasAnException = someAssertionWasFailed)) return
             try {
                 action()
@@ -194,7 +194,9 @@ open class JsGroupingStageBoxRunner(
     }
 
     @OptIn(TestInfrastructureInternals::class)
-    private fun Constructor<JsBinaryArtifactHandler>.createInStageOfThisRunner(services: TestServices): JsBinaryArtifactHandler =
+    private fun Constructor<BinaryArtifactHandler<BinaryArtifacts.Js>>.createInStageOfThisRunner(
+        services: TestServices,
+    ): BinaryArtifactHandler<BinaryArtifacts.Js> =
         invoke(services).also { it.setCompilationStage(compilationStage) }
 
     protected class GroupedBatchExecution(val executionName: String, val output: String, val vmFailure: ScriptExecutionException?)

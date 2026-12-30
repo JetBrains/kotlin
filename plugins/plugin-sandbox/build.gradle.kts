@@ -77,7 +77,8 @@ sourceSets {
 }
 
 projectTests {
-    testTask() {
+    testTask(enableGroupingTestEngine = true) {
+        groupingEngineSettings(batchSize = 1, simultaneousBatches = 8) // Every two-stage test is isolated.
         useJsIrBoxTests(buildDir = layout.buildDirectory)
         useJUnitPlatform {
             excludeTags("sandbox-native")
