@@ -248,6 +248,22 @@ class KotlinImportModelsToolingApiIT : KGPBaseTest() {
                 val projectEntry = serveMainDependencies().classpathEntriesList.single { it.hasProject() }.project
                 assertEquals(":tools", projectEntry.buildPath)
                 assertEquals(":library", projectEntry.projectPath)
+                // Only resolution substitutes the module, so LOCAL leaves it out
+                assertEquals(
+                    emptyList<DependenciesModel.ClasspathEntry>(),
+                    serveMainDependencies(DependenciesModel.Coverage.DEPENDENCY_COVERAGE_LOCAL).classpathEntriesList,
+                )
+
+                // The test fixtures plugin declares the project itself as the fixtures' dependency
+                val fixturesParameters = dependenciesParameters {
+                    compilationUnitId = compilationUnitId { value = ":tools|:library|jvm|testFixtures" }
+                    scope = DependenciesModel.Scope.DEPENDENCY_SCOPE_COMPILE
+                    coverage = DependenciesModel.Coverage.DEPENDENCY_COVERAGE_LOCAL
+                }.toByteArray()
+                val localEntry = Result.parseFrom(runBuildAction(IncludedLibraryDependenciesBuildAction(fixturesParameters)))
+                    .model.unpack(DependenciesModel::class.java).classpathEntriesList.single().project
+                assertEquals(":tools", localEntry.buildPath)
+                assertEquals(":library", localEntry.projectPath)
             }
         }
     }
@@ -324,7 +340,9 @@ private fun TestProject.serveUnitsOf(
 
 private fun unitParametersOf(unitId: CompilationUnitId): ByteArray = parameters { compilationUnitId = unitId }.toByteArray()
 
-private fun TestProject.serveMainDependencies(): DependenciesModel {
+private fun TestProject.serveMainDependencies(
+    coverage: DependenciesModel.Coverage = DependenciesModel.Coverage.DEPENDENCY_COVERAGE_ALL,
+): DependenciesModel {
     val walk = runBuildAction(
         KotlinImportModelsBuildAction(
             probeRequests = listOf(
@@ -333,7 +351,7 @@ private fun TestProject.serveMainDependencies(): DependenciesModel {
                     dependenciesParameters {
                         compilationUnitId = compilationUnitId { value = MAIN_UNIT_ID }
                         scope = DependenciesModel.Scope.DEPENDENCY_SCOPE_COMPILE
-                        coverage = DependenciesModel.Coverage.DEPENDENCY_COVERAGE_ALL
+                        this.coverage = coverage
                     }.toByteArray(),
                 ),
             ),
@@ -365,6 +383,16 @@ private fun assertServesOwnUnitsAndRejectsSibling(
 private class KotlinGradleModelBuildAction : BuildAction<ByteArray> {
     override fun execute(controller: BuildController): ByteArray =
         controller.getModel(KotlinGradleModel::class.java, ModelRequest::class.java) { }.kotlinModelResult
+}
+
+private class IncludedLibraryDependenciesBuildAction(private val parameters: ByteArray) : BuildAction<ByteArray> {
+    override fun execute(controller: BuildController): ByteArray {
+        val library = controller.buildModel.includedBuilds.single().projects.single { it.path == ":library" }
+        return controller.getModel(library, KotlinGradleModel::class.java, ModelRequest::class.java) { parameter ->
+            parameter.kotlinModelId = KotlinImportModelIds.DEPENDENCIES
+            parameter.kotlinModelParameters = parameters
+        }.kotlinModelResult
+    }
 }
 
 private fun assertServesItsGolden(response: KotlinImportModelResponse, projectPath: Path, projectName: String) {

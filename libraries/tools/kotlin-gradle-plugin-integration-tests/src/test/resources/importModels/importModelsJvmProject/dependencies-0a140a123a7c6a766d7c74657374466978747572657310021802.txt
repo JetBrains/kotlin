@@ -22,6 +22,14 @@ model {
     }
     classpath_entries {
       binary {
+        artifact_path {
+          root_index: 1
+          relative_path: "libs/file-dependency.jar"
+        }
+      }
+    }
+    classpath_entries {
+      binary {
         coordinates {
           group: "org.jetbrains.kotlin"
           module: "kotlin-stdlib"

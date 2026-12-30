@@ -22,16 +22,18 @@ internal class KotlinImportModelProducer(private val project: Project) {
         add(Request(KotlinImportModelIds.PROJECT_INFORMATION))
         project.importModelUnits().forEach { unit ->
             add(Request(KotlinImportModelIds.COMPILATION_UNIT, compilationUnitRequestParameters(unit)))
-            add(dependencyRequest(unit, DependenciesModel.Scope.DEPENDENCY_SCOPE_COMPILE))
+            addAll(dependencyRequests(unit, DependenciesModel.Scope.DEPENDENCY_SCOPE_COMPILE))
             if (unit.runtimeDependencyConfiguration != null) {
-                add(dependencyRequest(unit, DependenciesModel.Scope.DEPENDENCY_SCOPE_RUNTIME))
+                addAll(dependencyRequests(unit, DependenciesModel.Scope.DEPENDENCY_SCOPE_RUNTIME))
             }
-            add(dependencyRequest(unit, DependenciesModel.Scope.DEPENDENCY_SCOPE_COMPILER_PLUGIN))
+            addAll(dependencyRequests(unit, DependenciesModel.Scope.DEPENDENCY_SCOPE_COMPILER_PLUGIN))
         }
     }
 
-    private fun dependencyRequest(unit: ImportModelUnit, scope: DependenciesModel.Scope) =
-        Request(KotlinImportModelIds.DEPENDENCIES, dependenciesRequestParameters(unit, scope))
+    private fun dependencyRequests(unit: ImportModelUnit, scope: DependenciesModel.Scope) =
+        listOf(DependenciesModel.Coverage.DEPENDENCY_COVERAGE_LOCAL, DependenciesModel.Coverage.DEPENDENCY_COVERAGE_ALL).map { coverage ->
+            Request(KotlinImportModelIds.DEPENDENCIES, dependenciesRequestParameters(unit, scope, coverage))
+        }
 
     fun serveRequest(modelId: String?, parameters: ByteArray?): ByteArray = try {
         KotlinImportModelSerialization.modelResult(

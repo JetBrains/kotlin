@@ -286,7 +286,8 @@ private fun normalizeDependenciesModel(model: DependenciesModel, references: Ref
         )
     // Roots vary across machines, so each entry's root compares as a sorted generic label;
     // an external module's location depends on the machine, so it always shares binary-root
-    val labelByEntry = model.classpathEntriesList.associateWith { entry ->
+    val rootedEntries = model.classpathEntriesList.filterNot { it.hasProject() && !it.project.hasArtifactPath() }
+    val labelByEntry = rootedEntries.associateWith { entry ->
         val artifactPath = artifactPathOf(entry)
         // An unusable artifact reference is a malformed model: fail rather than repair it
         require(artifactPath.rootIndex in model.artifactRootsList.indices) {
@@ -300,6 +301,10 @@ private fun normalizeDependenciesModel(model: DependenciesModel, references: Ref
     builder.addAllArtifactRoots(sortedLabels)
     // The entries keep their order: classpath order is part of the model's contract
     model.classpathEntriesList.forEach { entry ->
+        if (entry !in labelByEntry) {
+            builder.addClasspathEntries(entry)
+            return@forEach
+        }
         val artifactPath = artifactPathOf(entry)
         // An external module's location varies with the repository that served it, so its
         // comparison keeps only the artifact's file name; project and file artifacts keep
