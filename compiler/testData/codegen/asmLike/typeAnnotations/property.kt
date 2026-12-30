@@ -35,6 +35,9 @@ class Kotlin {
     val unannotatedGetter: @TypeAnn("1") @TypeAnnBinary @TypeAnnSource Int
         get(): Int = 123
 
+    val getterWithNoExplicitReturnType: @TypeAnn("property") CharSequence
+        get() = ""
+
     companion object {
         var companionVarProperty: @TypeAnn("1") @TypeAnnBinary @TypeAnnSource String = "123"
 
