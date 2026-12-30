@@ -10,14 +10,19 @@ import org.jetbrains.kotlin.ir.backend.js.lower.AutoboxingTransformer
 import org.jetbrains.kotlin.ir.expressions.IrCall
 import org.jetbrains.kotlin.ir.expressions.IrExpression
 import org.jetbrains.kotlin.ir.types.IrType
+import org.jetbrains.kotlin.ir.types.isUnit
 
 class WasmAutoboxingTransformer(ctx: WasmBackendContext) : AutoboxingTransformer(ctx) {
     private val voidType = ctx.wasmSymbols.voidType
     private val consumeAnyIntoVoid = ctx.wasmSymbols.consumeAnyIntoVoid
     private val createBoxIntrinsic = ctx.wasmSymbols.createBoxIntrinsic
 
-    override fun useExpressionAsType(expression: IrExpression, actualType: IrType, expectedType: IrType): IrExpression =
-        if (expectedType == voidType) expression else super.useExpressionAsType(expression, actualType, expectedType)
+    override fun useExpressionAsType(expression: IrExpression, actualType: IrType, expectedType: IrType): IrExpression = when {
+        expectedType == voidType -> expression
+        // Codegen for the call owner already pushes `Unit` instance after the call - no need to materialize it here again.
+        expression is IrCall && actualType.isUnit() -> expression
+        else -> super.useExpressionAsType(expression, actualType, expectedType)
+    }
 
     override fun visitCall(expression: IrCall): IrExpression {
         if (expression.symbol == consumeAnyIntoVoid ||
