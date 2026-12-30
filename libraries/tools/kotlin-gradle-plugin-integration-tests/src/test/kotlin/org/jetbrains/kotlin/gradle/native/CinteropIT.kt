@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.gradle.native
 
+import org.gradle.api.logging.LogLevel
 import org.gradle.api.tasks.Copy
 import org.gradle.kotlin.dsl.kotlin
 import org.gradle.testkit.runner.BuildResult
@@ -50,7 +51,18 @@ class CinteropIT : KGPBaseTest() {
             headerFile.writeText("void foo();")
             buildAndFail(":compileKotlinLinux") {
                 assertTasksExecuted(":cinteropNlibLinux")
-                assertOutputContains("src/linuxMain/kotlin/org/sample/Platform.kt:3:10 Unresolved reference 'sample'")
+                val viaBuildToolsApi = extractBuildToolsApiCompilerArguments(getOutputForTask(":compileKotlinLinux", LogLevel.INFO)) != null
+                if (viaBuildToolsApi && gradleVersion >= GradleVersion.version(TestVersions.Gradle.G_9_3)) {
+                    // The compiler diagnostics are reported via the Problems API instead of the build output
+                    assertProblemsReportContainsDiagnostic(
+                        compilerProblemName("UNRESOLVED_REFERENCE", gradleVersion),
+                        "Unresolved reference 'sample'",
+                        gradleVersion,
+                        taskPath = ":compileKotlinLinux",
+                    )
+                } else {
+                    assertOutputContains("src/linuxMain/kotlin/org/sample/Platform.kt:3:10 Unresolved reference 'sample'")
+                }
             }
 
             headerFile.writeText("void sample(int i);")

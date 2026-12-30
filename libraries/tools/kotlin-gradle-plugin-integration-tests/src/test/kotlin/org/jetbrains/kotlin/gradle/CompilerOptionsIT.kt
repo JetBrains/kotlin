@@ -452,10 +452,7 @@ internal class CompilerOptionsIT : KGPBaseTest() {
 
             build("compileKotlinHost") {
                 val expectedArg = "-progressive"
-                val compilerArgs = output
-                    .substringAfter("Arguments = [")
-                    .substringBefore("]")
-                    .lines()
+                val compilerArgs = extractNativeCompilerTaskArguments(":compileKotlinHost").lines()
                 val progressiveArg = compilerArgs.find { it.trim() == expectedArg }
 
                 assert(progressiveArg != null) {

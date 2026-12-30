@@ -2014,8 +2014,9 @@ internal object KotlinToolingDiagnostics {
                 .description {
                     "Kotlin compiler version '$compilerVersion' set via 'kotlin.compilerVersion' cannot be applied " +
                             "to Kotlin/Native targets: ${nativeTargets.joinToString { "'$it'" }}.\n" +
-                            "Kotlin/Native compilation currently does not run through the Build Tools API, so these targets compile " +
-                            "with Kotlin compiler version '$pluginVersion' of the Kotlin Gradle Plugin."
+                            "Kotlin/Native linking and cinterop do not run through the Build Tools API, and the Kotlin/Native distribution " +
+                            "is not selected by the compiler version. These targets will therefore use Kotlin compiler version " +
+                            "'$pluginVersion' of the Kotlin Gradle Plugin."
                 }
                 .solution { "Remove 'kotlin.compilerVersion' to compile all targets with the same Kotlin compiler version." }
                 .documentationLink(URI("https://kotl.in/build-tools-api-compiler-versions")) { url ->
@@ -2042,6 +2043,35 @@ internal object KotlinToolingDiagnostics {
                     "Learn more about using a different Kotlin compiler version: $url"
                 }
         }
+    }
+
+    internal object KotlinNativeBuildToolsApiCompilationFallback : ConfigurationTimeDiagnosticFactory(WARNING, DiagnosticGroup.Kgp.Misconfiguration, PredefinedProblemGroup.COMPILATION_KOTLIN) {
+        operator fun invoke(nativeVersion: String, compilerVersion: String) = build {
+            title { TITLE }
+                .description {
+                    "Kotlin/Native klib compilation through the Build Tools API is enabled, but Kotlin/Native distribution " +
+                            "version '$nativeVersion' is not compatible with Kotlin compiler version '$compilerVersion', " +
+                            "which the Build Tools API uses.\n$FALLBACK_DESCRIPTION"
+                }
+                .solution { "Use Kotlin/Native version '$compilerVersion', or $DISABLE_SOLUTION" }
+        }
+
+        fun withCustomNativeHome(nativeHome: String, compilerVersion: String) = build {
+            title { TITLE }
+                .description {
+                    "Kotlin/Native klib compilation through the Build Tools API is enabled, but the Kotlin/Native distribution " +
+                            "is set via 'kotlin.native.home' ('$nativeHome'), so it might not be compatible with Kotlin compiler " +
+                            "version '$compilerVersion', which the Build Tools API uses.\n$FALLBACK_DESCRIPTION"
+                }
+                .solution { "Remove 'kotlin.native.home' to use Kotlin/Native version '$compilerVersion', or $DISABLE_SOLUTION" }
+        }
+
+        private const val TITLE = "Kotlin/Native compilation does not run through the Build Tools API"
+        private const val FALLBACK_DESCRIPTION =
+            "Kotlin/Native klibs are compiled with the compiler of the Kotlin/Native distribution instead."
+        private const val DISABLE_SOLUTION =
+            "set 'kotlin.native.runViaBuildToolsApi=false' to compile Kotlin/Native klibs with the compiler of the " +
+                    "Kotlin/Native distribution."
     }
 
     internal object DuplicateJsBrowserTestFrameworkConfiguration : ConfigurationTimeDiagnosticFactory(

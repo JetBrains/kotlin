@@ -34,8 +34,26 @@ fun extractNativeCompilerClasspath(taskOutput: String, toolName: NativeToolKind)
  *
  * @return list of command line arguments
  */
-fun extractNativeCompilerCommandLineArguments(taskOutput: String, toolName: NativeToolKind): List<String> =
-    extractNativeToolSettings(taskOutput, toolName, NativeToolSettingsKind.COMMAND_LINE_ARGUMENTS).toList()
+fun extractNativeCompilerCommandLineArguments(taskOutput: String, toolName: NativeToolKind): List<String> {
+    if (toolName == NativeToolKind.KONANC) {
+        extractBuildToolsApiCompilerArguments(taskOutput)?.let { return it }
+    }
+    return extractNativeToolSettings(taskOutput, toolName, NativeToolSettingsKind.COMMAND_LINE_ARGUMENTS).toList()
+}
+
+private const val BUILD_TOOLS_API_COMPILER_ARGUMENTS_PREFIX = "Kotlin compiler args: "
+
+/**
+ * The Build Tools API logs all the arguments in a single line without any escaping, so arguments with whitespaces are not supported.
+ *
+ * @return `null` if the task didn't run the compiler via the Build Tools API
+ */
+internal fun extractBuildToolsApiCompilerArguments(taskOutput: String): List<String>? =
+    taskOutput.lineSequence()
+        .firstOrNull { BUILD_TOOLS_API_COMPILER_ARGUMENTS_PREFIX in it }
+        ?.substringAfter(BUILD_TOOLS_API_COMPILER_ARGUMENTS_PREFIX)
+        ?.trim()
+        ?.split(" ")
 
 enum class NativeToolKind(val title: String) {
     KONANC("konanc"),
@@ -73,6 +91,13 @@ fun extractNativeToolSettings(
     else
         settings.drop(1).map { it.trim() }.takeWhile { it != "]" }
 }
+
+/**
+ * The summary of a Kotlin compilation failure printed for Xcode in the end of the build.
+ * Depending on the Gradle version, it is either a generic message, or the first compiler error.
+ */
+internal val xcodeCompilationFailureSummaryRegex =
+    Regex("""^\s*error: (Compilation error\. See log for more details|Syntax error: Expecting a top level declaration)""", RegexOption.MULTILINE)
 
 internal object MPPNativeTargets {
     val current = when (HostManager.host) {

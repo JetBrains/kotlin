@@ -25,6 +25,7 @@ import org.jetbrains.kotlin.buildtools.api.UnsupportedToolchainException
 import org.jetbrains.kotlin.buildtools.api.js.JsPlatformToolchain
 import org.jetbrains.kotlin.buildtools.api.jvm.JvmPlatformToolchain
 import org.jetbrains.kotlin.buildtools.api.jvm.operations.JvmCompilationOperation
+import org.jetbrains.kotlin.buildtools.api.konan.NativePlatformToolchain
 import org.jetbrains.kotlin.buildtools.api.metadata.KotlinMetadataPlatformToolchain
 import org.jetbrains.kotlin.buildtools.api.wasm.WasmPlatformToolchain
 import org.jetbrains.kotlin.buildtools.api.trackers.IcEvent
@@ -40,6 +41,7 @@ import org.jetbrains.kotlin.compilerRunner.btapi.js.JsLinkingBuildOperationFacto
 import org.jetbrains.kotlin.compilerRunner.btapi.jvm.JvmBuildOperationFactory
 import org.jetbrains.kotlin.compilerRunner.btapi.jvm.KgpJvmCompilationArguments
 import org.jetbrains.kotlin.compilerRunner.btapi.jvm.JvmIncrementalConfigurationStrategy
+import org.jetbrains.kotlin.compilerRunner.btapi.konan.NativeKlibBuildOperationFactory
 import org.jetbrains.kotlin.compilerRunner.btapi.metadata.MetadataKlibBuildOperationFactory
 import org.jetbrains.kotlin.compilerRunner.btapi.wasm.WasmKlibBuildOperationFactory
 import org.jetbrains.kotlin.compilerRunner.btapi.wasm.WasmKlibIncrementalConfigurationStrategy
@@ -60,6 +62,7 @@ import org.jetbrains.kotlin.gradle.report.TaskExecutionInfo
 import org.jetbrains.kotlin.gradle.report.TaskExecutionResult
 import org.jetbrains.kotlin.gradle.report.collectIcTags
 import org.jetbrains.kotlin.gradle.tasks.*
+import org.jetbrains.kotlin.internal.compilerRunner.native.KotlinNativeToolParallelismProbe
 import org.jetbrains.kotlin.tooling.core.KotlinToolingVersion
 import java.io.File
 import java.nio.file.Files
@@ -86,6 +89,8 @@ internal abstract class BuildToolsApiCompilationWork @Inject constructor(
         val metricsReporter: Property<BuildMetricsReporter<BuildTimeMetric, BuildPerformanceMetric>>
         val compilerDiagnosticsProblemsReporterFactory: Property<CompilerDiagnosticsProblemsReporter.Factory>
         val warningModeIsAll: Property<Boolean>
+        val useXcodeMessageStyle: Property<Boolean>
+        val kotlinNativeToolParallelismProbe: Property<KotlinNativeToolParallelismProbe>
     }
 
     private val workArguments
@@ -189,9 +194,20 @@ internal abstract class BuildToolsApiCompilationWork @Inject constructor(
     }
 
     override fun execute() {
+        val kotlinNativeToolParallelismProbe = parameters.kotlinNativeToolParallelismProbe.orNull
+        try {
+            kotlinNativeToolParallelismProbe?.workerStarted()
+            compile()
+        } finally {
+            kotlinNativeToolParallelismProbe?.workerFinished()
+        }
+    }
+
+    private fun compile() {
         metrics.addTimeMetric(START_WORKER_EXECUTION)
         metrics.startMeasure(RUN_COMPILATION_IN_WORKER)
         val buildSession = obtainBuildSession()
+        val useXcodeMessageStyle = parameters.useXcodeMessageStyle.getOrElse(false)
         val exceptionReportingKotlinLogger = ExceptionReportingKotlinLogger()
         val unsupportedFlagReportingKotlinLogger = UnsupportedFlagReportingKotlinLogger()
         val printingLogger =
@@ -200,7 +216,9 @@ internal abstract class BuildToolsApiCompilationWork @Inject constructor(
                     taskPath,
                     null,
                     BuildToolsApiCompilationWork::class.java.simpleName,
-                    addLevelAsPrefix = !buildSession.kotlinToolchains.has(CompilerVersionTrait.COMPILER_RENDERS_LEVEL_PREFIX),
+                    // Xcode-style messages already contain the severity, and Xcode doesn't recognize them if they are prefixed
+                    addLevelAsPrefix = !useXcodeMessageStyle &&
+                            !buildSession.kotlinToolchains.has(CompilerVersionTrait.COMPILER_RENDERS_LEVEL_PREFIX),
                 ),
                 workArguments.reportingSettings.buildReportMode,
             )
@@ -213,6 +231,7 @@ internal abstract class BuildToolsApiCompilationWork @Inject constructor(
         )
         val compilerMessageRenderer = ProblemsApiCompilerMessageRenderer(
             suppressLogForProblemsApi = parameters.warningModeIsAll.getOrElse(false),
+            useXcodeMessageStyle = useXcodeMessageStyle,
         )
         val runner = createRunner(
             workArguments.btaToolchain ?: error("btaToolchain is not set for task ${workArguments.taskPath}"),
@@ -468,6 +487,15 @@ private fun createRunner(
             generateCompilerRefIndex,
             safeIcEventCollector,
         )
+        BtaToolchain.NATIVE_COMPILATION -> BtaCompilerRunner(
+            metrics,
+            NativeKlibBuildOperationFactory(compilerArgs),
+            IncrementalConfigurationStrategy.Default,
+            daemonJvmArgs,
+            compilerArgumentsLogLevel,
+            generateCompilerRefIndex,
+            safeIcEventCollector,
+        )
     }
 }
 
@@ -501,5 +529,6 @@ private val Class<out KotlinToolchains.Toolchain>.platformName: String
         JsPlatformToolchain::class.java -> "Kotlin/JS"
         WasmPlatformToolchain::class.java -> "Kotlin/Wasm"
         KotlinMetadataPlatformToolchain::class.java -> "Kotlin metadata"
+        NativePlatformToolchain::class.java -> "Kotlin/Native"
         else -> simpleName
     }

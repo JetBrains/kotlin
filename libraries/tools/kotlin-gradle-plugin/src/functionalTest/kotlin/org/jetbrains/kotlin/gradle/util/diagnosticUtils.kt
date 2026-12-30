@@ -45,8 +45,10 @@ internal fun Project.checkDiagnostics(
     compactRendering: Boolean = true,
     // An (KTI-1928) issue prevents us from using a snapshot version of Kotlin Native during testing. This results in a diagnostic warning.
     // Diagnostic warnings concern outdated Kotlin Native versions should be ignored in test environments.
+    // For the same reason, the Kotlin Native version is incompatible with the Build Tools API compiler of the plugin.
     filterDiagnosticIds: List<ToolingDiagnosticFactory<*>> = listOf(
         KotlinToolingDiagnostics.OldNativeVersionDiagnostic,
+        KotlinToolingDiagnostics.KotlinNativeBuildToolsApiCompilationFallback,
         KotlinToolingDiagnostics.DisabledNativeTargetTaskWarning
     ),
 ) {
@@ -92,6 +94,7 @@ internal fun Project.checkDiagnostics(
 // Diagnostic warnings concern outdated Kotlin Native versions should be ignored in test environments.
 internal val defaultFilteredDiagnostics = listOf(
     KotlinToolingDiagnostics.OldNativeVersionDiagnostic,
+    KotlinToolingDiagnostics.KotlinNativeBuildToolsApiCompilationFallback, // the plugin version differs from the Kotlin Native one
     KotlinToolingDiagnostics.DisabledNativeTargetTaskWarning,
     KotlinToolingDiagnostics.NonKmpAgpIsDeprecated, // triggered by AGP 9+ in runtime
 )

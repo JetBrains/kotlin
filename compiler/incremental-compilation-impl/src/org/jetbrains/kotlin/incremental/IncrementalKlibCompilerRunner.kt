@@ -8,11 +8,11 @@ package org.jetbrains.kotlin.incremental
 import org.jetbrains.kotlin.build.GeneratedFile
 import org.jetbrains.kotlin.build.report.*
 import org.jetbrains.kotlin.build.report.metrics.*
-import org.jetbrains.kotlin.cli.common.CLICompiler
 import org.jetbrains.kotlin.cli.common.ExitCode
 import org.jetbrains.kotlin.cli.common.arguments.CommonKlibBasedCompilerArguments
 import org.jetbrains.kotlin.cli.common.messages.MessageCollector
 import org.jetbrains.kotlin.cli.jvm.plugins.PluginsLoader
+import org.jetbrains.kotlin.cli.pipeline.AbstractCliPipeline
 import org.jetbrains.kotlin.config.Services
 import org.jetbrains.kotlin.incremental.classpathDiff.ClasspathSnapshotBuildReporter
 import org.jetbrains.kotlin.incremental.components.ExpectActualTracker
@@ -184,7 +184,7 @@ abstract class IncrementalKlibCompilerRunner<Args : CommonKlibBasedCompilerArgum
         klibCache.clearCacheForRemovedClasses(changesCollector)
     }
 
-    protected abstract fun getCompiler(args: Args): CLICompiler<Args>
+    protected abstract fun getCompiler(args: Args): AbstractCliPipeline<Args>
 
     override fun runCompiler(
         sourcesToCompile: List<File>,
@@ -196,11 +196,11 @@ abstract class IncrementalKlibCompilerRunner<Args : CommonKlibBasedCompilerArgum
         isIncremental: Boolean,
     ): Pair<ExitCode, Collection<File>> {
         val freeArgsBackup = args.freeArgs
-        var compiler: CLICompiler<Args>? = null
+        var compiler: AbstractCliPipeline<Args>? = null
         try {
             args.freeArgs += sourcesToCompile.map { it.absolutePath }
             compiler = getCompiler(args)
-            return (compiler.exec(messageCollector, services, arguments = args) to sourcesToCompile)
+            return (compiler.execute(args, services, messageCollector) to sourcesToCompile)
         } finally {
             args.freeArgs = freeArgsBackup
             compiler?.let { reporter.reportPerformanceData(it.defaultPerformanceManager.unitStats) }

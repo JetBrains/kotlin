@@ -14,12 +14,14 @@ import org.jetbrains.kotlin.buildtools.api.metadata.KotlinMetadataKlibCompilatio
 import org.jetbrains.kotlin.buildtools.internal.*
 import org.jetbrains.kotlin.buildtools.internal.arguments.MetadataArgumentsImpl
 import org.jetbrains.kotlin.buildtools.internal.arguments.absolutePathStringOrThrow
-import org.jetbrains.kotlin.cli.common.CLICompiler
 import org.jetbrains.kotlin.cli.common.arguments.K2MetadataCompilerArguments
+import org.jetbrains.kotlin.cli.common.createPerformanceManagerFor
 import org.jetbrains.kotlin.cli.common.messages.MessageCollectorWithDiagnosticId
-import org.jetbrains.kotlin.cli.metadata.KotlinMetadataCompiler
+import org.jetbrains.kotlin.cli.pipeline.AbstractCliPipeline
+import org.jetbrains.kotlin.cli.pipeline.metadata.MetadataCliPipeline
 import org.jetbrains.kotlin.daemon.common.CompileService
 import org.jetbrains.kotlin.daemon.common.IncrementalCompilationOptions
+import org.jetbrains.kotlin.platform.CommonPlatforms
 import java.nio.file.Path
 
 internal class KotlinMetadataKlibCompilationOperationImpl :
@@ -101,8 +103,8 @@ internal class KotlinMetadataKlibCompilationOperationImpl :
         return false
     }
 
-    override fun createCompiler(): CLICompiler<K2MetadataCompilerArguments> {
-        return KotlinMetadataCompiler()
+    override fun createCompiler(): AbstractCliPipeline<K2MetadataCompilerArguments> {
+        return MetadataCliPipeline(createPerformanceManagerFor(CommonPlatforms.defaultCommonPlatform))
     }
 
     override fun K2MetadataCompilerArguments.addSources() {

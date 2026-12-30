@@ -347,6 +347,8 @@ class SeparateKmpCompilationIT : KGPBaseTest() {
 
             buildAndFail(
                 ":assemble",
+                // Gradle summarizes the problems with the same id after 15 of them, so the report wouldn't contain all the diagnostics
+                "-Dorg.gradle.internal.problem.summary.threshold=1000",
                 buildOptions = buildOptions.copy(
                     continueAfterFailure = true,
                     separateCompilation = true,
@@ -441,13 +443,15 @@ class SeparateKmpCompilationIT : KGPBaseTest() {
                     ":compileKotlinLinuxX64",
                 )
                 val specificSourceSets = sourceSetNames - "commonMain"
-                val tasksReportingViaProblemsApi = if (gradleVersion >= GradleVersion.version(TestVersions.Gradle.G_9_3)) {
-                    setOf(":compileKotlinJvm", ":compileKotlinJs")
-                } else {
-                    emptySet()
+                val nativeCompileTasks = setOf(":compileKotlinLinuxArm64", ":compileKotlinLinuxX64")
+                fun reportsViaProblemsApi(task: String): Boolean {
+                    if (gradleVersion < GradleVersion.version(TestVersions.Gradle.G_9_3)) return false
+                    // K/N klibs are compiled through the Build Tools API only with a compatible K/N distribution
+                    return task !in nativeCompileTasks ||
+                            extractBuildToolsApiCompilerArguments(getOutputForTask(task, logLevel = LogLevel.INFO)) != null
                 }
                 for (task in compileTasks) {
-                    if (task in tasksReportingViaProblemsApi) {
+                    if (reportsViaProblemsApi(task)) {
                         assertProblemsReportDoesNotContainDiagnostic(
                             compilerProblemName("UNRESOLVED_REFERENCE", gradleVersion),
                             "Unresolved reference 'commonMain'",

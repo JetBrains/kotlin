@@ -11,22 +11,21 @@ import org.jetbrains.kotlin.build.report.ICReporter
 import org.jetbrains.kotlin.build.report.metrics.BuildPerformanceMetric
 import org.jetbrains.kotlin.build.report.metrics.BuildTimeMetric
 import org.jetbrains.kotlin.build.report.metrics.DoNothingBuildMetricsReporter
-import org.jetbrains.kotlin.cli.common.CLICompiler
 import org.jetbrains.kotlin.cli.common.arguments.CommonCompilerArguments
 import org.jetbrains.kotlin.cli.common.arguments.CommonJsAndWasmCompilerArguments
 import org.jetbrains.kotlin.cli.common.arguments.K2JSCompilerArguments
 import org.jetbrains.kotlin.cli.common.arguments.KotlinWasmCompilerArguments
+import org.jetbrains.kotlin.cli.common.createPerformanceManagerFor
 import org.jetbrains.kotlin.cli.common.messages.MessageCollector
-import org.jetbrains.kotlin.cli.js.K2JSCompiler
-import org.jetbrains.kotlin.cli.js.KotlinWasmCompiler
 import org.jetbrains.kotlin.cli.jvm.plugins.PluginsLoader
-import org.jetbrains.kotlin.config.Services
-import org.jetbrains.kotlin.incremental.components.ExpectActualTracker
-import org.jetbrains.kotlin.incremental.components.ICFileMappingTracker
-import org.jetbrains.kotlin.config.IncrementalCompilation
+import org.jetbrains.kotlin.cli.pipeline.web.JsCliPipeline
+import org.jetbrains.kotlin.cli.pipeline.web.WasmCliPipeline
+import org.jetbrains.kotlin.cli.pipeline.web.WebCliPipeline
 import org.jetbrains.kotlin.incremental.components.LookupTracker
 import org.jetbrains.kotlin.incremental.multiproject.EmptyModulesApiHistory
 import org.jetbrains.kotlin.incremental.multiproject.ModulesApiHistory
+import org.jetbrains.kotlin.platform.js.JsPlatforms
+import org.jetbrains.kotlin.platform.wasm.WasmPlatforms
 import java.io.File
 
 fun makeJsIncrementally(
@@ -94,11 +93,11 @@ class IncrementalJsCompilerRunner(
     }
 
     @Suppress("UNCHECKED_CAST")
-    override fun getCompiler(args: CommonJsAndWasmCompilerArguments): CLICompiler<CommonJsAndWasmCompilerArguments> {
+    override fun getCompiler(args: CommonJsAndWasmCompilerArguments): WebCliPipeline<CommonJsAndWasmCompilerArguments> {
         return when (args) {
-            is KotlinWasmCompilerArguments -> KotlinWasmCompiler()
-            is K2JSCompilerArguments -> K2JSCompiler()
-        } as CLICompiler<CommonJsAndWasmCompilerArguments>
+            is KotlinWasmCompilerArguments -> WasmCliPipeline(createPerformanceManagerFor(WasmPlatforms.unspecifiedWasmPlatform))
+            is K2JSCompilerArguments -> JsCliPipeline(createPerformanceManagerFor(JsPlatforms.defaultJsPlatform))
+        } as WebCliPipeline<CommonJsAndWasmCompilerArguments>
     }
 
     override fun destinationDir(args: CommonJsAndWasmCompilerArguments): File {
