@@ -171,7 +171,7 @@ abstract class KaptTask @Inject constructor(
                 acc
             }
 
-            val previousSnapshot = loadPreviousSnapshot(incAptCacheDir, allDataFiles, changedFiles)
+            val previousSnapshot = loadPreviousSnapshot(incAptCacheDir, changedFiles)
             val currentSnapshot = ClasspathSnapshot.ClasspathSnapshotFactory
                 .createCurrent(
                     incAptCacheDir,
@@ -224,22 +224,15 @@ abstract class KaptTask @Inject constructor(
 
     private fun loadPreviousSnapshot(
         cacheDir: File,
-        allDataFiles: MutableSet<File>,
-        changedFiles: MutableSet<File>
+        changedFiles: Set<File>
     ): ClasspathSnapshot {
-        val loadedPrevious = ClasspathSnapshot.ClasspathSnapshotFactory.loadFrom(cacheDir)
-
-        val previousAndCurrentDataFiles = lazy { loadedPrevious.getAllDataFiles() + allDataFiles }
         val allChangesRecognized = changedFiles.all {
+            // only changes in directories, Java source files, jars, and classes can be processed incrementally
             val extension = it.extension
-            if (extension.isEmpty() || extension == "java" || extension == "jar" || extension == "class") {
-                return@all true
-            }
-            // if not a directory, Java source file, jar, or class, it has to be a structure file, in order to understand changes
-            it in previousAndCurrentDataFiles.value
+            extension.isEmpty() || extension == "java" || extension == "jar" || extension == "class"
         }
         return if (allChangesRecognized) {
-            loadedPrevious
+            ClasspathSnapshot.ClasspathSnapshotFactory.loadFrom(cacheDir)
         } else {
             ClasspathSnapshot.ClasspathSnapshotFactory.getEmptySnapshot()
         }
