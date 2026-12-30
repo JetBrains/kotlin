@@ -85,7 +85,7 @@ enum class StringListMetrics(
     // Compiler parameters
     JVM_DEFAULTS(CONCAT, AllowedListAnonymizer(listOf("enable", "no-compatibility", "disable"))),
     USE_FIR(CONCAT, AllowedListAnonymizer(listOf("true", "false"))),
-    KOTLIN_COMPILER_EXECUTION_POLICY(CONCAT, AllowedListAnonymizer(listOf("in-process", "daemon"))),
+    KOTLIN_COMPILER_EXECUTION_POLICY(CONCAT, AllowedListAnonymizer(listOf("in-process", "daemon", "native-daemon"))),
     JS_PROPERTY_LAZY_INITIALIZATION(CONCAT, AllowedListAnonymizer(listOf("true", "false"))),
 
     // options overridden via the `export { swift { } }` DSL
@@ -130,6 +130,6 @@ enum class StringListMetrics(
 
 
     companion object {
-        const val VERSION = 9
+        const val VERSION = 10
     }
 }

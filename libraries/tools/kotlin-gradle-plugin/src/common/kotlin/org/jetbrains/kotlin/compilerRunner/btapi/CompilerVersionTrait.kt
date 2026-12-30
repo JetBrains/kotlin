@@ -23,6 +23,9 @@ internal enum class CompilerVersionTrait(
     COMPILER_LOGS_ARGUMENT_ERRORS(since = KotlinToolingVersion("2.4.20-dev-2347")),
 
     KAPT_SUPPORTS_STANDARD_DETECT_MEMORY_LEAKS(since = KotlinToolingVersion("2.5.0-Beta2")),
+
+    // BTA provides ExecutionPolicy.NativeImageDaemon; older versions throw from nativeImageDaemonExecutionPolicyBuilder.
+    COMPILER_SUPPORTS_NATIVE_IMAGE_DAEMON(since = KotlinToolingVersion("2.5.0-Beta2")),
     ;
 
     fun appliesTo(compilerVersion: KotlinToolingVersion): Boolean =

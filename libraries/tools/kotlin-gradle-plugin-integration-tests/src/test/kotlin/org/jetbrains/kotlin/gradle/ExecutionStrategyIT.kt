@@ -26,6 +26,36 @@ import kotlin.test.fail
 
 @DisplayName("Kotlin JS compile execution strategy")
 class ExecutionStrategyJsIT : ExecutionStrategyIT() {
+
+    @TestMetadata("kotlinBuiltins")
+    @DisplayName("Rejects native-daemon when the Build Tools API is disabled for Kotlin/JS")
+    @GradleTest
+    @OptIn(ExperimentalKotlinGradlePluginApi::class)
+    fun testNativeDaemonWithoutBuildToolsApi(gradleVersion: GradleVersion) {
+        project(
+            projectName = "kotlinBuiltins",
+            gradleVersion = gradleVersion,
+            addHeapDumpOptions = false,
+            enableKotlinDaemonMemoryLimitInMb = null,
+            buildOptions = defaultBuildOptions.copy(
+                compilerExecutionStrategy = KotlinCompilerExecutionStrategy.NATIVE_DAEMON,
+                runViaBuildToolsApi = false,
+            ),
+        ) {
+            setupProject(this)
+
+            buildAndFail(":app:compileKotlinJs") {
+                assertTasksFailed(":app:compileKotlinJs")
+                assertOutputLineContains(
+                    "The 'native-daemon' Kotlin compiler execution strategy requires compilation via Build Tools API. " +
+                            "Enable Build Tools API for the compilation, or use the 'daemon' or 'in-process' execution strategy."
+                )
+                assertNoExecutionStrategyFinishLog(KotlinCompilerExecutionStrategy.IN_PROCESS)
+                assertNoExecutionStrategyFinishLog(KotlinCompilerExecutionStrategy.NATIVE_DAEMON)
+            }
+        }
+    }
+
     override val defaultBuildOptions: BuildOptions
         // KT-75899 Support Gradle Project Isolation in KGP JS & Wasm
         get() = super.defaultBuildOptions.disableIsolatedProjectsBecauseOfJsAndWasmKT75899()

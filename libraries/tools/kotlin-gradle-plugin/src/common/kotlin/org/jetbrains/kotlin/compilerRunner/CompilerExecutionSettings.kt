@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.compilerRunner
 
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompilerExecutionStrategy
+import java.io.File
 import java.io.Serializable
 
 internal data class CompilerExecutionSettings(
@@ -13,6 +14,7 @@ internal data class CompilerExecutionSettings(
     val strategy: KotlinCompilerExecutionStrategy,
     val useDaemonFallbackStrategy: Boolean,
     val generateCompilerRefIndex: Boolean,
+    val nativeImageDistPath: File? = null,
 ) : Serializable {
     companion object {
         const val serialVersionUID: Long = 1L
