@@ -8,15 +8,21 @@ package org.jetbrains.kotlin.gradle.testbase
 import java.nio.file.Path
 import kotlin.io.path.*
 
+/**
+ * Absolute path of the common debug keystore: the value of the `test.fixes.android.debugKeystore` Gradle property.
+ */
+internal val androidDebugKeystorePath: Path =
+    Path("src/test/resources/common/debug.keystore").absolute().normalize()
+
 internal fun Path.applyAndroidTestFixes() {
-    // Path relative to the current gradle module project dir
-    val keystoreFile = Path("src/test/resources/common/debug.keystore")
-    assert(keystoreFile.exists()) {
-        "Common 'debug.keystore' file does not exists in ${keystoreFile.toAbsolutePath()} location!"
+    assert(androidDebugKeystorePath.exists()) {
+        "Common 'debug.keystore' file does not exists in $androidDebugKeystorePath location!"
     }
+    // Fallback for builds started outside the runner; runner builds get the property
+    // as a command line argument from 'infraGradlePropertyArguments' in testDsl.kt
     resolve("gradle.properties").also { if (!it.exists()) it.createFile() }.append(
         """
-        |test.fixes.android.debugKeystore=${keystoreFile.absolute().normalize().invariantSeparatorsPathString}
+        |test.fixes.android.debugKeystore=${androidDebugKeystorePath.invariantSeparatorsPathString}
         |
         """.trimMargin()
     )

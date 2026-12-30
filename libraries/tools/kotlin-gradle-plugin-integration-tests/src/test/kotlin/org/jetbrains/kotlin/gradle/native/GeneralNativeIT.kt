@@ -1047,7 +1047,6 @@ class GeneralNativeIT : KGPBaseTest() {
                 """.trimIndent()
             )
 
-            gradleProperties.replaceText("cacheRedirectorEnabled=true", "cacheRedirectorEnabled=false")
             // Force loading build dependencies through cache redirector to avoid Maven central throttling/429 error
             settingsGradleKts.readText()
                 .replace("mavenCentral()", "maven(url = \"https://cache-redirector.jetbrains.com/repo.maven.apache.org/maven2\")")
@@ -1055,7 +1054,7 @@ class GeneralNativeIT : KGPBaseTest() {
                 .replace("gradlePluginPortal()", "maven(url = \"https://cache-redirector.jetbrains.com/plugins.gradle.org/m2\")")
                 .let { settingsGradleKts.writeText(it) }
 
-            buildAndFail("build") {
+            buildAndFail("build", "-PcacheRedirectorEnabled=false") {
                 assertOutputContains("Could not HEAD 'https://non-existent.net")
             }
         }
