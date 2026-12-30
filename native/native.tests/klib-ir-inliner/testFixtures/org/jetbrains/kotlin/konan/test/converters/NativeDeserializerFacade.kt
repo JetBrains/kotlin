@@ -17,6 +17,7 @@ import org.jetbrains.kotlin.backend.common.serialization.DeserializationStrategy
 import org.jetbrains.kotlin.backend.common.serialization.kotlinLibrary
 import org.jetbrains.kotlin.backend.common.serialization.signature.IdSignatureDescriptor
 import org.jetbrains.kotlin.backend.konan.library.createSignatureExtractorForKotlinNative
+import org.jetbrains.kotlin.backend.konan.library.isSynthesizedByKotlinNativeIrLinker
 import org.jetbrains.kotlin.backend.konan.serialization.CInteropModuleDeserializerFactory
 import org.jetbrains.kotlin.backend.konan.serialization.KonanIrLinker
 import org.jetbrains.kotlin.backend.konan.serialization.KonanManglerDesc
@@ -173,6 +174,7 @@ class NativeDeserializerFacade(
                 onWarning = { message -> configuration.report(PartialLinkageDiagnostics.IR_LINKER_WARNING, message) },
                 onError = { message -> error(message) },
                 createSignaturesExtractor = ::createSignatureExtractorForKotlinNative,
+                isSynthesizedByPlatformIrLinker = ::isSynthesizedByKotlinNativeIrLinker,
                 // Every loaded library has been scheduled for deserialization above. So no library can be left out of the DAG.
                 isRoot = { true },
             )

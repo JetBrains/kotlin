@@ -1,0 +1,12 @@
+STEP 0:
+    modifications:
+        U : twin.kt -> twin.kt
+    added cache: twin.kt
+
+// lib2 is not recompiled, the cache of twin.kt is rebuilt because twin.f() clashes with the one of lib1
+STEP 1:
+    modified cache: twin.kt
+
+// lib2 is not recompiled, the cache of twin.kt is rebuilt because twin.f() doesn't clash with anything anymore
+STEP 2:
+    modified cache: twin.kt

@@ -1,3 +1,5 @@
 package base
 
-fun target(): Int = 42
+object Target {
+    fun target(): Int = 42
+}

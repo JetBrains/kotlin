@@ -10,6 +10,8 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.runBlocking
 import org.jetbrains.kotlin.backend.common.IdSignaturesExtractor.ExtractedSignatures
+import org.jetbrains.kotlin.backend.common.serialization.checkIsFunctionInterface
+import org.jetbrains.kotlin.ir.IrBuiltIns
 import org.jetbrains.kotlin.ir.util.IdSignature
 import org.jetbrains.kotlin.ir.util.render
 import org.jetbrains.kotlin.library.KLIB_PROPERTY_PACKAGE
@@ -17,7 +19,9 @@ import org.jetbrains.kotlin.library.KotlinLibrary
 import org.jetbrains.kotlin.library.isAnyPlatformStdlib
 import org.jetbrains.kotlin.library.metadata.isCInteropLibrary
 import org.jetbrains.kotlin.library.packageFqName
+import org.jetbrains.kotlin.library.uniqueName
 import org.jetbrains.kotlin.name.FqName
+import org.jetbrains.kotlin.utils.addToStdlib.runIf
 import org.jetbrains.kotlin.utils.newHashSetWithExpectedSize
 import org.jetbrains.kotlin.utils.softRefCached
 import java.nio.file.Path
@@ -38,8 +42,20 @@ import kotlin.io.path.pathString
  *  Important: The order of elements in this map matters! It is taken into account when computing
  *  [librariesReverseTopoSorted] with Kahn's algorithm: among the libraries whose dependencies have all
  *  been emitted, the one that comes first in this order is emitted next.
+ * @property duplicatedSignatures The top-level declarations which more than one library declares. Each one is represented
+ *  by its rendered [IdSignature] and is mapped to the unique names of the libraries declaring it, in the load order:
+ *  the declaration of the first one is used, the others are ignored.
+ *  Whenever this changes, some references might get resolved to another library, though none of the libraries
+ *  using them has changed. So whatever has been built from these libraries (like a static cache) might be obsolete.
+ *  Note: The clashes with stdlib are not detected, and the libraries here are not necessarily a part of this DAG
+ *  (the libraries are all passed to the compiler but might be unused).
  */
-class KlibDAG internal constructor(private val dag: Map<KotlinLibrary, KlibDAGNode>, onError: (String) -> Nothing) {
+class KlibDAG internal constructor(
+    private val dag: Map<KotlinLibrary, KlibDAGNode>,
+    unresolvedSignatures: Lazy<Set<String>>,
+    val duplicatedSignatures: Map<String, List<String>>,
+    onError: (String) -> Nothing,
+) {
     init {
         // Sanity check.
         for (node in dag.values) {
@@ -50,6 +66,14 @@ class KlibDAG internal constructor(private val dag: Map<KotlinLibrary, KlibDAGNo
             }
         }
     }
+
+    /**
+     * The top-level declarations which the libraries of this DAG use, but none of them declares, i.e., the ones
+     * the IR linker is going to leave to the Partial Linkage engine. Each one is represented by its rendered [IdSignature].
+     *
+     * Note: Computed on demand, as this takes the signatures of stdlib, which the DAG itself doesn't need.
+     */
+    val unresolvedSignatures: Set<String> by unresolvedSignatures
 
     /**
      * All libraries of this DAG in the canonical RTO:
@@ -182,13 +206,17 @@ class KlibDAG internal constructor(private val dag: Map<KotlinLibrary, KlibDAGNo
 }
 
 /**
- * Restore a [KlibDAG] for [librariesUsedInCurrentCompilation] from the serialized (library path -> paths of its direct dependencies) mapping.
+ * Restore a [KlibDAG] for [librariesUsedInCurrentCompilation] from the serialized (library path -> paths of its direct dependencies) mapping
+ * along with the [unresolvedSignatures][KlibDAG.unresolvedSignatures] and the [duplicatedSignatures][KlibDAG.duplicatedSignatures]
+ * of the original DAG.
  *
  * Important: This is an internal implementation detail. Do not call it directly, use the `deserialize` extension of `SerializedKlibDAG` instead.
  */
 @InternalKlibDAGApi
 fun deserializeFrom(
     dag: Map<Path, Set<Path>>,
+    unresolvedSignatures: Set<String>,
+    duplicatedSignatures: Map<String, List<String>>,
     librariesUsedInCurrentCompilation:
     List<KotlinLibrary>,
     onError: (String) -> Nothing,
@@ -222,7 +250,7 @@ fun deserializeFrom(
         }
     }
 
-    return KlibDAG(dagUnderConstruction, onError)
+    return KlibDAG(dagUnderConstruction, lazyOf(unresolvedSignatures), duplicatedSignatures, onError)
 }
 
 /**
@@ -254,11 +282,18 @@ annotation class InternalKlibDAGApi
  * from the compiler to the BTA.
  */
 class KlibDAGBuilder(parameters: Parameters) {
+    /**
+     * @property isSynthesizedByPlatformIrLinker Whether this is a signature of a declaration that no library declares, as
+     *  the IR linker of the platform makes it up by itself (like a forward declaration in Kotlin/Native). Such a declaration
+     *  is never unresolved, see [KlibDAG.unresolvedSignatures]. The declarations synthesized by the IR linker of any platform
+     *  (function interfaces and built-in operators) are known to the builder and don't have to be covered here.
+     */
     class Parameters(
         val libraries: List<KotlinLibrary>,
         val onWarning: (String) -> Unit,
         val onError: (String) -> Nothing,
         val createSignaturesExtractor: (KotlinLibrary) -> IdSignaturesExtractor,
+        val isSynthesizedByPlatformIrLinker: (IdSignature) -> Boolean,
         val isRoot: (KotlinLibrary) -> Boolean,
     ) {
         @InternalKlibDAGApi
@@ -315,6 +350,14 @@ private class KlibDAGBuilderImpl(private val parameters: KlibDAGBuilder.Paramete
     private val nodeToImportedSignatures: MutableMap<KlibDAGNodeImpl, Set<IdSignature>> = hashMapOf()
 
     /**
+     * The imported signatures which none of the libraries from [declaredSignatureToNode] declares.
+     *
+     * Note: Stdlib is not in [declaredSignatureToNode], so this set has all the signatures imported from stdlib as well.
+     * See [lazyUnresolvedSignatures].
+     */
+    private val importedSignaturesWithoutDeclaringNode: MutableSet<IdSignature> = hashSetOf()
+
+    /**
      * Signatures that are declared in more than one library, mapped to the libraries that declare them.
      *
      * Note 1: Each list holds at least two libraries. The libraries appear in the order in which they were indexed.
@@ -328,6 +371,11 @@ private class KlibDAGBuilderImpl(private val parameters: KlibDAGBuilder.Paramete
      * package, and the cinterop tool rejects bindings in either of them.
      */
     private val duplicatedSignatures: MutableMap<IdSignature, MutableList<KotlinLibrary>> = hashMapOf()
+
+    /** The position of each library in [KlibDAGBuilder.Parameters.libraries], i.e., in the load order. */
+    private val libraryToLoadOrderIndex: Map<KotlinLibrary, Int> by lazy {
+        parameters.libraries.withIndex().associate { [index, library] -> library to index }
+    }
 
     fun build(): KlibDAG {
         // Optimization: Stdlib is a dependency for each library. We don't need to extract signatures from it.
@@ -400,6 +448,7 @@ private class KlibDAGBuilderImpl(private val parameters: KlibDAGBuilder.Paramete
                          *
                          * In practice, it makes sense to check here only case #3.
                          */
+                        var isDependencyFound = false
                         val maybeDependencyNodes = contributedPackageToNode[importedSignature.packageFqName()]
                         if (!maybeDependencyNodes.isNullOrEmpty()) {
                             inner@ for (maybeDependencyNode in maybeDependencyNodes) {
@@ -411,11 +460,15 @@ private class KlibDAGBuilderImpl(private val parameters: KlibDAGBuilder.Paramete
                                     // And check if the searched signature is among signatures declared in this node.
                                     if (importedSignature in extractedSignatures.declaredSignatures) {
                                         node.recordDependency(maybeDependencyNode)
+                                        isDependencyFound = true
                                         break@inner
                                     }
                                 }
                             }
                         }
+                        // Cases #1 and #2 are told apart only if somebody asks for [KlibDAG.unresolvedSignatures].
+                        if (!isDependencyFound)
+                            importedSignaturesWithoutDeclaringNode += importedSignature
                     }
 
                     else -> {
@@ -436,8 +489,38 @@ private class KlibDAGBuilderImpl(private val parameters: KlibDAGBuilder.Paramete
          * Select only the subset of actually used nodes.
          * Note that the entries in [KlibDAG.dag] in the returned object follow the order of [KlibDAGBuilder.Parameters.libraries].
          */
-        return KlibDAG(dagUnderConstruction.filterValues { it in usedNodes }, parameters.onError)
+        return KlibDAG(
+            dagUnderConstruction.filterValues { it in usedNodes },
+            lazyUnresolvedSignatures(),
+            renderDuplicatedSignatures(),
+            parameters.onError,
+        )
     }
+
+    /** See [KlibDAG.duplicatedSignatures]. */
+    private fun renderDuplicatedSignatures() = duplicatedSignatures.entries.associate { [signature, libraries] ->
+        // The libraries have been collected in the order of indexing, which is not always the load order.
+        signature.render() to libraries.sortedBy(libraryToLoadOrderIndex::getValue).map { it.uniqueName }
+    }
+
+    /**
+     * Picks out of [importedSignaturesWithoutDeclaringNode] the signatures which are really unresolved, dropping:
+     * - The ones declared by stdlib. Extracting its signatures is the reason for doing all this on demand.
+     * - The ones of the declarations the IR linker makes up by itself, see [isSynthesizedByAnyPlatformIrLinker]
+     *   and [KlibDAGBuilder.Parameters.isSynthesizedByPlatformIrLinker].
+     */
+    private fun lazyUnresolvedSignatures(): Lazy<Set<String>> =
+        importedSignaturesWithoutDeclaringNode.filterNot {
+            it.isSynthesizedByAnyPlatformIrLinker() || parameters.isSynthesizedByPlatformIrLinker(it)
+        }.let { candidates ->
+            // Note: The result must not keep this builder alive, as it lives as long as the DAG does.
+            val stdlibSignaturesExtractor = runIf(candidates.isNotEmpty()) { stdlib?.getSignatureExtractor() }
+            lazy {
+                val signaturesDeclaredInStdlib =
+                    stdlibSignaturesExtractor?.extractOnlyTopLevelPublicSignatures()?.declaredSignatures.orEmpty()
+                candidates.filterNot { it in signaturesDeclaredInStdlib }.mapTo(hashSetOf()) { it.render() }
+            }
+        }
 
     private fun stampStdlibNodeAsDependencyForEveryone() {
         if (stdlibNode != null) {
@@ -514,9 +597,6 @@ private class KlibDAGBuilderImpl(private val parameters: KlibDAGBuilder.Paramete
     private fun recordDependenciesBetweenLibrariesWithDuplicatedSignatures(usedNodes: Set<KlibDAGNodeImpl>) {
         if (duplicatedSignatures.isEmpty()) return
 
-        val libraryToLoadOrderIndex: Map<KotlinLibrary, Int> =
-            parameters.libraries.withIndex().associate { [index, library] -> library to index }
-
         // Typically, the same libraries share a lot of signatures. So, process each distinct list of libraries only once.
         for (libraries in duplicatedSignatures.values.toSet()) {
             val nodesInLoadOrder = libraries
@@ -572,6 +652,13 @@ private class KlibDAGBuilderImpl(private val parameters: KlibDAGBuilder.Paramete
 }
 
 private const val MAX_DECLARATIONS_IN_WARNING = 10
+
+/**
+ * Whether this is a signature of a declaration that no library declares, as it is synthesized by any platform's IR linker:
+ * a function interface or a built-in operator, see [org.jetbrains.kotlin.backend.common.serialization.IrModuleDeserializerWithBuiltIns].
+ */
+private fun IdSignature.isSynthesizedByAnyPlatformIrLinker(): Boolean =
+    checkIsFunctionInterface(this) || packageFqName() == IrBuiltIns.KOTLIN_INTERNAL_IR_FQN
 
 private fun <T> List<T>.joinWithAnd(): String = when (size) {
     0 -> ""

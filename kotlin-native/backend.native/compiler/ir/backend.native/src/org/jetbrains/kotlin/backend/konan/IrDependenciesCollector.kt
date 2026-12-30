@@ -78,8 +78,11 @@ private class IrDependenciesCollector(linker: KonanIrLinker) {
      * Finds the file declaring the top-level declaration with the given signature the same way the IR linker does:
      * it is the one of the first library to declare it,
      * see [org.jetbrains.kotlin.backend.common.serialization.KotlinIrLinker.findAndEnqueueSymbolOrUnbound].
+     * See [org.jetbrains.kotlin.backend.common.KlibDAG.duplicatedSignatures] for what happens to the caches
+     * when another library starts declaring it.
      *
-     * There is no such file if the declaration is missing, or if whoever declares it is not tracked, see [toReference].
+     * There is no such file if the declaration is missing, see [org.jetbrains.kotlin.backend.common.KlibDAG.unresolvedSignatures].
+     * For what happens to the caches when it appears, or if whoever declares it is not tracked, see [toReference].
      */
     private fun findDeclaringFile(topLevelSignatureAndKind: SignatureAndKind): IrDependencies.FileReference? {
         if (topLevelSignatureAndKind in declaringFiles)

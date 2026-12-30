@@ -1,3 +1,5 @@
 package base
 
-fun unrelated(): Int = 0
+object Target {
+    fun unrelated(): Int = 0
+}

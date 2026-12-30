@@ -10,6 +10,7 @@ import org.jetbrains.kotlin.backend.common.serialization.FingerprintHash
 import org.jetbrains.kotlin.backend.konan.CacheSupport.Companion.cacheFileId
 import org.jetbrains.kotlin.backend.common.lazyEvaluatedFingerprintHash
 import org.jetbrains.kotlin.backend.common.serialization.Hash128Bits
+import org.jetbrains.kotlin.backend.common.serialization.cityHash128
 import org.jetbrains.kotlin.backend.konan.serialization.*
 import org.jetbrains.kotlin.cli.CliDiagnostics
 import org.jetbrains.kotlin.cli.report
@@ -354,10 +355,19 @@ class CachedLibraries(
 
         fun computeDependenciesFingerprint(
                 dependencies: List<KotlinLibrary>,
+                unresolvedSignatures: Set<String> = emptySet(),
+                duplicatedSignatures: Map<String, List<String>> = emptyMap(),
         ): FingerprintHash {
             val hashComputer = LibraryHashComputer()
             dependencies.sortedBy { it.uniqueName }.forEach {
                 hashComputer.update(it.lazyEvaluatedFingerprintHash)
+            }
+            unresolvedSignatures.sorted().forEach {
+                hashComputer.update(FingerprintHash(cityHash128(it.toByteArray())))
+            }
+            // The order of the libraries declaring a signature matters: the first one is whose declaration is used.
+            duplicatedSignatures.entries.sortedBy { it.key }.forEach { [signature, libraryNames] ->
+                hashComputer.update(FingerprintHash(cityHash128("$signature <- ${libraryNames.joinToString()}".toByteArray())))
             }
             return hashComputer.digest()
         }

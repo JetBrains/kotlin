@@ -13,6 +13,9 @@ package org.jetbrains.kotlin.backend.konan.serialization
  * symbols the generated code uses, i.e., what has to be linked along with it. But the code may be affected by a declaration and
  * still use nothing of it: a class used only as a type, an optimized away type check/enum access, a partial linkage stub and so on.
  *
+ * A reference to a top-level declaration which none of the libraries declares leaves no trace here: there is no file to depend on.
+ * The caches affected by such declarations are found another way, see [org.jetbrains.kotlin.backend.common.KlibDAG.unresolvedSignatures].
+ *
  * @property referencedFiles The files declaring anything referenced from the IR of the cached file.
  */
 internal class IrDependencies(val referencedFiles: Set<FileReference>) {

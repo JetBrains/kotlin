@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.konan.test.klib
 import org.jetbrains.kotlin.backend.common.*
 import org.jetbrains.kotlin.backend.konan.library.createSignatureExtractorForKotlinNative
 import org.jetbrains.kotlin.backend.konan.library.deserialize
+import org.jetbrains.kotlin.backend.konan.library.isSynthesizedByKotlinNativeIrLinker
 import org.jetbrains.kotlin.backend.konan.library.serialize
 import org.jetbrains.kotlin.io.readProperties
 import org.jetbrains.kotlin.io.writeProperties
@@ -28,6 +29,7 @@ import org.jetbrains.kotlin.library.isNativeStdlib
 import org.jetbrains.kotlin.library.loader.KlibLoader
 import org.jetbrains.kotlin.library.loader.reportLoadingProblemsIfAny
 import org.jetbrains.kotlin.library.metadata.isCInteropLibrary
+import org.jetbrains.kotlin.library.uniqueName
 import org.jetbrains.kotlin.utils.StringUtilsKt.convertLineSeparators
 import org.jetbrains.kotlin.utils.addToStdlib.runIf
 import org.junit.jupiter.api.Assertions.*
@@ -576,6 +578,48 @@ class KlibDAGBuilderTest : AbstractNativeSimpleTest() {
 
     @ParameterizedTest
     @EnumSource
+    fun `only declarations that no library declares are unresolved`(mode: KlibDAGBuildingMode) =
+        context(mode) {
+            val moduleNameToLibraryPath: MutableMap<String, Path> = mutableMapOf()
+
+            /*
+             * A <-- B <-- C
+             *
+             * Apart from A, B uses stdlib and the declarations the IR linker makes up by itself:
+             * function interfaces and built-in operators. None of those is ever unresolved.
+             */
+            newSourceModules {
+                addRegularModule("A")
+                addRegularModule("B") {
+                    dependsOn("A")
+                    sourceFileAddend("fun min(x: Int, y: Int): () -> Int = if (x < y) { { x } } else { { y } }")
+                }
+                addRegularModule("C") { dependsOn("B") }
+            }.compileToKlibsViaCli { module, successKlib ->
+                moduleNameToLibraryPath[module.name] = successKlib.resultingArtifact.klibFile.toPath()
+            }
+            assertEquals(3, moduleNameToLibraryPath.size)
+            val [aPath, bPath, cPath] = listOf("A", "B", "C").map(moduleNameToLibraryPath::getValue)
+
+            fun KlibDAG.unresolvedDeclarations(): List<String> = unresolvedSignatures.map { it.substringBefore('|') }
+
+            // A is not passed.
+            val dagWithoutA = KlibDAGBuilder(buildParams(loadLibraries(others = listOf(bPath, cPath)))).build()
+            assertEquals(listOf("A/A"), dagWithoutA.unresolvedDeclarations())
+            assertLosslessDeserialization(dagWithoutA)
+
+            // Neither is B, and it is the only one who uses A.
+            val dagWithoutAAndB = KlibDAGBuilder(buildParams(loadLibraries(others = listOf(cPath)))).build()
+            assertEquals(listOf("B/B"), dagWithoutAAndB.unresolvedDeclarations())
+            assertLosslessDeserialization(dagWithoutAAndB)
+
+            val fullDag = KlibDAGBuilder(buildParams(loadLibraries(others = listOf(aPath, bPath, cPath)))).build()
+            assertEquals(emptyList<String>(), fullDag.unresolvedDeclarations())
+            assertLosslessDeserialization(fullDag)
+        }
+
+    @ParameterizedTest
+    @EnumSource
     fun `first library in the load order provides a clashing declaration (full DAG)`(mode: KlibDAGBuildingMode) =
         doTestFirstLibraryProvidesClashingDeclaration(
             contractedDag = false,
@@ -718,6 +762,13 @@ class KlibDAGBuilderTest : AbstractNativeSimpleTest() {
                     .replace(signatureStrippingRegex, "'$1'")
             }
             assertEquals(listOf(expectedWarning), warningsWithStableLibraryLabels)
+
+            // Each clashing declaration comes with the libraries declaring it, the one whose declaration is used first.
+            assertEquals(1 + extraClashingDeclarations.size, dag.duplicatedSignatures.size)
+            assertEquals(
+                setOf(listOf(firstA, secondA).map { moduleNameToLibrary.getValue(it).uniqueName }),
+                dag.duplicatedSignatures.values.toSet()
+            )
 
             assertLosslessDeserialization(dag)
         }
@@ -1292,6 +1343,7 @@ class KlibDAGBuilderTest : AbstractNativeSimpleTest() {
         onWarning = onWarning,
         onError = KlibDAGCyclicDependencyException::createAndThrow,
         createSignaturesExtractor = ::createSignatureExtractorForKotlinNative,
+        isSynthesizedByPlatformIrLinker = ::isSynthesizedByKotlinNativeIrLinker,
         isRoot = isRoot,
     ).apply {
         @OptIn(InternalKlibDAGApi::class)

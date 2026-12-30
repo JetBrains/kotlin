@@ -13,6 +13,8 @@ STEP 0:
 
 // `base` drops the function that the inline function of `lib` calls, while neither `lib` nor `user`
 // is recompiled. `other` changes as well, so that the caches of BOTH files of `user` are rebuilt here.
+// Note: the function is a member, as a top-level declaration going missing makes all the caches obsolete,
+// and nothing would be reused at the next step then.
 STEP 1:
     libs: base, other, main
 

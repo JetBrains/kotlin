@@ -1,0 +1,18 @@
+STEP 0:
+    modifications:
+        U : other.kt -> other.kt
+    added cache: other.kt
+
+// twin.f() is now declared here as well. The set of clashing declarations changes, so all the caches are rebuilt
+STEP 1:
+    modifications:
+        U : twin.kt -> twin.kt
+    added cache: twin.kt
+    modified cache: other.kt
+
+// The twin is removed along with its file. The set of clashing declarations changes again
+STEP 2:
+    modifications:
+        D : twin.kt
+    removed cache: twin.kt
+    modified cache: other.kt
