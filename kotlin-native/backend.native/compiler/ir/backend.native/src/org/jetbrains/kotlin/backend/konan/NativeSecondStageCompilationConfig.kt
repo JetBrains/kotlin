@@ -460,7 +460,7 @@ class NativeSecondStageCompilationConfig(override val configuration: CompilerCon
         get() = configuration.get(BinaryOptions.batchedCacheBuild) ?: true
 
     init {
-        platformManager.checkCanProduce(produce, target)
+        platformManager.checkCanProduce(produce, target, staticFramework = produceStaticFramework && !macabi)
     }
 
     val platform by lazy {

@@ -49,9 +49,9 @@ class AppleConfigurablesImpl(
     val xcode: Xcode by lazy {
         when {
             !HostManager.hostIsMac -> throw MissingXcodeException(
-                "$target needs Xcode, which a ${HostManager.hostName} host does not have. Such a host can only build caches " +
-                        "for $target, with -Xbinary=useLlvmLibtoolDarwin=true and -Xllvm-variant=dev, " +
-                        "and without -Xbinary=compileCStubsWithTargetSysRoot=true"
+                "$target needs Xcode, which a ${HostManager.hostName} host does not have. For SDK-free builds on Linux, " +
+                        "use -Xbinary=useLlvmLibtoolDarwin=true and -Xllvm-variant=dev " +
+                        "without setting -Xbinary=compileCStubsWithTargetSysRoot=true."
             )
             useProvisionedXcode -> provisionedXcode()
             else -> currentXcodeCheckingVersion()

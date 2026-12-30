@@ -56,8 +56,8 @@ class PlatformManager private constructor(private val serialized: Serialized) :
     private val distribution by serialized::distribution
 
     /**
-     * Targets this host can build static caches for but not binaries: on a Linux host, the Apple targets whose runtime
-     * the distribution contains.
+     * Apple targets with a runtime on a Linux host. Only static caches and, for iOS, static frameworks
+     * can be built without an Apple toolchain. These targets must stay out of [enabled].
      */
     val cacheOnlyTargets: List<KonanTarget> = if (!hostIsLinux) emptyList() else appleTargets.filter {
         File(distribution.defaultNatives(it)).isDirectory
@@ -65,23 +65,26 @@ class PlatformManager private constructor(private val serialized: Serialized) :
 
     /**
      * Fails with an explanation unless this host can produce [outputKind] for [target]: a library for any target,
-     * a static cache for an [enabled] target or one of [cacheOnlyTargets], and anything else for an [enabled] target
-     * only.
+     * a cache or static iOS framework for a target with a runtime, and other binaries for [enabled] targets only.
      */
-    fun checkCanProduce(outputKind: CompilerOutputKind, target: KonanTarget) {
+    @JvmOverloads
+    fun checkCanProduce(outputKind: CompilerOutputKind, target: KonanTarget, staticFramework: Boolean = false) {
         val isStaticCache = outputKind == CompilerOutputKind.STATIC_CACHE || outputKind == CompilerOutputKind.HEADER_CACHE
+        val isStaticIosFramework = outputKind == CompilerOutputKind.FRAMEWORK && staticFramework && target.family == Family.IOS
+        val canUseAppleRuntime = isStaticCache || isStaticIosFramework
         val isAvailable = when {
             outputKind == CompilerOutputKind.LIBRARY -> true
-            isStaticCache -> isEnabled(target) || target in cacheOnlyTargets
+            canUseAppleRuntime -> isEnabled(target) || target in cacheOnlyTargets
             else -> isEnabled(target)
         }
         check(isAvailable) {
-            val howToCache = if (isStaticCache && hostIsLinux && target in appleTargets) {
-                ". Building its caches here needs its runtime, 'konan/targets/${target.visibleName}', " +
+            val runtimeHint = if (canUseAppleRuntime && hostIsLinux && target in appleTargets) {
+                val output = if (isStaticCache) "its caches" else "a static framework"
+                ". Building $output here needs its runtime, 'konan/targets/${target.visibleName}', " +
                         "which released distributions contain but this one does not. " +
                         "It can also be copied from the macOS distribution of the same version"
             } else ""
-            "Target ${target.visibleName} is not available for output kind '$outputKind' on the $hostName host$howToCache"
+            "Target ${target.visibleName} is not available for output kind '$outputKind' on the $hostName host$runtimeHint"
         }
     }
 
