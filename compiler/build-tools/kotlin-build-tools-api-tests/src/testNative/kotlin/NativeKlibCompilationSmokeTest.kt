@@ -20,7 +20,6 @@ import org.jetbrains.kotlin.test.TestMetadata
 import org.jetbrains.kotlin.testFederation.MustRunAlways
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 import kotlin.io.path.Path
@@ -28,7 +27,6 @@ import kotlin.io.path.walk
 
 @OptIn(ExperimentalCompilerArgument::class)
 @MustRunAlways
-@Disabled("KT-91839")
 @DisplayName("Smoke tests for Kotlin/Native klib compilation")
 class NativeKlibCompilationSmokeTest : BaseCompilationTest() {
     @Test
