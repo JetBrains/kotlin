@@ -136,6 +136,7 @@
 /compiler/fir/analysis-tests/testData/builtIns/ vsevolod.tolstopyatov@jetbrains.com ilya.gorbunov@jetbrains.com filipp.zhinkin@jetbrains.com nikolai.kasyanov@jetbrains.com
 /compiler/frontend.common/ "Kotlin Frontend"
 /compiler/frontend.common.jvm/ "Kotlin Frontend"
+/compiler/frontend.common.jvm-psi/ "Kotlin Frontend"
 /compiler/frontend.common-psi/ "Kotlin Frontend"
 /compiler/incremental-compilation-impl/ "Build Tools API"
 /compiler/incremental-compilation-klib/ "Build Tools API"

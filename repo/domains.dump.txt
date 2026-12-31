@@ -66,6 +66,7 @@ Frontend:
  - compiler/frontend.common
  - compiler/frontend.common-psi
  - compiler/frontend.common.jvm
+ - compiler/frontend.common.jvm-psi
  - compiler/java-direct
  - compiler/multiplatform-parsing
  - compiler/psi/parser

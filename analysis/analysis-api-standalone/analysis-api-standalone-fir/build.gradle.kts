@@ -9,6 +9,7 @@ dependencies {
     implementation(intellijCore())
     implementation(kotlinStdlib())
     implementation(project(":compiler:psi:psi-api"))
+    implementation(project(":compiler:frontend.common.jvm-psi"))
     implementation(project(":analysis:decompiled:decompiler"))
     implementation(project(":analysis:decompiled:light-classes-for-decompiled"))
     implementation(project(":analysis:stubs"))

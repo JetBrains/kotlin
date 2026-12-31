@@ -50,6 +50,7 @@ Frontend:
     - "compiler/fir"
     - "compiler/frontend.common"
     - "compiler/frontend.common.jvm"
+    - "compiler/frontend.common.jvm-psi"
     - "compiler/frontend.common-psi"
     - "compiler/java-direct"
     - "compiler/multiplatform-parsing"

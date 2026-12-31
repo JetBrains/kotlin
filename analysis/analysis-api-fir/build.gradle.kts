@@ -22,6 +22,7 @@ dependencies {
     implementation(project(":compiler:psi:psi-utils"))
     implementation(project(":compiler:ir.tree"))
     implementation(project(":compiler:cli-base"))
+    implementation(project(":compiler:frontend.common.jvm-psi"))
     api(project(":compiler:fir:entrypoint"))
     api(project(":analysis:low-level-api-fir"))
     api(project(":analysis:analysis-api"))

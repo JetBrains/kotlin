@@ -323,6 +323,7 @@ include(
     ":core:deserialization.common",
     ":core:deserialization.common.jvm",
     ":compiler:frontend.common.jvm",
+    ":compiler:frontend.common.jvm-psi",
     ":core:util.runtime",
     ":compiler:compiler.version",
     ":dependencies:android-sdk",

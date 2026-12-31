@@ -34,6 +34,7 @@ dependencies {
     implementation(project(":compiler:backend"))
     implementation(project(":compiler:cli-base"))
     implementation(project(":compiler:frontend.common.jvm"))
+    implementation(project(":compiler:frontend.common.jvm-psi"))
     implementation(project(":compiler:psi:psi-impl"))
     api(project(":core:error.handling-psi"))
     implementation(project(":js:js.config"))

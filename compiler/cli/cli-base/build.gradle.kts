@@ -17,6 +17,7 @@ dependencies {
     implementation(project(":compiler:frontend.common"))
     implementation(project(":compiler:frontend.common-psi"))
     implementation(project(":compiler:frontend.common.jvm"))
+    implementation(project(":compiler:frontend.common.jvm-psi"))
     implementation(project(":compiler:util"))
     implementation(project(":core:compiler.common.jvm"))
 

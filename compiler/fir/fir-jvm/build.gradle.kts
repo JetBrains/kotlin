@@ -13,6 +13,7 @@ dependencies {
     implementation(project(":compiler:psi:psi-frontend-utils"))
     implementation(project(":compiler:frontend.common"))
     implementation(project(":compiler:frontend.common.jvm"))
+    implementation(project(":compiler:frontend.common.jvm-psi"))
     implementation(project(":compiler:fir:resolve"))
     implementation(project(":compiler:fir:checkers:checkers.common"))
     implementation(project(":compiler:fir:fir-deserialization"))
