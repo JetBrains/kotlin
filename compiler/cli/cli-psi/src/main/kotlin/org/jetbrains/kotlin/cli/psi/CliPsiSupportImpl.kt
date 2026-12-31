@@ -22,6 +22,7 @@ import org.jetbrains.kotlin.cli.common.messages.PsiSyntaxErrorReporter
 import org.jetbrains.kotlin.cli.jvm.compiler.VfsBasedProjectEnvironment
 import org.jetbrains.kotlin.cli.jvm.compiler.countLinesOfCode
 import org.jetbrains.kotlin.cli.jvm.compiler.findFileByPath
+import org.jetbrains.kotlin.cli.jvm.compiler.psiJavaInterop
 import org.jetbrains.kotlin.cli.pipeline.jvm.asKtFilesList
 import org.jetbrains.kotlin.compiler.plugin.getCompilerExtensions
 import org.jetbrains.kotlin.config.CompilerConfiguration
@@ -30,6 +31,7 @@ import org.jetbrains.kotlin.extensions.CompilerConfigurationExtension
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.declarations.FirFile
 import org.jetbrains.kotlin.fir.pipeline.buildFirFromKtFiles
+import org.jetbrains.kotlin.fir.session.FirJavaInterop
 import org.jetbrains.kotlin.idea.KotlinFileType
 import org.jetbrains.kotlin.psi.KtFile
 import java.io.File
@@ -78,6 +80,11 @@ class CliPsiSupportImpl : CliPsiSupport {
         reportFilesAndLines?.invoke(ktFiles.size, ktFiles.countLinesOfCode())
         return session.buildFirFromKtFiles(ktFiles)
     }
+
+    override fun createPsiJavaInterop(
+        projectEnvironment: VfsBasedProjectEnvironment,
+        withJavaSources: Boolean,
+    ): FirJavaInterop = projectEnvironment.psiJavaInterop(withJavaSources)
 }
 
 private fun VfsBasedProjectEnvironment.findVirtualFile(file: File): VirtualFile? =
