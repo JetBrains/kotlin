@@ -32,7 +32,6 @@ import org.jetbrains.kotlin.load.java.structure.classId
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
-import kotlin.experimental.inv
 
 internal data class StaticMemberReference(
     val qualifier: String,
@@ -316,10 +315,9 @@ class ConstantEvaluator private constructor(
             return JavaLiteralParser.evaluateNumericBinaryOp(lhs, operator, rhs)
         }
 
+        // Binary numeric promotion (JLS 5.6).
         if (lhs is Char && rhs is Number) {
-            return JavaLiteralParser.evaluateNumericBinaryOp(lhs.code, operator, rhs)?.let { result ->
-                if (result is Int && operator == JavaSyntaxTokenType.PLUS) result.toChar() else result
-            }
+            return JavaLiteralParser.evaluateNumericBinaryOp(lhs.code, operator, rhs)
         }
         if (lhs is Number && rhs is Char) {
             return JavaLiteralParser.evaluateNumericBinaryOp(lhs, operator, rhs.code)
@@ -338,20 +336,25 @@ class ConstantEvaluator private constructor(
         val operator = tree.getType(children[0])
         val operand = evaluate(children[1]) ?: return null
 
+        // Unary numeric promotion (JLS 5.6).
+        val promoted = when (operand) {
+            is Byte -> operand.toInt()
+            is Short -> operand.toInt()
+            is Char -> operand.code
+            else -> operand
+        }
         return when (operator) {
-            JavaSyntaxTokenType.MINUS -> when (operand) {
-                is Int -> -operand
-                is Long -> -operand
-                is Float -> -operand
-                is Double -> -operand
+            JavaSyntaxTokenType.MINUS -> when (promoted) {
+                is Int -> -promoted
+                is Long -> -promoted
+                is Float -> -promoted
+                is Double -> -promoted
                 else -> null
             }
-            JavaSyntaxTokenType.PLUS -> operand
-            JavaSyntaxTokenType.TILDE -> when (operand) {
-                is Int -> operand.inv()
-                is Long -> operand.inv()
-                is Short -> operand.inv()
-                is Byte -> operand.inv()
+            JavaSyntaxTokenType.PLUS -> promoted as? Number
+            JavaSyntaxTokenType.TILDE -> when (promoted) {
+                is Int -> promoted.inv()
+                is Long -> promoted.inv()
                 else -> null
             }
             JavaSyntaxTokenType.EXCL -> (operand as? Boolean)?.let { !it }
