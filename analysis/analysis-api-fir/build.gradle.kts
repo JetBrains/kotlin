@@ -27,6 +27,7 @@ dependencies {
     api(project(":analysis:analysis-api"))
     api(project(":analysis:analysis-api-platform-interface"))
     api(project(":analysis:light-classes-base"))
+    api(project(":core:error.handling-psi"))
     implementation(project(":compiler:backend.jvm.entrypoint"))
     implementation(project(":core:descriptors.jvm"))
     api(intellijCore())

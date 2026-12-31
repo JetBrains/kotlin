@@ -11,8 +11,6 @@ plugins {
 
 dependencies {
     api(kotlinStdlib())
-
-    compileOnly(intellijCore())
 }
 
 kotlin {

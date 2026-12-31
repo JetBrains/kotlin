@@ -293,6 +293,7 @@ include(
     ":native:external-projects-test-utils:testKDocLibrary",
     ":native:cinterop.deserialization",
     ":core:error.handling",
+    ":core:error.handling-psi",
     ":core:names",
     ":core:names.jvm",
     ":core:language.model",

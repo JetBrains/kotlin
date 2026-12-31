@@ -18,6 +18,7 @@ dependencies {
     implementation(project(":core:language.targets.jvm"))
     implementation(project(":kotlin-util-klib"))
     implementation(project(":kotlin-util-klib-metadata"))
+    implementation(project(":core:error.handling-psi"))
     implementation(libs.caffeine)
     implementation(libs.guava)
     api(project(":compiler:cli-base"))

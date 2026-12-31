@@ -7,14 +7,19 @@ package org.jetbrains.kotlin.utils
 
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.diagnostic.Attachment
+import com.intellij.openapi.diagnostic.ExceptionWithAttachments
 import com.intellij.psi.PsiElement
+import org.jetbrains.kotlin.utils.exceptions.ExceptionAttachment
 import org.jetbrains.kotlin.utils.exceptions.KotlinExceptionWithAttachments as KotlinExceptionWithAttachmentsBase
-import org.jetbrains.kotlin.utils.exceptions.KotlinExceptionWithAttachments.Companion.withAttachmentsFrom
+import org.jetbrains.kotlin.utils.exceptions.toIjAttachments
+import org.jetbrains.kotlin.utils.exceptions.withAttachmentsFrom
 import kotlin.contracts.ExperimentalContracts
 import kotlin.contracts.contract
 
-open class KotlinExceptionWithAttachments : RuntimeException, KotlinExceptionWithAttachmentsBase {
-    override val mutableAttachments = mutableListOf<Attachment>()
+open class KotlinExceptionWithAttachments : RuntimeException, KotlinExceptionWithAttachmentsBase, ExceptionWithAttachments {
+    override val mutableAttachments = mutableListOf<ExceptionAttachment>()
+
+    override fun getAttachments(): Array<Attachment> = mutableAttachments.toIjAttachments()
 
     override fun withAttachment(name: String, content: Any?): KotlinExceptionWithAttachments {
         return super.withAttachment(name, content) as KotlinExceptionWithAttachments

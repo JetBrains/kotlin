@@ -18,6 +18,7 @@ dependencies {
     implementation(project(":compiler:psi:psi-api"))
     implementation(project(":compiler:psi:psi-impl"))
     implementation(project(":compiler:psi:psi-frontend-utils"))
+    implementation(project(":core:error.handling-psi"))
 
     compileOnly(intellijCorePsiOnly())
     compileOnly(libs.guava)

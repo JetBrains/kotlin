@@ -48,6 +48,7 @@ object CompilerModules {
         ":core:compiler.common.web",
         ":core:util.runtime",
         ":core:error.handling",
+        ":core:error.handling-psi",
         ":core:names",
         ":core:names.jvm",
         ":core:language.model",
@@ -200,6 +201,7 @@ object CompilerModules {
 
     val analysisApiSyntaxSurfaceDependencies = listOf(
         ":core:error.handling",
+        ":core:error.handling-psi",
         ":core:names",
         ":core:names.jvm",
         ":core:language.model",
@@ -470,6 +472,7 @@ object CompilerModules {
     ":native:native.config",
     ":core:util.runtime",
     ":core:error.handling",
+    ":core:error.handling-psi",
     ":compiler:compiler.version",
     ":compiler:build-tools:kotlin-build-statistics",
     ":kotlin-build-common",

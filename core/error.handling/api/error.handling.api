@@ -1,31 +1,11 @@
-public final class org/jetbrains/kotlin/diagnostics/DiagnosticRangeUtils {
-	public static final field INSTANCE Lorg/jetbrains/kotlin/diagnostics/DiagnosticRangeUtils;
-	public static final field TEXT_RANGE_COMPARATOR Ljava/util/Comparator;
-	public static final fun firstRange (Ljava/util/List;)Lcom/intellij/openapi/util/TextRange;
-}
-
-public class org/jetbrains/kotlin/utils/KotlinExceptionWithAttachments : java/lang/RuntimeException, org/jetbrains/kotlin/utils/exceptions/KotlinExceptionWithAttachments {
-	public fun <init> (Ljava/lang/String;)V
-	public fun <init> (Ljava/lang/String;Ljava/lang/Throwable;)V
-	public fun getMutableAttachments ()Ljava/util/List;
-	public fun withAttachment (Ljava/lang/String;Ljava/lang/Object;)Lorg/jetbrains/kotlin/utils/KotlinExceptionWithAttachments;
-	public synthetic fun withAttachment (Ljava/lang/String;Ljava/lang/Object;)Lorg/jetbrains/kotlin/utils/exceptions/KotlinExceptionWithAttachments;
-	public final fun withPsiAttachment (Ljava/lang/String;Lcom/intellij/psi/PsiElement;)Lorg/jetbrains/kotlin/utils/KotlinExceptionWithAttachments;
-}
-
-public final class org/jetbrains/kotlin/utils/KotlinExceptionWithAttachmentsKt {
-	public static final fun checkWithAttachment (ZLkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;)V
-	public static synthetic fun checkWithAttachment$default (ZLkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
-}
-
-public final class org/jetbrains/kotlin/utils/PsiUtilsKt {
-	public static final fun getElementTextWithContext (Lcom/intellij/psi/PsiElement;)Ljava/lang/String;
-}
-
 public final class org/jetbrains/kotlin/utils/exceptions/ExceptionAttachementBuilderUtilsKt {
 	public static final fun withClassEntry (Lorg/jetbrains/kotlin/utils/exceptions/ExceptionAttachmentBuilder;Ljava/lang/String;Ljava/lang/Object;)V
-	public static final fun withPsiEntry (Lorg/jetbrains/kotlin/utils/exceptions/ExceptionAttachmentBuilder;Ljava/lang/String;Lcom/intellij/psi/PsiElement;)V
-	public static final fun withVirtualFileEntry (Lorg/jetbrains/kotlin/utils/exceptions/ExceptionAttachmentBuilder;Ljava/lang/String;Lcom/intellij/openapi/vfs/VirtualFile;)V
+}
+
+public final class org/jetbrains/kotlin/utils/exceptions/ExceptionAttachment {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun getContent ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
 }
 
 public final class org/jetbrains/kotlin/utils/exceptions/ExceptionAttachmentBuilder {
@@ -46,8 +26,6 @@ public final class org/jetbrains/kotlin/utils/exceptions/ExceptionAttachmentBuil
 	public static synthetic fun checkWithAttachment$default (ZLkotlin/jvm/functions/Function0;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
 	public static final fun errorWithAttachment (Ljava/lang/String;Ljava/lang/Throwable;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Ljava/lang/Void;
 	public static synthetic fun errorWithAttachment$default (Ljava/lang/String;Ljava/lang/Throwable;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Ljava/lang/Void;
-	public static final fun logErrorWithAttachment (Lcom/intellij/openapi/diagnostic/Logger;Ljava/lang/String;Ljava/lang/Throwable;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
-	public static synthetic fun logErrorWithAttachment$default (Lcom/intellij/openapi/diagnostic/Logger;Ljava/lang/String;Ljava/lang/Throwable;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
 	public static final fun requireWithAttachment (ZLkotlin/jvm/functions/Function0;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
 	public static synthetic fun requireWithAttachment$default (ZLkotlin/jvm/functions/Function0;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
 	public static final fun rethrowExceptionWithDetails (Ljava/lang/String;Ljava/lang/Throwable;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Ljava/lang/Void;
@@ -55,18 +33,32 @@ public final class org/jetbrains/kotlin/utils/exceptions/ExceptionAttachmentBuil
 	public static final fun unexpectedElementError (Ljava/lang/String;Ljava/lang/Object;)Ljava/lang/Void;
 }
 
+public abstract interface class org/jetbrains/kotlin/utils/exceptions/ExceptionPlatformSupport {
+	public static final field Companion Lorg/jetbrains/kotlin/utils/exceptions/ExceptionPlatformSupport$Companion;
+	public abstract fun createIllegalArgumentException (Ljava/lang/String;Ljava/lang/Throwable;)Lorg/jetbrains/kotlin/utils/exceptions/KotlinIllegalArgumentExceptionWithAttachments;
+	public static synthetic fun createIllegalArgumentException$default (Lorg/jetbrains/kotlin/utils/exceptions/ExceptionPlatformSupport;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)Lorg/jetbrains/kotlin/utils/exceptions/KotlinIllegalArgumentExceptionWithAttachments;
+	public abstract fun createIllegalStateException (Ljava/lang/String;Ljava/lang/Throwable;)Lorg/jetbrains/kotlin/utils/exceptions/KotlinIllegalStateExceptionWithAttachments;
+	public static synthetic fun createIllegalStateException$default (Lorg/jetbrains/kotlin/utils/exceptions/ExceptionPlatformSupport;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)Lorg/jetbrains/kotlin/utils/exceptions/KotlinIllegalStateExceptionWithAttachments;
+	public abstract fun createRuntimeException (Ljava/lang/String;Ljava/lang/Throwable;)Lorg/jetbrains/kotlin/utils/exceptions/KotlinRuntimeExceptionWithAttachments;
+	public static synthetic fun createRuntimeException$default (Lorg/jetbrains/kotlin/utils/exceptions/ExceptionPlatformSupport;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)Lorg/jetbrains/kotlin/utils/exceptions/KotlinRuntimeExceptionWithAttachments;
+	public abstract fun isIntellijPlatformException (Ljava/lang/Throwable;)Z
+}
+
+public final class org/jetbrains/kotlin/utils/exceptions/ExceptionPlatformSupport$Companion {
+	public final fun getInstance ()Lorg/jetbrains/kotlin/utils/exceptions/ExceptionPlatformSupport;
+}
+
 public final class org/jetbrains/kotlin/utils/exceptions/ExceptionUtilKt {
 	public static final fun getExceptionMessage (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;Ljava/lang/String;)Ljava/lang/String;
 }
 
-public abstract interface class org/jetbrains/kotlin/utils/exceptions/KotlinExceptionWithAttachments : com/intellij/openapi/diagnostic/ExceptionWithAttachments {
-	public static final field Companion Lorg/jetbrains/kotlin/utils/exceptions/KotlinExceptionWithAttachments$Companion;
-	public fun getAttachments ()[Lcom/intellij/openapi/diagnostic/Attachment;
+public abstract interface class org/jetbrains/kotlin/utils/exceptions/KotlinExceptionWithAttachments {
 	public abstract fun getMutableAttachments ()Ljava/util/List;
 	public fun withAttachment (Ljava/lang/String;Ljava/lang/Object;)Lorg/jetbrains/kotlin/utils/exceptions/KotlinExceptionWithAttachments;
 }
 
-public final class org/jetbrains/kotlin/utils/exceptions/KotlinExceptionWithAttachments$Companion {
+public final class org/jetbrains/kotlin/utils/exceptions/KotlinExceptionWithAttachmentsKt {
+	public static final fun withAttachmentsFrom (Lorg/jetbrains/kotlin/utils/exceptions/KotlinExceptionWithAttachments;Ljava/lang/Throwable;)V
 }
 
 public class org/jetbrains/kotlin/utils/exceptions/KotlinIllegalArgumentExceptionWithAttachments : java/lang/IllegalArgumentException, org/jetbrains/kotlin/utils/exceptions/KotlinExceptionWithAttachments {

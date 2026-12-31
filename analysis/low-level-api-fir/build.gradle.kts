@@ -35,6 +35,7 @@ dependencies {
     implementation(project(":compiler:cli-base"))
     implementation(project(":compiler:frontend.common.jvm"))
     implementation(project(":compiler:psi:psi-impl"))
+    api(project(":core:error.handling-psi"))
     implementation(project(":js:js.config"))
     implementation(project(":kotlin-util-klib-metadata"))
     implementation(project(":native:native.config"))

@@ -5,42 +5,27 @@
 
 package org.jetbrains.kotlin.utils.exceptions
 
-import com.intellij.openapi.diagnostic.Attachment
-import com.intellij.openapi.diagnostic.ExceptionWithAttachments
-import org.jetbrains.kotlin.utils.exceptions.KotlinExceptionWithAttachments.Companion.withAttachmentsFrom
-import java.nio.charset.StandardCharsets
-
-interface KotlinExceptionWithAttachments : ExceptionWithAttachments {
-    val mutableAttachments: MutableList<Attachment>
-
-    override fun getAttachments(): Array<Attachment> = mutableAttachments.toTypedArray()
+interface KotlinExceptionWithAttachments {
+    val mutableAttachments: MutableList<ExceptionAttachment>
 
     fun withAttachment(name: String, content: Any?): KotlinExceptionWithAttachments {
-        mutableAttachments.add(Attachment(name, content?.toString() ?: "<null>"))
+        mutableAttachments.add(ExceptionAttachment(name, content?.toString() ?: "<null>"))
         return this
     }
+}
 
-    companion object {
-        internal fun KotlinExceptionWithAttachments.withAttachmentsFrom(from: Throwable?) {
-            if (from is KotlinExceptionWithAttachments) {
-                from.mutableAttachments.mapTo(mutableAttachments) { attachment ->
-                    attachment.copyWithNewName("case_${attachment.path}")
-                }
-            }
-            if (from != null) {
-                withAttachment("causeThrowable", from.stackTraceToString())
-            }
-        }
-
-        private fun Attachment.copyWithNewName(newName: String): Attachment {
-            val content = String(bytes, StandardCharsets.UTF_8)
-            return Attachment(newName, content)
-        }
+/** Copies the attachments of [from], if it has any, and attaches its stack trace. */
+fun KotlinExceptionWithAttachments.withAttachmentsFrom(from: Throwable?) {
+    if (from is KotlinExceptionWithAttachments) {
+        from.mutableAttachments.mapTo(mutableAttachments) { ExceptionAttachment("case_${it.name}", it.content) }
+    }
+    if (from != null) {
+        withAttachment("causeThrowable", from.stackTraceToString())
     }
 }
 
 open class KotlinIllegalStateExceptionWithAttachments : IllegalStateException, KotlinExceptionWithAttachments {
-    final override val mutableAttachments = mutableListOf<Attachment>()
+    final override val mutableAttachments = mutableListOf<ExceptionAttachment>()
 
     constructor(message: String) : super(message)
 
@@ -50,7 +35,7 @@ open class KotlinIllegalStateExceptionWithAttachments : IllegalStateException, K
 }
 
 open class KotlinRuntimeExceptionWithAttachments : RuntimeException, KotlinExceptionWithAttachments {
-    final override val mutableAttachments = mutableListOf<Attachment>()
+    final override val mutableAttachments = mutableListOf<ExceptionAttachment>()
 
     constructor(message: String) : super(message)
 
@@ -60,7 +45,7 @@ open class KotlinRuntimeExceptionWithAttachments : RuntimeException, KotlinExcep
 }
 
 open class KotlinIllegalArgumentExceptionWithAttachments : IllegalArgumentException, KotlinExceptionWithAttachments {
-    final override val mutableAttachments = mutableListOf<Attachment>()
+    final override val mutableAttachments = mutableListOf<ExceptionAttachment>()
 
     constructor(message: String) : super(message)
 
@@ -68,4 +53,3 @@ open class KotlinIllegalArgumentExceptionWithAttachments : IllegalArgumentExcept
         withAttachmentsFrom(cause)
     }
 }
-

@@ -20,6 +20,7 @@ dependencies {
     implementation(project(":analysis:analysis-api"))
     implementation(project(":analysis:analysis-internal-utils"))
     implementation(project(":analysis:decompiled:light-classes-for-decompiled"))
+    implementation(project(":core:error.handling-psi"))
     implementation(intellijCore())
     implementation(kotlinxCollectionsImmutable())
     implementation(libs.caffeine)

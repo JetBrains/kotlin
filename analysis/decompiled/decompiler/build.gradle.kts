@@ -16,6 +16,7 @@ dependencies {
     implementation(project(":core:descriptors"))
     implementation(project(":kotlin-util-klib"))
     implementation(project(":kotlin-util-klib-metadata"))
+    implementation(project(":core:error.handling-psi"))
 
     api(intellijCore())
 

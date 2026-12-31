@@ -13,6 +13,7 @@ dependencies {
     api(project(":core:compiler.common.jvm"))
     api(project(":analysis:light-classes-surface"))
     implementation(project(":analysis:analysis-api"))
+    implementation(project(":core:error.handling-psi"))
     compileOnly(intellijCore())
 }
 
