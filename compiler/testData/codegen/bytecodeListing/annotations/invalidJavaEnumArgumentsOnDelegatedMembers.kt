@@ -90,6 +90,7 @@ public interface Greeter {
     @DefaultedJavaAnnotation
     String javaAnnotationWithDefault();
 
+    // The required value is missing, so this annotation is dropped from the delegated member.
     @RequiredJavaAnnotation
     String javaAnnotationWithoutDefault();
 
