@@ -233,6 +233,55 @@ class JavaParsingImplicitOuterTypeArgumentsTest : JavaParsingTestBase() {
         assertTrue(outer.returnTypeOf("qualified").isRaw, "`Outer.Inner` names the outer without arguments")
         assertFalse(outer.returnTypeOf("qualifiedWithArgument").isRaw, "`Outer<String>.Inner` supplies it")
     }
+
+    @Test
+    fun testNonGenericQualifierKeepsImplicitOuterArguments() {
+        val source = """
+            public class Node<K, V> {
+                class Table {
+                    class Entry { }
+                    class Generic<E> { }
+                }
+                Table.Entry entry() { return null; }
+                Table.Generic<String> generic() { return null; }
+                Table.Generic rawGeneric() { return null; }
+                Node.Table.Entry viaGenericQualifier() { return null; }
+            }
+        """.trimIndent()
+        val node = parseFirstClass(source)
+
+        assertFalse(node.returnTypeOf("entry").isRaw, "`Table.Entry` inside `Node<K, V>` denotes `Node<K, V>.Table.Entry`")
+        assertEquals(node.typeParameters, node.implicitOuterArgumentsOfReturnTypeOf("entry"))
+        assertFalse(node.returnTypeOf("generic").isRaw, "`Table.Generic<String>` supplies its own argument")
+        assertEquals(node.typeParameters, node.implicitOuterArgumentsOfReturnTypeOf("generic"))
+        assertTrue(node.returnTypeOf("rawGeneric").isRaw, "`Table.Generic` supplies nothing for `E`")
+        assertTrue(node.returnTypeOf("viaGenericQualifier").isRaw, "`Node.Table.Entry` names `Node` without arguments")
+    }
+
+    @Test
+    fun testQualifierWithArgumentsKeepsImplicitOuterArguments() {
+        val source = """
+            public class A<T> {
+                class B<U> {
+                    class C { }
+                    class D<V> { }
+                }
+                B<String>.C inner() { return null; }
+                B<String>.D<Integer> generic() { return null; }
+                A<Integer>.B<String>.C allExplicit() { return null; }
+                A.B.C raw() { return null; }
+            }
+        """.trimIndent()
+        val a = parseFirstClass(source)
+
+        fun argumentsOf(method: String) = a.returnTypeOf(method).typeArguments.map { (it as? JavaClassifierType)?.classifierQualifiedName }
+
+        assertEquals(listOf("String", "T"), argumentsOf("inner"), "`B<String>.C` inside `A<T>` denotes `A<T>.B<String>.C`")
+        assertEquals(a.typeParameters.single(), (a.returnTypeOf("inner").typeArguments.last() as JavaClassifierType).classifier)
+        assertEquals(listOf("Integer", "String", "T"), argumentsOf("generic"))
+        assertEquals(listOf("String", "Integer"), argumentsOf("allExplicit"))
+        assertEquals(listOf(null, null), argumentsOf("raw"))
+    }
 }
 
 private fun finderOver(tempDir: Path, classIds: Set<ClassId>, vararg files: Pair<String, String>): JavaClassFinderOverAstImpl {

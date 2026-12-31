@@ -1,0 +1,1 @@
+C.java:8:12:compiler.err.cyclic.inheritance

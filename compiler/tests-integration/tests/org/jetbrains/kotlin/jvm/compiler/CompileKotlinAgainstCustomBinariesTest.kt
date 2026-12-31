@@ -21,9 +21,16 @@ import org.jetbrains.kotlin.config.LanguageFeature
 import org.jetbrains.kotlin.config.LanguageVersion
 import org.jetbrains.kotlin.config.forcesPreReleaseBinariesIfEnabled
 import org.jetbrains.kotlin.incremental.LocalFileKotlinClass
+import org.jetbrains.kotlin.jvm.environment.JvmClasspathRootId
 import org.jetbrains.kotlin.load.java.JvmAnnotationNames
+import org.jetbrains.kotlin.load.java.structure.JavaLiteralAnnotationArgument
+import org.jetbrains.kotlin.load.java.structure.impl.classFiles.BinaryClassFileHandle
+import org.jetbrains.kotlin.load.java.structure.impl.classFiles.BinaryClassSignatureParser
+import org.jetbrains.kotlin.load.java.structure.impl.classFiles.BinaryJavaClass
+import org.jetbrains.kotlin.load.java.structure.impl.classFiles.ClassifierResolutionContext
 import org.jetbrains.kotlin.metadata.deserialization.MetadataVersion
 import org.jetbrains.kotlin.metadata.jvm.deserialization.ModuleMapping
+import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.test.MockLibraryUtil
 import org.jetbrains.kotlin.test.compileJavaFiles
 import org.jetbrains.kotlin.test.services.StandardLibrariesPathProviderForKotlinProject
@@ -42,6 +49,7 @@ import java.io.File
 import java.io.IOException
 import java.net.URLClassLoader
 import java.nio.file.Files
+import java.nio.file.Path
 import java.util.jar.JarEntry
 import java.util.jar.JarFile
 import java.util.zip.ZipOutputStream
@@ -262,6 +270,115 @@ class CompileKotlinAgainstCustomBinariesTest : AbstractKotlinCompilerIntegration
     @Test
     fun testMissingDependencyJavaNestedAnnotation() {
         doTestBrokenLibrary("library", $$"test/A$Anno.class")
+    }
+
+    /**
+     * Emulating an incremental compilation scenario where a class file of the library mentions a nested Java class in a signature,
+     * and that nested class is changed, and therefore its class file is deleted by the incremental pipeline, and the changed source
+     * is passed instead. The referring class file records the nested `ClassId`, so the reference has to be resolved against the source.
+     *
+     * The similar scenario with a nested *Kotlin* class is covered by
+     * `JKlibJavaInteropIntegrationTest.testJavaExtendingNestedKotlinClassFromKlib`.
+     */
+    @Test
+    fun testBinarySignatureReferencesNestedJavaClassFromSource() {
+        val library = copyJarFileWithoutEntry(
+            compileLibrary(
+                "library",
+                compileJava = { _, javaFiles, outputDir ->
+                    compileJavaFiles(javaFiles, listOf("-classpath", outputDir.path, "-d", outputDir.path))
+                },
+            ),
+            "p/Outer.class", $$"p/Outer$Inner.class"
+        )
+        for (javaDirect in listOf(true, false)) {
+            compileKotlin(
+                "source.kt", tmpdir, listOf(library),
+                additionalOptions = listOf(K2JVMCompilerArguments::javaDirect.cliArgument(javaDirect.toString())),
+                additionalSources = listOf("p/Outer.java"),
+            )
+        }
+    }
+
+    /**
+     * The same incremental compilation scenario as in [testBinarySignatureReferencesNestedJavaClassFromSource], but with a generic
+     * Java class: the class file of `p.Gen` is deleted and its source is passed instead. A parameterized reference has to compile.
+     * A raw reference has to be checked the same way as with the class file present: the raw-to-parameterized assignment in
+     * `rawSource.kt` is rejected in both cases.
+     */
+    @Test
+    fun testBinarySignatureReferencesGenericJavaClassFromSource() {
+        val fullLibrary = compileLibrary(
+            "library",
+            compileJava = { _, javaFiles, outputDir ->
+                compileJavaFiles(javaFiles, listOf("-classpath", outputDir.path, "-d", outputDir.path))
+            },
+        )
+        val sourceOnlyLibrary = copyJarFileWithoutEntry(fullLibrary, "p/Gen.class")
+        for (javaDirect in listOf(true, false)) {
+            val [_, sourceExitCode] = compileKotlin(
+                "source.kt", tmpdir, listOf(sourceOnlyLibrary),
+                additionalOptions = listOf(K2JVMCompilerArguments::javaDirect.cliArgument(javaDirect.toString())),
+                additionalSources = listOf("p/Gen.java"),
+                expectedFileName = null,
+            )
+            assertEquals(ExitCode.OK, sourceExitCode)
+
+            val rawSourceOptions = listOf(K2JVMCompilerArguments::javaDirect.cliArgument(javaDirect.toString()))
+            val binaryResult = compileKotlin(
+                fileName = "rawSource.kt",
+                output = tmpdir,
+                classpath = listOf(fullLibrary),
+                additionalOptions = rawSourceOptions,
+                expectedFileName = null,
+            )
+            val sourceResult = compileKotlin(
+                fileName = "rawSource.kt",
+                output = tmpdir,
+                classpath = listOf(sourceOnlyLibrary),
+                additionalOptions = rawSourceOptions,
+                expectedFileName = null,
+                additionalSources = listOf("p/Gen.java"),
+            )
+            assertEquals(ExitCode.COMPILATION_ERROR, binaryResult.second, binaryResult.first)
+            assertEquals(binaryResult, sourceResult)
+        }
+    }
+
+    @Test
+    fun testBinaryJavaClassAnnotationNestedClassId() {
+        val library = copyJarFileWithoutEntry(
+            compileLibrary(
+                "library",
+                compileJava = { _, javaFiles, outputDir ->
+                    compileJavaFiles(javaFiles, listOf("-classpath", outputDir.path, "-d", outputDir.path))
+                },
+            ),
+            "p/Outer.class", $$"p/Outer$Ann.class"
+        )
+        val refClassBytes = JarFile(library).use { jar ->
+            jar.getInputStream(jar.getEntry("p/Ref.class")).readBytes()
+        }
+        val refClassFile = object : BinaryClassFileHandle {
+            override val nameWithoutExtension: String get() = "Ref"
+            override val extension: String get() = "class"
+            override val rootId: JvmClasspathRootId get() = JvmClasspathRootId("memory:out")
+            override val rootPath: Path? get() = null
+            override val pathForDiagnostics: String get() = "memory:out/p/Ref.class"
+            override fun readBytes(): ByteArray = refClassBytes
+            override fun sibling(nameWithExtension: String): BinaryClassFileHandle? = null
+        }
+        val binaryClass = BinaryJavaClass(
+            refClassFile,
+            FqName("p.Ref"),
+            ClassifierResolutionContext { null },
+            BinaryClassSignatureParser(),
+            outerClass = null,
+        )
+        val annotation = binaryClass.annotations.single()
+        // KT-88892: preserve the nested boundary recorded in the class file.
+        assertEquals("p/Outer.Ann", annotation.classId?.asString())
+        assertEquals(42, (annotation.arguments.single() as JavaLiteralAnnotationArgument).value)
     }
 
     @Test

@@ -9,6 +9,7 @@ import com.intellij.java.syntax.element.JavaSyntaxElementType
 import org.jetbrains.kotlin.java.direct.model.JavaAnnotationOverAst
 import org.jetbrains.kotlin.java.direct.parse.parseJavaToLightTree
 import org.jetbrains.kotlin.java.direct.resolution.JavaResolutionContext
+import org.jetbrains.kotlin.java.direct.util.nameOf
 import org.jetbrains.kotlin.java.direct.util.readJavaSourceFileText
 import org.jetbrains.kotlin.kmp.tree.LightSyntaxTree
 import org.jetbrains.kotlin.load.java.structure.JavaAnnotation
@@ -43,7 +44,7 @@ internal class JavaPackageInfoIndexer(
 
         val packageStmt = tree.findChildByType(root, JavaSyntaxElementType.PACKAGE_STATEMENT)
         val packageName = (packageStmt ?: root).let {
-            tree.findChildByType(it, JavaSyntaxElementType.JAVA_CODE_REFERENCE)?.let { ref -> tree.getText(ref).toString() }
+            tree.findChildByType(it, JavaSyntaxElementType.JAVA_CODE_REFERENCE)?.let { ref -> tree.nameOf(ref) }
         } ?: return
         val packageFqName = FqName(packageName)
 

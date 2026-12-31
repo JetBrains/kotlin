@@ -14,6 +14,7 @@ import org.jetbrains.kotlin.java.direct.util.ConstantEvaluator
 import org.jetbrains.kotlin.java.direct.util.JavaLiteralParser
 import org.jetbrains.kotlin.java.direct.util.MemberResolutionResult
 import org.jetbrains.kotlin.java.direct.util.StaticMemberReference
+import org.jetbrains.kotlin.java.direct.util.childrenWithoutCommentsAndWhitespace
 import org.jetbrains.kotlin.java.direct.util.referenceNameParts
 import org.jetbrains.kotlin.kmp.tree.LightNode
 import org.jetbrains.kotlin.kmp.tree.LightSyntaxTree
@@ -86,7 +87,7 @@ private fun createAnnotationArgument(
         Name.identifier(tree.getText(it).toString())
     }
 
-    val valueNode = tree.getChildren(nameValuePair).firstOrNull { child ->
+    val valueNode = tree.childrenWithoutCommentsAndWhitespace(nameValuePair).firstOrNull { child ->
         val t = tree.getType(child)
         t != JavaSyntaxTokenType.IDENTIFIER && t != JavaSyntaxTokenType.EQ
     }
@@ -117,8 +118,10 @@ internal fun createAnnotationArgumentFromValue(
             when (val resolution = ConstantEvaluator(tree, resolutionContext).resolveReference(valueNode)) {
                 is MemberResolutionResult.EnumEntry ->
                     JavaEnumValueAnnotationArgumentOverAst(name, resolution.enumClassId, resolution.entryName)
-                is MemberResolutionResult.Constant -> JavaLiteralAnnotationArgumentOverAst(name, resolution.value)
-                MemberResolutionResult.NonConstantField -> JavaUnknownAnnotationArgumentOverAst(name)
+                is MemberResolutionResult.Constant ->
+                    resolution.value?.let { JavaLiteralAnnotationArgumentOverAst(name, it) } ?: JavaUnknownAnnotationArgumentOverAst(name)
+                MemberResolutionResult.NonConstantField, MemberResolutionResult.NotInheritedField ->
+                    JavaUnknownAnnotationArgumentOverAst(name)
                 is MemberResolutionResult.Unresolved ->
                     createUnresolvedReferenceArgument(
                         name, tree.referenceNameParts(valueNode), resolution.reference, resolutionContext,
@@ -133,7 +136,7 @@ internal fun createAnnotationArgumentFromValue(
         }
         JavaSyntaxElementType.PREFIX_EXPRESSION, JavaSyntaxElementType.BINARY_EXPRESSION,
         JavaSyntaxElementType.POLYADIC_EXPRESSION, JavaSyntaxElementType.PARENTH_EXPRESSION,
-        JavaSyntaxElementType.TYPE_CAST_EXPRESSION -> {
+        JavaSyntaxElementType.CONDITIONAL_EXPRESSION, JavaSyntaxElementType.TYPE_CAST_EXPRESSION -> {
             val value = ConstantEvaluator(tree, resolutionContext).evaluate(valueNode)
             if (value != null) JavaLiteralAnnotationArgumentOverAst(name, value) else JavaUnknownAnnotationArgumentOverAst(name)
         }
@@ -183,7 +186,7 @@ class JavaArrayAnnotationArgumentOverAst(
     private val resolutionContext: JavaResolutionContext,
 ) : JavaArrayAnnotationArgument {
     override fun getElements(): List<JavaAnnotationArgument> {
-        return tree.getChildren(arrayNode)
+        return tree.childrenWithoutCommentsAndWhitespace(arrayNode)
             .filter {
                 val t = tree.getType(it)
                 t != JavaSyntaxTokenType.LBRACE && t != JavaSyntaxTokenType.RBRACE &&

@@ -27,7 +27,6 @@ import org.jetbrains.kotlin.fir.resolve.calls.FirSyntheticFunctionSymbol
 import org.jetbrains.kotlin.fir.resolve.calls.getExpectedType
 import org.jetbrains.kotlin.fir.resolve.substitution.ConeSubstitutor
 import org.jetbrains.kotlin.fir.resolve.transformers.body.resolve.approximateDeclarationType
-import org.jetbrains.kotlin.fir.scopes.getDeclaredConstructors
 import org.jetbrains.kotlin.fir.scopes.impl.DelicateConstructorApi
 import org.jetbrains.kotlin.fir.scopes.impl.toConeType
 import org.jetbrains.kotlin.fir.scopes.impl.typeAliasConstructorInfo
@@ -991,22 +990,23 @@ class CallAndReferenceGenerator(
             }
         }
         return visitor.withAnnotationMode {
-            val annotationCall = annotation.toAnnotationCall()
+            val annotationCall = annotation.toAnnotationCall(firConstructorSymbol)
             irAnnotation
                 .applyReceiversAndArguments(annotationCall, declarationSiteSymbol = firConstructorSymbol, explicitReceiverExpression = null)
                 .applyTypeArgumentsWithTypealiasConstructorRemapping(firConstructorSymbol?.fir, annotationCall?.typeArguments.orEmpty())
-                .filterOutErrorArgsInAnnotation(isJavaOrBinaryAnnotation = annotation !is FirAnnotationCall)
+                .filterOutErrorArgsInAnnotation(annotation, firConstructorSymbol)
         }
     }
 
-    private fun FirAnnotation.toAnnotationCall(): FirAnnotationCall? {
+    private fun FirAnnotation.toAnnotationCall(
+        firConstructorSymbol: FirConstructorSymbol?,
+    ): FirAnnotationCall? {
         if (this is FirAnnotationCall) return this
+        val constructorSymbol = firConstructorSymbol ?: return null
         return buildAnnotationCall {
             useSiteTarget = this@toAnnotationCall.useSiteTarget
             annotationTypeRef = this@toAnnotationCall.annotationTypeRef
             val symbol = annotationTypeRef.coneType.fullyExpandedType().toRegularClassSymbol() ?: return null
-
-            val constructorSymbol = symbol.unsubstitutedScope().getDeclaredConstructors().firstOrNull() ?: return null
 
             val argumentToParameterToMapping = constructorSymbol.valueParameterSymbols.mapNotNull {
                 val parameter = it.fir
@@ -1036,22 +1036,27 @@ class CallAndReferenceGenerator(
      * The cleanup is done only in two cases:
      * - In Kapt stub generation mode ([Fir2IrConfiguration.skipBodies]), for all annotations: Kapt generates stubs for code that
      *   does not have to resolve, so frontend errors do not stop the compilation, and error nodes must not reach the backend.
-     * - For annotations that do not come from Kotlin sources ([isJavaOrBinaryAnnotation]): Java sources and binaries are not
+     * - For Java and binary annotations, i.e., if [annotation] is not a [FirAnnotationCall]: Java sources and binaries are not
      *   checked by the Kotlin frontend, so their arguments may refer to declarations missing from the classpath, e.g., an enum
-     *   entry removed after a Java binary was compiled (KT-90361, KT-90363).
+     *   entry removed after a Java binary was compiled (KT-90361, KT-90363). Such an annotation is dropped as a whole if a
+     *   parameter of [constructorSymbol] without a default value has no valid argument. Omitted arguments are looked up in the
+     *   argument mapping of [annotation], because an omitted Java array element is already an empty vararg here, like `{}`.
      *
      * Errors in annotations from Kotlin sources are reported by the frontend and stop the compilation before fir2ir.
      */
-    private fun IrExpression.filterOutErrorArgsInAnnotation(isJavaOrBinaryAnnotation: Boolean): IrExpression {
+    private fun IrExpression.filterOutErrorArgsInAnnotation(
+        annotation: FirAnnotation,
+        constructorSymbol: FirConstructorSymbol?,
+    ): IrExpression {
+        val isJavaOrBinaryAnnotation = annotation !is FirAnnotationCall
+
         fun IrElement?.cleanUp(): Boolean {
             return when (this) {
                 is IrErrorExpression -> true
                 is IrGetClass -> this.argument.type is IrErrorType
                 is IrAnnotation -> {
                     for ([i, expression] in this.arguments.withIndex()) {
-                        if (expression.cleanUp()) {
-                            this.arguments[i] = null
-                        }
+                        if (expression.cleanUp()) this.arguments[i] = null
                     }
                     false
                 }
@@ -1063,7 +1068,28 @@ class CallAndReferenceGenerator(
             }
         }
 
-        if (this is IrAnnotation && (configuration.skipBodies || isJavaOrBinaryAnnotation)) cleanUp()
+        if (this !is IrAnnotation || !(configuration.skipBodies || isJavaOrBinaryAnnotation)) return this
+        // Annotation constructors have no context parameters or receivers, so argument `i` is value parameter `i`.
+        val parameters = if (isJavaOrBinaryAnnotation) constructorSymbol?.valueParameterSymbols.orEmpty() else emptyList()
+        // A Kotlin vararg parameter may be omitted; the `value` array of a Java annotation is a vararg too, but may not.
+        val isJavaAnnotationClass = constructorSymbol?.isJavaOrEnhancement == true
+        var lostRequiredArgument = false
+        for ([i, expression] in arguments.withIndex()) {
+            val parameter = parameters.getOrNull(i)
+            val isRequiredParameter = parameter != null && !parameter.hasDefaultValue
+            val isOmitted = parameter != null && parameter.name !in annotation.argumentMapping.mapping &&
+                    (isJavaAnnotationClass || !parameter.isVararg)
+            if (isRequiredParameter && (expression == null || isOmitted)) {
+                lostRequiredArgument = true
+            }
+            if (expression.cleanUp()) {
+                arguments[i] = null
+                if (isRequiredParameter) lostRequiredArgument = true
+            }
+        }
+        if (lostRequiredArgument) {
+            return IrErrorCallExpressionImpl(startOffset, endOffset, type, "Annotation has an invalid required argument")
+        }
         return this
     }
 

@@ -19,47 +19,43 @@ import org.jetbrains.kotlin.kmp.tree.LightSyntaxTree
  *
  * The [parseIntegerLiteral] / [parseLongLiteral] / [parseFloatLiteral] / [parseDoubleLiteral]
  * / [unescapeJavaString] methods turn the textual form of Java literal tokens into Kotlin
- * values. They are intentionally forgiving: on malformed input a zero/empty value is returned
- * rather than throwing, because upstream AST nodes may carry partially-recovered text from
- * the KMP Java parser.
+ * values. They never throw, because upstream AST nodes may carry partially-recovered text from
+ * the KMP Java parser: a malformed or out-of-range integer literal yields `null`, a malformed
+ * floating-point literal yields zero.
  *
  * The [evaluateLiteral], [evaluateNumericBinaryOp] and [coerceToPrimitive] methods are the
  * higher-level building blocks on top of them.
  */
 internal object JavaLiteralParser {
     /**
-     * Parses the text of an `INTEGER_LITERAL` token. Returns either [Int] or [Long]
-     * depending on whether the value fits into an Int. Recognizes hex (`0x`), binary
-     * (`0b`), and octal (leading `0`) prefixes, as well as underscore separators.
+     * Parses the text of an `INTEGER_LITERAL` token. Hexadecimal, binary, and octal literals denote
+     * all 32 bits, so `0xFFFFFFFF` is `-1` (JLS 3.10.1). Returns `null` if the value does not fit.
      */
-    fun parseIntegerLiteral(text: String): Any {
-        val cleaned = text.replace("_", "")
+    fun parseIntegerLiteral(text: String): Int? {
+        val [digits, radix] = splitRadixPrefix(text.replace("_", ""))
         return when {
-            cleaned.startsWith("0x") || cleaned.startsWith("0X") ->
-                cleaned.substring(2).toIntOrNull(16) ?: cleaned.substring(2).toLongOrNull(16) ?: 0
-            cleaned.startsWith("0b") || cleaned.startsWith("0B") ->
-                cleaned.substring(2).toIntOrNull(2) ?: cleaned.substring(2).toLongOrNull(2) ?: 0
-            cleaned.startsWith("0") && cleaned.length > 1 && cleaned.all { it in '0'..'7' } ->
-                cleaned.toIntOrNull(8) ?: cleaned.toLongOrNull(8) ?: 0
-            else -> cleaned.toIntOrNull() ?: cleaned.toLongOrNull() ?: 0
+            radix != 10 -> digits.toUIntOrNull(radix)?.toInt()
+            // Allowed only as the operand of unary minus, which maps this value to itself.
+            digits == "2147483648" -> Int.MIN_VALUE
+            else -> digits.toIntOrNull()
         }
     }
 
-    /**
-     * Parses the text of a `LONG_LITERAL` token (with trailing `L`/`l` suffix).
-     * Recognizes hex, binary, and octal prefixes, as well as underscore separators.
-     */
-    fun parseLongLiteral(text: String): Long {
-        val cleaned = text.replace("_", "").removeSuffix("L").removeSuffix("l")
+    /** Same as [parseIntegerLiteral] for a 64-bit `LONG_LITERAL` token (with trailing `L`/`l` suffix). */
+    fun parseLongLiteral(text: String): Long? {
+        val [digits, radix] = splitRadixPrefix(text.replace("_", "").removeSuffix("L").removeSuffix("l"))
         return when {
-            cleaned.startsWith("0x") || cleaned.startsWith("0X") ->
-                cleaned.substring(2).toLongOrNull(16) ?: 0L
-            cleaned.startsWith("0b") || cleaned.startsWith("0B") ->
-                cleaned.substring(2).toLongOrNull(2) ?: 0L
-            cleaned.startsWith("0") && cleaned.length > 1 ->
-                cleaned.toLongOrNull(8) ?: 0L
-            else -> cleaned.toLongOrNull() ?: 0L
+            radix != 10 -> digits.toULongOrNull(radix)?.toLong()
+            digits == "9223372036854775808" -> Long.MIN_VALUE
+            else -> digits.toLongOrNull()
         }
+    }
+
+    private fun splitRadixPrefix(literal: String): Pair<String, Int> = when {
+        literal.startsWith("0x", ignoreCase = true) -> literal.substring(2) to 16
+        literal.startsWith("0b", ignoreCase = true) -> literal.substring(2) to 2
+        literal.startsWith("0") && literal.length > 1 -> literal.substring(1) to 8
+        else -> literal to 10
     }
 
     /** Parses the text of a `FLOAT_LITERAL` token (with optional `F`/`f` suffix). */
@@ -75,16 +71,21 @@ internal object JavaLiteralParser {
     }
 
     /**
-     * Unescapes the textual body of a Java string/character literal (the content
-     * between the surrounding quotes). Supports standard escapes (`\n`, `\t`, `\r`,
-     * `\b`, `\f`, `\'`, `\"`, `\\`), unicode escapes (`\uXXXX`), and 1–3 digit octal
-     * escapes.
+     * Unescapes the textual body of a Java string, text-block, or character literal (the content
+     * between the surrounding delimiters). Supports standard escapes (`\n`, `\t`, `\r`, `\s`,
+     * `\b`, `\f`, `\'`, `\"`, `\\`) and octal escapes up to `\377`. Unicode escapes must be
+     * already replaced by [translateUnicodeEscapes]. When [isTextBlock] is true, a backslash followed
+     * by a line terminator is also removed.
      */
-    fun unescapeJavaString(text: String): String {
+    fun unescapeJavaString(text: String, isTextBlock: Boolean = false): String {
         val sb = StringBuilder(text.length)
         var i = 0
         while (i < text.length) {
             if (text[i] == '\\' && i + 1 < text.length) {
+                if (isTextBlock && text[i + 1] == '\n') {
+                    i += 2
+                    continue
+                }
                 when (text[i + 1]) {
                     'n' -> {
                         sb.append('\n'); i += 2
@@ -110,26 +111,14 @@ internal object JavaLiteralParser {
                     '\\' -> {
                         sb.append('\\'); i += 2
                     }
-                    'u' -> {
-                        if (i + 5 < text.length) {
-                            val hex = text.substring(i + 2, i + 6)
-                            val code = hex.toIntOrNull(16)
-                            if (code != null) {
-                                sb.append(code.toChar())
-                                i += 6
-                            } else {
-                                sb.append(text[i])
-                                i++
-                            }
-                        } else {
-                            sb.append(text[i])
-                            i++
-                        }
+                    's' -> {
+                        sb.append(' '); i += 2
                     }
                     in '0'..'7' -> {
-                        // Octal escape: 1–3 digits
+                        // Three digits are allowed only if the first one is 0–3 (JLS 3.10.7).
+                        val maxDigits = if (text[i + 1] <= '3') 3 else 2
                         var end = i + 2
-                        while (end < text.length && end < i + 4 && text[end] in '0'..'7') end++
+                        while (end < text.length && end <= i + maxDigits && text[end] in '0'..'7') end++
                         val octal = text.substring(i + 1, end)
                         val code = octal.toIntOrNull(8)
                         if (code != null) {
@@ -153,10 +142,39 @@ internal object JavaLiteralParser {
     }
 
     /**
+     * Replaces Unicode escapes, which Java translates before it splits the source into tokens (JLS 3.3).
+     * A backslash starts such an escape only if it is not itself escaped by a preceding one.
+     */
+    private fun translateUnicodeEscapes(text: String): String {
+        if ("\\u" !in text) return text
+        val sb = StringBuilder(text.length)
+        var i = 0
+        while (i < text.length) {
+            if (text[i] != '\\' || i + 1 == text.length) {
+                sb.append(text[i++])
+                continue
+            }
+            if (text[i + 1] == 'u') {
+                var digitsStart = i + 2
+                while (digitsStart < text.length && text[digitsStart] == 'u') digitsStart++
+                val digits = text.drop(digitsStart).take(4)
+                if (digits.length == 4 && digits.all { Character.digit(it, 16) >= 0 }) {
+                    sb.append(digits.toInt(16).toChar())
+                    i = digitsStart + 4
+                    continue
+                }
+            }
+            sb.append(text, i, i + 2)
+            i += 2
+        }
+        return sb.toString()
+    }
+
+    /**
      * Evaluates a `LITERAL_EXPRESSION` AST node to its Java value (String, Char, Boolean,
      * Number, or `null`). The single token child's type determines the kind:
-     * string/character literals are unescaped via [unescapeJavaString]; numeric literal
-     * tokens are routed through the [parseIntegerLiteral] / [parseLongLiteral] /
+     * string, text-block, and character literals are unescaped via [unescapeJavaString]; numeric
+     * literals are routed through the [parseIntegerLiteral] / [parseLongLiteral] /
      * [parseFloatLiteral] / [parseDoubleLiteral] helpers; boolean and null keywords
      * produce the obvious constants.
      *
@@ -170,10 +188,13 @@ internal object JavaLiteralParser {
 
         return when (tree.getType(literalChild)) {
             JavaSyntaxTokenType.STRING_LITERAL -> {
-                if (text.length >= 2) unescapeJavaString(text.substring(1, text.length - 1)) else text
+                val translated = translateUnicodeEscapes(text)
+                if (translated.length >= 2) unescapeJavaString(translated.substring(1, translated.length - 1)) else translated
             }
+            JavaSyntaxTokenType.TEXT_BLOCK_LITERAL -> parseTextBlockLiteral(translateUnicodeEscapes(text))
             JavaSyntaxTokenType.CHARACTER_LITERAL -> {
-                if (text.length >= 3) unescapeJavaString(text.substring(1, text.length - 1)).firstOrNull() else null
+                val translated = translateUnicodeEscapes(text)
+                if (translated.length >= 3) unescapeJavaString(translated.substring(1, translated.length - 1)).firstOrNull() else null
             }
             JavaSyntaxTokenType.TRUE_KEYWORD -> true
             JavaSyntaxTokenType.FALSE_KEYWORD -> false
@@ -186,11 +207,58 @@ internal object JavaLiteralParser {
         }
     }
 
+    private fun parseTextBlockLiteral(text: String): String? {
+        val normalizedText = text.replace("\r\n", "\n").replace('\r', '\n')
+        if (!normalizedText.startsWith("\"\"\"") || !normalizedText.endsWith("\"\"\"")) return null
+
+        val openingLineEnd = normalizedText.indexOf('\n', startIndex = 3)
+        if (openingLineEnd < 0 || normalizedText.substring(3, openingLineEnd).any { !it.isJavaLexicalWhitespace() }) {
+            return null
+        }
+
+        val content = normalizedText.substring(openingLineEnd + 1, normalizedText.length - 3)
+        val lines = content.splitLinesPreservingTrailingEmpty()
+        val incidentalIndent = lines.indices.mapNotNull { index ->
+            val line = lines[index]
+            if (index == lines.lastIndex || line.any { !Character.isWhitespace(it) }) {
+                line.leadingWhitespaceCount()
+            } else {
+                null
+            }
+        }.minOrNull() ?: 0
+
+        val strippedLines = lines.map { line ->
+            val leadingWhitespace = line.leadingWhitespaceCount()
+            line.drop(minOf(incidentalIndent, leadingWhitespace)).trimEnd { Character.isWhitespace(it) }
+        }
+        return unescapeJavaString(strippedLines.joinToString("\n"), isTextBlock = true)
+    }
+
+    private fun String.splitLinesPreservingTrailingEmpty(): List<String> {
+        val lines = mutableListOf<String>()
+        var lineStart = 0
+        for (index in indices) {
+            if (this[index] == '\n') {
+                lines += substring(lineStart, index)
+                lineStart = index + 1
+            }
+        }
+        lines += substring(lineStart)
+        return lines
+    }
+
+    /** White space between the opening delimiter and its line terminator (JLS 3.6). */
+    private fun Char.isJavaLexicalWhitespace(): Boolean = this == ' ' || this == '\t' || this == '\u000C'
+
+    /** Incidental white space is stripped as in `String.stripIndent`, which uses [Character.isWhitespace]. */
+    private fun String.leadingWhitespaceCount(): Int = takeWhile { Character.isWhitespace(it) }.length
+
     /**
      * Evaluates a numeric binary operation with Java-ish promotion
      * (`Double → Float → Long → Int`). Supports the full set of numeric operators plus
-     * shifts, bitwise ops, equality, and comparisons. Returns `null` for an operator that
-     * doesn't produce a numeric/boolean result on two numeric operands.
+     * shifts, bitwise ops, equality, and comparisons. A shift has the promoted type of its left
+     * operand only (JLS 15.19). Returns `null` for an operator that doesn't produce a
+     * numeric/boolean result on two numeric operands.
      *
      * Callers that need special cases (e.g. `String + x`) handle those before delegating here.
      */
@@ -198,6 +266,8 @@ internal object JavaLiteralParser {
         val isFloat = lhs is Float || lhs is Double || rhs is Float || rhs is Double
         val isLong = !isFloat && (lhs is Long || rhs is Long)
         val isDouble = isFloat && (lhs is Double || rhs is Double)
+        // Integral division by zero does not complete normally, so the expression is not constant (JLS 15.29).
+        if (!isFloat && rhs.toLong() == 0L && (operator == JavaSyntaxTokenType.DIV || operator == JavaSyntaxTokenType.PERC)) return null
 
         return when (operator) {
             JavaSyntaxTokenType.PLUS -> when {
@@ -230,9 +300,21 @@ internal object JavaLiteralParser {
                 isLong -> lhs.toLong() % rhs.toLong()
                 else -> lhs.toInt() % rhs.toInt()
             }
-            JavaSyntaxTokenType.GTGT -> if (isLong) lhs.toLong() shr rhs.toInt() else lhs.toInt() shr rhs.toInt()
-            JavaSyntaxTokenType.LTLT -> if (isLong) lhs.toLong() shl rhs.toInt() else lhs.toInt() shl rhs.toInt()
-            JavaSyntaxTokenType.GTGTGT -> if (isLong) lhs.toLong() ushr rhs.toInt() else lhs.toInt() ushr rhs.toInt()
+            JavaSyntaxTokenType.GTGT -> when {
+                isFloat -> null
+                lhs is Long -> lhs shr rhs.toInt()
+                else -> lhs.toInt() shr rhs.toInt()
+            }
+            JavaSyntaxTokenType.LTLT -> when {
+                isFloat -> null
+                lhs is Long -> lhs shl rhs.toInt()
+                else -> lhs.toInt() shl rhs.toInt()
+            }
+            JavaSyntaxTokenType.GTGTGT -> when {
+                isFloat -> null
+                lhs is Long -> lhs ushr rhs.toInt()
+                else -> lhs.toInt() ushr rhs.toInt()
+            }
             JavaSyntaxTokenType.AND -> if (isLong) lhs.toLong() and rhs.toLong() else lhs.toInt() and rhs.toInt()
             JavaSyntaxTokenType.OR -> if (isLong) lhs.toLong() or rhs.toLong() else lhs.toInt() or rhs.toInt()
             JavaSyntaxTokenType.XOR -> if (isLong) lhs.toLong() xor rhs.toLong() else lhs.toInt() xor rhs.toInt()
