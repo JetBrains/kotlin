@@ -31,11 +31,6 @@ import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.util.capitalizeDecapitalize.capitalizeAsciiOnly
 
 /**
- * Resolves cross-language `const val` references appearing in Java field initializers and
- * annotation arguments.
- */
-
-/**
  * Resolves an external field reference (e.g. a Kotlin `const val`) referenced from a Java field
  * initializer to its compile-time constant value. When [qualifierClassId] is null, it looks for a
  * top-level property exposed through a JVM facade class (`MainKt.FOO`); otherwise it looks for a

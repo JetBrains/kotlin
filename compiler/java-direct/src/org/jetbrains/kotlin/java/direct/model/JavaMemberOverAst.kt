@@ -188,7 +188,10 @@ class JavaFieldOverAst(
     override val hasConstantNotNullInitializer: Boolean
         get() = guardedEvaluation(onReentry = false) { constantNotNullInitializer }
 
-    /** Runs [block] with this field on [fieldsBeingEvaluated], or returns [onReentry] if it is already there. */
+    /**
+     * Breaks cycles between field initializers, such as `A = B + 1` and `B = A + 1`: javac rejects them,
+     * but the Kotlin compiler still reads the fields, so a re-entered field yields [onReentry].
+     */
     private inline fun <T> guardedEvaluation(onReentry: T, block: () -> T): T {
         val activeFields = fieldsBeingEvaluated.get()
         if (!activeFields.add(this)) return onReentry
