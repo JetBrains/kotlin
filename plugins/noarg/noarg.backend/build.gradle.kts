@@ -11,7 +11,6 @@ dependencies {
     implementation(project(":core:descriptors"))
     implementation(project(":core:compiler.common.jvm"))
     compileOnly(project(":kotlin-noarg-compiler-plugin.common"))
-    compileOnly(intellijCore())
     compileOnly(libs.intellij.asm)
     implementation(kotlinStdlib())
 }

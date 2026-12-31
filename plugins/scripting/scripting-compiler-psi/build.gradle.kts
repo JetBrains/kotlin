@@ -28,7 +28,7 @@ dependencies {
     api(project(":kotlin-scripting-compiler"))
     api(project(":kotlin-scripting-compiler-impl"))
     api(kotlinStdlib())
-    compileOnly(intellijCore())
+    compileOnly(intellijCorePsiOnly())
     compileOnly(libs.intellij.asm)
 
     compileOnly(project(":core:descriptors"))

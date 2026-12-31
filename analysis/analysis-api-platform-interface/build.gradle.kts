@@ -16,6 +16,7 @@ dependencies {
     implementation(project(":compiler:frontend.common.jvm"))
     implementation(project(":core:compiler.common"))
     implementation(project(":analysis:analysis-api"))
+    implementation(project(":core:error.handling-psi"))
     implementation(intellijCore())
     implementation(libs.opentelemetry.api)
     implementation(libs.caffeine)

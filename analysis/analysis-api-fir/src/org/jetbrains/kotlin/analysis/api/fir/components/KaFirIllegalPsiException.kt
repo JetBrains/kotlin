@@ -17,7 +17,7 @@ import org.jetbrains.kotlin.analysis.api.projectStructure.KaModule
 import org.jetbrains.kotlin.analysis.api.projectStructure.kaModule
 import org.jetbrains.kotlin.analysis.api.session.canBeAnalysed
 import org.jetbrains.kotlin.analysis.api.session.useSiteModule
-import org.jetbrains.kotlin.utils.exceptions.KotlinIllegalArgumentExceptionWithAttachments
+import org.jetbrains.kotlin.utils.exceptions.IntellijKotlinIllegalArgumentExceptionWithAttachments
 import org.jetbrains.kotlin.utils.exceptions.buildAttachment
 import org.jetbrains.kotlin.utils.exceptions.withPsiEntry
 
@@ -31,7 +31,7 @@ class KaFirIllegalPsiException private constructor(
     useSiteModule: KaModule,
     psiModule: KaModule,
     psi: PsiElement,
-) : KotlinIllegalArgumentExceptionWithAttachments(
+) : IntellijKotlinIllegalArgumentExceptionWithAttachments(
     "The element cannot be analyzed in the context of the current session.\n" +
             "The call site should be adjusted according to ${KaSession::class.simpleName} KDoc.\n" +
             "Use site module class: ${useSiteModule::class.simpleName}\n" +

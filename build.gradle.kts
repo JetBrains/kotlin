@@ -666,6 +666,7 @@ tasks {
         dependsOn(":compiler:util:test")
         dependsOn(":core:compiler.common:test")
         dependsOn(":core:error.handling:check")
+        dependsOn(":core:error.handling-psi:check")
         dependsOn(":core:names:check")
         dependsOn(":core:names.jvm:check")
         dependsOn(":core:language.model:check")

@@ -18,7 +18,6 @@ dependencies {
     // TODO(KT-90146): Required to access various utility functions.
     compileOnly(project(":compiler:fir:checkers:checkers.common"))
 
-    compileOnly(intellijCore())
     runtimeOnly(kotlinStdlib())
 }
 

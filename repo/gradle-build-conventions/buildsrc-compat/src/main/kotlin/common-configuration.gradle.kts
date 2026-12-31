@@ -3,6 +3,7 @@ import org.gradle.api.attributes.Category
 import org.gradle.api.attributes.DocsType
 import org.gradle.api.attributes.LibraryElements
 import org.gradle.api.attributes.Usage
+import org.gradle.api.artifacts.ProjectDependency
 import org.gradle.api.internal.file.collections.DefaultConfigurableFileCollection
 import org.jetbrains.kotlin.buildtools.api.ExperimentalBuildToolsApi
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
@@ -560,5 +561,74 @@ fun Project.configureJarEntryCompression() {
             ZipEntryCompression.DEFLATED
         else
             ZipEntryCompression.STORED
+    }
+}
+
+// Report of declared IntelliJ/PSI platform dependencies in platform-free modules, compared with
+// repo/platform-dependencies-allowlist.txt (the allowlist may only shrink). Fails on dependencies which are not in the allowlist.
+// `runtimeOnly` dependencies are not reported: that is how the modules load the PSI implementations of their services.
+// Run `./gradlew reportPlatformDependencies` to check all modules.
+run {
+    val projectPath = project.path
+    val inScope = projectPath.startsWith(":kotlin-scripting") ||
+            listOf(":compiler", ":core", ":plugins:scripting", ":analysis").any { projectPath == it || projectPath.startsWith("$it:") }
+    if (!inScope) return@run
+
+    val forbiddenPlatformProjects = setOf(
+        ":dependencies:intellij-core",
+        ":compiler:psi:psi-api",
+        ":compiler:psi:psi-impl",
+        ":compiler:psi:psi-utils",
+        ":compiler:psi:parser",
+        ":compiler:psi:psi-frontend-utils",
+        ":compiler:frontend.common-psi",
+        ":compiler:fir:raw-fir:psi2fir",
+        ":compiler:frontend.common.jvm-psi",
+        ":compiler:cli:cli-psi",
+        ":core:error.handling-psi",
+        ":kotlin-scripting-compiler-psi",
+    )
+
+    val allowlistFile = rootDir.resolve("repo/platform-dependencies-allowlist.txt")
+    val reportFile = layout.buildDirectory.file("reports/platform-dependencies.txt")
+    tasks.register("reportPlatformDependencies") {
+        group = "verification"
+        description = "Reports the declared IntelliJ core and PSI dependencies of this module that are not in the allowlist"
+        inputs.file(allowlistFile).optional()
+        // `<project path> <configuration> <forbidden dependency>` lines of the dependencies declared in this project,
+        // collected when the task is configured, so that the task action does not access the project
+        val declaredPlatformDependencies = sortedSetOf<String>()
+        if (project.configurations.findByName("compileClasspath") != null) {
+            for (configurationName in listOf("compileOnly", "api", "implementation")) {
+                val configuration = project.configurations.findByName(configurationName) ?: continue
+                for (dependency in configuration.dependencies.withType<ProjectDependency>()) {
+                    if (dependency.path in forbiddenPlatformProjects) {
+                        declaredPlatformDependencies.add("$projectPath $configurationName ${dependency.path}")
+                    }
+                }
+            }
+        }
+        doLast {
+            val allowlist = if (allowlistFile.exists()) {
+                allowlistFile.readLines().map(String::trim)
+                    .filter { it.isNotEmpty() && !it.startsWith("#") && it.substringBefore(' ') == projectPath }
+                    .toSet()
+            } else {
+                emptySet()
+            }
+            val file = reportFile.get().asFile
+            file.parentFile.mkdirs()
+            file.writeText(declaredPlatformDependencies.joinToString("") { "$it\n" })
+            for (entry in allowlist) {
+                if (entry !in declaredPlatformDependencies) logger.lifecycle("stale allowlist entry (remove it): $entry")
+            }
+            val newDependencies = declaredPlatformDependencies - allowlist
+            if (newDependencies.isNotEmpty()) {
+                throw GradleException(
+                    "New IntelliJ core or PSI dependencies, which are not in ${allowlistFile.name}:\n" +
+                            newDependencies.joinToString("\n") { "  $it" }
+                )
+            }
+        }
     }
 }

@@ -15,6 +15,7 @@ dependencies {
     implementation(project(":kotlin-scripting-common"))
     implementation(project(":kotlin-scripting-compiler"))
     implementation(project(":kotlin-scripting-jvm"))
+    implementation(project(":core:error.handling-psi"))
 
     implementation(intellijCore())
 

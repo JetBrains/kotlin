@@ -10,6 +10,7 @@ dependencies {
     api(project(":analysis:decompiled:decompiler"))
     api(project(":analysis:light-classes-base"))
     implementation(project(":analysis:analysis-api"))
+    implementation(project(":core:error.handling-psi"))
     implementation(intellijCore())
 }
 

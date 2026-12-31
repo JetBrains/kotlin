@@ -10,6 +10,7 @@ dependencies {
     implementation(project(":compiler:config"))
     implementation(project(":compiler:frontend.common"))
     implementation(project(":compiler:frontend.common-psi"))
+    implementation(project(":compiler:frontend.common.jvm-psi"))
     implementation(project(":compiler:fir:tree"))
     implementation(project(":compiler:fir:entrypoint"))
     implementation(project(":compiler:fir:raw-fir:psi2fir"))
@@ -18,5 +19,5 @@ dependencies {
     implementation(project(":compiler:psi:psi-api"))
     implementation(project(":compiler:util"))
 
-    compileOnly(intellijCore())
+    compileOnly(intellijCorePsiOnly())
 }

@@ -17,7 +17,6 @@ dependencies {
     implementation(project(":plugins:js-plain-objects:compiler-plugin:js-plain-objects.backend"))
     implementation(project(":plugins:js-plain-objects:compiler-plugin:js-plain-objects.k2"))
 
-    compileOnly(intellijCore())
 }
 
 optInToExperimentalCompilerApi()

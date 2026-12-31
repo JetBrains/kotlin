@@ -1,0 +1,13 @@
+com/intellij/openapi/diagnostic/Attachment
+com/intellij/openapi/diagnostic/ExceptionWithAttachments
+com/intellij/openapi/diagnostic/Logger
+com/intellij/openapi/util/TextRange
+com/intellij/openapi/vfs/VirtualFile
+com/intellij/psi/PsiElement
+org/jetbrains/kotlin/utils/exceptions/ExceptionAttachment
+org/jetbrains/kotlin/utils/exceptions/ExceptionAttachmentBuilder
+org/jetbrains/kotlin/utils/exceptions/ExceptionPlatformSupport
+org/jetbrains/kotlin/utils/exceptions/KotlinExceptionWithAttachments
+org/jetbrains/kotlin/utils/exceptions/KotlinIllegalArgumentExceptionWithAttachments
+org/jetbrains/kotlin/utils/exceptions/KotlinIllegalStateExceptionWithAttachments
+org/jetbrains/kotlin/utils/exceptions/KotlinRuntimeExceptionWithAttachments

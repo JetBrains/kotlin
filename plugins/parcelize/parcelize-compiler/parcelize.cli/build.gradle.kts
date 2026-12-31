@@ -14,7 +14,6 @@ dependencies {
     implementation(project(":compiler:plugin-api"))
     implementation(project(":compiler:fir:plugin.api"))
     implementation(project(":compiler:ir.backend.common"))
-    compileOnly(intellijCore())
 }
 
 sourceSets {

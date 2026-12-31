@@ -18,7 +18,6 @@ dependencies {
     implementation(project(":kotlinx-serialization-compiler-plugin.k2"))
     implementation(project(":kotlinx-serialization-compiler-plugin.backend"))
 
-    compileOnly(intellijCore())
 }
 
 optInToExperimentalCompilerApi()

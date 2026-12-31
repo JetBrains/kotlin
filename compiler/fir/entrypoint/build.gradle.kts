@@ -7,6 +7,7 @@ plugins {
 
 dependencies {
     implementation(project(":core:compiler.common.wasm"))
+    implementation(project(":core:error.handling-psi"))
     api(project(":compiler:fir:fir-jvm"))
     api(project(":compiler:frontend.common.jvm"))
     api(project(":compiler:fir:fir-native"))

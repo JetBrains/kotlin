@@ -14,6 +14,7 @@ dependencies {
     testFixturesImplementation(libs.junit.jupiter.api)
 
     testFixturesImplementation(kotlinTest("junit5"))
+    testFixturesImplementation(project(":core:error.handling-psi"))
     testFixturesImplementation(project(":compiler:psi:psi-api"))
     testFixturesApi(testFixtures(project(":compiler:psi:psi-api")))
     testFixturesApi(testFixtures(project(":compiler:tests-common-new")))

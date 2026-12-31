@@ -27,7 +27,6 @@ dependencies {
     implementation(project(":core:error.handling"))
     api(project(":compiler:incremental-compilation-klib:api"))
 
-    compileOnly(intellijCore())
 
     testRuntimeOnly(libs.junit.jupiter.engine)
     testRuntimeOnly(testFixtures(project(":compiler:tests-common-new")))

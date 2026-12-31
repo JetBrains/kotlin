@@ -27,6 +27,7 @@ dependencies {
     testRuntimeOnly(libs.junit.platform.launcher)
 
     testFixturesCompileOnly(intellijCore())
+    testImplementation(project(":core:error.handling-psi"))
     testCompileOnly(intellijCore())
 }
 

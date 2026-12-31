@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.utils.exceptions
 
-import com.intellij.openapi.diagnostic.Logger
 import kotlin.contracts.ExperimentalContracts
 import kotlin.contracts.contract
 
@@ -59,22 +58,13 @@ inline fun KotlinExceptionWithAttachments.buildAttachment(
 }
 
 
-inline fun Logger.logErrorWithAttachment(
-    message: String,
-    cause: Throwable? = null,
-    attachmentName: String = "info.txt",
-    buildAttachment: ExceptionAttachmentBuilder.() -> Unit = {},
-) {
-    this.error(buildErrorWithAttachment(message, cause, attachmentName, buildAttachment))
-}
-
 inline fun buildErrorWithAttachment(
     message: String,
     cause: Throwable? = null,
     attachmentName: String = "info.txt",
     buildAttachment: ExceptionAttachmentBuilder.() -> Unit = {},
 ): Throwable {
-    val exception = KotlinIllegalArgumentExceptionWithAttachments(message, cause)
+    val exception = ExceptionPlatformSupport.instance.createIllegalArgumentException(message, cause)
     exception.buildAttachment(attachmentName) { buildAttachment() }
     return exception
 }
@@ -109,7 +99,7 @@ inline fun checkWithAttachment(
     contract { returns() implies (condition) }
 
     if (!condition) {
-        val exception = KotlinIllegalStateExceptionWithAttachments(message())
+        val exception = ExceptionPlatformSupport.instance.createIllegalStateException(message())
         exception.buildAttachment(attachmentName) { buildAttachment() }
         throw exception
     }
@@ -125,7 +115,7 @@ inline fun requireWithAttachment(
     contract { returns() implies (condition) }
 
     if (!condition) {
-        val exception = KotlinIllegalArgumentExceptionWithAttachments(message())
+        val exception = ExceptionPlatformSupport.instance.createIllegalArgumentException(message())
         exception.buildAttachment(attachmentName) { buildAttachment() }
         throw exception
     }

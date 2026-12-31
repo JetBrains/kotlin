@@ -12,7 +12,7 @@ import org.jetbrains.kotlin.fir.utils.exceptions.withConeTypeEntry
 import org.jetbrains.kotlin.fir.utils.exceptions.withFirEntry
 import org.jetbrains.kotlin.fir.utils.exceptions.withFirSymbolEntry
 import org.jetbrains.kotlin.psi.KtElement
-import org.jetbrains.kotlin.utils.exceptions.KotlinIllegalArgumentExceptionWithAttachments
+import org.jetbrains.kotlin.utils.exceptions.IntellijKotlinIllegalArgumentExceptionWithAttachments
 import org.jetbrains.kotlin.utils.exceptions.buildAttachment
 import org.jetbrains.kotlin.utils.exceptions.withPsiEntry
 import org.jetbrains.kotlin.analysis.api.KaImplementationDetail
@@ -24,7 +24,7 @@ class InvalidFirElementTypeException(
     actualFirElement: Any?,
     ktElement: KtElement?,
     expectedFirClasses: List<KClass<*>>,
-) : KotlinIllegalArgumentExceptionWithAttachments("") {
+) : IntellijKotlinIllegalArgumentExceptionWithAttachments("") {
     init {
         buildAttachment {
             when (actualFirElement) {

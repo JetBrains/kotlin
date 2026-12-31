@@ -11,6 +11,11 @@ val Project.intellijVersion
     get() = kotlinBuildProperties.versionsProperty("intellijSdk").get()
 
 fun Project.intellijCore() = dependencies.project(":dependencies:intellij-core")
+
+/**
+ * [intellijCore] for the modules which exist only for PSI and go away together with the PSI support of the compiler.
+ */
+fun Project.intellijCorePsiOnly() = intellijCore()
 fun Project.intellijUtilRt() = "com.jetbrains.intellij.platform:util-rt:$intellijVersion"
 fun Project.intellijUtilRtJava8() = "com.jetbrains.intellij.platform:util-rt-java8:$intellijVersion"
 

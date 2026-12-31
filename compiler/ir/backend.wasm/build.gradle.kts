@@ -27,7 +27,6 @@ dependencies {
     api(project(":js:typescript-export-model"))
     api(project(":js:typescript-printer"))
 
-    compileOnly(intellijCore())
 }
 
 optInToUnsafeDuringIrConstructionAPI()

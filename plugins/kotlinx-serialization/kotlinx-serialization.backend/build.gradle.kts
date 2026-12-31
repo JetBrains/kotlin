@@ -28,7 +28,6 @@ dependencies {
     implementation(project(":core:language.targets.jvm"))
     implementation(project(":kotlinx-serialization-compiler-plugin.common"))
 
-    compileOnly(intellijCore())
 }
 
 optInToUnsafeDuringIrConstructionAPI()

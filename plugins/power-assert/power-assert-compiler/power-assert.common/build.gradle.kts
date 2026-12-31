@@ -9,7 +9,6 @@ plugins {
 dependencies {
     compileOnly(project(":compiler:frontend.common"))
     compileOnly(project(":compiler:frontend.common-psi"))
-    compileOnly(intellijCore())
 }
 
 sourceSets {

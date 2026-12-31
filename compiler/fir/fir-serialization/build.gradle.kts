@@ -14,7 +14,6 @@ dependencies {
 
     api(project(":compiler:fir:resolve"))
 
-    compileOnly(intellijCore())
 }
 
 kotlin {

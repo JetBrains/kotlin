@@ -18,7 +18,6 @@ dependencies {
 
     compileOnly(project(":compiler:ir.backend.common"))
 
-    compileOnly(intellijCore())
     runtimeOnly(kotlinStdlib())
 }
 
