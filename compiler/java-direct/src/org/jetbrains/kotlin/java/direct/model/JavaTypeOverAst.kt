@@ -142,7 +142,11 @@ class JavaClassifierTypeOverAst(
             if (javaClass != null && explicitArgs.size < ownParameterCount) List(ownParameterCount) { null }
             else explicitArgs
 
-        if (allRefParamLists.size > 1) {
+        val isQualified = rawTypeNameParts.size > 1
+        val qualifiedByDeclaringOuter =
+            isQualified && rawTypeNameParts[rawTypeNameParts.size - 2] == javaClass?.outerClass?.name?.asString()
+
+        if (allRefParamLists.size > 1 && !qualifiedByDeclaringOuter) {
             val outerExplicitArgs = allRefParamLists.dropLast(1).reversed().flatMap { paramList ->
                 tree.getChildren(paramList).filter { tree.getType(it) == JavaSyntaxElementType.TYPE }
                     .map { createJavaType(it, tree, resolutionContext) }
@@ -166,19 +170,23 @@ class JavaClassifierTypeOverAst(
         }
         if (outerTypeParams.isEmpty()) return ownArgs
 
-        // Naming the enclosing class opts out of its implicit arguments: `Outer.Inner` is raw even inside
-        // `Outer`'s own body. A qualifier which only inherits the inner class (`Sub.Inner` with
+        // The declaring class as a qualifier supplies the arguments it has itself. A generic one written without
+        // arguments is raw, so `Outer.Inner` is raw even inside `Outer`'s own body, but `Table.Entry` inside
+        // `Node<K, V>` with a non-generic `Table` denotes `Node<K, V>.Table.Entry`, and `B<String>.C` inside `A<T>`
+        // denotes `A<T>.B<String>.C`. A qualifier which only inherits the inner class (`Sub.Inner` with
         // `class Sub extends Outer<String>`) takes them from that subclass's supertypes instead.
-        val isQualified = rawTypeNameParts.size > 1
-        val qualifiedByDeclaringOuter =
-            isQualified && rawTypeNameParts[rawTypeNameParts.size - 2] == javaClass.outerClass?.name?.asString()
+        if (qualifiedByDeclaringOuter) {
+            val qualifierArgs = tree.findChildByType(node, JavaSyntaxElementType.JAVA_CODE_REFERENCE)
+                ?.let { JavaClassifierTypeOverAst(it, tree, resolutionContext).typeArguments }
+            return ownArgs + (qualifierArgs?.takeIf { it.size == outerTypeParams.size } ?: List(outerTypeParams.size) { null })
+        }
 
         // Out of scope: the reference sits in a class which merely inherits the inner class
         // (`class Outer<E1, E2> extends BaseOuter<Integer, E1>` referencing `BaseInner`), and the declaring
         // class's parameters denote nothing there.
         if (anyOutOfScope || isQualified) {
             val classId = javaClass.classId
-            if (!qualifiedByDeclaringOuter && classId != null) {
+            if (classId != null) {
                 val recovered = recoverInheritedOuterTypeArguments(classId, c = resolutionContext)
                 if (recovered != null) return ownArgs + recovered
             }
@@ -381,6 +389,22 @@ private fun tryCreateArrayOrVarargFromTypeNode(
     }
     return result
 }
+
+/**
+ * Wraps [declaredType] in the array dimensions written after the name of a field or parameter, or after
+ * the parameter list of a method: `int a[]`, `int m()[]`. They are direct children of [declaratorNode].
+ *
+ * These dimensions are the outer ones (JLS 10.2): `int @A [] x @B []` is a `@B` array of `@A` arrays.
+ */
+internal fun wrapInDeclaratorArrays(
+    declaredType: JavaType,
+    declaratorNode: LightNode,
+    tree: LightSyntaxTree,
+    resolutionContext: JavaResolutionContext,
+): JavaType =
+    arrayLevelAnnotations(declaratorNode, tree, resolutionContext).foldRight(declaredType) { levelAnnotations, componentType ->
+        JavaArrayTypeOverAst(declaratorNode, tree, resolutionContext, componentType, levelAnnotations)
+    }
 
 /**
  * Splits the direct ANNOTATION children of an array/vararg [typeNode] into one group per array

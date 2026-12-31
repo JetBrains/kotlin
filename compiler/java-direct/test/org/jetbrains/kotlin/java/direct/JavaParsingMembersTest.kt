@@ -9,6 +9,7 @@ import org.jetbrains.kotlin.builtins.PrimitiveType
 import org.jetbrains.kotlin.load.java.structure.JavaArrayType
 import org.jetbrains.kotlin.load.java.structure.JavaClassifierType
 import org.jetbrains.kotlin.load.java.structure.JavaPrimitiveType
+import org.jetbrains.kotlin.load.java.structure.JavaType
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
@@ -271,5 +272,39 @@ class JavaParsingMembersTest : JavaParsingTestBase() {
             varargParam.annotations.any { it.classId?.asString()?.contains("NonNull") == true },
             "Parser should capture @NonNull on the vararg parameter, got: ${varargParam.annotations.map { it.classId }}"
         )
+    }
+
+    @Test
+    fun testArrayBracketsAfterDeclaratorName() {
+        val source = """
+            class A {
+                int field[];
+                int first[] = {1}, second, third[][] = new int[2][3];
+                int[] mixed[];
+                static final int CONSTANT = 1, NOT_CONSTANT[] = {1};
+                int @Inner [] annotated @Outer [];
+                int method(int parameter[], String[] mixedParameter[])[] { return null; }
+            }
+        """.trimIndent()
+        val javaClass = parseFirstClass(source)
+        fun dimensions(type: JavaType): Int = if (type is JavaArrayType) 1 + dimensions(type.componentType) else 0
+
+        assertEquals(
+            mapOf(
+                "field" to 1, "first" to 1, "second" to 0, "third" to 2, "mixed" to 2,
+                "CONSTANT" to 0, "NOT_CONSTANT" to 1, "annotated" to 2,
+            ),
+            javaClass.fields.associate { it.name.asString() to dimensions(it.type) }
+        )
+        val constants = javaClass.fields.filter { it.hasConstantNotNullInitializer }
+        assertEquals(listOf("CONSTANT"), constants.map { it.name.asString() })
+
+        val annotated = javaClass.fields.first { it.name.asString() == "annotated" }.type as JavaArrayType
+        assertEquals(listOf("Outer"), annotated.annotations.map { it.classId?.shortClassName?.asString() })
+        assertEquals(listOf("Inner"), annotated.componentType.annotations.map { it.classId?.shortClassName?.asString() })
+
+        val method = javaClass.methods.single()
+        assertEquals(1, dimensions(method.returnType))
+        assertEquals(listOf(1, 2), method.valueParameters.map { dimensions(it.type) })
     }
 }

@@ -11,9 +11,11 @@ import com.intellij.java.syntax.element.JavaSyntaxElementType
 import com.intellij.java.syntax.element.JavaSyntaxTokenType
 import com.intellij.platform.syntax.element.SyntaxTokenTypes
 import org.jetbrains.kotlin.java.direct.parse.parseJavaToLightTree
+import org.jetbrains.kotlin.java.direct.resolution.JavaImportResolver
 import org.jetbrains.kotlin.kmp.tree.LightNode
 import org.jetbrains.kotlin.kmp.tree.LightSyntaxTree
 import org.jetbrains.kotlin.kmp.tree.dump
+import org.jetbrains.kotlin.name.FqName
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 
@@ -329,5 +331,36 @@ class JavaLightTreeTest {
         val dump = tree.dump()
         assertTrue(dump.contains("CLASS"))
         assertTrue(dump.contains("class A {}"))
+    }
+
+    @Test
+    fun testWhiteSpaceAndCommentsInPackageAndImportNames() {
+        val source = """
+            package p . /* comment */ q;
+
+            import java.util.
+                ArrayList;
+            import java . util . record . List;
+            import java.util./* comment */concurrent.*;
+            import static java . lang . Integer . MAX_VALUE;
+            import static java.lang. // comment
+                Math.*;
+            import module java . /* comment */ base;
+
+            public class A {}
+        """.trimIndent()
+        val tree = parse(source)
+        val root = tree.getRoot()
+        val imports = JavaImportResolver.extractImports(tree, root)
+
+        assertEquals(FqName("p.q"), JavaImportResolver.extractPackageName(tree, root))
+        assertEquals(
+            mapOf("ArrayList" to FqName("java.util.ArrayList"), "List" to FqName("java.util.record.List")),
+            imports.simpleTypeImports
+        )
+        assertEquals(listOf(FqName("java.util.concurrent")), imports.typeStarImports)
+        assertEquals(mapOf("MAX_VALUE" to FqName("java.lang.Integer.MAX_VALUE")), imports.staticSingleImports)
+        assertEquals(listOf(FqName("java.lang.Math")), imports.staticStarImports)
+        assertEquals(listOf("java.base"), imports.moduleImports)
     }
 }
