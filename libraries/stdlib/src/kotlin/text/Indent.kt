@@ -85,15 +85,18 @@ public fun String.replaceIndent(newIndent: String = ""): String {
 
 /**
  * Prepends [indent] to every line of the original string.
+ * If [indent] is blank, a blank line is kept as-is when it is at least as long as [indent];
+ * otherwise, it is replaced by [indent].
  *
  * The lines in the original string can be separated with `\r\n` (CRLF), `\n` (LF), or `\r` (CR) characters, however, the lines in the
  * resulting string will be separated solely with `\n` (LF) character.
  */
-public fun String.prependIndent(indent: String = "    "): String =
-    lineSequence()
+public fun String.prependIndent(indent: String = "    "): String {
+    val indentIsBlank = indent.isBlank()
+    return lineSequence()
         .map {
             when {
-                it.isBlank() -> {
+                it.isBlank() && indentIsBlank -> {
                     when {
                         it.length < indent.length -> indent
                         else -> it
@@ -103,6 +106,7 @@ public fun String.prependIndent(indent: String = "    "): String =
             }
         }
         .joinToString("\n")
+}
 
 private fun String.indentWidth(): Int = indexOfFirst { !it.isWhitespace() }.let { if (it == -1) length else it }
 
