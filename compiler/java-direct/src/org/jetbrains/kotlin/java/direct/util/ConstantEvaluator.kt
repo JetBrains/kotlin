@@ -20,7 +20,7 @@ import org.jetbrains.kotlin.java.direct.resolution.JavaResolutionContext
 import org.jetbrains.kotlin.java.direct.resolution.classifierAdapterFor
 import org.jetbrains.kotlin.java.direct.resolution.getSimpleImport
 import org.jetbrains.kotlin.java.direct.resolution.getStaticImport
-import org.jetbrains.kotlin.java.direct.resolution.hasEnumEntry
+import org.jetbrains.kotlin.java.direct.resolution.isInheritedTo
 import org.jetbrains.kotlin.java.direct.resolution.resolve
 import org.jetbrains.kotlin.java.direct.resolution.resolveExternalFieldValue
 import org.jetbrains.kotlin.java.direct.resolution.resolveImportedClassName
@@ -30,6 +30,7 @@ import org.jetbrains.kotlin.load.java.structure.JavaClass
 import org.jetbrains.kotlin.load.java.structure.JavaClassifierType
 import org.jetbrains.kotlin.load.java.structure.classId
 import org.jetbrains.kotlin.name.ClassId
+import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
 import kotlin.experimental.inv
 
@@ -53,6 +54,9 @@ internal sealed interface MemberResolutionResult {
 
     /** A field that is found but is not a constant variable; it still shadows later scopes (JLS 6.4.1). */
     data object NonConstantField : MemberResolutionResult
+
+    /** A field that is declared but not inherited; it still hides the same field of its supertypes (JLS 8.3). */
+    data object NotInheritedField : MemberResolutionResult
     data class Unresolved(val reference: StaticMemberReference? = null) : MemberResolutionResult
 }
 
@@ -135,36 +139,15 @@ private fun resolveSingleStaticImport(name: String, resolutionContext: JavaResol
  * annotation arguments and annotation-method default values (JLS 9.6.1 / 9.7).
  *
  * @param containingClass the class the expression is written in, if any; simple names are looked up
- *   among its fields first.
- * @param customExternalConstantResolver optional override for external constant resolution,
- *   primarily used by tests.
+ *   in it and its enclosing classes before imports.
  */
 class ConstantEvaluator private constructor(
     private val tree: LightSyntaxTree,
     private val resolutionContext: JavaResolutionContext,
     private val containingClass: JavaClassOverAst?,
-    private val customExternalConstantResolver: ExternalConstantResolver?,
 ) {
-    /**
-     * Override for external constant resolution, primarily used by tests. Calls use one of these
-     * argument shapes:
-     * - `(qualifier, classId, fieldName)` when the qualifier resolves to a class; the text is
-     *   informational and the class ID is authoritative;
-     * - `(qualifier, null, fieldName)` when the qualifier does not resolve to a class, which can
-     *   still name a JVM facade class and must be split at its last dot.
-     *
-     * Simple names are never resolved externally. Production resolution is performed directly
-     * through [resolveExternalFieldValue] when no test hook is supplied.
-     */
-    fun interface ExternalConstantResolver {
-        fun resolve(classQualifier: String, qualifierClassId: ClassId?, fieldName: String): Any?
-    }
-
     /** Evaluator for an expression written inside [containingClass], i.e. a field initializer. */
-    constructor(
-        containingClass: JavaClassOverAst,
-        customExternalConstantResolver: ExternalConstantResolver? = null,
-    ) : this(containingClass.tree, containingClass.memberResolutionContext, containingClass, customExternalConstantResolver)
+    constructor(containingClass: JavaClassOverAst) : this(containingClass.tree, containingClass.memberResolutionContext, containingClass)
 
     /**
      * Evaluator for an expression written outside of any member — an annotation argument or an
@@ -173,8 +156,7 @@ class ConstantEvaluator private constructor(
     constructor(
         tree: LightSyntaxTree,
         resolutionContext: JavaResolutionContext,
-        customExternalConstantResolver: ExternalConstantResolver? = null,
-    ) : this(tree, resolutionContext, resolutionContext.scopeContext.containingClass as? JavaClassOverAst, customExternalConstantResolver)
+    ) : this(tree, resolutionContext, resolutionContext.scopeContext.containingClass as? JavaClassOverAst)
 
     /**
      * Checks whether [node] is a constant expression without evaluating references.
@@ -409,13 +391,8 @@ class ConstantEvaluator private constructor(
         if (nameParts.size == 1) return resolveSimpleName(nameParts.single())
         val reference = resolveQualifiedMemberReference(nameParts, resolutionContext)
 
-        // Resolve the class qualifier as a type name (via the unit's imports + same-package + java.lang
-        // probes, JLS 6.5.5) before passing it to the cross-language callback. Without this,
-        // `SdkConstants.R_CLASS` — written under `import com.android.SdkConstants;` in a Java source —
-        // could only be interpreted as either a current-package class or a `<root>.SdkConstants`
-        // top-level class — neither of which exists. A qualified name like `p.X.Y` is classified left
-        // to right (JLS 6.5.4.2): it is the nested class `p.X.Y` if `p.X` is a class, never a class `Y`
-        // of a package `p.X`, which splitting the string at its last dot would suggest.
+        // Resolve the qualifier as a class name before invoking the cross-language resolver; its KDoc
+        // documents the qualified-name classification.
         val resolvedClassId = reference.qualifierClassId
         if (resolvedClassId != null) {
             val javaClass = classifierAdapterFor(resolvedClassId, c = resolutionContext)
@@ -442,19 +419,14 @@ class ConstantEvaluator private constructor(
         classQualifier: String,
         qualifierClassId: ClassId?,
         fieldName: String,
-    ): MemberResolutionResult? {
-        val resolver = customExternalConstantResolver
-        if (resolver != null) {
-            val value = resolver.resolve(classQualifier, qualifierClassId, fieldName) ?: return null
-            return MemberResolutionResult.Constant { value }
-        }
-        return resolutionContext.fileContext.session?.resolveExternalFieldValue(
-            classQualifier,
-            qualifierClassId,
-            fieldName,
-            resolutionContext.packageFqName,
-        )
-    }
+        inheritingPackages: Set<FqName>? = null,
+    ): MemberResolutionResult? = resolutionContext.fileContext.session?.resolveExternalFieldValue(
+        classQualifier,
+        qualifierClassId,
+        fieldName,
+        resolutionContext.packageFqName,
+        inheritingPackages,
+    )
 
     /**
      * Resolves a bare name through lexical scopes, single-static imports, then static star
@@ -463,10 +435,9 @@ class ConstantEvaluator private constructor(
      * annotation-argument fallback.
      */
     private fun resolveSimpleName(name: String): MemberResolutionResult {
-        val visited = mutableSetOf<ClassId>()
         var currentClass: JavaClass? = containingClass
         while (currentClass != null) {
-            findMember(currentClass, name, visited)?.let { return it }
+            findMember(currentClass, name, mutableSetOf())?.let { return it }
             currentClass = currentClass.outerClass
         }
 
@@ -486,17 +457,24 @@ class ConstantEvaluator private constructor(
             val javaClass = classId?.let { classifierAdapterFor(it, c = resolutionContext) }
             if (javaClass != null) {
                 findMember(javaClass, name, mutableSetOf())?.let { return it }
+                continue
             }
             resolveExternalReference(className.asString(), null, name)?.let { return it }
         }
         return MemberResolutionResult.Unresolved(unresolvedImport)
     }
 
-    /** Looks [memberName] up among the fields of [javaClass] and then of its supertypes (JLS 8.3). */
+    /**
+     * Looks [memberName] up among the fields of [javaClass] and then of its supertypes (JLS 8.3).
+     * [inheritingPackages] is `null` for the named class itself and the packages of all subclasses
+     * on the path for its supertypes; see [isInheritedTo]. A declared field hides the fields of the
+     * supertypes even if it is not inherited itself.
+     */
     private fun findMember(
         javaClass: JavaClass,
         memberName: String,
         visited: MutableSet<ClassId>,
+        inheritingPackages: Set<FqName>? = null,
     ): MemberResolutionResult? {
         val classId = javaClass.classId ?: return null
         if (!visited.add(classId)) return null
@@ -504,20 +482,21 @@ class ConstantEvaluator private constructor(
         if (javaClass is JavaClassOverAst) {
             val field = javaClass.fields.firstOrNull { it.name.asString() == memberName }
             if (field != null) {
+                if (!field.visibility.isInheritedTo(inheritingPackages, classId.packageFqName)) return null
                 if (field.isEnumEntry) return MemberResolutionResult.EnumEntry(classId, field.name)
                 return if (field.hasConstantNotNullInitializer) MemberResolutionResult.Constant { field.initializerValue }
                 else MemberResolutionResult.NonConstantField
             }
         } else {
-            if (resolutionContext.fileContext.session?.hasEnumEntry(classId, memberName) == true) {
-                return MemberResolutionResult.EnumEntry(classId, Name.identifier(memberName))
+            resolveExternalReference(classId.asSingleFqName().asString(), classId, memberName, inheritingPackages)?.let { result ->
+                return result.takeIf { it != MemberResolutionResult.NotInheritedField }
             }
-            resolveExternalReference(classId.asSingleFqName().asString(), classId, memberName)?.let { return it }
         }
 
+        val superInheritingPackages = inheritingPackages.orEmpty() + classId.packageFqName
         for (supertype in javaClass.supertypes) {
             val superClass = supertype.classifier as? JavaClass ?: continue
-            findMember(superClass, memberName, visited)?.let { return it }
+            findMember(superClass, memberName, visited, superInheritingPackages)?.let { return it }
         }
         return null
     }
