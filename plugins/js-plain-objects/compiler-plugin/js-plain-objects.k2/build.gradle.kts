@@ -16,7 +16,6 @@ dependencies {
     implementation(project(":compiler:psi:psi-api"))
     implementation(project(":plugins:js-plain-objects:compiler-plugin:js-plain-objects.common"))
 
-    compileOnly(intellijCore())
 }
 
 sourceSets {

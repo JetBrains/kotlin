@@ -15,7 +15,6 @@ dependencies {
     compileOnly(project(":compiler:ir.backend.common"))
     compileOnly(project(":compiler:plugin-api"))
     compileOnly(project(":compiler:fir:plugin.api"))
-    compileOnly(intellijCore())
 }
 
 optInToExperimentalCompilerApi()

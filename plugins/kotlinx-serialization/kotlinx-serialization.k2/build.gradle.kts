@@ -24,7 +24,6 @@ dependencies {
     implementation(project(":core:error.handling"))
     implementation(project(":core:compiler.common.jvm"))
 
-    compileOnly(intellijCore())
 }
 
 sourceSets {

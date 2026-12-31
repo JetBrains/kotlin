@@ -16,7 +16,6 @@ dependencies {
 
     implementation(project(":kotlin-lombok-compiler-plugin.k2"))
 
-    compileOnly(intellijCore())
 }
 
 optInToExperimentalCompilerApi()

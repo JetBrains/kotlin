@@ -25,7 +25,6 @@ dependencies {
     compileOnly(libs.kotlinx.serialization.json)
 
     compileOnly(commonDependency("org.jetbrains.kotlin:kotlin-reflect")) { isTransitive = false }
-    compileOnly(intellijCore())
 }
 
 sourceSets {

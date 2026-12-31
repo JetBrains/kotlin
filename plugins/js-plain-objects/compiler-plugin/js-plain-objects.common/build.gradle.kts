@@ -9,7 +9,6 @@ plugins {
 dependencies {
     compileOnly(project(":compiler:util"))
     compileOnly(project(":core:compiler.common"))
-    compileOnly(intellijCore())
 }
 
 sourceSets {

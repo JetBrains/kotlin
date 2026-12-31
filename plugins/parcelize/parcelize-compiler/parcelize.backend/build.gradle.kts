@@ -15,7 +15,6 @@ dependencies {
     implementation(project(":compiler:backend.jvm"))
     implementation(project(":compiler:ir.tree"))
     implementation(project(":compiler:fir:tree"))
-    compileOnly(intellijCore())
     compileOnly(libs.intellij.asm)
 }
 

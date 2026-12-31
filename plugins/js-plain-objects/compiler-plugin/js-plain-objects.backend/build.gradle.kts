@@ -17,7 +17,6 @@ dependencies {
     implementation(project(":js:js.ast"))
     implementation(project(":plugins:js-plain-objects:compiler-plugin:js-plain-objects.common"))
 
-    compileOnly(intellijCore())
 }
 
 sourceSets {

@@ -11,7 +11,6 @@ dependencies {
     implementation(project(":compiler:ir.backend.common"))
     implementation(project(":compiler:fir:plugin.api"))
 
-    compileOnly(intellijCore())
     runtimeOnly(kotlinStdlib())
 }
 

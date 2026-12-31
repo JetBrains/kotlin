@@ -12,7 +12,6 @@ dependencies {
 
     implementation(project(":kotlin-dataframe-compiler-plugin.common"))
 
-    compileOnly(intellijCore())
 }
 
 optInToUnsafeDuringIrConstructionAPI()

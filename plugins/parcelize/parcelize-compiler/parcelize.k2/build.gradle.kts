@@ -10,7 +10,6 @@ dependencies {
     implementation(project(":plugins:parcelize:parcelize-compiler:parcelize.common"))
     implementation(project(":compiler:frontend.common-psi"))
 
-    compileOnly(intellijCore())
     implementation(project(":compiler:fir:plugin.api"))
     // Required for JVM specific utility functions.
     implementation(project(":compiler:fir:fir-jvm"))
