@@ -14,6 +14,7 @@ dependencies {
     testFixturesImplementation(project(":compiler:frontend.common-psi"))
     testFixturesImplementation(project(":compiler:fir:entrypoint"))
     testFixturesImplementation(project(":compiler:cli"))
+    testFixturesImplementation(project(":compiler:cli:cli-psi"))
     testFixturesImplementation(project(":compiler:cli-jvm"))
     testFixturesImplementation(project(":compiler:backend.common.jvm"))
     testFixturesImplementation(project(":js:js.config"))

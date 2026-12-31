@@ -13,6 +13,7 @@ dependencies {
     compileOnly(project(":compiler:plugin-api"))
     compileOnly(project(":compiler:fir:plugin.api"))
     compileOnly(project(":compiler:fir:fir2ir:jvm-backend"))
+    compileOnly(project(":compiler:fir:raw-fir:psi2fir"))
     compileOnly(project(":compiler:cli"))
     compileOnly(project(":compiler:cli-jvm"))
     compileOnly(project(":compiler:frontend.common-psi"))
