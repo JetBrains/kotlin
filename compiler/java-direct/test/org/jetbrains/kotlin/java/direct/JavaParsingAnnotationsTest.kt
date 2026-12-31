@@ -69,6 +69,15 @@ class JavaParsingAnnotationsTest : JavaParsingTestBase() {
     }
 
     @Test
+    fun testTextBlockAnnotationArgument() {
+        val textBlock = "\"\"\"\n        first\n        second\n        \"\"\""
+        val javaClass = parseFirstClass("@Tag($textBlock) class Foo {}")
+        val argument = javaClass.annotations.single().arguments.single() as JavaLiteralAnnotationArgument
+
+        assertEquals("first\nsecond\n", argument.value)
+    }
+
+    @Test
     fun testRecordComponentTypeKeepsTypeUseAnnotations() {
         val source = """
             import org.jetbrains.annotations.Nullable;
@@ -613,6 +622,26 @@ class JavaParsingAnnotationsTest : JavaParsingTestBase() {
         assertEquals("hello", arguments["text"])
         assertEquals(42, arguments["number"])
         assertEquals(44.toByte(), arguments["truncated"])
+    }
+
+    @Test
+    fun testCommentsInConstantAnnotationArgumentsAreIgnored() {
+        val argumentSource = """
+            class Holder {
+                @Anno(value = /* before */ 1 /* around plus */ + 2 /* after */)
+                void annotated() {}
+            }
+        """.trimIndent()
+        val annotation = parseFirstClass(argumentSource).methods.single().annotations.single()
+        assertEquals(3, (annotation.arguments.single() as JavaLiteralAnnotationArgument).value)
+
+        val defaultSource = """
+            @interface Anno {
+                int value() default /* default */ 7;
+            }
+        """.trimIndent()
+        val default = parseFirstClass(defaultSource).methods.single().annotationParameterDefaultValue
+        assertEquals(7, (default as JavaLiteralAnnotationArgument).value)
     }
 
     @Test

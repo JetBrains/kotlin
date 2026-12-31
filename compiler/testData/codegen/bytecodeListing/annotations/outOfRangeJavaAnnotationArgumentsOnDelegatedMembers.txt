@@ -1,0 +1,10 @@
+@kotlin.Metadata
+public final class p/Delegator {
+    // source: 'main.kt'
+    private synthetic final field $$delegate_0: p.Api
+    public method <init>(@org.jetbrains.annotations.NotNull p0: p.Api): void
+    public @p.WithDefaults method byteOutOfRange(): java.lang.String
+    public @p.WithDefaults method charOutOfRange(): java.lang.String
+    public @p.WithDefaults(b=127, s=32767, c=z) method inRange(): java.lang.String
+    public @p.WithDefaults method shortOutOfRange(): java.lang.String
+}

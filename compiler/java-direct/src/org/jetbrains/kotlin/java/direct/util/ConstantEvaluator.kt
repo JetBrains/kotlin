@@ -13,6 +13,7 @@ import com.intellij.java.syntax.element.JavaSyntaxTokenType
 import com.intellij.java.syntax.element.SyntaxElementTypes
 import com.intellij.platform.syntax.SyntaxElementType
 import com.intellij.platform.syntax.element.SyntaxTokenTypes
+import org.jetbrains.kotlin.builtins.PrimitiveType
 import org.jetbrains.kotlin.java.direct.model.JavaClassOverAst
 import org.jetbrains.kotlin.java.direct.model.JavaPrimitiveTypeOverAst
 import org.jetbrains.kotlin.java.direct.model.createJavaType
@@ -32,7 +33,6 @@ import org.jetbrains.kotlin.load.java.structure.classId
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
-import kotlin.experimental.inv
 
 internal data class StaticMemberReference(
     val qualifier: String,
@@ -170,16 +170,16 @@ class ConstantEvaluator private constructor(
     internal fun isConstantExpression(node: LightNode): Boolean = when (tree.getType(node)) {
         JavaSyntaxElementType.LITERAL_EXPRESSION -> evaluateLiteral(node) != null
         JavaSyntaxElementType.BINARY_EXPRESSION -> {
-            val children = constantExpressionChildren(node)
+            val children = tree.childrenWithoutCommentsAndWhitespace(node)
             children.size == 3 && isConstantBinaryOperator(tree.getType(children[1])) &&
                     isConstantExpression(children[0]) && isConstantExpression(children[2])
         }
         JavaSyntaxElementType.PREFIX_EXPRESSION -> {
-            val children = constantExpressionChildren(node)
+            val children = tree.childrenWithoutCommentsAndWhitespace(node)
             children.size == 2 && isConstantPrefixOperator(tree.getType(children[0])) && isConstantExpression(children[1])
         }
         JavaSyntaxElementType.PARENTH_EXPRESSION -> {
-            val children = constantExpressionChildren(node)
+            val children = tree.childrenWithoutCommentsAndWhitespace(node)
             val expression = children.firstOrNull {
                 tree.getType(it) != JavaSyntaxTokenType.LPARENTH && tree.getType(it) != JavaSyntaxTokenType.RPARENTH
             }
@@ -187,19 +187,15 @@ class ConstantEvaluator private constructor(
         }
         JavaSyntaxElementType.REFERENCE_EXPRESSION -> resolveReference(node) is MemberResolutionResult.Constant
         JavaSyntaxElementType.POLYADIC_EXPRESSION -> {
-            val children = constantExpressionChildren(node)
-            children.size >= 3 && children.size % 2 == 1 &&
-                    children.indices.filter { it % 2 == 0 }.all { isConstantExpression(children[it]) } &&
-                    children.indices.filter { it % 2 == 1 }.all { isConstantBinaryOperator(tree.getType(children[it])) }
+            val children = tree.childrenWithoutCommentsAndWhitespace(node)
+            children.size >= 3 && children.size % 2 == 1 && children.indices.all { index ->
+                if (index % 2 == 0) isConstantExpression(children[index]) else isConstantBinaryOperator(tree.getType(children[index]))
+            }
         }
+        JavaSyntaxElementType.CONDITIONAL_EXPRESSION -> conditionalOperands(node)?.all { isConstantExpression(it) } == true
         JavaSyntaxElementType.TYPE_CAST_EXPRESSION -> isConstantTypeCastExpression(node)
         else -> false
     }
-
-    private fun constantExpressionChildren(node: LightNode): List<LightNode> =
-        tree.getChildren(node).filter {
-            tree.getType(it) != SyntaxTokenTypes.WHITE_SPACE && tree.getType(it) !in JavaSyntaxDefinition.comments
-        }
 
     private fun isConstantPrefixOperator(operator: SyntaxElementType): Boolean = when (operator) {
         JavaSyntaxTokenType.MINUS, JavaSyntaxTokenType.PLUS, JavaSyntaxTokenType.TILDE, JavaSyntaxTokenType.EXCL -> true
@@ -231,7 +227,7 @@ class ConstantEvaluator private constructor(
     }
 
     private fun isConstantTypeCastExpression(node: LightNode): Boolean {
-        val children = constantExpressionChildren(node)
+        val children = tree.childrenWithoutCommentsAndWhitespace(node)
         val typeNode = children.firstOrNull { tree.getType(it) == JavaSyntaxElementType.TYPE } ?: return false
         val castType = createJavaType(typeNode, tree, resolutionContext)
         val classifierType = castType as? JavaClassifierType
@@ -257,6 +253,7 @@ class ConstantEvaluator private constructor(
             JavaSyntaxElementType.PARENTH_EXPRESSION -> evaluateParensExpression(node)
             JavaSyntaxElementType.REFERENCE_EXPRESSION -> evaluateReferenceExpression(node)
             JavaSyntaxElementType.POLYADIC_EXPRESSION -> evaluatePolyadicExpression(node)
+            JavaSyntaxElementType.CONDITIONAL_EXPRESSION -> evaluateConditionalExpression(node)
             JavaSyntaxElementType.TYPE_CAST_EXPRESSION -> evaluateTypeCastExpression(node)
             else -> null
         }
@@ -266,7 +263,7 @@ class ConstantEvaluator private constructor(
         JavaLiteralParser.evaluateLiteral(node, tree)
 
     private fun evaluateBinaryExpression(node: LightNode): Any? {
-        val children = tree.getChildren(node)
+        val children = tree.childrenWithoutCommentsAndWhitespace(node)
         if (children.size < 3) return null
 
         val lhs = evaluate(children[0]) ?: return null
@@ -277,7 +274,7 @@ class ConstantEvaluator private constructor(
     }
 
     private fun evaluatePolyadicExpression(node: LightNode): Any? {
-        val children = tree.getChildren(node)
+        val children = tree.childrenWithoutCommentsAndWhitespace(node)
         if (children.size < 3) return null
 
         var result = evaluate(children[0]) ?: return null
@@ -299,6 +296,15 @@ class ConstantEvaluator private constructor(
             return lhs.toString() + rhs
         }
 
+        if (lhs is String && rhs is String) {
+            // Constant strings are interned (JLS 3.10.5), so equal values are the same reference.
+            return when (operator) {
+                JavaSyntaxTokenType.EQEQ -> lhs == rhs
+                JavaSyntaxTokenType.NE -> lhs != rhs
+                else -> null
+            }
+        }
+
         if (lhs is Boolean && rhs is Boolean) {
             return when (operator) {
                 JavaSyntaxTokenType.ANDAND -> lhs && rhs
@@ -316,10 +322,9 @@ class ConstantEvaluator private constructor(
             return JavaLiteralParser.evaluateNumericBinaryOp(lhs, operator, rhs)
         }
 
+        // Binary numeric promotion (JLS 5.6).
         if (lhs is Char && rhs is Number) {
-            return JavaLiteralParser.evaluateNumericBinaryOp(lhs.code, operator, rhs)?.let { result ->
-                if (result is Int && operator == JavaSyntaxTokenType.PLUS) result.toChar() else result
-            }
+            return JavaLiteralParser.evaluateNumericBinaryOp(lhs.code, operator, rhs)
         }
         if (lhs is Number && rhs is Char) {
             return JavaLiteralParser.evaluateNumericBinaryOp(lhs, operator, rhs.code)
@@ -331,27 +336,85 @@ class ConstantEvaluator private constructor(
         return null
     }
 
+    /** The condition and both branches of `condition ? whenTrue : whenFalse`; `null` if it is incomplete. */
+    private fun conditionalOperands(node: LightNode): List<LightNode>? {
+        val children = tree.childrenWithoutCommentsAndWhitespace(node)
+        if (children.size != 5) return null
+        return listOf(children[0], children[2], children[4])
+    }
+
+    private fun evaluateConditionalExpression(node: LightNode): Any? {
+        val [conditionNode, whenTrueNode, whenFalseNode] = conditionalOperands(node) ?: return null
+        val condition = evaluate(conditionNode) as? Boolean ?: return null
+        // The branch that is not selected must be constant too, and it affects the type of the result.
+        val whenTrue = evaluate(whenTrueNode) ?: return null
+        val whenFalse = evaluate(whenFalseNode) ?: return null
+        val selected = if (condition) whenTrue else whenFalse
+        if (whenTrue::class == whenFalse::class) return selected
+        val resultType = numericConditionalType(whenTrue, whenFalse) ?: return null
+        return JavaLiteralParser.coerceToPrimitive(selected, resultType)
+    }
+
+    /** The type of a conditional expression with numeric branches of different types (JLS 15.25.2). */
+    private fun numericConditionalType(first: Any, second: Any): PrimitiveType? {
+        val firstType = numericType(first) ?: return null
+        val secondType = numericType(second) ?: return null
+        val types = setOf(firstType, secondType)
+        return when {
+            types == setOf(PrimitiveType.BYTE, PrimitiveType.SHORT) -> PrimitiveType.SHORT
+            first is Int && first.isRepresentableIn(secondType) -> secondType
+            second is Int && second.isRepresentableIn(firstType) -> firstType
+            PrimitiveType.DOUBLE in types -> PrimitiveType.DOUBLE
+            PrimitiveType.FLOAT in types -> PrimitiveType.FLOAT
+            PrimitiveType.LONG in types -> PrimitiveType.LONG
+            else -> PrimitiveType.INT
+        }
+    }
+
+    private fun numericType(value: Any): PrimitiveType? = when (value) {
+        is Byte -> PrimitiveType.BYTE
+        is Short -> PrimitiveType.SHORT
+        is Char -> PrimitiveType.CHAR
+        is Int -> PrimitiveType.INT
+        is Long -> PrimitiveType.LONG
+        is Float -> PrimitiveType.FLOAT
+        is Double -> PrimitiveType.DOUBLE
+        else -> null
+    }
+
+    private fun Int.isRepresentableIn(type: PrimitiveType): Boolean = when (type) {
+        PrimitiveType.BYTE -> toByte().toInt() == this
+        PrimitiveType.SHORT -> toShort().toInt() == this
+        PrimitiveType.CHAR -> toChar().code == this
+        else -> false
+    }
+
     private fun evaluatePrefixExpression(node: LightNode): Any? {
-        val children = tree.getChildren(node)
+        val children = tree.childrenWithoutCommentsAndWhitespace(node)
         if (children.size < 2) return null
 
         val operator = tree.getType(children[0])
         val operand = evaluate(children[1]) ?: return null
 
+        // Unary numeric promotion (JLS 5.6).
+        val promoted = when (operand) {
+            is Byte -> operand.toInt()
+            is Short -> operand.toInt()
+            is Char -> operand.code
+            else -> operand
+        }
         return when (operator) {
-            JavaSyntaxTokenType.MINUS -> when (operand) {
-                is Int -> -operand
-                is Long -> -operand
-                is Float -> -operand
-                is Double -> -operand
+            JavaSyntaxTokenType.MINUS -> when (promoted) {
+                is Int -> -promoted
+                is Long -> -promoted
+                is Float -> -promoted
+                is Double -> -promoted
                 else -> null
             }
-            JavaSyntaxTokenType.PLUS -> operand
-            JavaSyntaxTokenType.TILDE -> when (operand) {
-                is Int -> operand.inv()
-                is Long -> operand.inv()
-                is Short -> operand.inv()
-                is Byte -> operand.inv()
+            JavaSyntaxTokenType.PLUS -> promoted as? Number
+            JavaSyntaxTokenType.TILDE -> when (promoted) {
+                is Int -> promoted.inv()
+                is Long -> promoted.inv()
                 else -> null
             }
             JavaSyntaxTokenType.EXCL -> (operand as? Boolean)?.let { !it }
@@ -360,7 +423,7 @@ class ConstantEvaluator private constructor(
     }
 
     private fun evaluateParensExpression(node: LightNode): Any? {
-        val innerExpr = tree.getChildren(node).firstOrNull {
+        val innerExpr = tree.childrenWithoutCommentsAndWhitespace(node).firstOrNull {
             val t = tree.getType(it)
             t != JavaSyntaxTokenType.LPARENTH && t != JavaSyntaxTokenType.RPARENTH
         } ?: return null
@@ -368,7 +431,7 @@ class ConstantEvaluator private constructor(
     }
 
     private fun evaluateTypeCastExpression(node: LightNode): Any? {
-        val children = tree.getChildren(node)
+        val children = tree.childrenWithoutCommentsAndWhitespace(node)
         val typeNode = children.firstOrNull { tree.getType(it) == JavaSyntaxElementType.TYPE } ?: return null
         val rparenthIndex = children.indexOfFirst { tree.getType(it) == JavaSyntaxTokenType.RPARENTH }
         if (rparenthIndex < 0) return null
