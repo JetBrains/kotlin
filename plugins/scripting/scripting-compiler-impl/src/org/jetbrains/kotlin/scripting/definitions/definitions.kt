@@ -13,52 +13,12 @@ import com.intellij.openapi.fileTypes.FileTypeRegistry
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.Computable
 import com.intellij.openapi.vfs.VirtualFile
-import com.intellij.psi.PsiFile
-import com.intellij.psi.PsiManager
 import org.jetbrains.kotlin.idea.KotlinFileType
-import org.jetbrains.kotlin.parsing.KotlinParserDefinition
-import org.jetbrains.kotlin.psi.KtFile
-import org.jetbrains.kotlin.scripting.resolve.KtFileScriptSource
-import org.jetbrains.kotlin.scripting.resolve.VirtualFileScriptSource
-import kotlin.contracts.ExperimentalContracts
-import kotlin.contracts.contract
 import kotlin.script.experimental.api.SourceCode
 
 
 inline fun <T> runReadAction(crossinline runnable: () -> T): T {
     return ApplicationManager.getApplication().runReadAction(Computable { runnable() })
-}
-
-@OptIn(ExperimentalContracts::class)
-fun PsiFile.isScript(): Boolean {
-    contract {
-        returns(true) implies (this@isScript is KtFile)
-    }
-
-    // Do not use psiFile.script, see comments in findScriptDefinition
-    if (this !is KtFile/* || this.script == null*/) return false
-
-    // Sometimes - i.e. when event system is disabled for a view provider - requesting
-    // virtual file directly from the viewProvider is the only way of obtaining it
-    val virtualFile = virtualFile ?: originalFile.virtualFile ?: viewProvider.virtualFile
-    return !virtualFile.isNonScript()
-}
-
-fun PsiFile.findScriptDefinition(): ScriptDefinition? {
-    return if (isScript()) findScriptDefinition(project, KtFileScriptSource(this))
-    else null
-}
-
-@Deprecated("Use PsiFile.findScriptDefinition() instead")
-fun VirtualFile.findScriptDefinition(project: Project): ScriptDefinition? {
-    if (!isValid || isNonScript()) return null
-
-    // Do not use psiFile.script here because this method can be called during indexes access
-    // and accessing stubs may cause deadlock
-    // TODO: measure performance effect and if necessary consider detecting indexing here or using separate logic for non-IDE operations to speed up filtering
-    if (runReadAction { PsiManager.getInstance(project).findFile(this) as? KtFile }/*?.script*/ == null) return null
-
-    return findScriptDefinition(project, VirtualFileScriptSource(this))
 }
 
 @OptIn(K1SpecificScriptingServiceAccessor::class)
@@ -93,7 +53,7 @@ fun VirtualFile.isNonScript(): Boolean = when (this) {
 }
 
 private fun VirtualFile.isKotlinFileType(): Boolean {
-    if (nameSequence.endsWith(KotlinParserDefinition.STD_SCRIPT_EXT)) return true
+    if (nameSequence.endsWith(KotlinFileType.DOT_SCRIPT_EXTENSION)) return true
 
     val typeRegistry = FileTypeRegistry.getInstance()
     return typeRegistry.getFileTypeByFile(this) == KotlinFileType.INSTANCE ||

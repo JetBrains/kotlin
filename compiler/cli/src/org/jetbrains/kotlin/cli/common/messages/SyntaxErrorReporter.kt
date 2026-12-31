@@ -5,79 +5,9 @@
 
 package org.jetbrains.kotlin.cli.common.messages
 
-import com.intellij.psi.PsiComment
-import com.intellij.psi.PsiElement
-import com.intellij.psi.PsiErrorElement
-import com.intellij.psi.PsiWhiteSpace
-import org.jetbrains.kotlin.KtPsiSourceFile
-import org.jetbrains.kotlin.KtRealPsiSourceElement
 import org.jetbrains.kotlin.cli.common.messages.CompilerMessageSeverity.ERROR
-import org.jetbrains.kotlin.config.LanguageVersionSettingsImpl
-import org.jetbrains.kotlin.diagnostics.InternalDiagnosticFactoryMethod
-import org.jetbrains.kotlin.diagnostics.NonSuppressingDiagnosticContext
-import org.jetbrains.kotlin.diagnostics.impl.BaseDiagnosticsCollector
-import org.jetbrains.kotlin.fir.builder.FirSyntaxErrors
-import org.jetbrains.kotlin.psi.KtTreeVisitorVoid
-import org.jetbrains.kotlin.syntax.PsiParseTreeKind
 
 object SyntaxErrorReporter {
-    class SyntaxErrorReport(val isHasErrors: Boolean, val isAllErrorsAtEof: Boolean)
-
-    fun reportSyntaxErrors(file: PsiElement, diagnosticCollector: BaseDiagnosticsCollector): SyntaxErrorReport {
-        // syntax errors can't be suppressed anyway
-        val context = NonSuppressingDiagnosticContext(
-            containingFile = KtPsiSourceFile(file.containingFile),
-            languageVersionSettings = LanguageVersionSettingsImpl.DEFAULT,
-            parseTreeKind = PsiParseTreeKind,
-        )
-        return reportSyntaxErrors(file) { element, message ->
-            @OptIn(InternalDiagnosticFactoryMethod::class)
-            val diagnostic = FirSyntaxErrors.SYNTAX.on(
-                KtRealPsiSourceElement(element),
-                message,
-                positioningStrategyKind = null,
-                context,
-            )
-            diagnosticCollector.report(diagnostic, context)
-        }
-    }
-
-    fun reportSyntaxErrors(
-        file: PsiElement,
-        createAndReportSyntaxError: (PsiErrorElement, message: String) -> Unit,
-    ): SyntaxErrorReport {
-        class ErrorReportingVisitor : KtTreeVisitorVoid() {
-            var hasErrors = false
-            var allErrorsAtEof = true
-
-            private fun PsiElement.isAtEof(): Boolean {
-                var element = this
-                while (true) {
-                    element = element.nextSibling ?: return true
-                    if (element !is PsiWhiteSpace || element !is PsiComment) return false
-                }
-            }
-
-            override fun visitErrorElement(element: PsiErrorElement) {
-                val description = element.errorDescription
-                if (allErrorsAtEof && !element.isAtEof()) {
-                    allErrorsAtEof = false
-                }
-                hasErrors = true
-                createAndReportSyntaxError(
-                    element,
-                    if (description.isEmpty()) "Syntax error" else description
-                )
-            }
-        }
-
-        val visitor = ErrorReportingVisitor()
-
-        file.accept(visitor)
-
-        return SyntaxErrorReport(visitor.hasErrors, visitor.allErrorsAtEof)
-    }
-
     fun reportSpecialErrors(
         hasIncompatibleClasses: Boolean,
         hasPrereleaseClasses: Boolean,

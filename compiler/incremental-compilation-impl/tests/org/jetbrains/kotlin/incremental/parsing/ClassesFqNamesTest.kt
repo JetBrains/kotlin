@@ -129,6 +129,94 @@ class ClassesFqNamesTest {
         )
     }
 
+    @Test
+    fun testCompanionObjects() {
+        doTest(
+            setOf("test.Foo", "test.Foo.Companion", "test.Foo.Companion.Nested", "test.Bar", "test.Bar.Named"),
+            """
+                package test
+
+                class Foo {
+                    companion object {
+                        class Nested
+                    }
+                }
+
+                class Bar {
+                    private companion object Named
+                }""".trimIndent()
+        )
+    }
+
+    @Test
+    fun testEnumEntries() {
+        doTest(
+            setOf("test.E", "test.E.A", "test.E.B", "test.E.Nested"),
+            """
+                package test
+
+                enum class E {
+                    A,
+                    B {
+                        inner class InEntry
+                    };
+
+                    class Nested
+                }""".trimIndent()
+        )
+    }
+
+    @Test
+    fun testQuotedNames() {
+        doTest(
+            setOf("a.in.b c.Foo Bar", "a.in.b c.Foo Bar.object"),
+            """
+                package a.`in`.`b c`
+
+                class `Foo Bar` {
+                    class `object`
+                }""".trimIndent()
+        )
+    }
+
+    @Test
+    fun testNoPackage() {
+        doTest(setOf("Foo", "Foo.Bar"), "@Anno(Baz::class) class Foo { interface Bar }")
+    }
+
+    @Test
+    fun testSyntaxErrors() {
+        doTest(
+            setOf(
+                "test.Foo",
+                "test.<no name provided>", "test.<no name provided>.InUnnamed", "test.<no name provided>.InUnnamedObject",
+                "test.Last",
+            ),
+            """
+                package test
+
+                class Foo {
+                    fun (
+                    class Bar
+                }
+
+                class { class InUnnamed }
+                object { class InUnnamedObject }
+
+                class Last {""".trimIndent()
+        )
+    }
+
+    @Test
+    fun testWindowsLineSeparators() {
+        doTest(setOf("test.Foo", "test.Bar"), "package test\r\n\r\n// comment\r\nclass Foo\r\nclass Bar\r\n")
+    }
+
+    @Test
+    fun testByteOrderMark() {
+        doTest(setOf("test.Foo"), "\uFEFFpackage test\n\nclass Foo")
+    }
+
     private fun doTest(expectedClasses: Set<String>, code: String) {
         val testKt = File(workingDir, "test.kt")
         testKt.writeText(code)

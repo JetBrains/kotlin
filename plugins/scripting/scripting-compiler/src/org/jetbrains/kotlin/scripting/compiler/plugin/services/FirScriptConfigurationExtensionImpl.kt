@@ -44,7 +44,7 @@ import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.scripting.definitions.annotationsForSamWithReceivers
-import org.jetbrains.kotlin.scripting.resolve.toSourceCode
+import org.jetbrains.kotlin.scripting.resolve.toScriptSource
 import kotlin.script.experimental.api.*
 import kotlin.script.experimental.host.ScriptingHostConfiguration
 
@@ -289,7 +289,7 @@ class FirScriptConfiguratorExtensionImpl(
 }
 
 internal fun getOrLoadConfiguration(session: FirSession, file: KtSourceFile): ResultWithDiagnostics<ScriptCompilationConfiguration>? {
-    val sourceCode = file.toSourceCode()
+    val sourceCode = file.toScriptSource()
     return session.scriptDefinitionProviderService?.let {
         it.getRefinedConfiguration(sourceCode)
             ?: it.getBaseConfiguration(sourceCode)

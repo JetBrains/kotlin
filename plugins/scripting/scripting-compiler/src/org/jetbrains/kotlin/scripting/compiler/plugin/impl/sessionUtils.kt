@@ -57,8 +57,6 @@ import org.jetbrains.kotlin.scripting.compiler.plugin.FirScriptingCompilerExtens
 import org.jetbrains.kotlin.scripting.compiler.plugin.fir.FirScriptCompilationComponent
 import java.io.File
 import kotlin.script.experimental.host.ScriptingHostConfiguration
-import org.jetbrains.kotlin.scripting.resolve.KtFileScriptSource
-import org.jetbrains.kotlin.syntax.PsiParseTreeKind
 
 @OptIn(SessionConfiguration::class, PrivateSessionConstructor::class)
 internal fun createScriptingAdditionalLibrariesSession(
@@ -120,10 +118,9 @@ internal fun createScriptingAdditionalLibrariesSession(
  * Creates a source session for resolving the file annotations of a script, reusing the dependency providers of the [contextSession]
  * as is. The [contextSession] could be of any kind, including the Analysis API one.
  *
- * The created session has the parse tree kind of the [contextSession], so the [script] is parsed by the same parser as the other sources,
- * and it must be converted by the matching raw FIR builder, see [convertToFirViaSessionParseTree].
- * The only exception is a script that isn't backed by PSI (e.g., a script imported by another one) in a PSI-based [contextSession]
- * (the Analysis API): there is no PSI to convert, so the session is created for [DEFAULT_PARSE_TREE_KIND], which is never the PSI one.
+ * The [script] must be converted by the raw FIR builder matching the parse tree kind of the created session, see
+ * [convertToFirViaSessionParseTree]. It is the kind of the [contextSession], except that PSI refinement requires both a PSI-backed [script]
+ * and the [ScriptPsiSupport]; [DEFAULT_PARSE_TREE_KIND] is used otherwise.
  */
 @OptIn(SessionConfiguration::class, PrivateSessionConstructor::class)
 internal fun createScriptAnnotationResolutionSession(
@@ -131,7 +128,7 @@ internal fun createScriptAnnotationResolutionSession(
     hostConfiguration: ScriptingHostConfiguration,
     script: SourceCode,
 ): FirSession {
-    val parseTreeKind = contextSession.parseTreeKind.takeIf { it !is PsiParseTreeKind || script is KtFileScriptSource }
+    val parseTreeKind = contextSession.parseTreeKind.takeIf { !it.isPsi || ScriptPsiSupport.instance?.isPsiBacked(script) == true }
         ?: DEFAULT_PARSE_TREE_KIND
     val configuration = CompilerConfiguration.create(parseTreeKind = parseTreeKind).apply {
         languageVersionSettings = contextSession.languageVersionSettings
@@ -188,7 +185,7 @@ internal fun createScriptAnnotationResolutionSession(
     }
 }
 
-internal object NoJavaModulesResolver : JavaModuleResolver {
+object NoJavaModulesResolver : JavaModuleResolver {
     override fun checkAccessibility(
         fileFromOurModule: VirtualFile?, referencedFile: VirtualFile, referencedPackage: FqName?,
     ): JavaModuleResolver.AccessError? = null

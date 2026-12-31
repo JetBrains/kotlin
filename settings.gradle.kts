@@ -253,6 +253,7 @@ include(
     ":compiler:cli-jklib",
     ":compiler:cli-metadata",
     ":compiler:cli:cli-native-klib",
+    ":compiler:cli:cli-psi",
     ":compiler:incremental-compilation-impl",
     ":compiler:incremental-compilation-klib:api",
     ":compiler:tests-compiler-utils",
@@ -489,6 +490,7 @@ include(
     ":kotlin-scripting-compiler-embeddable",
     ":kotlin-scripting-compiler-impl",
     ":kotlin-scripting-compiler-impl-embeddable",
+    ":kotlin-scripting-compiler-psi",
     ":plugins:scripting:test-script-definition",
     ":plugins:scripting:scripting-tests",
     ":plugins:scripting:scripting-tests:runtime",
@@ -1038,6 +1040,7 @@ project(":kotlin-scripting-compiler").projectDir = File("$rootDir/plugins/script
 project(":kotlin-scripting-compiler-embeddable").projectDir = File("$rootDir/plugins/scripting/scripting-compiler-embeddable")
 project(":kotlin-scripting-compiler-impl").projectDir = File("$rootDir/plugins/scripting/scripting-compiler-impl")
 project(":kotlin-scripting-compiler-impl-embeddable").projectDir = File("$rootDir/plugins/scripting/scripting-compiler-impl-embeddable")
+project(":kotlin-scripting-compiler-psi").projectDir = File("$rootDir/plugins/scripting/scripting-compiler-psi")
 project(":kotlin-main-kts").projectDir = File("$rootDir/libraries/tools/kotlin-main-kts")
 project(":kotlin-main-kts-test").projectDir = File("$rootDir/libraries/tools/kotlin-main-kts-test")
 project(":examples:scripting-jvm-simple-script").projectDir = File("$rootDir/libraries/examples/scripting/jvm-simple-script/script")
@@ -1096,6 +1099,7 @@ if (buildProperties.isInIdeaSync.get()) {
 
 project(":kotlin-scripting-compiler").projectDir = File("$rootDir/plugins/scripting/scripting-compiler")
 project(":kotlin-scripting-compiler-impl").projectDir = File("$rootDir/plugins/scripting/scripting-compiler-impl")
+project(":kotlin-scripting-compiler-psi").projectDir = File("$rootDir/plugins/scripting/scripting-compiler-psi")
 
 // Uncomment to use locally built protobuf-relocated
 // includeBuild("dependencies/protobuf")

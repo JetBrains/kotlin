@@ -9,13 +9,9 @@ package org.jetbrains.kotlin.scripting.definitions
 
 import com.intellij.openapi.project.Project
 import org.jetbrains.kotlin.extensions.ExtensionPointDescriptor
-import org.jetbrains.kotlin.psi.KtFile
-import org.jetbrains.kotlin.scripting.resolve.KtFileScriptSource
 import org.jetbrains.kotlin.scripting.resolve.ScriptCompilationConfigurationResult
-import org.jetbrains.kotlin.scripting.resolve.ScriptCompilationConfigurationWrapper
 import kotlin.script.experimental.api.ScriptCompilationConfiguration
 import kotlin.script.experimental.api.SourceCode
-import kotlin.script.experimental.api.valueOrNull
 
 @RequiresOptIn(
     message = "For K2 use scripting host configuration based helpers (e.g. getRefinedCompilationConfiguration)",
@@ -48,28 +44,7 @@ open class ScriptConfigurationsProvider(
     open fun getScriptCompilationConfiguration(
         scriptSource: SourceCode,
         providedConfiguration: ScriptCompilationConfiguration? = null,
-    ): ScriptCompilationConfigurationResult? =
-        (scriptSource as? KtFileScriptSource)?.ktFile?.let {
-            // transitioning to the new API based on the generic source file representation
-            getScriptConfigurationResult(it)
-        }
-
-    @Deprecated("Use getScriptCompilationConfiguration(KtFileScriptSource(ktFile)) instead")
-    open fun getScriptConfigurationResult(file: KtFile): ScriptCompilationConfigurationResult? = null
-
-    // TODO: consider fixing implementations and removing default implementation
-    @Deprecated("Use getScriptCompilationConfiguration(KtFileScriptSource(ktFile), providedConfiguration) instead")
-    open fun getScriptConfigurationResult(
-        file: KtFile,
-        providedConfiguration: ScriptCompilationConfiguration?,
-    ): ScriptCompilationConfigurationResult? {
-        return getScriptConfigurationResult(file)
-    }
-
-    @Deprecated("Use getScriptCompilationConfiguration(KtFileScriptSource(ktFile)) instead")
-    open fun getScriptConfiguration(file: KtFile): ScriptCompilationConfigurationWrapper? {
-        return getScriptConfigurationResult(file)?.valueOrNull()
-    }
+    ): ScriptCompilationConfigurationResult? = null
 
     companion object : ExtensionPointDescriptor<ScriptConfigurationsProvider>(
         "org.jetbrains.kotlin.scriptConfigurationsProvider",

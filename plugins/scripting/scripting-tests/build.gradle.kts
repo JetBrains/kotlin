@@ -19,6 +19,7 @@ dependencies {
     testFixturesApi(testFixtures(project(":compiler:tests-integration")))
     testFixturesApi(project(":kotlin-scripting-jvm"))
     testFixturesApi(project(":kotlin-scripting-compiler-impl"))
+    testFixturesApi(project(":kotlin-scripting-compiler-psi"))
     testFixturesApi(testFixtures(project(":compiler:test-infrastructure")))
     testFixturesApi(testFixtures(project(":compiler:test-infrastructure-utils")))
     testFixturesApi(testFixtures(project(":compiler:tests-compiler-utils")))

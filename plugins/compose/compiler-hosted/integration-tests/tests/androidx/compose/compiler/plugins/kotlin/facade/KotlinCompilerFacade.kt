@@ -29,7 +29,7 @@ import org.jetbrains.kotlin.backend.jvm.JvmIrCodegenFactory
 import org.jetbrains.kotlin.cli.common.messages.CompilerMessageSeverity
 import org.jetbrains.kotlin.cli.common.messages.CompilerMessageSourceLocation
 import org.jetbrains.kotlin.cli.common.messages.MessageCollector
-import org.jetbrains.kotlin.cli.common.messages.SyntaxErrorReporter
+import org.jetbrains.kotlin.cli.common.messages.PsiSyntaxErrorReporter
 import org.jetbrains.kotlin.cli.create
 import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreEnvironment
 import org.jetbrains.kotlin.config.*
@@ -69,7 +69,7 @@ class SourceFile(
 
         if (!ignoreParseErrors) {
             try {
-                SyntaxErrorReporter.reportSyntaxErrors(ktFile) { element, _ ->
+                PsiSyntaxErrorReporter.reportSyntaxErrors(ktFile) { element, _ ->
                     throw IllegalArgumentException(
                         element.errorDescription + "; looking at " +
                                 element.node.elementType + " '" +

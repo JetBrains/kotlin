@@ -8,6 +8,8 @@ package org.jetbrains.kotlin.scripting.compiler.plugin.fir
 import org.jetbrains.kotlin.KtSourceFile
 import org.jetbrains.kotlin.backend.common.pop
 import org.jetbrains.kotlin.cli.CliDiagnostics
+import org.jetbrains.kotlin.cli.DEFAULT_PARSE_TREE_KIND
+import org.jetbrains.kotlin.cli.parseTreeKind
 import org.jetbrains.kotlin.cli.report
 import org.jetbrains.kotlin.compiler.plugin.getCompilerExtensions
 import org.jetbrains.kotlin.config.CompilerConfiguration
@@ -34,7 +36,7 @@ import org.jetbrains.kotlin.scripting.compiler.plugin.impl.effectiveHostConfigur
 import org.jetbrains.kotlin.scripting.compiler.plugin.impl.refineAllWithFirAnnotationSession
 import org.jetbrains.kotlin.scripting.compiler.plugin.report
 import org.jetbrains.kotlin.scripting.configuration.ScriptingConfigurationKeys
-import org.jetbrains.kotlin.scripting.resolve.toSourceCode
+import org.jetbrains.kotlin.scripting.resolve.toScriptSource
 import org.jetbrains.kotlin.utils.topologicalSort
 import java.io.File
 import kotlin.script.experimental.api.*
@@ -135,7 +137,7 @@ class CollectAdditionalScriptSourcesExtension : CollectAdditionalSourceFilesExte
 
         // filtered before the map is built, since hashing a file-based source reads its text
         val sourcesToFiles = sources
-            .mapNotNull { file -> file.toSourceCode().takeIf { it.isAcceptedOrReport() }?.let { it to file } }
+            .mapNotNull { file -> file.toScriptSource().takeIf { it.isAcceptedOrReport() }?.let { it to file } }
             .toMap(mutableMapOf())
 
         val remainingSources = ArrayList<SourceCode>().also { it.addAll(sourcesToFiles.keys) }
@@ -218,10 +220,18 @@ class CollectAdditionalScriptSourcesExtension : CollectAdditionalSourceFilesExte
                 sessionFactoryContext,
             )
 
+            // the sources are collected before they are converted to PSI, so there is no PSI to build FIR from
+            val sessionConfiguration =
+                if (configuration.parseTreeKind.isPsi) {
+                    configuration.copy().apply { parseTreeKind = DEFAULT_PARSE_TREE_KIND }
+                } else {
+                    configuration
+                }
+
             createScriptSourceSession(
                 moduleDataProvider.addNewScriptModuleData(Name.special("<raw-script>"), isDummy = true),
                 extensionRegistrars,
-                configuration,
+                sessionConfiguration,
                 sessionFactoryContext,
                 hostConfiguration,
             ).also { dummySessionForAnnotationResolution = it }

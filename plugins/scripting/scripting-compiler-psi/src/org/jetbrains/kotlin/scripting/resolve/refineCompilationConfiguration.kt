@@ -28,16 +28,7 @@ import kotlin.script.experimental.jvm.util.toClassPathOrEmpty
 //The legacy PSI-based refinement entry points, called outside any FIR session (e.g. by the Kotlin IntelliJ plugin).
 //The package and the file name keep the functions in the `RefineCompilationConfigurationKt` facade for binary compatibility.
 
-fun KtSourceFile.toSourceCode(): SourceCode = when (this) {
-    is KtPsiSourceFile -> {
-        val originalFile = psiFile.originalFile
-        (originalFile as? KtFile)?.let(::KtFileScriptSource) ?: VirtualFileScriptSource(originalFile.virtualFile)
-    }
-    is KtVirtualFileSourceFile -> VirtualFileScriptSource(virtualFile)
-    is KtIoFileSourceFile -> FileScriptSource(file)
-    is KtInMemoryTextSourceFile -> LazyTextScriptSource(name, path) { text.toString() }
-    else -> LazyTextScriptSource(name, path) { getContentsAsStream().use { it.reader().readText() } }
-}
+fun KtSourceFile.toSourceCode(): SourceCode = toScriptSource()
 
 // left for binary compatibility with Kotlin Notebook plugin
 fun refineScriptCompilationConfiguration(

@@ -5,36 +5,13 @@
 
 package org.jetbrains.kotlin.fir.pipeline
 
-import org.jetbrains.kotlin.KtSourceFile
 import org.jetbrains.kotlin.config.AnalysisFlags
 import org.jetbrains.kotlin.diagnostics.impl.BaseDiagnosticsCollector
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
-import org.jetbrains.kotlin.fir.builder.PsiRawFirBuilder
 import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.declarations.utils.isExpect
 import org.jetbrains.kotlin.fir.languageVersionSettings
-import org.jetbrains.kotlin.fir.resolve.providers.firProvider
-import org.jetbrains.kotlin.fir.resolve.providers.impl.FirProviderImpl
-import org.jetbrains.kotlin.psi.KtFile
-
-fun FirSession.buildFirFromKtFiles(ktFiles: Collection<KtFile>): List<FirFile> {
-    val firProvider = (firProvider as FirProviderImpl)
-    val builder = PsiRawFirBuilder(this, firProvider.kotlinScopeProvider)
-    return ktFiles.map {
-        builder.buildFirFile(it).also { firFile ->
-            firProvider.recordFile(firFile)
-        }
-    }
-}
-
-fun buildResolveAndCheckFirFromKtFiles(
-    session: FirSession,
-    ktFiles: List<KtFile>,
-    diagnosticsReporter: BaseDiagnosticsCollector
-): SingleModuleFrontendOutput {
-    return resolveAndCheckFir(session, session.buildFirFromKtFiles(ktFiles), diagnosticsReporter)
-}
 
 /**
  * This function runs only common checkers

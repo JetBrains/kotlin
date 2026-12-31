@@ -47,6 +47,7 @@ dependencies {
     implementation(project(":compiler:frontend.common"))
     implementation(project(":compiler:frontend.common-psi"))
     implementation(project(":compiler:fir:entrypoint"))
+    implementation(project(":compiler:fir:raw-fir:psi2fir"))
     implementation(project(":analysis:analysis-api-platform-interface"))
     implementation(project(":analysis:analysis-api"))
     implementation(project(":analysis:analysis-internal-utils"))
@@ -74,6 +75,7 @@ dependencies {
     testFixturesApi(project(":analysis:symbol-light-classes"))
     testFixturesApi(testFixtures(project(":plugins:scripting:scripting-tests")))
     testFixturesApi(project(":kotlin-scripting-common"))
+    testFixturesApi(project(":kotlin-scripting-compiler-psi"))
 
     // We use 'api' instead of 'implementation' because other modules might be using these jars indirectly
     testFixturesApi(project(":plugins:plugin-sandbox"))

@@ -10,7 +10,6 @@ plugins {
 
 dependencies {
     compileOnly(project(":core:descriptors"))
-    compileOnly(project(":compiler:psi:parser"))
     compileOnly(project(":compiler:psi:psi-api"))
     compileOnly(project(":compiler:plugin-api"))
     compileOnly(project(":compiler:cli"))

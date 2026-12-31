@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.cli.jvm.compiler
 
 import org.jetbrains.kotlin.cli.common.CLIConfigurationKeys
+import org.jetbrains.kotlin.cli.common.CliPsiSupport
 import org.jetbrains.kotlin.cli.jvm.config.JavaSourceRoot
 import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.config.useJavaDirect
@@ -35,8 +36,10 @@ fun javaInterop(
             perfManager,
         )
     } else {
-        checkNotNull(projectEnvironment) { "The PSI Java view (-Xjava-direct=false) needs a project environment" }
-            .psiJavaInterop(withJavaSources)
+        CliPsiSupport.instance.createPsiJavaInterop(
+            checkNotNull(projectEnvironment) { "The PSI Java view (-Xjava-direct=false) needs a project environment" },
+            withJavaSources,
+        )
     }
 
 fun VfsBasedProjectEnvironment.javaInterop(
@@ -44,7 +47,7 @@ fun VfsBasedProjectEnvironment.javaInterop(
     withJavaSources: Boolean = true,
     perfManager: PerformanceManager? = null,
 ): FirJavaInterop {
-    if (!configuration.useJavaDirect) return psiJavaInterop(withJavaSources)
+    if (!configuration.useJavaDirect) return CliPsiSupport.instance.createPsiJavaInterop(this, withJavaSources)
     val classpath = checkNotNull(classpathEnvironment) { "The project environment has no JvmClasspathEnvironment" }
     return javaInterop(configuration, classpath, this, withJavaSources, perfManager)
 }

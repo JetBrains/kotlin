@@ -26,7 +26,7 @@ import org.jetbrains.kotlin.scripting.compiler.plugin.services.isReplSnippetSour
 import org.jetbrains.kotlin.scripting.configuration.ScriptingConfigurationKeys
 import org.jetbrains.kotlin.scripting.compiler.plugin.impl.isSnippetDefinition
 import org.jetbrains.kotlin.scripting.compiler.plugin.services.scriptDefinitionProviderService
-import org.jetbrains.kotlin.scripting.resolve.toSourceCode
+import org.jetbrains.kotlin.scripting.resolve.toScriptSource
 import kotlin.script.experimental.api.ScriptCompilationConfiguration
 import kotlin.script.experimental.api.repl
 import kotlin.script.experimental.api.valueOrNull
@@ -57,7 +57,7 @@ class FirScriptingCompilerExtensionRegistrar(
                     firReplHistoryProvider(historyProvider)
                     isReplSnippetSource { sourceFile, _ ->
                         sourceFile != null && capturedSession?.scriptDefinitionProviderService
-                            ?.getBaseConfiguration(sourceFile.toSourceCode())?.valueOrNull()
+                            ?.getBaseConfiguration(sourceFile.toScriptSource())?.valueOrNull()
                             ?.get(ScriptCompilationConfiguration.repl.isSnippetDefinition) == true
                     }
                 }
