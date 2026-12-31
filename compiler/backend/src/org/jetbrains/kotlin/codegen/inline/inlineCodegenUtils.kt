@@ -100,7 +100,7 @@ fun argumentsSize(descriptor: String, isStatic: Boolean): Int =
     (Type.getArgumentsAndReturnSizes(descriptor) shr 2) - (if (isStatic) 1 else 0)
 
 internal fun findClassBytes(state: GenerationState, classId: ClassId): ByteArray? =
-    state.virtualFileFinder.findBinaryClassBytes(classId)
+    state.classBytesFinder.findClassBytes(classId)
 
 internal fun findClassBytesImprecise(state: GenerationState, internalClassName: String): ByteArray? {
     val packageFqName = JvmClassName.byInternalName(internalClassName).packageFqName

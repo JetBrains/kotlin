@@ -10,12 +10,11 @@ import org.jetbrains.kotlin.KtSourceFile
 import org.jetbrains.kotlin.backend.common.BackendException
 import org.jetbrains.kotlin.backend.jvm.JvmIrCodegenFactory
 import org.jetbrains.kotlin.backend.jvm.MultifileFacadeFileEntry
+import org.jetbrains.kotlin.backend.jvm.lower.getFileClassInfo
 import org.jetbrains.kotlin.backend.jvm.lower.getFileClassInfoFromIrFile
-import org.jetbrains.kotlin.fileClasses.JvmFileClassUtil
 import org.jetbrains.kotlin.ir.PsiIrFileEntry
 import org.jetbrains.kotlin.ir.declarations.IrFile
 import org.jetbrains.kotlin.ir.util.NaiveSourceBasedFileEntryImpl
-import org.jetbrains.kotlin.psi.KtFile
 import org.jetbrains.kotlin.test.directives.FirDiagnosticsDirectives.DISABLE_JAVA_FACADE
 import org.jetbrains.kotlin.test.directives.JvmCodegenDirectives
 import org.jetbrains.kotlin.test.directives.model.DirectivesContainer
@@ -58,12 +57,7 @@ abstract class AbstractJvmIrBackendFacade(testServices: TestServices) : IrBacken
         fun sourceFileInfos(irFile: IrFile, allowNestedMultifileFacades: Boolean): List<SourceFileInfo> =
             when (val fileEntry = irFile.fileEntry) {
                 is PsiIrFileEntry -> {
-                    listOf(
-                        SourceFileInfo(
-                            KtPsiSourceFile(fileEntry.psiFile),
-                            JvmFileClassUtil.getFileClassInfoNoResolve(fileEntry.psiFile as KtFile)
-                        )
-                    )
+                    listOf(SourceFileInfo(KtPsiSourceFile(fileEntry.psiFile), irFile.getFileClassInfo()))
                 }
                 is NaiveSourceBasedFileEntryImpl -> {
                     val sourceFile = inputArtifact.sourceFiles.find { it.path == fileEntry.name }

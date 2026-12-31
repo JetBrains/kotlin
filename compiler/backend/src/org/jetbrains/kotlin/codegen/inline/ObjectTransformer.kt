@@ -39,7 +39,7 @@ abstract class ObjectTransformer<out T : TransformationInfo>(@JvmField val trans
         val classBuilder = state.factory.newVisitor(
             null,
             Type.getObjectType(transformationInfo.newClassName),
-            listOfNotNull(inliningContext.callSiteInfo.file)
+            listOf(inliningContext.callSiteInfo.file)
         )
 
         return RemappingClassBuilder(

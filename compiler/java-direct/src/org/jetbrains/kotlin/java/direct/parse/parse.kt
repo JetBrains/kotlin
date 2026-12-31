@@ -15,12 +15,14 @@ import com.intellij.pom.java.LanguageLevel
 import org.jetbrains.kotlin.kmp.tree.LightSyntaxTree
 import org.jetbrains.kotlin.kmp.tree.buildLanguageSpecificLightTree
 
+// `JDK_X` enables experimental features too
+private val JAVA_DIRECT_LANGUAGE_LEVEL = LanguageLevel.JDK_X
+
 fun parseJavaToSyntaxTreeBuilder(
     charSequence: CharSequence,
     start: Int,
 ): SyntaxTreeBuilder {
-    // `JDK_X` enables experimental features too
-    val lexer = JavaSyntaxDefinition.createLexer(LanguageLevel.JDK_X)
+    val lexer = JavaSyntaxDefinition.createLexer(JAVA_DIRECT_LANGUAGE_LEVEL)
 
     val syntaxTreeBuilder = SyntaxTreeBuilderFactory.builder(
         charSequence,
@@ -31,12 +33,12 @@ fun parseJavaToSyntaxTreeBuilder(
         .withWhitespaceOrCommentBindingPolicy(JavaSyntaxDefinition.whitespaceOrCommentBindingPolicy)
         .build()
 
-    parse(LanguageLevel.JDK_X, syntaxTreeBuilder)
+    parse(syntaxTreeBuilder)
     return syntaxTreeBuilder
 }
 
-fun parse(languageLevel: LanguageLevel, builder: SyntaxTreeBuilder) {
-    JavaSyntaxDefinition.parse(languageLevel, builder)
+private fun parse(builder: SyntaxTreeBuilder) {
+    JavaSyntaxDefinition.parse(JAVA_DIRECT_LANGUAGE_LEVEL, builder)
 }
 
 /**

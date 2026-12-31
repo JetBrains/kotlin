@@ -111,7 +111,7 @@ internal fun generateCodeFromIr(
     environment: ModuleCompilerEnvironment
 ): JvmIrCodegenFactory.BackendOutput {
     val generationState = GenerationState(
-        environment.classpathEnvironment.kotlinClassFinderFactory.createProjectLibrariesFinder(),
+        environment.classpathEnvironment.kotlinClassFinderFactory.createProjectLibrariesFinder()::findBinaryClassBytes,
         input.configuration,
         ClassBuilderFactories.BINARIES,
         targetId = input.targetId,

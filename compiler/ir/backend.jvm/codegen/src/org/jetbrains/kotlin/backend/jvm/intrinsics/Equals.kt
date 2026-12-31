@@ -5,14 +5,12 @@
 
 package org.jetbrains.kotlin.backend.jvm.intrinsics
 
-import com.intellij.psi.tree.IElementType
 import org.jetbrains.kotlin.backend.jvm.codegen.*
 import org.jetbrains.kotlin.ir.declarations.isInlineClass
 import org.jetbrains.kotlin.backend.jvm.mapping.mapTypeAsDeclaration
 import org.jetbrains.kotlin.builtins.PrimitiveType
 import org.jetbrains.kotlin.codegen.AsmUtil
 import org.jetbrains.kotlin.codegen.AsmUtil.isPrimitive
-import org.jetbrains.kotlin.codegen.NumberComparisonUtils
 import org.jetbrains.kotlin.codegen.intrinsics.IntrinsicMethods
 import org.jetbrains.kotlin.ir.expressions.*
 import org.jetbrains.kotlin.ir.symbols.IrTypeParameterSymbol
@@ -21,7 +19,6 @@ import org.jetbrains.kotlin.ir.types.classOrNull
 import org.jetbrains.kotlin.ir.types.classifierOrNull
 import org.jetbrains.kotlin.ir.types.getPrimitiveType
 import org.jetbrains.kotlin.ir.util.*
-import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.resolve.jvm.AsmTypes
 import org.jetbrains.kotlin.resolve.jvm.jvmSignature.JvmMethodSignature
 import org.jetbrains.org.objectweb.asm.Label
@@ -48,7 +45,7 @@ class ExplicitEquals : IntrinsicMethod() {
     }
 }
 
-class Equals(val operator: IElementType) : IntrinsicMethod() {
+class Equals : IntrinsicMethod() {
 
     private class BooleanNullCheck(val expression: IrFunctionAccessExpression, val value: PromisedValue) : BooleanValue(value.codegen) {
         override fun jumpIfFalse(target: Label) {
@@ -97,7 +94,7 @@ class Equals(val operator: IElementType) : IntrinsicMethod() {
         ) {
             val aValue = a.accept(codegen, data).materializedAt(leftType, a.type)
             val bValue = b.accept(codegen, data).materializedAt(rightType, b.type)
-            return PrimitiveToObjectComparison(expression, operator, AsmUtil.isIntOrLongPrimitive(leftType), aValue, bValue)
+            return PrimitiveToObjectComparison(expression, ComparisonOperator.EQ, AsmUtil.isIntOrLongPrimitive(leftType), aValue, bValue)
         }
 
         if (isPrimitive(leftType) && leftType == rightType) {
@@ -105,7 +102,7 @@ class Equals(val operator: IElementType) : IntrinsicMethod() {
             return if (leftType == Type.FLOAT_TYPE || leftType == Type.DOUBLE_TYPE) {
                 val aValue = a.accept(codegen, data).materializedAt(leftType, a.type)
                 val bValue = b.accept(codegen, data).materializedAt(rightType, b.type)
-                return NonIEEE754FloatComparison(expression, operator, aValue, bValue)
+                return NonIEEE754FloatComparison(expression, ComparisonOperator.EQ, aValue, bValue)
             } else {
                 referenceEquals(expression, a, b, leftType, rightType, codegen, data)
             }
@@ -119,7 +116,7 @@ class Equals(val operator: IElementType) : IntrinsicMethod() {
             a.isClassValue && b.isClassValue -> {
                 val leftValue = codegen.generateClassLiteralReference(a, wrapIntoKClass = false, wrapPrimitives = true, data = data)
                 val rightValue = codegen.generateClassLiteralReference(b, wrapIntoKClass = false, wrapPrimitives = true, data = data)
-                BooleanComparison(expression, operator, leftValue, rightValue)
+                BooleanComparison(expression, ComparisonOperator.EQ, leftValue, rightValue)
             }
 
             else -> {
@@ -152,7 +149,7 @@ class Equals(val operator: IElementType) : IntrinsicMethod() {
         } else {
             val leftValue = left.accept(codegen, data).materializedAt(operandType, left.type)
             val rightValue = right.accept(codegen, data).materializedAt(operandType, right.type)
-            BooleanComparison(expression, operator, leftValue, rightValue)
+            BooleanComparison(expression, ComparisonOperator.EQ, leftValue, rightValue)
         }
     }
 
@@ -187,9 +184,9 @@ class Ieee754Equals(val operandType: Type) : CallBasedIntrinsicMethod() {
 
         class Ieee754Primitives : IntrinsicFunction(expression, signature, classCodegen, listOf(operandType, operandType)) {
             override fun genInvokeInstruction(v: InstructionAdapter) {
-                val opcode = NumberComparisonUtils.getNumberCompareOpcode(KtTokens.EQEQ)
+                val opcode = getNumberCompareOpcode(ComparisonOperator.EQ)
                 val branchJumpLabel = Label()
-                v.visitJumpInsn(NumberComparisonUtils.patchOpcode(opcode, v, KtTokens.EQEQ, operandType), branchJumpLabel)
+                v.visitJumpInsn(patchOpcode(opcode, v, ComparisonOperator.EQ, operandType), branchJumpLabel)
                 val endLabel = Label()
                 v.iconst(1)
                 v.goTo(endLabel)

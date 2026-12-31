@@ -10,11 +10,10 @@ dependencies {
     api(project(":compiler:ir.backend.common"))
     api(project(":compiler:backend.jvm"))
     implementation(project(":compiler:backend.common.jvm"))
-    implementation(project(":compiler:psi:psi-frontend-utils"))
+    implementation(project(":core:names.jvm"))
     implementation(project(":core:descriptors"))
     implementation(project(":core:descriptors.jvm"))
     implementation(project(":compiler:util"))
-    compileOnly(intellijCore())
 
     testImplementation(kotlinTest("junit5"))
     testImplementation(testFixtures(project(":compiler:ir.backend.common")))

@@ -5,12 +5,12 @@
 
 package org.jetbrains.kotlin.backend.common.phaser
 
-import com.intellij.openapi.progress.ProgressManager
 import org.jetbrains.kotlin.backend.common.BackendException
 import org.jetbrains.kotlin.backend.common.LoweringContext
 import org.jetbrains.kotlin.config.phaser.*
 import org.jetbrains.kotlin.ir.declarations.IrFile
 import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
+import org.jetbrains.kotlin.progress.ProgressIndicatorAndCompilationCanceledStatus
 import org.jetbrains.kotlin.utils.addToStdlib.shouldNotBeCalled
 
 class PerformByIrFilePhase<Context : LoweringContext>(
@@ -31,7 +31,7 @@ class PerformByIrFilePhase<Context : LoweringContext>(
     ): IrModuleFragment {
         for (irFile in input.files) {
             try {
-                ProgressManager.checkCanceled()
+                ProgressIndicatorAndCompilationCanceledStatus.checkCanceled()
                 for (phase in lower) {
                     phase.invoke(phaseConfig, phaserState, context, irFile)
                 }

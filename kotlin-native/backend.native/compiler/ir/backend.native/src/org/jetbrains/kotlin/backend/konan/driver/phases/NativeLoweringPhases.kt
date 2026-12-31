@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.backend.konan.driver.phases
 
 import org.jetbrains.annotations.TestOnly
+import org.jetbrains.kotlin.backend.common.BackendExceptionWithContext
 import org.jetbrains.kotlin.backend.common.CompilationException
 import org.jetbrains.kotlin.backend.common.lower.*
 import org.jetbrains.kotlin.backend.common.lower.coroutines.AddContinuationToNonLocalSuspendFunctionsLowering
@@ -29,7 +30,6 @@ import org.jetbrains.kotlin.konan.config.NativeConfigurationKeys
 import org.jetbrains.kotlin.konan.target.isCache
 import org.jetbrains.kotlin.util.PhaseType
 import org.jetbrains.kotlin.util.tryMeasureDynamicPhaseTime
-import org.jetbrains.kotlin.utils.KotlinExceptionWithAttachments
 
 internal typealias LoweringList = List<NamedCompilerPhase<NativeGenerationState, IrFile, IrFile>>
 internal typealias ModuleLowering = NamedCompilerPhase<NativeGenerationState, IrModuleFragment, IrModuleFragment>
@@ -53,7 +53,7 @@ internal fun PhaseEngine<NativeGenerationState>.runLowerings(
                     } catch (e: CompilationException) {
                         e.initializeFileDetails(loweredFile)
                         throw e
-                    } catch (e: KotlinExceptionWithAttachments) {
+                    } catch (e: BackendExceptionWithContext) {
                         throw e
                     } catch (e: Throwable) {
                         throw e.wrapWithCompilationException("Internal error in file lowering", loweredFile, null)

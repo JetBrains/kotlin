@@ -153,7 +153,7 @@ class Fir2IrJvmResultsConverter(testServices: TestServices) : Frontend2BackendCo
 
         val project = testServices.compilerConfigurationProvider.getProject(module)
         val generationState = GenerationState(
-            VirtualFileFinder.getInstance(project),
+            VirtualFileFinder.getInstance(project)::findBinaryClassBytes,
             compilerConfiguration,
             ClassBuilderFactories.TEST,
             jvmBackendClassResolver = FirJvmBackendClassResolver(fir2IrResult.components),

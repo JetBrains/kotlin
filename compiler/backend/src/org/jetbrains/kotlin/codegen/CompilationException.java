@@ -5,27 +5,13 @@
 
 package org.jetbrains.kotlin.codegen;
 
-import com.intellij.psi.PsiElement;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.jetbrains.kotlin.diagnostics.PsiDiagnosticUtils;
+import org.jetbrains.kotlin.backend.common.BackendExceptionWithContext;
 import org.jetbrains.kotlin.utils.exceptions.ExceptionUtilKt;
-import org.jetbrains.kotlin.utils.KotlinExceptionWithAttachments;
 
-public class CompilationException extends KotlinExceptionWithAttachments {
-    private final PsiElement element;
-
-    public CompilationException(@NotNull String message, @Nullable Throwable cause, @Nullable PsiElement element) {
-        super(ExceptionUtilKt.getExceptionMessage("Back-end (JVM)", message, cause,
-                                                  element == null ? null : PsiDiagnosticUtils.atLocation(element)),
-              cause);
-        this.element = element;
-
-        withPsiAttachment("element.kt", element);
-    }
-
-    @Nullable
-    public PsiElement getElement() {
-        return element;
+public class CompilationException extends BackendExceptionWithContext {
+    public CompilationException(@NotNull String message, @Nullable Throwable cause) {
+        super(ExceptionUtilKt.getExceptionMessage("Back-end (JVM)", message, cause, null), cause);
     }
 }

@@ -15,7 +15,6 @@ import org.jetbrains.kotlin.backend.jvm.codegen.EnumEntriesIntrinsicMappingsCach
 import org.jetbrains.kotlin.backend.jvm.codegen.JvmIrIntrinsicExtension
 import org.jetbrains.kotlin.backend.jvm.intrinsics.IrIntrinsicMethods
 import org.jetbrains.kotlin.backend.jvm.ir.getIoFile
-import org.jetbrains.kotlin.backend.jvm.ir.getKtFile
 import org.jetbrains.kotlin.builtins.StandardNames.BUILT_INS_PACKAGE_FQ_NAMES
 import org.jetbrains.kotlin.codegen.ClassFileFactory
 import org.jetbrains.kotlin.codegen.addCompiledPartsAndSort
@@ -31,12 +30,10 @@ import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.diagnostics.impl.BaseDiagnosticsCollector
 import org.jetbrains.kotlin.ir.IrBuiltIns
 import org.jetbrains.kotlin.ir.declarations.*
-import org.jetbrains.kotlin.ir.declarations.impl.IrModuleFragmentImpl
 import org.jetbrains.kotlin.ir.symbols.IrFunctionSymbol
 import org.jetbrains.kotlin.ir.util.render
 import org.jetbrains.kotlin.metadata.jvm.JvmModuleProtoBuf
 import org.jetbrains.kotlin.progress.ProgressIndicatorAndCompilationCanceledStatus
-import org.jetbrains.kotlin.psi.KtFile
 import org.jetbrains.kotlin.serialization.SerializableStringTable
 import org.jetbrains.kotlin.serialization.deserialization.builtins.BuiltInSerializerProtocol
 import org.jetbrains.kotlin.types.KotlinType
@@ -97,21 +94,6 @@ class JvmIrCodegenFactory(
 
     private val CompilerConfiguration.filteredExtensions: List<IrGenerationExtension>
         get() = this.getCompilerExtensions(IrGenerationExtension)
-
-
-    // Extracts a part of the BackendInput which corresponds only to the specified source files.
-    // This is needed to support cyclic module dependencies, which are allowed in JPS, where frontend and psi2ir is run on sources of all
-    // modules combined, and then backend is run on each individual module.
-    fun getModuleChunkBackendInput(wholeBackendInput: BackendInput, sourceFiles: Collection<KtFile>): BackendInput {
-        val moduleChunk = sourceFiles.toSet()
-        val wholeModule = wholeBackendInput.irModuleFragment
-        val moduleCopy = IrModuleFragmentImpl(wholeModule.descriptor)
-        moduleCopy.copyAttributes(wholeModule)
-        wholeModule.files.filterTo(moduleCopy.files) { file ->
-            file.getKtFile() in moduleChunk
-        }
-        return wholeBackendInput.copy(moduleCopy)
-    }
 
     fun generateModule(state: GenerationState, input: BackendInput): BackendOutput {
         val result = invokeLowerings(state, input)

@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.backend.jvm.codegen
 
-import com.intellij.psi.PsiElement
 import org.jetbrains.kotlin.backend.jvm.JvmLoweredDeclarationOrigin
 import org.jetbrains.kotlin.backend.jvm.ir.fileParent
 import org.jetbrains.kotlin.backend.jvm.ir.isInlineOnly
@@ -85,13 +84,13 @@ class IrInlineCodegen(
         } catch (e: InlineException) {
             throw CompilationException(
                 "Couldn't inline method call: ${sourceCompiler.callElementText}",
-                e, sourceCompiler.callElement as? PsiElement
+                e
             )
         } catch (e: Exception) {
             rethrowIntellijPlatformExceptionIfNeeded(e)
             throw CompilationException(
                 "Couldn't inline method call: ${sourceCompiler.callElementText}\nMethod: ${nodeAndSmap?.node?.nodeText}",
-                e, sourceCompiler.callElement as? PsiElement
+                e
             )
         }
     }

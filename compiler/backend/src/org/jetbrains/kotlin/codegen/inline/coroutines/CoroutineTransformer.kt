@@ -90,7 +90,7 @@ class CoroutineTransformer(
                 onStateMachineGenerated = { methodsWithGeneratedStateMachine += it },
                 // TODO: this linenumbers might not be correct and since they are used only for step-over, check them.
                 lineNumber = inliningContext.callSiteInfo.lineNumber,
-                sourceFile = inliningContext.callSiteInfo.file?.name ?: "",
+                sourceFile = inliningContext.callSiteInfo.file.name,
                 config = inliningContext.config,
             )
 
@@ -120,7 +120,7 @@ class CoroutineTransformer(
                 reportSuspensionPointInsideMonitor = { sourceCompilerForInline.reportSuspensionPointInsideMonitor(it) },
                 onStateMachineGenerated = { methodsWithGeneratedStateMachine += it },
                 lineNumber = inliningContext.callSiteInfo.lineNumber,
-                sourceFile = inliningContext.callSiteInfo.file?.name ?: "",
+                sourceFile = inliningContext.callSiteInfo.file.name,
                 config = inliningContext.config,
                 needDispatchReceiver = true,
                 internalNameForDispatchReceiver = classBuilder.thisName,

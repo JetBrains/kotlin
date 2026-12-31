@@ -16,7 +16,6 @@
 
 package org.jetbrains.kotlin.backend.jvm.intrinsics
 
-import com.intellij.psi.tree.IElementType
 import org.jetbrains.kotlin.backend.jvm.JvmSymbols
 import org.jetbrains.kotlin.backend.jvm.codegen.*
 import org.jetbrains.kotlin.builtins.PrimitiveType
@@ -26,8 +25,6 @@ import org.jetbrains.kotlin.codegen.NumberComparisonUtils
 import org.jetbrains.kotlin.ir.expressions.IrExpression
 import org.jetbrains.kotlin.ir.expressions.IrFunctionAccessExpression
 import org.jetbrains.kotlin.ir.util.receiverAndArgs
-import org.jetbrains.kotlin.lexer.KtSingleValueToken
-import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.resolve.jvm.JvmPrimitiveType
 import org.jetbrains.kotlin.resolve.jvm.jvmSignature.JvmMethodSignature
 import org.jetbrains.org.objectweb.asm.Label
@@ -65,6 +62,39 @@ object CompareTo : CallBasedIntrinsicMethod() {
     }
 }
 
+enum class ComparisonOperator {
+    LT, LTEQ, GT, GTEQ, EQ
+}
+
+internal fun getNumberCompareOpcode(opToken: ComparisonOperator): Int = when (opToken) {
+    ComparisonOperator.EQ -> Opcodes.IFNE
+    ComparisonOperator.GT -> Opcodes.IFLE
+    ComparisonOperator.GTEQ -> Opcodes.IFLT
+    ComparisonOperator.LT -> Opcodes.IFGE
+    ComparisonOperator.LTEQ -> Opcodes.IFGT
+}
+
+internal fun patchOpcode(opcode: Int, v: InstructionAdapter, opToken: ComparisonOperator, operandType: Type): Int {
+    assert(opcode in Opcodes.IFEQ..Opcodes.IFLE) {
+        "Opcode for comparing must be in range ${Opcodes.IFEQ..Opcodes.IFLE}, but $opcode was found"
+    }
+    return when (operandType) {
+        Type.FLOAT_TYPE, Type.DOUBLE_TYPE -> {
+            if (opToken == ComparisonOperator.GT || opToken == ComparisonOperator.GTEQ)
+                v.cmpl(operandType)
+            else
+                v.cmpg(operandType)
+            opcode
+        }
+        Type.LONG_TYPE -> {
+            v.lcmp()
+            opcode
+        }
+        else ->
+            opcode + (Opcodes.IF_ICMPEQ - Opcodes.IFEQ)
+    }
+}
+
 class IntegerZeroComparison(val nonZeroExpression: IrExpression, val a: MaterialValue) : BooleanValue(a.codegen) {
 
     override fun jumpIfFalse(target: Label) {
@@ -85,7 +115,7 @@ class IntegerZeroComparison(val nonZeroExpression: IrExpression, val a: Material
 
 class BooleanComparison(
     val expression: IrFunctionAccessExpression,
-    val op: IElementType,
+    val op: ComparisonOperator,
     val a: MaterialValue,
     val b: MaterialValue
 ) : BooleanValue(a.codegen) {
@@ -94,7 +124,7 @@ class BooleanComparison(
         val opcode = if (a.type.sort == Type.OBJECT)
             getObjectCompareOpcode(op)
         else
-            NumberComparisonUtils.patchOpcode(NumberComparisonUtils.getNumberCompareOpcode(op), mv, op, a.type)
+            patchOpcode(getNumberCompareOpcode(op), mv, op, a.type)
         markLineNumber(expression)
         mv.visitJumpInsn(opcode, target)
     }
@@ -103,7 +133,7 @@ class BooleanComparison(
         val opcode = if (a.type.sort == Type.OBJECT)
             NumberComparisonUtils.negatedOperations[getObjectCompareOpcode(op)]!!
         else
-            NumberComparisonUtils.patchOpcode(NumberComparisonUtils.negatedOperations[NumberComparisonUtils.getNumberCompareOpcode(op)]!!, mv, op, a.type)
+            patchOpcode(NumberComparisonUtils.negatedOperations[getNumberCompareOpcode(op)]!!, mv, op, a.type)
         markLineNumber(expression)
         mv.visitJumpInsn(opcode, target)
     }
@@ -114,21 +144,20 @@ class BooleanComparison(
         a.discard()
     }
 
-    private fun getObjectCompareOpcode(opToken: IElementType): Int = when (opToken) {
-        // "==" and "!=" are here because enum values are compared using reference equality.
-        KtTokens.EQEQEQ, KtTokens.EQEQ -> Opcodes.IF_ACMPNE
-        KtTokens.EXCLEQEQEQ, KtTokens.EXCLEQ -> Opcodes.IF_ACMPEQ
+    private fun getObjectCompareOpcode(opToken: ComparisonOperator): Int = when (opToken) {
+        // "==" is here because enum values are compared using reference equality.
+        ComparisonOperator.EQ -> Opcodes.IF_ACMPNE
         else -> throw UnsupportedOperationException("Don't know how to generate this condJump: $opToken")
     }
 }
 
 class NonIEEE754FloatComparison(
     private val expression: IrFunctionAccessExpression,
-    op: IElementType,
+    op: ComparisonOperator,
     private val a: MaterialValue,
     private val b: MaterialValue
 ) : BooleanValue(a.codegen) {
-    private val numberCompareOpcode = NumberComparisonUtils.getNumberCompareOpcode(op)
+    private val numberCompareOpcode = getNumberCompareOpcode(op)
 
     private fun invokeStaticComparison(type: Type) {
         when (type) {
@@ -159,7 +188,7 @@ class NonIEEE754FloatComparison(
 
 class PrimitiveToObjectComparison(
     private val expression: IrFunctionAccessExpression,
-    private val op: IElementType,
+    private val op: ComparisonOperator,
     private val leftIsPrimitive: Boolean,
     private val left: MaterialValue,
     private val right: MaterialValue
@@ -216,7 +245,7 @@ class PrimitiveToObjectComparison(
 
 class PrimitiveComparison(
     private val primitiveNumberType: PrimitiveType,
-    private val operatorToken: KtSingleValueToken
+    private val operator: ComparisonOperator
 ) : IntrinsicMethod() {
     override fun invoke(expression: IrFunctionAccessExpression, codegen: ExpressionCodegen, data: BlockInfo): PromisedValue? {
         val parameterType = Type.getType(JvmPrimitiveType.get(primitiveNumberType).desc)
@@ -224,6 +253,6 @@ class PrimitiveComparison(
         val a = left.accept(codegen, data).materializedAt(parameterType, left.type)
         val b = right.accept(codegen, data).materializedAt(parameterType, right.type)
 
-        return BooleanComparison(expression, operatorToken, a, b)
+        return BooleanComparison(expression, operator, a, b)
     }
 }

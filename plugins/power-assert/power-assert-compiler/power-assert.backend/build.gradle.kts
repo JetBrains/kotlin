@@ -7,6 +7,7 @@ plugins {
 }
 
 dependencies {
+    compileOnly(project(":compiler:psi:psi-api"))
     compileOnly(project(":compiler:backend"))
     compileOnly(project(":compiler:backend.jvm"))
     compileOnly(project(":compiler:ir.backend.common"))

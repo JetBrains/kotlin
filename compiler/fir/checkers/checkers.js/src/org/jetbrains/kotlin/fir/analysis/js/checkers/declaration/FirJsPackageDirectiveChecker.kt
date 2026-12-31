@@ -18,7 +18,6 @@ import org.jetbrains.kotlin.fir.analysis.js.checkers.sanitizeName
 import org.jetbrains.kotlin.fir.declarations.FirFile
 import org.jetbrains.kotlin.fir.isEnabled
 import org.jetbrains.kotlin.fir.packageFqName
-import org.jetbrains.kotlin.psi.KtPsiUtil
 import org.jetbrains.kotlin.syntax.SyntaxIdSet
 import org.jetbrains.kotlin.syntax.forEachChildOfType
 
@@ -36,7 +35,7 @@ object FirJsPackageDirectiveChecker: FirFileChecker(MppCheckerKind.Common) {
 
         withSyntax {
             declaration.packageDirective.source?.forEachChildOfType(REFERENCE_EXPRESSION_SET, depth = -1) {
-                val name = KtPsiUtil.unquoteIdentifier(it.text.toString())
+                val name = it.text.toString().removeSurrounding("`")
                 if (sanitizeName(name) != name) {
                     reporter.reportOn(
                         it,
