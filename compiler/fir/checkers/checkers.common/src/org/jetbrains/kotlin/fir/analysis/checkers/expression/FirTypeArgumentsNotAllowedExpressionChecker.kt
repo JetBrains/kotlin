@@ -60,16 +60,6 @@ object FirTypeArgumentsNotAllowedExpressionChecker : FirQualifiedAccessExpressio
                 )
             }
         }
-
-        if (
-            expression is FirImplicitInvokeCall && explicitReceiver is FirPropertyAccessExpression &&
-            expression.typeArguments.any { it.isExplicit } &&
-            expression.toResolvedCallableSymbol()?.typeParameterSymbols?.isNotEmpty() == true &&
-            explicitReceiver.toResolvedCallableSymbol()?.typeParameterSymbols?.isNotEmpty() == true
-        ) {
-            reporter.reportOn(expression.calleeReference.source, FirErrors.TYPE_ARGUMENTS_NOT_ALLOWED, "on implicit invoke call")
-            return
-        }
     }
 
     private tailrec fun FirResolvedQualifier.lastQualifierPartWithTypeArguments(): FirResolvedQualifier? {
