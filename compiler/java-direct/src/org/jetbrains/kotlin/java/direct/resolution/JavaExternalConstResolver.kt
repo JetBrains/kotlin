@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.java.direct.resolution
 
+import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.descriptors.Visibilities
 import org.jetbrains.kotlin.descriptors.Visibility
 import org.jetbrains.kotlin.descriptors.java.JavaVisibilities
@@ -12,7 +13,9 @@ import org.jetbrains.kotlin.fir.FirEvaluatorResult
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.declarations.FirProperty
 import org.jetbrains.kotlin.fir.declarations.utils.evaluatedInitializer
+import org.jetbrains.kotlin.fir.declarations.utils.hasBackingField
 import org.jetbrains.kotlin.fir.declarations.utils.isConst
+import org.jetbrains.kotlin.fir.declarations.utils.isLateInit
 import org.jetbrains.kotlin.fir.expressions.FirExpressionEvaluator
 import org.jetbrains.kotlin.fir.expressions.FirLiteralExpression
 import org.jetbrains.kotlin.fir.java.findJvmNameValue
@@ -23,10 +26,14 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirFieldSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirVariableSymbol
+import org.jetbrains.kotlin.fir.types.FirUserTypeRef
+import org.jetbrains.kotlin.fir.types.classId
+import org.jetbrains.kotlin.fir.types.coneTypeOrNull
 import org.jetbrains.kotlin.java.direct.util.MemberResolutionResult
 import org.jetbrains.kotlin.load.kotlin.JvmPackagePartSource
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
+import org.jetbrains.kotlin.name.JvmStandardClassIds
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.util.capitalizeDecapitalize.capitalizeAsciiOnly
 
@@ -63,7 +70,8 @@ internal fun FirSession.resolveExternalFieldValue(
 
     var classMember: MemberResolutionResult? = null
     for (symbol in getClassDeclaredPropertySymbols(qualifierClassId, propertyName)) {
-        if (!symbol.rawStatus.visibility.isInheritedTo(inheritingPackages, qualifierClassId.packageFqName)) {
+        val fieldVisibility = symbol.jvmFieldVisibility() ?: continue
+        if (!fieldVisibility.isInheritedTo(inheritingPackages, qualifierClassId.packageFqName)) {
             if (classMember == null) classMember = MemberResolutionResult.NotInheritedField
             continue
         }
@@ -89,6 +97,33 @@ internal fun Visibility.isInheritedTo(inheritingPackages: Set<FqName>?, declarin
     if (this == Visibilities.Private) return false
     return this != JavaVisibilities.PackageVisibility || inheritingPackages.all { it == declaringPackage }
 }
+
+/**
+ * Visibility of the JVM field this member is compiled to, or `null` if it has none. A Kotlin property
+ * without a backing field is exposed only through accessors, so it hides no inherited field. A backing
+ * field is private unless the property is `const`, `@JvmField` or `lateinit`.
+ */
+@OptIn(SymbolInternals::class)
+private fun FirVariableSymbol<*>.jvmFieldVisibility(): Visibility? {
+    if (this !is FirPropertySymbol) return rawStatus.visibility
+    return when {
+        !fir.hasBackingField -> null
+        isConst || fir.hasJvmFieldAnnotation() -> rawStatus.visibility
+        isLateInit -> fir.setter?.status?.visibility ?: rawStatus.visibility
+        else -> Visibilities.Private
+    }
+}
+
+/**
+ * Java constants can be requested before the annotations of Kotlin properties are resolved and moved
+ * to the backing field, so this also checks the property itself and an unresolved annotation name.
+ */
+private fun FirProperty.hasJvmFieldAnnotation(): Boolean =
+    (annotations + backingField?.annotations.orEmpty()).any { annotation ->
+        val typeRef = annotation.annotationTypeRef
+        if (typeRef is FirUserTypeRef) typeRef.qualifier.last().name == JvmStandardClassIds.Annotations.JvmField.shortClassName
+        else typeRef.coneTypeOrNull?.classId == JvmStandardClassIds.Annotations.JvmField
+    }
 
 /**
  * Top-level Kotlin property compiled into the JVM facade class [qualifierClassName] (e.g. `MainKt.FOO`).
@@ -132,11 +167,16 @@ private fun FirSession.tryResolveAsCompanionMember(
     val companionClassId = classSymbol?.companionObjectSymbol?.classId ?: return null
     var companionMember: MemberResolutionResult? = null
     for (symbol in getClassDeclaredPropertySymbols(companionClassId, propertyName)) {
-        if (!symbol.rawStatus.visibility.isInheritedTo(inheritingPackages, companionClassId.packageFqName)) {
+        val fieldVisibility = symbol.jvmFieldVisibility() ?: continue
+        // The backing field of a companion property is a static field of the outer class, except for
+        // a private field in an interface, which stays in the companion class.
+        if (fieldVisibility == Visibilities.Private && classSymbol.classKind == ClassKind.INTERFACE) continue
+        if (!fieldVisibility.isInheritedTo(inheritingPackages, companionClassId.packageFqName)) {
             companionMember = MemberResolutionResult.NotInheritedField
             continue
         }
         symbol.tryResolveAsConstant(this)?.let { return it }
+        companionMember = MemberResolutionResult.NonConstantField
     }
     return companionMember
 }
