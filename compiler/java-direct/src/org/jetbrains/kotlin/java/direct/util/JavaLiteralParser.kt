@@ -252,6 +252,8 @@ internal object JavaLiteralParser {
         val isFloat = lhs is Float || lhs is Double || rhs is Float || rhs is Double
         val isLong = !isFloat && (lhs is Long || rhs is Long)
         val isDouble = isFloat && (lhs is Double || rhs is Double)
+        // Integral division by zero does not complete normally, so the expression is not constant (JLS 15.29).
+        if (!isFloat && rhs.toLong() == 0L && (operator == JavaSyntaxTokenType.DIV || operator == JavaSyntaxTokenType.PERC)) return null
 
         return when (operator) {
             JavaSyntaxTokenType.PLUS -> when {

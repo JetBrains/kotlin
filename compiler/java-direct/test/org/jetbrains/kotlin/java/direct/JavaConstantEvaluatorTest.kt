@@ -218,6 +218,24 @@ class JavaConstantEvaluatorTest : JavaParsingTestBase() {
         assertEquals("foo\n\"\"\"bar\"\"\"\n", field.initializerValue)
     }
 
+
+    @Test
+    fun testIntegralDivisionByZeroIsNotConstant() {
+        val source = """
+            class Foo {
+                static final int DIV = 1 /* one */ / 0;
+                static final long REM = 1L % 0L;
+                static final double DOUBLE_DIV = 1.0 / 0;
+            }
+        """.trimIndent()
+
+        val fields = parseFirstClass(source).fields.associateBy { it.name.asString() }
+
+        assertEquals(null, fields.getValue("DIV").initializerValue)
+        assertEquals(null, fields.getValue("REM").initializerValue)
+        assertEquals(Double.POSITIVE_INFINITY, fields.getValue("DOUBLE_DIV").initializerValue)
+    }
+
     private fun findReferenceExpression(tree: LightSyntaxTree, node: LightNode, text: String): LightNode? {
         if (tree.getType(node) == JavaSyntaxElementType.REFERENCE_EXPRESSION && tree.getText(node).toString() == text) {
             return node
