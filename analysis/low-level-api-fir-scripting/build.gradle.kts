@@ -18,7 +18,7 @@ dependencies {
 
     implementation(intellijCore())
 
-    runtimeOnly(project(":kotlin-scripting-compiler-psi"))
+    implementation(project(":kotlin-scripting-compiler-psi"))
 }
 
 sourceSets {
