@@ -142,7 +142,11 @@ class JavaClassifierTypeOverAst(
             if (javaClass != null && explicitArgs.size < ownParameterCount) List(ownParameterCount) { null }
             else explicitArgs
 
-        if (allRefParamLists.size > 1) {
+        val isQualified = rawTypeNameParts.size > 1
+        val qualifiedByDeclaringOuter =
+            isQualified && rawTypeNameParts[rawTypeNameParts.size - 2] == javaClass?.outerClass?.name?.asString()
+
+        if (allRefParamLists.size > 1 && !qualifiedByDeclaringOuter) {
             val outerExplicitArgs = allRefParamLists.dropLast(1).reversed().flatMap { paramList ->
                 tree.getChildren(paramList).filter { tree.getType(it) == JavaSyntaxElementType.TYPE }
                     .map { createJavaType(it, tree, resolutionContext) }
@@ -168,13 +172,9 @@ class JavaClassifierTypeOverAst(
 
         // The declaring class as a qualifier supplies the arguments it has itself. A generic one written without
         // arguments is raw, so `Outer.Inner` is raw even inside `Outer`'s own body, but `Table.Entry` inside
-        // `Node<K, V>` with a non-generic `Table` denotes `Node<K, V>.Table.Entry`. A qualifier which only
-        // inherits the inner class (`Sub.Inner` with `class Sub extends Outer<String>`) takes them from that
-        // subclass's supertypes instead.
-        val isQualified = rawTypeNameParts.size > 1
-        val qualifiedByDeclaringOuter =
-            isQualified && rawTypeNameParts[rawTypeNameParts.size - 2] == javaClass.outerClass?.name?.asString()
-
+        // `Node<K, V>` with a non-generic `Table` denotes `Node<K, V>.Table.Entry`, and `B<String>.C` inside `A<T>`
+        // denotes `A<T>.B<String>.C`. A qualifier which only inherits the inner class (`Sub.Inner` with
+        // `class Sub extends Outer<String>`) takes them from that subclass's supertypes instead.
         if (qualifiedByDeclaringOuter) {
             val qualifierArgs = tree.findChildByType(node, JavaSyntaxElementType.JAVA_CODE_REFERENCE)
                 ?.let { JavaClassifierTypeOverAst(it, tree, resolutionContext).typeArguments }
