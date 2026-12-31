@@ -5,29 +5,25 @@
 
 package org.jetbrains.kotlin.incremental.parsing
 
-import com.intellij.openapi.Disposable
+import com.intellij.lang.LighterASTNode
 import com.intellij.openapi.util.Disposer
-import com.intellij.openapi.vfs.StandardFileSystems
-import com.intellij.openapi.vfs.VirtualFileManager
-import com.intellij.psi.PsiManager
-import com.intellij.psi.SingleRootFileViewProvider
+import com.intellij.util.diff.FlyweightCapableTreeStructure
 import org.jetbrains.kotlin.CoreEnvironmentDeprecation
 import org.jetbrains.kotlin.cli.common.disposeRootInWriteAction
-import org.jetbrains.kotlin.cli.common.localfs.KotlinLocalFileSystem
-import org.jetbrains.kotlin.cli.common.messages.MessageCollector
-import org.jetbrains.kotlin.cli.create
-import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreEnvironment
-import org.jetbrains.kotlin.cli.jvm.config.configureJdkClasspathRoots
-import org.jetbrains.kotlin.config.CompilerConfiguration
-import org.jetbrains.kotlin.config.JVMConfigurationKeys
-import org.jetbrains.kotlin.config.MessageCollectorAccess
-import org.jetbrains.kotlin.config.messageCollector
-import org.jetbrains.kotlin.psi.KtClassOrObject
-import org.jetbrains.kotlin.psi.KtDeclaration
-import org.jetbrains.kotlin.psi.KtFile
-import org.jetbrains.kotlin.syntax.PsiParseTreeKind
+import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreApplicationEnvironment
+import org.jetbrains.kotlin.cli.jvm.compiler.setupIdeaStandaloneExecution
+import org.jetbrains.kotlin.name.FqName
+import org.jetbrains.kotlin.name.Name
+import org.jetbrains.kotlin.name.SpecialNames
+import org.jetbrains.kotlin.parsing.KotlinLightParser
+import org.jetbrains.kotlin.psi.KtImplementationDetail
+import org.jetbrains.kotlin.readSourceFileWithMapping
+import org.jetbrains.kotlin.syntax.KotlinSyntaxNodeTypeIds
+import org.jetbrains.kotlin.syntax.KotlinSyntaxTokenIds
+import org.jetbrains.kotlin.syntax.SyntaxId
+import org.jetbrains.kotlin.syntax.syntaxId
+import org.jetbrains.kotlin.util.getChildren
 import java.io.File
-import java.util.*
 
 fun classesFqNames(files: Set<File>): Set<String> {
     val existingKotlinFiles = files.filter { it.name.endsWith(".kt", ignoreCase = true) && it.isFile }
@@ -36,49 +32,78 @@ fun classesFqNames(files: Set<File>): Set<String> {
     val disposable = Disposer.newDisposable("Disposable for org.jetbrains.kotlin.incremental.parsing.classesFqNames")
 
     return try {
-        classesFqNames(existingKotlinFiles, disposable)
+        // The light tree parser needs an application, but no project
+        setupIdeaStandaloneExecution()
+        @OptIn(CoreEnvironmentDeprecation::class)
+        KotlinCoreApplicationEnvironment.getOrCreateApplicationEnvironment(disposable)
+
+        existingKotlinFiles.flatMapTo(HashSet(), ::classesFqNames)
     } finally {
         disposeRootInWriteAction(disposable)
     }
 }
 
-private fun classesFqNames(kotlinFiles: Collection<File>, disposable: Disposable): Set<String> {
-    // The class names are collected from the PSI of the Kotlin files, KT-91411
-    val config = CompilerConfiguration.create(parseTreeKind = PsiParseTreeKind)
-    config.put(JVMConfigurationKeys.NO_JDK, true)
-    @OptIn(MessageCollectorAccess::class) // write access
-    config.messageCollector = MessageCollector.NONE
-    config.configureJdkClasspathRoots()
+private fun classesFqNames(kotlinFile: File): Set<String> {
+    val [text, _] = kotlinFile.reader().use { it.readSourceFileWithMapping() }
+    val tree = KotlinLightParser.buildLightTree(text.removePrefix("\uFEFF"), isScript = false, errorListener = null)
+    return ClassNamesCollector(tree).collect()
+}
 
-    @OptIn(CoreEnvironmentDeprecation::class)
-    val environment = KotlinCoreEnvironment.create(disposable, config)
-    val psiManager = PsiManager.getInstance(environment.project)
-    val fileManager = VirtualFileManager.getInstance()
-    val localFS = fileManager.getFileSystem(StandardFileSystems.FILE_PROTOCOL) as KotlinLocalFileSystem
+private class ClassNamesCollector(private val tree: FlyweightCapableTreeStructure<LighterASTNode>) {
+    private val result = HashSet<String>()
 
-    val result = HashSet<String>()
+    fun collect(): Set<String> {
+        val declarations = tree.root.children()
+        val packageDirective = declarations.find { it.id == KotlinSyntaxNodeTypeIds.PACKAGE_DIRECTIVE }
+        collectClasses(declarations, packageDirective?.packageFqName() ?: FqName.ROOT)
+        return result
+    }
 
-    for (file in kotlinFiles) {
-        val virtualFile = localFS.findFileByIoFile(file)!!
+    private fun collectClasses(declarations: List<LighterASTNode>, containerFqName: FqName) {
+        for (declaration in declarations) {
+            val id = declaration.id
+            if (id != KotlinSyntaxNodeTypeIds.CLASS &&
+                id != KotlinSyntaxNodeTypeIds.OBJECT_DECLARATION &&
+                id != KotlinSyntaxNodeTypeIds.ENUM_ENTRY
+            ) continue
 
-        for (psiFile in SingleRootFileViewProvider(psiManager, virtualFile).allFiles) {
-            if (psiFile !is KtFile) continue
+            val children = declaration.children()
+            val fqName = containerFqName.child(className(children))
+            result.add(fqName.asString())
 
-            val classes = ArrayDeque<KtClassOrObject>()
-            psiFile.declarations.filterClassesTo(classes)
-            while (classes.isNotEmpty()) {
-                val klass = classes.pollFirst()
-                klass.fqName?.let {
-                    result.add(it.asString())
-                }
-                klass.declarations.filterClassesTo(classes)
-            }
+            // The classes in the bodies of enum entries have no fully qualified names
+            if (id == KotlinSyntaxNodeTypeIds.ENUM_ENTRY) continue
+            children.find { it.id == KotlinSyntaxNodeTypeIds.CLASS_BODY }?.let { collectClasses(it.children(), fqName) }
         }
     }
 
-    return result
-}
+    private fun className(classChildren: List<LighterASTNode>): Name {
+        classChildren.find { it.id == KotlinSyntaxTokenIds.IDENTIFIER }?.let { return it.identifierName() }
+        val isCompanion = classChildren.any { child ->
+            child.id == KotlinSyntaxNodeTypeIds.MODIFIER_LIST &&
+                    child.children().any { it.toString() == "companion" }
+        }
+        return if (isCompanion) SpecialNames.DEFAULT_NAME_FOR_COMPANION_OBJECT else SpecialNames.NO_NAME_PROVIDED
+    }
 
-private fun Collection<KtDeclaration>.filterClassesTo(classes: Deque<KtClassOrObject>) {
-    filterIsInstanceTo<KtClassOrObject, Deque<KtClassOrObject>>(classes)
+    private fun LighterASTNode.packageFqName(): FqName {
+        var fqName = FqName.ROOT
+        fun visit(node: LighterASTNode) {
+            when (node.id) {
+                KotlinSyntaxTokenIds.IDENTIFIER -> fqName = fqName.child(node.identifierName())
+                KotlinSyntaxNodeTypeIds.MODIFIER_LIST -> {}
+                else -> node.children().forEach(::visit)
+            }
+        }
+        visit(this)
+        return fqName
+    }
+
+    private fun LighterASTNode.identifierName(): Name = Name.identifier(toString().removeSurrounding("`"))
+
+    private fun LighterASTNode.children(): List<LighterASTNode> = getChildren(tree)
+
+    @OptIn(KtImplementationDetail::class)
+    private val LighterASTNode.id: SyntaxId
+        get() = tokenType.syntaxId()
 }
