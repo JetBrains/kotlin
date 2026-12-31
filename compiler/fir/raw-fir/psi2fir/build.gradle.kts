@@ -19,7 +19,7 @@ dependencies {
     implementation(project(":compiler:psi:psi-impl"))
     implementation(project(":compiler:psi:psi-frontend-utils"))
 
-    compileOnly(intellijCore())
+    compileOnly(intellijCorePsiOnly())
     compileOnly(libs.guava)
 
     testImplementation(platform(libs.junit.bom))

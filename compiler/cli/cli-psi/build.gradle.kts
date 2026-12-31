@@ -18,5 +18,5 @@ dependencies {
     implementation(project(":compiler:psi:psi-api"))
     implementation(project(":compiler:util"))
 
-    compileOnly(intellijCore())
+    compileOnly(intellijCorePsiOnly())
 }

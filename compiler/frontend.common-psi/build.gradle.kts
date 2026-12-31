@@ -10,7 +10,7 @@ dependencies {
     api(project(":compiler:psi:psi-api"))
     api(project(":compiler:psi:psi-impl"))
     api(project(":compiler:psi:psi-frontend-utils"))
-    compileOnly(intellijCore())
+    compileOnly(intellijCorePsiOnly())
 
     testImplementation(libs.junit.jupiter.api)
     testImplementation(intellijCore())
