@@ -1813,6 +1813,10 @@ ${"    "}
         assertEquals("  ABC\n  \n  123", "ABC\n \n123".prependIndent("  "))
         assertEquals("  ABC\n   \n  123", "ABC\n   \n123".prependIndent("  "))
         assertEquals("  ", "".prependIndent("  "))
+        assertEquals("> \n>A", " \nA".prependIndent(">"))
+        assertEquals(">> \n>>  \n>>   \n>>A\n>>", " \n  \n   \nA\n".prependIndent(">>"))
+        assertEquals(" \t\n  \n   \n  A", " \t\n \n   \nA".prependIndent("  "))
+        assertEquals(" \nA\n", " \nA\n".prependIndent(""))
     }
 
     @Test
