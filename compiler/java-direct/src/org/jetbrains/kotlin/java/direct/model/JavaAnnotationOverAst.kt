@@ -119,7 +119,8 @@ internal fun createAnnotationArgumentFromValue(
                     JavaEnumValueAnnotationArgumentOverAst(name, resolution.enumClassId, resolution.entryName)
                 is MemberResolutionResult.Constant ->
                     resolution.value?.let { JavaLiteralAnnotationArgumentOverAst(name, it) } ?: JavaUnknownAnnotationArgumentOverAst(name)
-                MemberResolutionResult.NonConstantField -> JavaUnknownAnnotationArgumentOverAst(name)
+                MemberResolutionResult.NonConstantField, MemberResolutionResult.NotInheritedField ->
+                    JavaUnknownAnnotationArgumentOverAst(name)
                 is MemberResolutionResult.Unresolved ->
                     createUnresolvedReferenceArgument(
                         name, tree.referenceNameParts(valueNode), resolution.reference, resolutionContext,
