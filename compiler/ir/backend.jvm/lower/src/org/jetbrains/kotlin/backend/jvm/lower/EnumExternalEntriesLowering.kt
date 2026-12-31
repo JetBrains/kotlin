@@ -6,7 +6,6 @@
 package org.jetbrains.kotlin.backend.jvm.lower
 
 import org.jetbrains.kotlin.backend.common.FileLoweringPass
-import org.jetbrains.kotlin.backend.common.IrElementTransformerVoidWithContext
 import org.jetbrains.kotlin.backend.common.lower.createIrBuilder
 import org.jetbrains.kotlin.backend.jvm.JvmBackendContext
 import org.jetbrains.kotlin.backend.jvm.JvmLoweredDeclarationOrigin
@@ -26,6 +25,7 @@ import org.jetbrains.kotlin.ir.expressions.impl.IrGetFieldImpl
 import org.jetbrains.kotlin.ir.types.typeWith
 import org.jetbrains.kotlin.ir.util.createThisReceiverParameter
 import org.jetbrains.kotlin.ir.util.defaultType
+import org.jetbrains.kotlin.ir.visitors.IrElementTransformerVoid
 import org.jetbrains.kotlin.ir.visitors.transformChildrenVoid
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.SpecialNames
@@ -59,7 +59,7 @@ import org.jetbrains.kotlin.name.SpecialNames
  * There's similar code which handles the `enumEntries<Enum>()` intrinsic code generation in `EnumEntriesIntrinsicMappingsCacheImpl`.
  */
 internal class EnumExternalEntriesLowering(private val context: JvmBackendContext) :
-    FileLoweringPass, IrElementTransformerVoidWithContext() {
+    FileLoweringPass, IrElementTransformerVoid() {
     override fun lower(irFile: IrFile) {
         irFile.transformChildrenVoid(this)
     }
@@ -99,11 +99,11 @@ internal class EnumExternalEntriesLowering(private val context: JvmBackendContex
         return IrGetFieldImpl(expression.startOffset, expression.endOffset, field.symbol, field.type)
     }
 
-    override fun visitClassNew(declaration: IrClass): IrStatement {
+    override fun visitClass(declaration: IrClass): IrStatement {
         val oldState = state
         val mappingState = EntriesMappingState()
         state = mappingState
-        super.visitClassNew(declaration)
+        super.visitClass(declaration)
 
         for ([enum, field] in mappingState.mappings) {
             val enumValues = enum.findEnumValuesFunction(context)
