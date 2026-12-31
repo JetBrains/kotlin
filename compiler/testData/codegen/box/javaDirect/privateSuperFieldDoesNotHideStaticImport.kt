@@ -64,7 +64,6 @@ const val KN = q.Outer.Nested.Y
 
 fun box(): String {
     val runtime = listOf(q.D::class.java, q.E::class.java, q.Outer.Nested::class.java).map { it.getField("Y").getInt(null) }
-    // LightTree and PSI currently disagree; the next commit requires all values to match.
-    return if (K in 1..2 && KE in 2..4 && KN in 2..4 && runtime == listOf(2, 2, 2)) "OK"
+    return if (listOf(K, KE, KN) == runtime && runtime == listOf(2, 2, 2)) "OK"
     else "FAIL: K=$K KE=$KE KN=$KN runtime=$runtime"
 }

@@ -45,7 +45,6 @@ const val KE = q.E.Y
 fun box(): String {
     val runtime = q.D::class.java.getField("Y").getInt(null)
     val runtimeE = q.E::class.java.getField("Y").getInt(null)
-    // LightTree and PSI currently disagree; the next commit requires all values to match.
-    return if (K in 1..2 && KE in 1..2 && runtime == 2 && runtimeE == 2) "OK"
+    return if (K == runtime && K == 2 && KE == runtimeE && KE == 2) "OK"
     else "FAIL: K=$K runtime=$runtime KE=$KE runtimeE=$runtimeE"
 }

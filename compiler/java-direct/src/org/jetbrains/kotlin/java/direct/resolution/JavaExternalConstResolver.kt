@@ -6,6 +6,9 @@
 package org.jetbrains.kotlin.java.direct.resolution
 
 import org.jetbrains.kotlin.descriptors.ClassKind
+import org.jetbrains.kotlin.descriptors.Visibilities
+import org.jetbrains.kotlin.descriptors.Visibility
+import org.jetbrains.kotlin.descriptors.java.JavaVisibilities
 import org.jetbrains.kotlin.fir.FirEvaluatorResult
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.declarations.FirProperty
@@ -40,8 +43,9 @@ import org.jetbrains.kotlin.util.capitalizeDecapitalize.capitalizeAsciiOnly
  * top-level property exposed through a JVM facade class (`MainKt.FOO`); otherwise it looks for a
  * class member property and then a companion-object property. Returns `null` if no case resolves
  * to a const value. For class members, a declared non-constant property is reported as
- * [MemberResolutionResult.NonConstantField] so it still shadows outer scopes. A constant's value is
- * evaluated only when [MemberResolutionResult.Constant.value] is read.
+ * [MemberResolutionResult.NonConstantField] so it still shadows outer scopes, and one that is not
+ * inherited as [MemberResolutionResult.NotInheritedField]. A constant's value is evaluated only when
+ * [MemberResolutionResult.Constant.value] is read.
  *
  * [qualifierClassId] is the class [classQualifier] resolves to, if any. A qualified name like
  * `p.X.Y` is classified left to right (JLS 6.5.4.2), so it may denote the nested class `p.X.Y`,
@@ -53,6 +57,7 @@ internal fun FirSession.resolveExternalFieldValue(
     qualifierClassId: ClassId?,
     fieldName: String,
     currentPackage: FqName,
+    inheritingPackages: Set<FqName>? = null,
 ): MemberResolutionResult? {
     if (nullableSymbolProvider == null) return null
     val propertyName = Name.identifier(fieldName)
@@ -63,14 +68,33 @@ internal fun FirSession.resolveExternalFieldValue(
         return tryResolveAsTopLevelProperty(qualifierPackage, qualifierClassName, propertyName)
     }
 
-    val classMembers = getClassDeclaredPropertySymbols(qualifierClassId, propertyName).toList()
-    for (symbol in classMembers) {
+    var classMember: MemberResolutionResult? = null
+    for (symbol in getClassDeclaredPropertySymbols(qualifierClassId, propertyName)) {
+        if (!symbol.rawStatus.visibility.isInheritedTo(inheritingPackages, qualifierClassId.packageFqName)) {
+            if (classMember == null) classMember = MemberResolutionResult.NotInheritedField
+            continue
+        }
         if (symbol is FirEnumEntrySymbol) return MemberResolutionResult.EnumEntry(qualifierClassId, propertyName)
         symbol.tryResolveAsConstant(this)?.let { return it }
+        classMember = MemberResolutionResult.NonConstantField
     }
-    tryResolveAsCompanionMember(qualifierClassId, propertyName)?.let { return it }
-    if (classMembers.isNotEmpty()) return MemberResolutionResult.NonConstantField
-    return null
+    val companionMember = tryResolveAsCompanionMember(qualifierClassId, propertyName, inheritingPackages)
+    return companionMember.takeIf { it != MemberResolutionResult.NotInheritedField } ?: classMember ?: companionMember
+}
+
+/**
+ * Checks whether a field with this visibility, declared in [declaringPackage], is a member of the
+ * class the lookup goes through (JLS 8.3).
+ *
+ * @param inheritingPackages `null` for a direct lookup in the named class, not through inheritance, so
+ *   every visibility applies; otherwise the packages of all subclasses on the inheritance path down to
+ *   the named class. Private fields are never inherited, and a package-private one only if every class
+ *   on that path is in its package.
+ */
+internal fun Visibility.isInheritedTo(inheritingPackages: Set<FqName>?, declaringPackage: FqName): Boolean {
+    if (inheritingPackages == null) return true
+    if (this == Visibilities.Private) return false
+    return this != JavaVisibilities.PackageVisibility || inheritingPackages.all { it == declaringPackage }
 }
 
 /**
@@ -108,14 +132,20 @@ private fun FirVariableSymbol<*>.jvmFacadeClassName(): String? {
 private fun FirSession.tryResolveAsCompanionMember(
     classId: ClassId,
     propertyName: Name,
+    inheritingPackages: Set<FqName>?,
 ): MemberResolutionResult? {
     val provider = nullableSymbolProvider ?: return null
     val classSymbol = provider.getClassLikeSymbolByClassId(classId) as? FirRegularClassSymbol
     val companionClassId = classSymbol?.companionObjectSymbol?.classId ?: return null
+    var companionMember: MemberResolutionResult? = null
     for (symbol in getClassDeclaredPropertySymbols(companionClassId, propertyName)) {
+        if (!symbol.rawStatus.visibility.isInheritedTo(inheritingPackages, companionClassId.packageFqName)) {
+            companionMember = MemberResolutionResult.NotInheritedField
+            continue
+        }
         symbol.tryResolveAsConstant(this)?.let { return it }
     }
-    return null
+    return companionMember
 }
 
 /**
