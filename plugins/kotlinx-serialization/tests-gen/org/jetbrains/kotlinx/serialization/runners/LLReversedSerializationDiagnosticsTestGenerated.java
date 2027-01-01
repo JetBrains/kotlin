@@ -187,6 +187,12 @@ public class LLReversedSerializationDiagnosticsTestGenerated extends AbstractLLR
     }
 
     @Test
+    @TestMetadata("NonSerializableAfterSpecialSerializer.kt")
+    public void testNonSerializableAfterSpecialSerializer() {
+      run("NonSerializableAfterSpecialSerializer.kt");
+    }
+
+    @Test
     @TestMetadata("NonSerializableInCustom.kt")
     public void testNonSerializableInCustom() {
       run("NonSerializableInCustom.kt");
