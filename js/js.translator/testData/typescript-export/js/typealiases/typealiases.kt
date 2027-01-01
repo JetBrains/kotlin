@@ -64,6 +64,15 @@ open class ClassWithConstraint<T : SomeClass>(val value: T) {
 }
 
 @JsExport
+open class ClassWithTypeParameterConstraint<T : R, R>(val value: T)
+
+@JsExport
+open class ClassWithMultipleConstraints<T>(val value: T) where T : SomeInterface, T : SomeEnum
+
+@JsExport
+open class ClassWithMultipleConstraintsIncludingTypeParameter<T, R>(val value: T) where R : SomeClass, R : Comparable<T>, T : R, T : SomeEnum
+
+@JsExport
 open class RecursiveBoundClass<T : Comparable<T>>(val value: T)
 
 // --- Primitive type aliases ---
@@ -183,6 +192,12 @@ typealias AliasClassWithConstraint<T> = ClassWithConstraint<T>
 
 @JsExport
 typealias AliasClassWithMultipleConstraints<T> = Pair<RecursiveBoundClass<T>, ClassWithConstraint<T>.InnerWithConstraints<T>>
+
+@JsExport
+typealias AliasClassWithIndirectTypeParameterConstraints<T, R> = Pair<ClassWithMultipleConstraints<T>, ClassWithTypeParameterConstraint<T, R>>
+
+@JsExport
+typealias AliasClassWithDirectTypeParameterConstraints<T, R> = ClassWithMultipleConstraintsIncludingTypeParameter<T, R>
 
 // Constraint inherited from an F-bound (exercises rewriting the bound in terms of the alias's parameter):
 @JsExport

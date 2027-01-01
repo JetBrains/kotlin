@@ -17,6 +17,7 @@ import varargWithOtherParameters = JS_TESTS.foo.varargWithOtherParameters;
 import varargWithComplexType = JS_TESTS.foo.varargWithComplexType;
 import genericWithConstraint = JS_TESTS.foo.genericWithConstraint;
 import genericWithMultipleConstraints = JS_TESTS.foo.genericWithMultipleConstraints;
+import genericWithTypeParameterConstraints = JS_TESTS.foo.genericWithTypeParameterConstraints;
 import formatList = JS_TESTS.foo.formatList;
 import createList = JS_TESTS.foo.createList;
 import defaultParametersAtTheBegining = JS_TESTS.foo.defaultParametersAtTheBegining;
@@ -70,6 +71,7 @@ function box(): string {
 
     const regExpMatchError: any = { ...new Error("Test"), ..."test test".match(/tes/g) }
     assert(genericWithMultipleConstraints(regExpMatchError) === regExpMatchError)
+    assert(genericWithTypeParameterConstraints(regExpMatchError) === regExpMatchError)
 
 
     let result: number = 0;

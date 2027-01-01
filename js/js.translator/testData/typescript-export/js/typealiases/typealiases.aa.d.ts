@@ -165,6 +165,36 @@ declare namespace JS_TESTS {
                 }
             }
         }
+        class ClassWithTypeParameterConstraint<T extends R, R> {
+            constructor(value: T);
+            get value(): T;
+        }
+        namespace ClassWithTypeParameterConstraint {
+            /** @deprecated $metadata$ is used for internal purposes, please don't use it in your code, because it can be removed at any moment */
+            namespace $metadata$ {
+                const constructor: abstract new <T extends R, R>() => ClassWithTypeParameterConstraint<T, R>;
+            }
+        }
+        class ClassWithMultipleConstraints<T extends foo.SomeInterface & foo.SomeEnum> {
+            constructor(value: T);
+            get value(): T;
+        }
+        namespace ClassWithMultipleConstraints {
+            /** @deprecated $metadata$ is used for internal purposes, please don't use it in your code, because it can be removed at any moment */
+            namespace $metadata$ {
+                const constructor: abstract new <T extends foo.SomeInterface & foo.SomeEnum>() => ClassWithMultipleConstraints<T>;
+            }
+        }
+        class ClassWithMultipleConstraintsIncludingTypeParameter<T extends R & foo.SomeEnum, R extends foo.SomeClass & foo.Comparable<T>> {
+            constructor(value: T);
+            get value(): T;
+        }
+        namespace ClassWithMultipleConstraintsIncludingTypeParameter {
+            /** @deprecated $metadata$ is used for internal purposes, please don't use it in your code, because it can be removed at any moment */
+            namespace $metadata$ {
+                const constructor: abstract new <T extends R & foo.SomeEnum, R extends foo.SomeClass & foo.Comparable<T>>() => ClassWithMultipleConstraintsIncludingTypeParameter<T, R>;
+            }
+        }
         class RecursiveBoundClass<T extends foo.Comparable<T>> {
             constructor(value: T);
             get value(): T;
@@ -436,6 +466,8 @@ declare namespace JS_TESTS {
         type PartiallySpecializedGenericClass<T> = foo.TwoGenericParamsClass<string, T>;
         type AliasClassWithConstraint<T extends foo.SomeClass> = foo.ClassWithConstraint<T>;
         type AliasClassWithMultipleConstraints<T extends foo.Comparable<T> & foo.SomeClass & foo.SomeEnum> = kotlin.Pair<foo.RecursiveBoundClass<T>, foo.ClassWithConstraint.InnerWithConstraints<T, T>>;
+        type AliasClassWithIndirectTypeParameterConstraints<T extends foo.SomeInterface & foo.SomeEnum & R, R> = kotlin.Pair<foo.ClassWithMultipleConstraints<T>, foo.ClassWithTypeParameterConstraint<T, R>>;
+        type AliasClassWithDirectTypeParameterConstraints<T extends R & foo.SomeEnum, R extends foo.SomeClass & foo.Comparable<T>> = foo.ClassWithMultipleConstraintsIncludingTypeParameter<T, R>;
         type AliasRecursiveBound<T extends foo.Comparable<T>> = foo.RecursiveBoundClass<T>;
         type AliasOfConstrainedAlias<T extends foo.SomeClass> = foo.AliasClassWithConstraint<T>;
         type NullableGenericClass<T> = Nullable<foo.GenericClass<T>>;

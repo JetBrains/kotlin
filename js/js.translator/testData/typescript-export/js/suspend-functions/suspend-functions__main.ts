@@ -11,6 +11,8 @@ import generic1 = JS_TESTS.foo.generic1;
 import generic2 = JS_TESTS.foo.generic2;
 import generic3 = JS_TESTS.foo.generic3;
 import genericWithConstraint = JS_TESTS.foo.genericWithConstraint;
+import genericWithMultipleConstraints = JS_TESTS.foo.genericWithMultipleConstraints;
+import genericWithTypeParameterConstraints = JS_TESTS.foo.genericWithTypeParameterConstraints;
 import acceptTest = JS_TESTS.foo.acceptTest;
 import generateOneMoreChildOfTest = JS_TESTS.foo.generateOneMoreChildOfTest;
 import ExportedChild = JS_TESTS.foo.ExportedChild;
@@ -28,6 +30,7 @@ import AbstractWithSuspend = JS_TESTS.foo.AbstractWithSuspend;
 import AbstractWithSuspendAndDefaultArgument = JS_TESTS.foo.AbstractWithSuspendAndDefaultArgument;
 import acceptAbstractWithSuspend = JS_TESTS.foo.acceptAbstractWithSuspend;
 import acceptAbstractWithSuspendAndDefaultArgument = JS_TESTS.foo.acceptAbstractWithSuspendAndDefaultArgument;
+import SomeExternalInterface = JS_TESTS.foo.SomeExternalInterface;
 
 function assert(condition: boolean) {
     if (!condition) {
@@ -49,6 +52,10 @@ async function box(): Promise<string> {
     assert(await generic2<string>(null));
     assert(await generic3<number, string, boolean, (p0: number) => number, any>(42, "42", true, x => x) == null);
     assert(await genericWithConstraint("constrained") === "constrained");
+    class CustomError extends Error implements SomeExternalInterface {}
+    const customError = new CustomError("constrained");
+    assert(await genericWithMultipleConstraints(customError) === customError);
+    assert(await genericWithTypeParameterConstraints(customError) === customError);
 
     const test = new Test();
     await acceptTest(test);

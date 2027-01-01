@@ -17,6 +17,7 @@ declare namespace JS_TESTS {
         function pep<T extends unknown/* foo.NonExportedInterface */ & unknown/* foo.NonExportedGenericInterface<number> */>(x: T): void;
         function acceptForthLike<T extends (foo.Third & foo.IA)/* foo.Forth */>(forth: T): void;
         function acceptMoreGenericForthLike<T extends foo.IA/* foo.IB */ & foo.IA/* foo.IC */ & foo.Third>(forth: T): void;
+        function acceptMoreGenericForthLikeWithTypeParameterBounds<T extends R & foo.Third, R extends foo.IA/* foo.IB */ & foo.IA/* foo.IC */>(forth: T): void;
         interface ExportedInterface {
             readonly __doNotUseOrImplementIt: {
                 readonly "foo.ExportedInterface": unique symbol;

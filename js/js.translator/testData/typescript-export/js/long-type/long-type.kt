@@ -59,6 +59,10 @@ fun <T : Long> funWithTypeParameter(a: T, b: T) = a + b
 @JsExport
 fun <<!INCONSISTENT_TYPE_PARAMETER_BOUNDS!>T<!>> funWithTypeParameterWithTwoUpperBounds(a: T, b: T) where T : Comparable<T>, T : Long = a + b
 
+// No INCONSISTENT_TYPE_PARAMETER_BOUNDS, weird huh?
+@JsExport
+fun <T, R: Long> funWithTypeParameterWithTypeParameterUpperBound(a: T, b: R) where T: R, T : Comparable<R> = a + b
+
 @JsExport
 context(long: Long)
 fun funWithContextParameter() = long

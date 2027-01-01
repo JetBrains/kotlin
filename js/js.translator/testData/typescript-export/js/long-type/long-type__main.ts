@@ -26,6 +26,7 @@ assert(foo.funWithLongDefaultParameters(2n, 1n) === 3n);
 assert(foo.varargLong(new BigInt64Array([1n, 2n, 3n])) === 3);
 assert(foo.funWithTypeParameter(1n, 1n) === 2n);
 assert(foo.funWithTypeParameterWithTwoUpperBounds(1n, 1n) === 2n);
+assert(foo.funWithTypeParameterWithTypeParameterUpperBound(1n, 1n) === 2n);
 assert(foo.funWithContextParameter(1n) === 1n);
 assert(foo.inlineFun(1n, 1n) === 2n);
 assert(foo.inlineFunWithTypeParameter(1n, 1n) === 2n);

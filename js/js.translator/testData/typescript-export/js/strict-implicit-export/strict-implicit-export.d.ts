@@ -174,6 +174,7 @@ declare namespace JS_TESTS {
         }
         function acceptForthLike<T extends foo.Forth>(forth: T): void;
         function acceptMoreGenericForthLike<T extends foo.IB & foo.IC & foo.Third>(forth: T): void;
+        function acceptMoreGenericForthLikeWithTypeParameterBounds<T extends R & foo.Third, R extends foo.IB & foo.IC>(forth: T): void;
         interface Service<Self extends foo.Service<Self, TEvent>, in TEvent extends foo.Event<Self>> {
             readonly __doNotUseOrImplementIt: {
                 readonly "foo.Service": unique symbol;

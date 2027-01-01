@@ -37,6 +37,7 @@ function box(): string {
 
     const regExpMatchError: any = { ...new Error("Test"), ..."test test".match(/tes/g) }
     assert(test.genericWithMultipleConstraints(regExpMatchError) === regExpMatchError)
+    assert(test.genericWithTypeParameterConstraints(regExpMatchError) === regExpMatchError)
 
     let result: number = 0;
     test.inlineFun(10, x => { result = x; });

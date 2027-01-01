@@ -188,6 +188,9 @@ fun <T : Forth> acceptForthLike(forth: T) {}
 fun <T> acceptMoreGenericForthLike(forth: T) where T: IB, T: IC, T: Third {}
 
 @JsExport
+fun <T, R> acceptMoreGenericForthLikeWithTypeParameterBounds(forth: T) where R: IB, R: IC, T: R, T: Third {}
+
+@JsExport
 val forth = Forth()
 
 // Recursive definition KT-57356

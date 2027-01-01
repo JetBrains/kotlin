@@ -42,6 +42,7 @@ declare namespace JS_TESTS {
         function generic2<T>(x: Nullable<T>): boolean;
         function genericWithConstraint<T extends string>(x: T): T;
         function genericWithMultipleConstraints<T extends unknown/* kotlin.Comparable<T> */ & foo.SomeExternalInterface & Error>(x: T): T;
+        function genericWithTypeParameterConstraints<T extends R & foo.SomeExternalInterface & Error, R extends unknown/* kotlin.Comparable<T> */>(x: T): T;
         function generic3<A, B, C, D, E>(a: A, b: B, c: C, d: D): Nullable<E>;
         function inlineFun(x: number, callback: (p0: number) => void): void;
         function formatList(value: kotlin.collections.KtMutableList<any>): string;

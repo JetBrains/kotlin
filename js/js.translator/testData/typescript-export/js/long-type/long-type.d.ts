@@ -18,6 +18,7 @@ declare namespace JS_TESTS {
         function varargULong(x: any/* kotlin.ULongArray */): number;
         function funWithTypeParameter<T extends bigint>(a: T, b: T): bigint;
         function funWithTypeParameterWithTwoUpperBounds<T extends unknown/* kotlin.Comparable<T> */ & bigint>(a: T, b: T): bigint;
+        function funWithTypeParameterWithTypeParameterUpperBound<T extends R & unknown/* kotlin.Comparable<R> */, R extends bigint>(a: T, b: R): bigint;
         function funWithContextParameter(long: bigint): bigint;
         function inlineFun(a: bigint, b: bigint): bigint;
         function inlineFunWithTypeParameter<T extends bigint>(a: T, b: T): bigint;
