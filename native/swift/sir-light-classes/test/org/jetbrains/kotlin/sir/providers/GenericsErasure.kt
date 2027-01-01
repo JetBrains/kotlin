@@ -86,4 +86,18 @@ class GenericsErasure : SirTranslationTest() {
             assertEquals(SirUnsupportedType, tParam.type)
         }
     }
+
+    @Test
+    fun `generics with 2 and more upper bounds including another type parameter are not supported`(codeAnalysis: InlineSourceCodeAnalysis) {
+        val code = codeAnalysis.createKtFile(
+            """
+            fun <T, R: Any> foo(t: T) where T : R, T : Comparable<T> {}
+            """.trimIndent()
+        )
+        translate(code) {
+            val foo = it.functionsNamed("foo").first()
+            val tParam = foo.parameters.first()
+            assertEquals(SirUnsupportedType, tParam.type)
+        }
+    }
 }
