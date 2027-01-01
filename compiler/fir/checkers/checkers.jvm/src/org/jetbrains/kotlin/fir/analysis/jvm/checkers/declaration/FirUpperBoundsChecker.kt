@@ -5,20 +5,22 @@
 
 package org.jetbrains.kotlin.fir.analysis.jvm.checkers.declaration
 
-import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
-import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirTypeParameterChecker
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
-import org.jetbrains.kotlin.fir.analysis.diagnostics.jvm.FirJvmErrors
 import org.jetbrains.kotlin.diagnostics.reportOn
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
+import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
+import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirTypeParameterChecker
 import org.jetbrains.kotlin.fir.analysis.checkers.isInlineOnly
 import org.jetbrains.kotlin.fir.analysis.diagnostics.FirErrors
+import org.jetbrains.kotlin.fir.analysis.diagnostics.jvm.FirJvmErrors
 import org.jetbrains.kotlin.fir.declarations.FirTypeParameter
+import org.jetbrains.kotlin.fir.declarations.hasAnnotation
 import org.jetbrains.kotlin.fir.resolve.fullyExpandedType
 import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
 import org.jetbrains.kotlin.fir.syntax.withSyntax
 import org.jetbrains.kotlin.fir.types.ConeTypeParameterType
 import org.jetbrains.kotlin.fir.types.isArrayType
+import org.jetbrains.kotlin.name.JvmStandardClassIds
 
 object FirUpperBoundsChecker : FirTypeParameterChecker(MppCheckerKind.Common) {
     override val platformSpecificCheckerEnabledInMetadataCompilation: Boolean
@@ -32,9 +34,14 @@ object FirUpperBoundsChecker : FirTypeParameterChecker(MppCheckerKind.Common) {
 
         val containingDeclaration = context.containingDeclarations.lastOrNull() ?: return
 
-        if ((containingDeclaration as? FirCallableSymbol)?.isInlineOnly(context.session) != true) {
-            checkOnlyOneTypeParameterBound(declaration)
+        if (containingDeclaration is FirCallableSymbol) {
+            if (containingDeclaration.isInlineOnly(context.session) ||
+                containingDeclaration.hasAnnotation(JvmStandardClassIds.JVM_SYNTHETIC_ANNOTATION_CLASS_ID, context.session)
+            ) {
+                return
+            }
         }
+        checkOnlyOneTypeParameterBound(declaration)
     }
 
     context(context: CheckerContext, reporter: DiagnosticReporter)
