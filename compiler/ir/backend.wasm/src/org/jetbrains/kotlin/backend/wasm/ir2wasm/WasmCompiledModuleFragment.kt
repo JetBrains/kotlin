@@ -502,11 +502,17 @@ class WasmCompiledModuleFragment(
         val masterInitFunction = WasmFunction.Defined("_initializeModule", Synthetics.FunctionHeapTypes.parameterlessNoReturnFunctionType)
         with(WasmExpressionBuilder(masterInitFunction.instructions)) {
             if (isStdlibOrMonolith) {
-                buildCall(Synthetics.Functions.initializeBoxedBytesCacheBuiltIn, serviceCodeLocation)
-                buildCall(Synthetics.Functions.initializeBoxedShortsCacheBuiltIn, serviceCodeLocation)
-                buildCall(Synthetics.Functions.initializeBoxedIntsCacheBuiltIn, serviceCodeLocation)
-                buildCall(Synthetics.Functions.initializeBoxedLongsCacheBuiltIn, serviceCodeLocation)
-                buildCall(Synthetics.Functions.initializeBoxedCharsCacheBuiltIn, serviceCodeLocation)
+                listOf(
+                    Synthetics.Functions.initializeBoxedBytesCacheBuiltIn,
+                    Synthetics.Functions.initializeBoxedShortsCacheBuiltIn,
+                    Synthetics.Functions.initializeBoxedIntsCacheBuiltIn,
+                    Synthetics.Functions.initializeBoxedLongsCacheBuiltIn,
+                    Synthetics.Functions.initializeBoxedCharsCacheBuiltIn,
+                ).forEach { initializer ->
+                    if (initializer.value in definedDeclarations.functions) {
+                        buildCall(initializer, serviceCodeLocation)
+                    }
+                }
             }
             buildCall(Synthetics.Functions.fieldInitializerFunction, serviceCodeLocation)
 
