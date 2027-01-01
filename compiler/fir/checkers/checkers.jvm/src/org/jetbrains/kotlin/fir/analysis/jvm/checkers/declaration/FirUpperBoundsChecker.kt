@@ -15,8 +15,11 @@ import org.jetbrains.kotlin.fir.analysis.diagnostics.FirErrors
 import org.jetbrains.kotlin.fir.analysis.diagnostics.jvm.FirJvmErrors
 import org.jetbrains.kotlin.fir.declarations.FirTypeParameter
 import org.jetbrains.kotlin.fir.declarations.hasAnnotation
+import org.jetbrains.kotlin.fir.declarations.utils.isLocal
+import org.jetbrains.kotlin.fir.declarations.utils.isLocalClassLike
 import org.jetbrains.kotlin.fir.resolve.fullyExpandedType
 import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirClassLikeSymbol
 import org.jetbrains.kotlin.fir.syntax.withSyntax
 import org.jetbrains.kotlin.fir.types.ConeTypeParameterType
 import org.jetbrains.kotlin.fir.types.isArrayType
@@ -34,10 +37,13 @@ object FirUpperBoundsChecker : FirTypeParameterChecker(MppCheckerKind.Common) {
 
         val containingDeclaration = context.containingDeclarations.lastOrNull() ?: return
 
+        if ((containingDeclaration as? FirClassLikeSymbol<*>)?.isLocal == true) return
+
         if (containingDeclaration is FirCallableSymbol) {
             if (containingDeclaration.isInlineOnly(context.session) ||
                 containingDeclaration.hasAnnotation(JvmStandardClassIds.JVM_SYNTHETIC_ANNOTATION_CLASS_ID, context.session) ||
-                containingDeclaration.typeParameterSymbols.any { it.isReified }
+                containingDeclaration.typeParameterSymbols.any { it.isReified } ||
+                containingDeclaration.isLocal
             ) {
                 return
             }
