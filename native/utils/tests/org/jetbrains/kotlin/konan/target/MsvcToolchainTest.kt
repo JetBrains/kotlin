@@ -130,4 +130,25 @@ class MsvcToolchainTest {
         assertNotNull(rt)
         assertTrue(rt!!.replace('\\', '/').endsWith("/lib/windows/clang_rt.builtins-x86_64.lib"))
     }
+
+    @Test
+    fun fallsBackToMulticallLldWhenLldLinkIsAbsent() {
+        val exeSuffix = if (HostManager.hostIsWindows) ".exe" else ""
+        val lld = root.resolve("LLVM tools/bin/lld$exeSuffix").apply {
+            parentFile.mkdirs()
+            createNewFile()
+        }
+        val tools = linker(config())
+        val temp = TempFiles()
+        try {
+            val command = with(tools) {
+                LinkerArguments(temp, listOf("code.obj"), "result.exe", emptyList(), emptyList(),
+                        emptyList(), false, false, LinkerOutputKind.EXECUTABLE, "").finalLinkCommands().single()
+            }
+            assertEquals(lld.absolutePath, command.argsWithExecutable.first())
+            assertEquals(listOf("-flavor", "link"), command.args.take(2))
+        } finally {
+            temp.dispose()
+        }
+    }
 }

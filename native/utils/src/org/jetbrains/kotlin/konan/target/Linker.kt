@@ -625,7 +625,21 @@ class MsvcLinker(targetProperties: MsvcConfigurables)
         val dynamic = kind == LinkerOutputKind.DYNAMIC_LIBRARY
 
         val libraries = staticLibraries + dynamicLibraries
-        return listOf(Command(absoluteLinker).apply {
+        val exeSuffix = if (HostManager.hostIsWindows) ".exe" else ""
+        val command = if (hostTargetString("linker") == null && !Path(absoluteLinker).exists()) {
+            val lld = Path("$absoluteLlvmHome/bin/lld$exeSuffix")
+            if (lld.exists()) {
+                Command(lld.absolutePathString()).apply {
+                    +"-flavor"
+                    +"link"
+                }
+            } else {
+                Command(absoluteLinker)
+            }
+        } else {
+            Command(absoluteLinker)
+        }
+        return listOf(command.apply {
             +"/nologo"
             +"/out:$executable"
             if (debug) +"/debug"
