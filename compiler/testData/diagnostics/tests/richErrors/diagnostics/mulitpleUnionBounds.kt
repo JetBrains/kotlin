@@ -1,6 +1,7 @@
 // RUN_PIPELINE_TILL: FRONTEND
 // ISSUE: KT-92281
 // RENDER_DIAGNOSTIC_ARGUMENTS
+// WITH_STDLIB
 fun <
     <!BOUNDED_BY_UNION_MULTIPLE_BOUNDS("T; CharSequence | RichError")!>T<!>
 > test1() where
@@ -13,6 +14,25 @@ fun <
     R,
 > test2() where
     T : <!BOUNDS_NOT_ALLOWED_IF_BOUNDED_BY_TYPE_PARAMETER!>CharSequence | RichError<!>,
+    T : R,
+    R : Comparable<*> | RichError
+{}
+
+@kotlin.jvm.JvmSynthetic
+fun <
+    <!BOUNDED_BY_UNION_MULTIPLE_BOUNDS("T; CharSequence | RichError")!>T<!>,
+    R,
+> test3() where
+    T : CharSequence | RichError,
+    T : R,
+    R : Comparable<*> | RichError
+{}
+
+inline fun <
+    <!BOUNDED_BY_UNION_MULTIPLE_BOUNDS("T; CharSequence | RichError")!>T<!>,
+    reified R,
+> test4() where
+    T : CharSequence | RichError,
     T : R,
     R : Comparable<*> | RichError
 {}
