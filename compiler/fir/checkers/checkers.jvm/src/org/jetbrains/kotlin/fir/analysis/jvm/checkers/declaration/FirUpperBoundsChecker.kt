@@ -36,7 +36,8 @@ object FirUpperBoundsChecker : FirTypeParameterChecker(MppCheckerKind.Common) {
 
         if (containingDeclaration is FirCallableSymbol) {
             if (containingDeclaration.isInlineOnly(context.session) ||
-                containingDeclaration.hasAnnotation(JvmStandardClassIds.JVM_SYNTHETIC_ANNOTATION_CLASS_ID, context.session)
+                containingDeclaration.hasAnnotation(JvmStandardClassIds.JVM_SYNTHETIC_ANNOTATION_CLASS_ID, context.session) ||
+                containingDeclaration.typeParameterSymbols.any { it.isReified }
             ) {
                 return
             }
