@@ -13,6 +13,7 @@ declare namespace JS_TESTS {
         function generic2<T>(x: Nullable<T>): Promise<boolean>;
         function genericWithConstraint<T extends string>(x: T): Promise<T>;
         function genericWithMultipleConstraints<T extends unknown/* kotlin.Comparable<T> */ & foo.SomeExternalInterface & Error>(x: T): Promise<T>;
+        function genericWithTypeParameterConstraints<T extends R & foo.SomeExternalInterface & Error, R extends unknown/* kotlin.Comparable<T> */>(x: T): Promise<T>;
         function generic3<A, B, C, D, E>(a: A, b: B, c: C, d: D): Promise<Nullable<E>>;
         function inlineFun(x: number, callback: (p0: number) => number): Promise<number>;
         function simpleSuspendFun(x: number): Promise<number>;

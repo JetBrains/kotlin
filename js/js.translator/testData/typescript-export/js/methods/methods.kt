@@ -44,6 +44,11 @@ class Test {
                   T : SomeExternalInterface,
                   T : Throwable = x
 
+    fun <T, R: Comparable<T>> genericWithTypeParameterConstraints(x: T): R
+            where T : R,
+                  T : SomeExternalInterface,
+                  T : Throwable = x
+
     fun <A, B, C, D, E> generic3(a: A, b: B, c: C, d: D): E? = null
 
     inline fun inlineFun(x: Int, callback: (Int) -> Unit) {

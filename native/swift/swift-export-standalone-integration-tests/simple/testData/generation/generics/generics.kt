@@ -135,6 +135,10 @@ typealias BFun = (B<*>) -> Unit
 fun returnBFun(): BFun = TODO()
 
 class MultipleUpperBounds<T> where T : Producer<String>, T : Consumer<String>
+fun <T> takesMultipleUpperBounds(t: T): T where T : Producer<String>, T : Consumer<String> = TODO()
+
+class MultipleUpperBoundsIncludingOtherTypeParameter<T, R> where T : R, T : Consumer<String>
+fun <T, R> takesMultipleUpperBoundsIncludingOtherTypeParameter(t: T): T where T : R, T : Consumer<String> = TODO()
 
 fun <A, B: A> returnGenericConstraintToGeneric(arg1: A, arg2: B): A = TODO()
 

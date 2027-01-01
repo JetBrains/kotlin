@@ -239,6 +239,7 @@ declare namespace JS_TESTS {
         }
         function acceptForthLike<T extends (foo.Third<string> & foo.IA)/* foo.Forth<string> */>(forth: T): void;
         function acceptMoreGenericForthLike<T extends foo.IA/* foo.IB */ & foo.IA/* foo.IC */ & foo.First/* foo.Second */>(forth: T): void;
+        function acceptMoreGenericForthLikeWithTypeParameterBounds<T extends R & foo.First/* foo.Second */, R extends foo.IA/* foo.IB */ & foo.IA/* foo.IC */>(forth: T): void;
         class MyRootException extends /* kotlin.RuntimeException */ Error {
             constructor();
         }

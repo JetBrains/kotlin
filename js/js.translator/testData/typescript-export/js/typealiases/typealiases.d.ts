@@ -15,8 +15,6 @@ declare namespace JS_TESTS {
     namespace foo {
         interface SomeExternalInterface {
         }
-    }
-    namespace foo {
         class SomeClass {
             constructor(value: string);
             get value(): string;
@@ -139,6 +137,36 @@ declare namespace JS_TESTS {
                 namespace $metadata$ {
                     const constructor: abstract new <S extends foo.SomeEnum, T$ClassWithConstraint extends foo.SomeClass>() => InnerWithConstraints<S, T$ClassWithConstraint>;
                 }
+            }
+        }
+        class ClassWithTypeParameterConstraint<T extends R, R> {
+            constructor(value: T);
+            get value(): T;
+        }
+        namespace ClassWithTypeParameterConstraint {
+            /** @deprecated $metadata$ is used for internal purposes, please don't use it in your code, because it can be removed at any moment */
+            namespace $metadata$ {
+                const constructor: abstract new <T extends R, R>() => ClassWithTypeParameterConstraint<T, R>;
+            }
+        }
+        class ClassWithMultipleConstraints<T extends foo.SomeInterface & foo.SomeEnum> {
+            constructor(value: T);
+            get value(): T;
+        }
+        namespace ClassWithMultipleConstraints {
+            /** @deprecated $metadata$ is used for internal purposes, please don't use it in your code, because it can be removed at any moment */
+            namespace $metadata$ {
+                const constructor: abstract new <T extends foo.SomeInterface & foo.SomeEnum>() => ClassWithMultipleConstraints<T>;
+            }
+        }
+        class ClassWithMultipleConstraintsIncludingTypeParameter<T extends R & foo.SomeEnum, R extends foo.SomeClass & foo.Comparable<T>> {
+            constructor(value: T);
+            get value(): T;
+        }
+        namespace ClassWithMultipleConstraintsIncludingTypeParameter {
+            /** @deprecated $metadata$ is used for internal purposes, please don't use it in your code, because it can be removed at any moment */
+            namespace $metadata$ {
+                const constructor: abstract new <T extends R & foo.SomeEnum, R extends foo.SomeClass & foo.Comparable<T>>() => ClassWithMultipleConstraintsIncludingTypeParameter<T, R>;
             }
         }
         class RecursiveBoundClass<T extends foo.Comparable<T>> {

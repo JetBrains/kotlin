@@ -433,6 +433,18 @@ public func takeBoxUpperBoundClosure(
 ) -> Swift.Void {
     return { __root___takeBoxUpperBoundClosure__TypesOfArguments__U2829202D_U20main_Box__(Unmanaged.passRetained((box as () -> main.Box) as AnyObject).toOpaque()); return () }()
 }
+@available(*, unavailable, message: "Declaration uses unsupported types")
+public func takesMultipleUpperBounds(
+    t: Swift.Never
+) -> Swift.Never {
+    fatalError()
+}
+@available(*, unavailable, message: "Declaration uses unsupported types")
+public func takesMultipleUpperBoundsIncludingOtherTypeParameter(
+    t: Swift.Never
+) -> Swift.Never {
+    fatalError()
+}
 @_documentation(visibility: internal)
 extension main.A where Self : main.__A {
     public var foo: (any KotlinRuntimeSupport._KotlinBridgeable)? {

@@ -55,6 +55,12 @@ suspend fun <T> genericWithMultipleConstraints(x: T): T
               T : Throwable = x
 
 @JsExport
+suspend fun <T, R: Comparable<T>> genericWithTypeParameterConstraints(x: T): T
+        where T : R,
+              T : SomeExternalInterface,
+              T : Throwable = x
+
+@JsExport
 @JsName("generic3")
 suspend fun <A, B, C, D, E> forth(a: A, b: B, c: C, d: D): E? = null
 

@@ -1,4 +1,4 @@
-// DONT_TARGET_EXACT_BACKEND: JS_IR, JS_IR_ES6
+// IGNORE_BACKEND: JS_IR, JS_IR_ES6
 // ^^^^^^
 // The feature is supported only in the Analysis API based TypeScript export
 // since IR doesn't have typealiases
@@ -62,6 +62,15 @@ public interface Comparable<in T> {
 open class ClassWithConstraint<T : SomeClass>(val value: T) {
     inner class InnerWithConstraints<S : SomeEnum>
 }
+
+@JsExport
+open class ClassWithTypeParameterConstraint<T : R, R>(val value: T)
+
+@JsExport
+open class ClassWithMultipleConstraints<T>(val value: T) where T : SomeInterface, T : SomeEnum
+
+@JsExport
+open class ClassWithMultipleConstraintsIncludingTypeParameter<T, R>(val value: T) where R : SomeClass, R : Comparable<T>, T : R, T : SomeEnum
 
 @JsExport
 open class RecursiveBoundClass<T : Comparable<T>>(val value: T)
@@ -183,6 +192,12 @@ typealias AliasClassWithConstraint<T> = ClassWithConstraint<T>
 
 @JsExport
 typealias AliasClassWithMultipleConstraints<T> = Pair<RecursiveBoundClass<T>, ClassWithConstraint<T>.InnerWithConstraints<T>>
+
+@JsExport
+typealias AliasClassWithIndirectTypeParameterConstraints<T, R> = Pair<ClassWithMultipleConstraints<T>, ClassWithTypeParameterConstraint<T, R>>
+
+@JsExport
+typealias AliasClassWithDirectTypeParameterConstraints<T, R> = ClassWithMultipleConstraintsIncludingTypeParameter<T, R>
 
 // Constraint inherited from an F-bound (exercises rewriting the bound in terms of the alias's parameter):
 @JsExport

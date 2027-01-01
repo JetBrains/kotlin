@@ -22,7 +22,6 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirTypeAliasSymbol
-import org.jetbrains.kotlin.fir.syntax.withSyntax
 import org.jetbrains.kotlin.fir.types.*
 import org.jetbrains.kotlin.types.model.KotlinTypeMarker
 import org.jetbrains.kotlin.types.model.TypeCheckerProviderContext
@@ -61,10 +60,6 @@ sealed class FirTypeParameterBoundsChecker(mppKind: MppCheckerKind) : FirTypePar
 
         checkFinalUpperBounds(declaration, containingDeclaration)
         checkExtensionOrContextFunctionTypeBound(declaration)
-
-        if ((containingDeclaration as? FirCallableSymbol)?.isInlineOnly(context.session) != true) {
-            checkOnlyOneTypeParameterBound(declaration)
-        }
 
         checkBoundUniqueness(declaration)
         checkConflictingBounds(declaration)
@@ -121,32 +116,6 @@ sealed class FirTypeParameterBoundsChecker(mppKind: MppCheckerKind) : FirTypePar
             declaration.bounds.filter { it.source?.kind == KtRealSourceElementKind }.forEach { bound ->
                 reporter.reportOn(bound.source, FirErrors.BOUND_ON_TYPE_ALIAS_PARAMETER_NOT_ALLOWED)
             }
-        }
-    }
-
-    context(context: CheckerContext, reporter: DiagnosticReporter)
-    private fun checkOnlyOneTypeParameterBound(
-        declaration: FirTypeParameter,
-    ) {
-        val bounds = declaration.symbol.resolvedBounds.distinctBy { it.coneType }
-        val [boundWithParam, otherBounds] = bounds.partition { it.coneType is ConeTypeParameterType }
-        if (boundWithParam.size > 1 || (boundWithParam.size == 1 && otherBounds.isNotEmpty())) {
-            // If there's only one problematic bound (either 2 type parameter bounds, or 1 type parameter bound + 1 other bound),
-            // report the diagnostic on that bound
-
-            //take TypeConstraint bounds only to report on the same point as old FE
-            val constraintBounds = withSyntax {
-                bounds.filter { it.source?.isInTypeConstraint() == true }.toSet()
-            }
-            val reportOn =
-                if (bounds.size == 2) {
-                    val boundDecl = otherBounds.firstOrNull() ?: boundWithParam.last()
-                    if (constraintBounds.contains(boundDecl)) boundDecl.source
-                    else declaration.source
-                } else {
-                    declaration.source
-                }
-            reporter.reportOn(reportOn, FirErrors.BOUNDS_NOT_ALLOWED_IF_BOUNDED_BY_TYPE_PARAMETER)
         }
     }
 

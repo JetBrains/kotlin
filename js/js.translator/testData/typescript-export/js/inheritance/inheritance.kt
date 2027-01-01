@@ -230,6 +230,9 @@ fun <T : Forth<String>> acceptForthLike(forth: T) {}
 fun <T> acceptMoreGenericForthLike(forth: T) where T: IB, T: IC, T: Second {}
 
 @JsExport
+fun <T, R> acceptMoreGenericForthLikeWithTypeParameterBounds(forth: T) where R: IB, R: IC, T: R, T: Second {}
+
+@JsExport
 val fifth = Fifth<Boolean>()
 
 @JsExport

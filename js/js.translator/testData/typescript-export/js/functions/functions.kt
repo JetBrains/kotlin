@@ -92,6 +92,12 @@ fun <T> genericWithMultipleConstraints(x: T): T
               T : Throwable = x
 
 @JsExport
+fun <T, R: Comparable<T>> genericWithTypeParameterConstraints(x: T): T
+        where T : R,
+              T : SomeExternalInterface,
+              T : Throwable = x
+
+@JsExport
 fun <A, B, C, D, E> generic3(a: A, b: B, c: C, d: D): E? = null
 
 @JsExport
