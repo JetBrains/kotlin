@@ -1,4 +1,4 @@
-// DONT_TARGET_EXACT_BACKEND: JS_IR, JS_IR_ES6
+// IGNORE_BACKEND: JS_IR, JS_IR_ES6
 // ^^^^^^
 // The feature is supported only in the Analysis API based TypeScript export
 // since IR doesn't have typealiases
