@@ -104,11 +104,22 @@ internal class WasmUsefulDeclarationProcessor(
                 val type = call.typeArguments[0]!!
                 val getOrBox = context.wasmSymbols.getOrBoxForPrimitives[type]
                 getOrBox?.owner?.let { it.enqueue(from, "intrinsic ${it.name}") }
+                val cacheInitializer = when (type) {
+                    context.irBuiltIns.byteType -> context.wasmSymbols.initializeBoxedBytesCache
+                    context.irBuiltIns.shortType -> context.wasmSymbols.initializeBoxedShortsCache
+                    context.irBuiltIns.intType -> context.wasmSymbols.initializeBoxedIntsCache
+                    context.irBuiltIns.longType -> context.wasmSymbols.initializeBoxedLongsCache
+                    context.irBuiltIns.charType -> context.wasmSymbols.initializeBoxedCharsCache
+                    else -> null
+                }
+                cacheInitializer?.owner?.enqueue(from, "boxed values cache initializer")
                 type.enqueueRuntimeClassOrAny(from, "intrinsic boxIntrinsic")
                 true
             }
             context.wasmSymbols.createBoxIntrinsic -> {
                 context.irBuiltIns.booleanType.enqueueRuntimeClassOrAny(from, "intrinsic boxPrimitive")
+                val type = call.typeArguments[0]!!
+                type.enqueueRuntimeClassOrAny(from, "intrinsic boxPrimitive")
                 true
             }
             else -> false

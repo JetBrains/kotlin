@@ -50,6 +50,11 @@ object Synthetics {
         val unitGetInstanceBuiltIn = FuncSymbol("unitGetInstanceBuiltInFunction".toSyntheticSignature())
         val runRootSuitesBuiltIn = FuncSymbol("runRootSuitesBuiltInFunction".toSyntheticSignature())
         val registerModuleDescriptorBuiltIn = FuncSymbol("registerModuleDescriptorBuiltInFunction".toSyntheticSignature())
+        val initializeBoxedBytesCacheBuiltIn = FuncSymbol("initializeBoxedBytesCacheBuiltInFunction".toSyntheticSignature())
+        val initializeBoxedShortsCacheBuiltIn = FuncSymbol("initializeBoxedShortsCacheBuiltInFunction".toSyntheticSignature())
+        val initializeBoxedIntsCacheBuiltIn = FuncSymbol("initializeBoxedIntsCacheBuiltInFunction".toSyntheticSignature())
+        val initializeBoxedLongsCacheBuiltIn = FuncSymbol("initializeBoxedLongsCacheBuiltInFunction".toSyntheticSignature())
+        val initializeBoxedCharsCacheBuiltIn = FuncSymbol("initializeBoxedCharsCacheBuiltInFunction".toSyntheticSignature())
     }
 
     // GLOBALS
