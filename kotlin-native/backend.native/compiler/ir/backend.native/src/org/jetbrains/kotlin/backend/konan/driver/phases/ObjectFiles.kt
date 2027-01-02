@@ -5,12 +5,18 @@
 
 package org.jetbrains.kotlin.backend.konan.driver.phases
 
+import kotlinx.cinterop.toKString
+import llvm.LLVMGetValueName
+import llvm.LLVMIsDeclaration
 import llvm.LLVMModuleRef
+import llvm.LLVMSetValueName
 import org.jetbrains.kotlin.backend.common.phaser.createSimpleNamedCompilerPhase
 import org.jetbrains.kotlin.backend.konan.BitcodeCompiler
 import org.jetbrains.kotlin.backend.konan.driver.NativeBackendPhaseContext
 import org.jetbrains.kotlin.backend.konan.driver.utilities.LlvmIrHolder
 import org.jetbrains.kotlin.backend.konan.driver.utilities.getDefaultLlvmModuleActions
+import org.jetbrains.kotlin.backend.konan.llvm.getFunctions
+import org.jetbrains.kotlin.konan.target.Family
 import java.nio.file.Path
 
 internal class ObjectFilesInput(
@@ -18,6 +24,19 @@ internal class ObjectFilesInput(
         val bitcodeCompiler: BitcodeCompiler,
         val outputPath: Path,
 ) : LlvmIrHolder
+
+private fun ensureMsvcFunctionsNamed(module: LLVMModuleRef) {
+    // LLVM's WinException formats __CxxFrameHandler3 tables and funclet labels
+    // ($cppxdata$<name>, $stateUnwindMap$<name>, $ip2state$<name>, ?dtor$N@?0?<name>@4HA)
+    // directly from the LLVM function name. Multiple unnamed defined functions in one
+    // object file (e.g. private static initializers in release/LTO builds) collide on empty <name>.
+    var anonymousIndex = 0
+    for (function in getFunctions(module)) {
+        if (LLVMIsDeclaration(function) == 0 && LLVMGetValueName(function)?.toKString().isNullOrEmpty()) {
+            LLVMSetValueName(function, "__kn_msvc_anon_${anonymousIndex++}")
+        }
+    }
+}
 
 /**
  * The [ObjectFilesPhase] compiles the given LLVM module into an object file.
@@ -27,6 +46,9 @@ internal class ObjectFilesInput(
 internal val ObjectFilesPhase = createSimpleNamedCompilerPhase<NativeBackendPhaseContext, ObjectFilesInput>(
         name = "ObjectFiles",
         preactions = getDefaultLlvmModuleActions(),
-) { _, input ->
+) { context, input ->
+    if (context.config.target.family == Family.MSVC) {
+        ensureMsvcFunctionsNamed(input.llvmModule)
+    }
     input.bitcodeCompiler.makeObjectFile(input.llvmModule, input.outputPath)
 }
