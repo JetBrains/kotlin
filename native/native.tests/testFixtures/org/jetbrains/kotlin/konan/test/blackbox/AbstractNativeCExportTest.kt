@@ -56,7 +56,7 @@ abstract class AbstractNativeCExportTest() : AbstractNativeSimpleTest() {
         }
 
         // https://youtrack.jetbrains.com/issue/KT-69663
-        if (testDir == "native/native.tests/testData/CExport/InterfaceV1/unhandledExceptionThroughBridge/" && HostManager.hostIsMingw) {
+        if (testDir == "native/native.tests/testData/CExport/InterfaceV1/unhandledExceptionThroughBridge/" && HostManager.hostIsWindows) {
             Assumptions.abort<Nothing>("unhandledExceptionThroughBridge flaks on Windows, see KT-69663")
         }
 

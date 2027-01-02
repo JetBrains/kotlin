@@ -57,7 +57,7 @@ class KlibCrossCompilationNativeIT : KGPBaseTest() {
             // KT-62761: on Windows machine there are problems with removing tmp directory due to opened files
             // Thus, the logic of Kotlin Native toolchain provisioning may not be involved here, KT-72068 may not be tested
             // Consider removing the special handling for Windows after resolution of KT-62761
-            if (HostManager.hostIsMingw)
+            if (HostManager.hostIsWindows)
                 defaultBuildOptions
             else defaultBuildOptions.copy(
                 // This line is required for the custom konan home location to check that it is downloaded,

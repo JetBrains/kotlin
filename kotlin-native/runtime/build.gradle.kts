@@ -119,12 +119,16 @@ bitcode {
         val ignoreUnknownSdkAttributesInXcode27: List<String> =
                 if (target.family.isAppleFamily) listOf("-Wno-unknown-attributes") else emptyList()
 
+        // Build logic may run against a bootstrap Kotlin without the MSVC enum entry.
+        val isMsvc = target.name == "msvc_x64"
+        val isWindows = target.family == Family.MINGW || isMsvc
         val clangArgsSpecificForKonanSources: List<String> = run {
             val konanOptions = listOfNotNull(
                     target.architecture.name.takeIf { target != KonanTarget.WATCHOS_ARM64 },
                     "ARM32".takeIf { target == KonanTarget.WATCHOS_ARM64 },
-                    target.family.name.takeIf { target.family != Family.MINGW },
-                    "WINDOWS".takeIf { target.family == Family.MINGW },
+                    target.family.name.takeUnless { isWindows },
+                    "WINDOWS".takeIf { isWindows },
+                    "MSVC".takeIf { isMsvc },
                     "MACOSX".takeIf { target.family == Family.OSX },
                     "APPLE".takeIf { target.family.isAppleFamily },
 
@@ -145,15 +149,21 @@ bitcode {
                     "MACHSIZE=${target.pointerBits()}".takeIf { target.binaryFormat() == BinaryFormat.MACH_O },
                     "__ANDROID__".takeIf { target.family == Family.ANDROID },
                     "USE_PE_COFF_SYMBOLS=1".takeIf { target.binaryFormat() == BinaryFormat.PE_COFF },
-                    "UNICODE".takeIf { target.family == Family.MINGW },
+                    "UNICODE".takeIf { isWindows },
+                    "NOMINMAX".takeIf { isMsvc },
+                    "_CRT_SECURE_NO_WARNINGS".takeIf { isMsvc },
                     "USE_WINAPI_UNWIND=1".takeIf { target.supportsWinAPIUnwind() },
                     "USE_GCC_UNWIND=1".takeIf { target.supportsGccUnwind() }
             )
             (konanOptions + otherOptions).map { "-D$it" } + fixBrokenMacroExpansionInXcode15_3 + ignoreUnknownSdkAttributesInXcode27
         }
 
-        defaultCompilerArgs.addAll(listOfNotNull(
-                "-gdwarf-2".takeIf { kotlinBuildProperties.isNativeRuntimeDebugInfoEnabled },
+        val debugInfoArgs = when {
+            !kotlinBuildProperties.isNativeRuntimeDebugInfoEnabled -> emptyList()
+            isMsvc -> listOf("-g", "-gcodeview")
+            else -> listOf("-gdwarf-2")
+        }
+        defaultCompilerArgs.addAll(debugInfoArgs + listOf(
                 "-std=c++17",
                 "-Werror",
                 "-O2",
@@ -663,7 +673,11 @@ val stdlibBuildTask = tasks.register("stdlibBuildTask", KonanCompileTask::class)
     group = BasePlugin.BUILD_GROUP
     description = "Build the Kotlin/Native standard library"
 
-    this.compilerDistributionRoot.set(nativeBootstrapDistribution.map { it.root })
+    // The published bootstrap distribution does not yet know about the MSVC target
+    // listed in `-Xmanifest-native-targets`. Switch back to `nativeBootstrapDistribution`
+    // once the bootstrap compiler includes `msvc_x64`.
+    this.compilerDistributionRoot.set(nativeDistribution.map { it.root })
+    dependsOn(":kotlin-native:distCompiler")
 
     this.outputDirectory.set(
             layout.buildDirectory.dir("stdlib/${HostManager.hostName}/stdlib")

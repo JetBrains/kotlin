@@ -22,6 +22,7 @@ import org.jetbrains.kotlin.ir.util.isUnsigned
 import org.jetbrains.kotlin.ir.util.render
 import org.jetbrains.kotlin.konan.config.NativeConfigurationKeys
 import org.jetbrains.kotlin.konan.config.debugInfoVersion
+import org.jetbrains.kotlin.konan.target.Family
 import kotlin.io.path.Path
 import kotlin.io.path.name
 import kotlin.io.path.pathString
@@ -110,14 +111,20 @@ internal class DebugInfo(override val generationState: NativeGenerationState) : 
          * !6 = !{!"Apple LLVM version 8.0.0 (clang-800.0.38)"}
          */
         val llvmTwo = llvm.int32(2)
-        /* TODO: from LLVM sources is unclear what runtimeVersion corresponds to term in terms of dwarf specification. */
-        val dwarfVersionMetaDataNodeName = "Dwarf Version".mdString(llvm.llvmContext)
-        val dwarfDebugInfoMetaDataNodeName = "Debug Info Version".mdString(llvm.llvmContext)
-        val dwarfVersion = node(llvm.llvmContext, llvmTwo, dwarfVersionMetaDataNodeName, llvm.int32(DWARF.dwarfVersion(config)))
-        val nodeDebugInfoVersion = node(llvm.llvmContext, llvmTwo, dwarfDebugInfoMetaDataNodeName, llvm.int32(DWARF.debugInfoVersion))
         val llvmModuleFlags = "llvm.module.flags"
-        LLVMAddNamedMetadataOperand(llvm.module, llvmModuleFlags, dwarfVersion)
+        val dwarfDebugInfoMetaDataNodeName = "Debug Info Version".mdString(llvm.llvmContext)
+        val nodeDebugInfoVersion = node(llvm.llvmContext, llvmTwo, dwarfDebugInfoMetaDataNodeName, llvm.int32(DWARF.debugInfoVersion))
         LLVMAddNamedMetadataOperand(llvm.module, llvmModuleFlags, nodeDebugInfoVersion)
+        if (config.target.family == Family.MSVC) {
+            val codeViewMetaDataNodeName = "CodeView".mdString(llvm.llvmContext)
+            val codeView = node(llvm.llvmContext, llvmTwo, codeViewMetaDataNodeName, llvm.int32(1))
+            LLVMAddNamedMetadataOperand(llvm.module, llvmModuleFlags, codeView)
+        } else {
+            /* TODO: from LLVM sources is unclear what runtimeVersion corresponds to term in terms of dwarf specification. */
+            val dwarfVersionMetaDataNodeName = "Dwarf Version".mdString(llvm.llvmContext)
+            val dwarfVersion = node(llvm.llvmContext, llvmTwo, dwarfVersionMetaDataNodeName, llvm.int32(DWARF.dwarfVersion(config)))
+            LLVMAddNamedMetadataOperand(llvm.module, llvmModuleFlags, dwarfVersion)
+        }
         val objHeaderType: DITypeOpaqueRef = DICreateStructType(
                 refBuilder = builder,
                 // TODO: here should be DIFile as scope.

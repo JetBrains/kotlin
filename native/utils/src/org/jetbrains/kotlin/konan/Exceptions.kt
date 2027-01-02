@@ -31,7 +31,8 @@ interface KonanPendingCompilationError {
 /**
  * An error occurred during external tool invocation. Such as non-zero exit code.
  */
-class KonanExternalToolFailure(message: String, val toolName: String, cause: Throwable? = null) : KonanException(message, cause)
+class KonanExternalToolFailure(override val message: String, val toolName: String, cause: Throwable? = null) :
+    KonanException(message, cause), KonanPendingCompilationError
 
 /**
  * An exception indicating a failed attempt to access some parts of Xcode (e.g. get SDK paths or version).

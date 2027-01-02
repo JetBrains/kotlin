@@ -29,6 +29,7 @@ internal val Family.compressedName: Char
         Family.WATCHOS -> 'w'
         Family.LINUX -> 'l'
         Family.MINGW -> 'm'
+        Family.MSVC -> 'v'
         Family.ANDROID -> 'a'
     }
 

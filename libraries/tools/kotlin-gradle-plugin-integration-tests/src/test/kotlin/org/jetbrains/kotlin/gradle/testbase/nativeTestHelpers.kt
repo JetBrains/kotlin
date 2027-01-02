@@ -83,7 +83,7 @@ internal object MPPNativeTargets {
     }
 
     val unsupported = when {
-        HostManager.hostIsMingw -> setOf("macosArm64")
+        HostManager.hostIsWindows -> setOf("macosArm64")
         HostManager.hostIsLinux -> setOf("macosArm64")
         HostManager.hostIsMac -> emptySet()
         else -> error("Unknown host")

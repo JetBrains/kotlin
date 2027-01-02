@@ -16,7 +16,6 @@
 #elif KONAN_WINDOWS
 #include <windows.h>
 #include <bcrypt.h>
-#include <ntdef.h>
 #endif
 
 #include "KString.h"
@@ -67,7 +66,7 @@ void Kotlin_Uuid_getRandomBytes(KRef byteArray, KInt size) {
     }
 #elif KONAN_WINDOWS
     NTSTATUS status = BCryptGenRandom(NULL, (PUCHAR)address, (ULONG)size, BCRYPT_USE_SYSTEM_PREFERRED_RNG);
-    if (!NT_SUCCESS(status)) {
+    if (!BCRYPT_SUCCESS(status)) {
         throwReadingRandomBytesFailed("Unexpected failure in random bytes generation: %ld", status);
     }
 #else

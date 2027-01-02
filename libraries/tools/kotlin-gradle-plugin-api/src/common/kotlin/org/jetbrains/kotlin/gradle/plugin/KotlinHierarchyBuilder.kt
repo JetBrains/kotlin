@@ -194,6 +194,13 @@ interface KotlinHierarchyBuilder {
     fun withMingw()
 
     /**
+     * Only includes Kotlin's MSVC targets in this [group].
+     *
+     * For more information, see [Native targets overview](https://kotlinlang.org/docs/native-target-support.html).
+     */
+    fun withMsvc()
+
+    /**
      * Only includes Kotlin's Linux targets in this [group].
      *
      * For more information, see [Native targets overview](https://kotlinlang.org/docs/native-target-support.html).
@@ -345,6 +352,13 @@ interface KotlinHierarchyBuilder {
      * For more information, see [Native targets overview](https://kotlinlang.org/docs/native-target-support.html).
      */
     fun withMingwX64()
+
+    /**
+     * Only includes Kotlin's msvcX64 target in this [group].
+     *
+     * For more information, see [Native targets overview](https://kotlinlang.org/docs/native-target-support.html).
+     */
+    fun withMsvcX64()
 
     /**
      * Only includes Kotlin's Apple/macosX64 target in this [group].

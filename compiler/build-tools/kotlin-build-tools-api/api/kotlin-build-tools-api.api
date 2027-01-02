@@ -417,6 +417,7 @@ public final class org/jetbrains/kotlin/buildtools/api/abi/KlibTargetType : java
 	public static final field MACOS_X64 Lorg/jetbrains/kotlin/buildtools/api/abi/KlibTargetType;
 	public static final field MINGW_X64 Lorg/jetbrains/kotlin/buildtools/api/abi/KlibTargetType;
 	public static final field MINGW_X86 Lorg/jetbrains/kotlin/buildtools/api/abi/KlibTargetType;
+	public static final field MSVC_X64 Lorg/jetbrains/kotlin/buildtools/api/abi/KlibTargetType;
 	public static final field TVOS_ARM64 Lorg/jetbrains/kotlin/buildtools/api/abi/KlibTargetType;
 	public static final field TVOS_SIMULATOR_ARM64 Lorg/jetbrains/kotlin/buildtools/api/abi/KlibTargetType;
 	public static final field TVOS_X64 Lorg/jetbrains/kotlin/buildtools/api/abi/KlibTargetType;
@@ -1490,6 +1491,7 @@ public final class org/jetbrains/kotlin/buildtools/api/arguments/enums/KonanTarg
 	public static final field MACOS_ARM64 Lorg/jetbrains/kotlin/buildtools/api/arguments/enums/KonanTarget;
 	public static final field MACOS_X64 Lorg/jetbrains/kotlin/buildtools/api/arguments/enums/KonanTarget;
 	public static final field MINGW_X64 Lorg/jetbrains/kotlin/buildtools/api/arguments/enums/KonanTarget;
+	public static final field MSVC_X64 Lorg/jetbrains/kotlin/buildtools/api/arguments/enums/KonanTarget;
 	public static final field TVOS_ARM64 Lorg/jetbrains/kotlin/buildtools/api/arguments/enums/KonanTarget;
 	public static final field TVOS_SIMULATOR_ARM64 Lorg/jetbrains/kotlin/buildtools/api/arguments/enums/KonanTarget;
 	public static final field TVOS_X64 Lorg/jetbrains/kotlin/buildtools/api/arguments/enums/KonanTarget;

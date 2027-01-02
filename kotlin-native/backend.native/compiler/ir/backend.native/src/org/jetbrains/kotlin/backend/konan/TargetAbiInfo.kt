@@ -134,7 +134,7 @@ fun KonanTarget.getARCRetainAutoreleasedReturnValueMarker(): String? = when (thi
 
 val KonanTarget.abiInfo: TargetAbiInfo
     get() = when {
-        this == KonanTarget.MINGW_X64 -> {
+        this == KonanTarget.MINGW_X64 || this == KonanTarget.MSVC_X64 -> {
             WindowsX64TargetAbiInfo()
         }
         !family.isAppleFamily && architecture == Architecture.ARM64 -> {

@@ -59,7 +59,11 @@ internal class KotlinNativeLinkOutputs(
         val files: List<File> = listOfNotNull(
             mainOutput.takeUnless { isFramework },
             File("${outputName.path}_api.h").takeIf { isLibrary },
-            File("${outputName.path}.def").takeIf { isLibrary && target.family == Family.MINGW },
+            File("${outputName.path}.def").takeIf { isLibrary && target.family.isWindowsFamily },
+            File("${outputName.path}.lib").takeIf { outputKind == CompilerOutputKind.DYNAMIC && target.family == Family.MSVC },
+            File("${outputName.path}.pdb").takeIf {
+                target.family == Family.MSVC && outputKind != CompilerOutputKind.STATIC && debuggable
+            },
         )
 
         fun directories(freeCompilerArgs: List<String>): List<File> {

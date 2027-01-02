@@ -3,6 +3,7 @@
  * that can be found in the LICENSE file.
  */
 
+#include "Common.h"
 #include "TypeLayout.hpp"
 
 #include "gmock/gmock.h"
@@ -73,7 +74,7 @@ CHECK_DESCRIPTOR(type_layout::descriptor_t<T323264>, 0, 1, 2);
 struct TEmpty326432 {
     using descriptor = type_layout::Composite<TEmpty326432, TEmpty, int32_t, int64_t, int32_t>;
 
-    [[no_unique_address]] TEmpty f0;
+    KONAN_NO_UNIQUE_ADDRESS TEmpty f0;
     int32_t f1;
     int64_t f2;
     int32_t f3;
@@ -85,7 +86,7 @@ struct T32Empty6432 {
     using descriptor = type_layout::Composite<T32Empty6432, int32_t, TEmpty, int64_t, int32_t>;
 
     int32_t f0;
-    [[no_unique_address]] TEmpty f1;
+    KONAN_NO_UNIQUE_ADDRESS TEmpty f1;
     int64_t f2;
     int32_t f3;
 };
@@ -97,7 +98,7 @@ struct T3264Empty32 {
 
     int32_t f0;
     int64_t f1;
-    [[no_unique_address]] TEmpty f2;
+    KONAN_NO_UNIQUE_ADDRESS TEmpty f2;
     int32_t f3;
 };
 // Offset of an empty field serves no purpose, skipping it.
@@ -109,7 +110,7 @@ struct T326432Empty {
     int32_t f0;
     int64_t f1;
     int32_t f2;
-    [[no_unique_address]] TEmpty f3;
+    KONAN_NO_UNIQUE_ADDRESS TEmpty f3;
 };
 // Offset of an empty field serves no purpose, skipping it.
 CHECK_DESCRIPTOR(type_layout::descriptor_t<T326432Empty>, 0, 1, 2);

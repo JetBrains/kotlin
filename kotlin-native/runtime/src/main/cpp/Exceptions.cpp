@@ -20,7 +20,11 @@
 
 #include <exception>
 #include <mutex>
+#if KONAN_WINDOWS
+#include <windows.h>
+#else
 #include <unistd.h>
+#endif
 #include <vector>
 
 #include "KAssert.h"
@@ -39,17 +43,16 @@ extern "C" void Kotlin_runUnhandledExceptionHook(KRef exception);
 extern "C" void ReportUnhandledException(KRef exception);
 
 void ThrowException(KRef exception) {
-  RuntimeAssert(exception != nullptr && IsInstanceInternal(exception, theThrowableTypeInfo),
-                "Throwing something non-throwable");
-  ExceptionObjHolder::Throw(exception);
+    RuntimeAssert(exception != nullptr && IsInstanceInternal(exception, theThrowableTypeInfo), "Throwing something non-throwable");
+    ExceptionObjHolder::Throw(exception);
 }
 
 void RUNTIME_NORETURN HandleCurrentExceptionWhenLeavingKotlinCode() {
-  try {
-      std::rethrow_exception(std::current_exception());
-  } catch (ExceptionObjHolder& e) {
-      std::terminate();  // Terminate when it's a kotlin exception.
-  }
+    try {
+        std::rethrow_exception(std::current_exception());
+    } catch (ExceptionObjHolder& e) {
+        std::terminate(); // Terminate when it's a kotlin exception.
+    }
 }
 
 namespace {
@@ -70,7 +73,11 @@ class {
         std::abort();
       } else {
         kotlin::NativeOrUnregisteredThreadGuard guard(/* reentrant = */ true);
+#if KONAN_WINDOWS
+        ::Sleep(timeoutSec * 1000);
+#else
         sleep(timeoutSec);
+#endif
         // We come here when another terminate handler hangs for 5 sec, that looks fatally broken. Go to forced exit now.
       }
       _Exit(EXIT_FAILURE); // force exit
@@ -109,6 +116,13 @@ void processUnhandledException(KRef exception) noexcept {
 }
 
 } // namespace
+
+#if KONAN_MSVC
+// A C entry point keeps the compiler independent of the MSVC STL's terminate symbol.
+extern "C" RUNTIME_NORETURN void Kotlin_terminateFromWinEH() noexcept {
+    std::terminate();
+}
+#endif
 
 PERFORMANCE_INLINE RUNTIME_NOTHROW OBJ_GETTER(Kotlin_getExceptionObject, void* holder) {
     RETURN_OBJ(static_cast<ExceptionObjHolder*>(holder)->GetExceptionObject());

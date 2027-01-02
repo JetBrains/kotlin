@@ -851,6 +851,12 @@ internal abstract class FunctionGenerationContext(
             args: List<LLVMValueRef>,
             exceptionHandler: ExceptionHandler
     ): LLVMValueRef {
+        currentPositionHolder.funclet?.let { pad ->
+            check(llvmCallable is LlvmFunction && llvmCallable.isNoUnwind) {
+                "Call to ${llvmCallable.name} may unwind inside a Windows exception handler"
+            }
+            return llvmCallable.buildFuncletCall(builder, args, pad)
+        }
         if (llvmCallable is LlvmFunction && llvmCallable.isNoUnwind) {
             return llvmCallable.buildCall(builder, args)
         }
@@ -1041,19 +1047,21 @@ internal abstract class FunctionGenerationContext(
             LLVMBuildExtractValue(builder, aggregate, index, name)!!
 
     fun gxxLandingpad(numClauses: Int, name: String = "", switchThreadState: Boolean = false): LLVMValueRef {
-        val personalityFunction = llvm.gxxPersonalityFunction
+        check(!llvm.usesWinEH)
+        val personalityFunction = llvm.exceptionPersonalityFunction
 
         // Type of `landingpad` instruction result (depends on personality function):
         val landingpadType = llvm.structType(llvm.pointerType, llvm.int32Type)
         val landingpad = personalityFunction.buildLandingpad(builder, landingpadType, numClauses, name)
 
-        if (switchThreadState) {
-            switchThreadState(Runnable)
-        }
+        restoreFrameAfterUnwind(switchThreadState)
+        return landingpad
+    }
+
+    private fun restoreFrameAfterUnwind(switchThreadState: Boolean) {
+        if (switchThreadState) switchThreadState(Runnable)
         call(llvm.setCurrentFrameFunction, listOf(slotsPhi!!))
         setCurrentFrameIsCalled = true
-
-        return landingpad
     }
 
     fun extractElement(vector: LLVMValueRef, index: LLVMValueRef, name: String = ""): LLVMValueRef {
@@ -1071,6 +1079,11 @@ internal abstract class FunctionGenerationContext(
                 foreignExceptionMode == ForeignExceptionMode.Mode.OBJC_WRAP
 
         appendingTo(lpBlock) {
+            if (llvm.usesWinEH) {
+                // Forward the rooted Kotlin object only after returning from the catch funclet.
+                outerHandler.genThrow(this, catchWindowsException(switchThreadState))
+                return@appendingTo
+            }
             val landingpad = gxxLandingpad(2, switchThreadState = switchThreadState)
             LLVMAddClause(landingpad, kotlinExceptionRtti.llvm)
             if (wrapExceptionMode) {
@@ -1156,7 +1169,49 @@ internal abstract class FunctionGenerationContext(
         }
     }
 
+    private fun windowsParentPad(): LLVMValueRef {
+        LLVMSetPersonalityFn(function.asCallback(), llvm.exceptionPersonalityFunction.asCallback())
+        // All Kotlin catch bodies run after catchret, so each funclet is top-level.
+        return LLVMConstNull(LLVMTokenTypeInContext(llvm.llvmContext))!!
+    }
+
+    private fun catchWindowsException(switchThreadState: Boolean): LLVMValueRef {
+        val location = position()?.start
+        val kotlinHandler = basicBlockInFunction("catch.kotlin", location)
+        val foreignHandler = basicBlockInFunction("catch.foreign", location)
+        val continuation = basicBlockInFunction("catch.cont", location)
+        val holder = alloca(llvm.pointerType, isObjectType = false, name = "exception.holder")
+        val result = vars.createAnonymousSlot(isObjectType = true)
+        val dispatch = LLVMBuildCatchSwitch(builder, windowsParentPad(), null, 2, "catch.dispatch")!!
+        LLVMAddHandler(dispatch, kotlinHandler)
+        LLVMAddHandler(dispatch, foreignHandler)
+
+        appendingTo(kotlinHandler) {
+            // MSVC catch (ExceptionObjHolder&): the personality writes the adjusted base
+            // pointer into holder. 0x08 is the reference bit in the MSVC catch descriptor.
+            val args = cValuesOf(kotlinExceptionRtti.llvm, llvm.int32(0x08), holder)
+            val pad = LLVMBuildCatchPad(builder, dispatch, args, 3, "kotlin.pad")!!
+            currentPositionHolder.funclet = pad
+            restoreFrameAfterUnwind(switchThreadState)
+            // The native holder is destroyed at catchret. Root the object in the parent
+            // frame before that happens and never use a funclet-local SSA value outside it.
+            call(llvm.Kotlin_getExceptionObject, listOf(load(llvm.pointerType, holder)), resultSlot = result)
+            LLVMBuildCatchRet(builder, pad, continuation)
+        }
+        appendingTo(foreignHandler) {
+            // Synchronous C++ catch (...). Never reinterpret a foreign exception as a Kotlin holder.
+            val args = cValuesOf(llvm.kNull, llvm.int32(0x40), llvm.kNull)
+            currentPositionHolder.funclet = LLVMBuildCatchPad(builder, dispatch, args, 3, "foreign.pad")!!
+            restoreFrameAfterUnwind(switchThreadState)
+            call(llvm.cxxStdTerminate, emptyList())
+            LLVMBuildUnreachable(builder)
+        }
+        positionAtEnd(continuation)
+        return load(llvm.pointerType, result, "exception")
+    }
+
     fun catchKotlinException(): LLVMValueRef {
+        if (llvm.usesWinEH) return catchWindowsException(switchThreadState = false)
         val landingpadResult = gxxLandingpad(numClauses = 1, name = "lp")
 
         LLVMAddClause(landingpadResult, llvm.kNull)
@@ -1402,12 +1457,18 @@ internal abstract class FunctionGenerationContext(
         if (cleanupLandingpad != null) {
             if (cleanupLangdingpadIsUsed) {
                 appendingTo(cleanupLandingpad) {
-                    val landingpad = gxxLandingpad(numClauses = 0)
-                    LLVMSetCleanup(landingpad, 1)
-
-                    releaseVars()
-                    handleEpilogueExperimentalMM()
-                    LLVMBuildResume(builder, landingpad)
+                    if (llvm.usesWinEH) {
+                        val pad = LLVMBuildCleanupPad(builder, windowsParentPad(), null, 0, "cleanup.pad")!!
+                        currentPositionHolder.funclet = pad
+                        restoreFrameAfterUnwind(switchThreadState = false)
+                        onReturn()
+                        LLVMBuildCleanupRet(builder, pad, null)
+                    } else {
+                        val landingpad = gxxLandingpad(numClauses = 0)
+                        LLVMSetCleanup(landingpad, 1)
+                        onReturn()
+                        LLVMBuildResume(builder, landingpad)
+                    }
                 }
             } else {
                 LLVMDeleteBasicBlock(cleanupLandingpad)
@@ -1483,7 +1544,8 @@ internal abstract class FunctionGenerationContext(
 
     private val kotlinExceptionRtti: ConstPointer
         get() = constPointer(importNativeRuntimeGlobal(
-                "_ZTI18ExceptionObjHolder", // typeinfo for ObjHolder
+                // Type descriptor for the public base caught by reference in the runtime.
+                if (llvm.usesWinEH) "??_R0?AVExceptionObjHolder@@@8" else "_ZTI18ExceptionObjHolder",
                 llvm.pointerType
         ))
 
@@ -1503,7 +1565,7 @@ internal abstract class FunctionGenerationContext(
      */
     inner class PositionHolder {
         private val builder: LLVMBuilderRef = LLVMCreateBuilderInContext(llvm.llvmContext)!!
-
+        var funclet: LLVMValueRef? = null
 
         fun getBuilder(): LLVMBuilderRef {
             if (isAfterTerminator) {

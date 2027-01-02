@@ -481,6 +481,7 @@ abstract class ComplexCInteropTestBase : AbstractNativeSimpleTest() {
         val mapOption = when {
             targets.testTarget.family.isAppleFamily -> "-map \"${buildDir.absolutePath}/cutom map.map\""
             targets.testTarget.family == Family.MINGW -> "\"-Wl,--Map,${buildDir.absolutePath}/cutom map.map\""
+            targets.testTarget.family == Family.MSVC -> "\"/map:${buildDir.absolutePath}/cutom map.map\""
             else -> "--Map \"${buildDir.absolutePath}/cutom map.map\""
         }
         val withSpacesDef = buildDir.resolve("withSpaces.def").also {

@@ -73,8 +73,8 @@ class ProgramNameTest : AbstractNativeSimpleTest() {
         validate("programName: customProgramName\nargs:", "customProgramName")
         validate("programName: customProgramName\nargs: firstArg, secondArg", "customProgramName", "firstArg", "secondArg")
 
-        if (targets.testTarget.family == Family.MINGW) {
-            // With MinGW, `execv` in `main.c` fails with errno=22 (EINVAL) in the tests below.
+        if (targets.testTarget.family.isWindowsFamily) {
+            // On Windows, `execv` in `main.c` fails with errno=22 (EINVAL) in the tests below.
             // Let's just skip those corner cases.
             return
         }

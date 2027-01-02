@@ -101,7 +101,8 @@ enabledTargets(platformManager).forEach { target ->
 
             updateDefFileTasksPerFamily[target.family]?.let { dependsOn(it) }
 
-            if (kotlinBuildProperties.buildPlatformLibsByBootstrapCompiler) {
+            // The published bootstrap distribution does not yet know about the MSVC target.
+            if (kotlinBuildProperties.buildPlatformLibsByBootstrapCompiler && targetName != "msvc_x64") {
                 this.compilerDistributionRoot.set(nativeBootstrapDistribution.map { it.root })
             } else {
                 // Requires Native distribution with compiler JARs and stdlib klib.

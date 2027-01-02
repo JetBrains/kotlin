@@ -276,7 +276,7 @@ sealed class CacheMode {
             return when (kotlinNativeTargets.testTarget) {
                 in cacheableTargets -> Alias.STATIC_ONLY_DIST
                 // Support stdlib caches only for tests speedup
-                KonanTarget.MINGW_X64 -> Alias.STATIC_ONLY_DIST
+                KonanTarget.MINGW_X64, KonanTarget.MSVC_X64 -> Alias.STATIC_ONLY_DIST
                 else -> Alias.NO
             }
         }

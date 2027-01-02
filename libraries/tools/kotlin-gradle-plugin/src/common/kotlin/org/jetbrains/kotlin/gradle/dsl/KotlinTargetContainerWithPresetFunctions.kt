@@ -429,6 +429,22 @@ interface KotlinTargetContainerWithPresetFunctions : KotlinTargetsContainer {
 
     fun mingwX64(configure: Action<KotlinNativeTargetWithHostTests>) = mingwX64 { configure.execute(this) }
 
+    fun msvcX64(
+        name: String = "msvcX64",
+        configure: KotlinNativeTargetWithHostTests.() -> Unit = { }
+    ): KotlinNativeTargetWithHostTests
+
+    fun msvcX64() = msvcX64("msvcX64") { }
+
+    fun msvcX64(name: String) = msvcX64(name) { }
+
+    fun msvcX64(
+        name: String,
+        configure: Action<KotlinNativeTargetWithHostTests>
+    ) = msvcX64(name) { configure.execute(this) }
+
+    fun msvcX64(configure: Action<KotlinNativeTargetWithHostTests>) = msvcX64 { configure.execute(this) }
+
     @Deprecated(DEPRECATED_TARGET_AS_ERROR_MESSAGE, level = DeprecationLevel.ERROR)
     fun macosX64(
         name: String = "macosX64",
@@ -746,6 +762,17 @@ internal abstract class DefaultKotlinTargetContainerWithPresetFunctions @Inject 
         configureOrCreate(
             name,
             presets.getByName("mingwX64") as KotlinNativeTargetWithHostTestsPreset,
+            project,
+            configure
+        )
+
+    override fun msvcX64(
+        name: String,
+        configure: KotlinNativeTargetWithHostTests.() -> Unit
+    ): KotlinNativeTargetWithHostTests =
+        configureOrCreate(
+            name,
+            presets.getByName("msvcX64") as KotlinNativeTargetWithHostTestsPreset,
             project,
             configure
         )

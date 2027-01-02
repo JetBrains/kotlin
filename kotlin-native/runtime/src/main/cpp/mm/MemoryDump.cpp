@@ -362,7 +362,11 @@ void PrepareForMemoryDump() {
 }
 
 void DumpMemoryOrThrow(int fd, bool omitPrimitiveArrayPayloads) {
+#if KONAN_MSVC
+    FILE* file = _fdopen(fd, "wb");
+#else
     FILE* file = fdopen(fd, "w");
+#endif
     if (file == nullptr) {
         throw std::system_error(errno, std::generic_category());
     }

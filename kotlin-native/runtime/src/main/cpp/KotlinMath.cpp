@@ -17,6 +17,9 @@
 #include <float.h>
 #include <math.h>
 #include <stdlib.h>
+#if KONAN_MSVC && defined(__x86_64__)
+#include <intrin.h>
+#endif
 
 #include "DoubleConversions.h"
 #include "Exceptions.h"
@@ -47,7 +50,7 @@
 #define KONAN_USE_RUNTIME_SSE41_ROUNDEVEN 0
 #endif
 
-#if (__MINGW32__ || __MINGW64__)
+#if KONAN_WINDOWS
 #define KONAN_NEED_ASINH_ACOSH 1
 #else
 #define KONAN_NEED_ASINH_ACOSH 0
@@ -119,6 +122,19 @@ namespace {
 
 #if KONAN_USE_RUNTIME_SSE41_ROUNDEVEN
 namespace {
+    bool cpuSupportsSse41() {
+#if KONAN_MSVC
+        static const bool supported = []() {
+            int info[4] = {};
+            __cpuid(info, 1);
+            return (info[2] & (1 << 19)) != 0;
+        }();
+        return supported;
+#else
+        return __builtin_cpu_supports("sse4.1");
+#endif
+    }
+
     __attribute__((target("sse4.1")))
     KDouble roundevenSse41(KDouble x) {
         return __builtin_roundeven(x);
@@ -186,7 +202,7 @@ KDouble Kotlin_math_round(KDouble x) {
 #if KONAN_USE_BUILTIN_ROUNDEVEN
     return __builtin_roundeven(x);
 #elif KONAN_USE_RUNTIME_SSE41_ROUNDEVEN
-    if (__builtin_cpu_supports("sse4.1")) {
+    if (cpuSupportsSse41()) {
         return roundevenSse41(x);
     }
 #endif
@@ -293,7 +309,7 @@ KFloat Kotlin_math_roundf(KFloat x) {
 #if KONAN_USE_BUILTIN_ROUNDEVEN
     return __builtin_roundevenf(x);
 #elif KONAN_USE_RUNTIME_SSE41_ROUNDEVEN
-    if (__builtin_cpu_supports("sse4.1")) {
+    if (cpuSupportsSse41()) {
         return roundevenfSse41(x);
     }
 #endif

@@ -132,7 +132,7 @@ void* kotlin::alloc::SafeAlloc(uint64_t size) noexcept {
         error = memory == nullptr;
     } else {
 #if KONAN_WINDOWS
-        RuntimeFail("mmap is not available on mingw");
+        RuntimeFail("mmap is not available on Windows");
 #elif KONAN_LINUX
         memory = mmap(nullptr, size, PROT_WRITE | PROT_READ, MAP_ANONYMOUS | MAP_PRIVATE | MAP_NORESERVE | MAP_POPULATE, -1, 0);
         error = memory == MAP_FAILED;
@@ -161,7 +161,7 @@ void kotlin::alloc::Free(void* ptr, size_t size) noexcept {
         free(ptr);
     } else {
 #if KONAN_WINDOWS
-        RuntimeFail("mmap is not available on mingw");
+        RuntimeFail("munmap is not available on Windows");
 #else
         auto result = munmap(ptr, size);
         RuntimeAssert(result == 0, "Failed to munmap: %s", strerror(errno));

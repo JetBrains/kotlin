@@ -111,7 +111,8 @@ internal open class KotlinNativeTargetWithSimulatorTestsPreset(name: String, pro
 }
 
 internal val KonanTarget.isCurrentHost: Boolean
-    get() = this == HostManager.hostOrNull
+    get() = this == HostManager.hostOrNull ||
+        (this == KonanTarget.MSVC_X64 && HostManager.hostIsWindows && HostManager.hostOrNull?.architecture == architecture)
 
 /**
  * Returns whether klib compilation is allowed for [this]-target on the current host.
@@ -163,7 +164,7 @@ internal val HostManager.supportedHosts: List<String> get() = enabledByHost.keys
 private val KonanTarget.formattedHostName: String
     get() = when (this) {
         KonanTarget.LINUX_X64 -> "Linux (x86_64)"
-        KonanTarget.MINGW_X64 -> "Windows (x86_64)"
+        KonanTarget.MINGW_X64, KonanTarget.MSVC_X64 -> "Windows (x86_64)"
         KonanTarget.MACOS_ARM64 -> "macOS (arm64)"
         // Fallback for any future hosts, though the 'when' should be exhaustive
         else -> visibleName

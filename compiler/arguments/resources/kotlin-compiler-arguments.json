@@ -2024,6 +2024,15 @@
                     }
                 },
                 {
+                    "name": "msvc_x64",
+                    "releaseVersionsMetadata": {
+                        "introducedVersion": "2.5.0",
+                        "stabilizedVersion": "2.5.0",
+                        "deprecatedVersion": null,
+                        "removedVersion": null
+                    }
+                },
+                {
                     "name": "macos_x64",
                     "releaseVersionsMetadata": {
                         "introducedVersion": "1.5.20",

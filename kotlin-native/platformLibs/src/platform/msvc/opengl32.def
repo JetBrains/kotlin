@@ -1,0 +1,6 @@
+package = platform.opengl32
+headers = windows.h GL/gl.h
+headerFilter = GL/gl.h
+compilerOpts = -DUNICODE -D_UNICODE
+linkerOpts = -lopengl32
+depends = posix windows

@@ -37,6 +37,10 @@ internal object TargetHierarchy {
                 Node("mingwX86")
             ),
             Node(
+                "msvc",
+                Node("msvcX64")
+            ),
+            Node(
                 "linux",
                 Node("linuxArm64"),
                 Node("linuxArm32Hfp"),

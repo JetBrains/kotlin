@@ -1,0 +1,6 @@
+package = platform.winhttp
+headers = windows.h winhttp.h
+headerFilter = winhttp.h
+compilerOpts = -DUNICODE -D_UNICODE -DWINVER=0x0A00 -D_WIN32_WINNT=0x0A00
+linkerOpts = -lwinhttp
+depends = posix windows

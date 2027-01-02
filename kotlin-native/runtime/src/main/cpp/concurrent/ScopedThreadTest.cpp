@@ -8,7 +8,11 @@
 #include <array>
 #include <atomic>
 #include <cstring>
+#if KONAN_MSVC
+#include <windows.h>
+#else
 #include <pthread.h>
+#endif
 #include <type_traits>
 
 #include "gmock/gmock.h"
@@ -21,6 +25,30 @@ using namespace kotlin;
 
 namespace {
 
+#if KONAN_MSVC
+std::string currentThreadName() {
+    using GetThreadDescriptionFn = HRESULT(WINAPI*)(HANDLE, PWSTR*);
+    static const auto getThreadDescription = []() -> GetThreadDescriptionFn {
+        HMODULE kernel32 = GetModuleHandleW(L"kernel32.dll");
+        return kernel32 ? reinterpret_cast<GetThreadDescriptionFn>(GetProcAddress(kernel32, "GetThreadDescription")) : nullptr;
+    }();
+    RuntimeAssert(getThreadDescription != nullptr, "GetThreadDescription is unavailable");
+    PWSTR description = nullptr;
+    HRESULT hr = getThreadDescription(GetCurrentThread(), &description);
+    RuntimeAssert(SUCCEEDED(hr), "failed to get thread name: 0x%08lx\n", static_cast<unsigned long>(hr));
+    if (description == nullptr) {
+        return "";
+    }
+    int length = WideCharToMultiByte(CP_UTF8, 0, description, -1, nullptr, 0, nullptr, nullptr);
+    std::string result;
+    if (length > 1) {
+        result.resize(static_cast<size_t>(length) - 1);
+        WideCharToMultiByte(CP_UTF8, 0, description, -1, result.data(), length, nullptr, nullptr);
+    }
+    LocalFree(description);
+    return result;
+}
+#else
 template <size_t NAME_SIZE = 100>
 std::string threadName(pthread_t thread) {
     static_assert(
@@ -32,6 +60,11 @@ std::string threadName(pthread_t thread) {
     name[name.size() - 1] = '\0';
     return std::string(name.data());
 }
+
+std::string currentThreadName() {
+    return threadName(pthread_self());
+}
+#endif
 
 __attribute__((format(printf, 1, 2))) std::string format(const char* format, ...) {
     std::array<char, 20> buffer;
@@ -51,16 +84,16 @@ TEST(ScopedThreadTest, Default) {
 }
 
 TEST(ScopedThreadTest, ThreadName) {
-    ScopedThread thread(ScopedThread::attributes().name("some thread"), [] { EXPECT_THAT(threadName(pthread_self()), "some thread"); });
+    ScopedThread thread(ScopedThread::attributes().name("some thread"), [] { EXPECT_THAT(currentThreadName(), "some thread"); });
 }
 
 TEST(ScopedThreadTest, DynamicThreadName) {
     ScopedThread thread(
-            ScopedThread::attributes().name(format("thread %d", 42)), [] { EXPECT_THAT(threadName(pthread_self()), "thread 42"); });
+            ScopedThread::attributes().name(format("thread %d", 42)), [] { EXPECT_THAT(currentThreadName(), "thread 42"); });
 }
 
 TEST(ScopedThreadTest, EmptyThreadName) {
-    ScopedThread thread(ScopedThread::attributes().name(""), [] { EXPECT_THAT(threadName(pthread_self()), ""); });
+    ScopedThread thread(ScopedThread::attributes().name(""), [] { EXPECT_THAT(currentThreadName(), ""); });
 }
 
 TEST(ScopedThreadTest, JoinsInDestructor) {

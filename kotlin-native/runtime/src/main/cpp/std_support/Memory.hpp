@@ -9,6 +9,8 @@
 #include <memory>
 #include <type_traits>
 
+#include "Common.h"
+
 namespace kotlin::std_support {
 
 template <typename T, typename Allocator, typename... Args>
@@ -65,7 +67,7 @@ public:
 
     void operator()(T* ptr) noexcept { allocator_delete(allocator, ptr); }
 
-    [[no_unique_address]] Allocator allocator;
+    KONAN_NO_UNIQUE_ADDRESS Allocator allocator;
 };
 
 template <typename T, typename Allocator, typename... Args>

@@ -8,7 +8,7 @@
 #if USE_GCC_UNWIND
 // GCC unwinder for backtrace.
 #include <unwind.h>
-#if __MINGW64__
+#if KONAN_WINDOWS
 #error // GCC unwinder in MinGW64/libgcc has a bugfix only in version 12. With previous libgcc versions, use RTL unwinder instead.
 #endif
 

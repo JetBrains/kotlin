@@ -5,6 +5,25 @@
 
 #include "PthreadUtils.h"
 
+#if KONAN_MSVC
+#include <chrono>
+#include <cerrno>
+#include <algorithm>
+
+int WaitOnCondVar(WorkerCondition* cond, WorkerMutex* mutex, uint64_t timeoutNanoseconds, uint64_t* microsecondsPassed) {
+    using namespace std::chrono;
+    // Round up to avoid early wakeups. INFINITE is reserved for unbounded waits.
+    const auto millis = timeoutNanoseconds / 1000000 + (timeoutNanoseconds % 1000000 != 0);
+    const auto timeout = static_cast<DWORD>(std::min<uint64_t>(millis, INFINITE - 1));
+    const auto start = steady_clock::now();
+    const BOOL signalled = SleepConditionVariableSRW(cond, mutex, timeout, 0);
+    const auto error = signalled ? ERROR_SUCCESS : GetLastError();
+    if (microsecondsPassed) {
+        *microsecondsPassed = duration_cast<microseconds>(steady_clock::now() - start).count();
+    }
+    return signalled ? 0 : (error == ERROR_TIMEOUT ? ETIMEDOUT : EINVAL);
+}
+#else
 #include <pthread.h>
 #include <sys/time.h>
 
@@ -40,3 +59,4 @@ int WaitOnCondVar(
 
   return result;
 }
+#endif

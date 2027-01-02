@@ -41,8 +41,8 @@ class CachesAutoBuildTest : AbstractNativeSimpleTest() {
     @BeforeEach
     fun assumeCachesAreEnabled() {
         Assumptions.assumeFalse(testRunSettings.get<CacheMode>() == CacheMode.WithoutCache)
-        // MinGW support for caches is limited to stdlib, so these tests won't work as expected.
-        Assumptions.assumeFalse(targets.testTarget == KonanTarget.MINGW_X64)
+        // Windows support for caches is limited to stdlib, so these tests won't work as expected.
+        Assumptions.assumeFalse(targets.testTarget.family.isWindowsFamily)
     }
 
     @Test

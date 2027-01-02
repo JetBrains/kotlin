@@ -10,6 +10,9 @@
 #define __AVX2__ __attribute__((target("avx2")))
 
 #include <immintrin.h>
+#if KONAN_MSVC
+#include <intrin.h>
+#endif
 
 namespace {
 
@@ -114,14 +117,39 @@ struct AVX2Traits {
     bool sseSupported = false;
     bool avx2Supported = false;
 
+#if KONAN_MSVC
+    __attribute__((target("xsave")))
+    unsigned long long readXcr0() {
+        return _xgetbv(0);
+    }
+
+    void detectCpuFeatures() {
+        int info[4] = {};
+        __cpuid(info, 0);
+        const int maxLeaf = info[0];
+        if (maxLeaf < 1) return;
+        __cpuid(info, 1);
+        sseSupported = (info[2] & (1 << 19)) != 0;
+        constexpr int osxsaveAndAvx = (1 << 27) | (1 << 28);
+        if (maxLeaf >= 7 && (info[2] & osxsaveAndAvx) == osxsaveAndAvx && (readXcr0() & 0x6) == 0x6) {
+            __cpuidex(info, 7, 0);
+            avx2Supported = (info[1] & (1 << 5)) != 0;
+        }
+    }
+#endif
+
 }
 
 template <typename UnitType>
 int polyHash(int length, UnitType const* str) {
     if (!initialized) {
         initialized = true;
+#if KONAN_MSVC
+        detectCpuFeatures();
+#else
         sseSupported = __builtin_cpu_supports("sse4.1");
         avx2Supported = __builtin_cpu_supports("avx2");
+#endif
     }
     if (length < 16 || (!sseSupported && !avx2Supported)) {
         return polyHash_naive(length, str);

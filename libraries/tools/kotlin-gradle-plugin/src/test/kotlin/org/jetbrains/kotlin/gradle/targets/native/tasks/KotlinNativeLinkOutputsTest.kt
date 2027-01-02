@@ -34,6 +34,7 @@ class KotlinNativeLinkOutputsTest {
     fun `executable name`() {
         assertEquals("foo.kexe", name(layout(CompilerOutputKind.PROGRAM, KonanTarget.LINUX_X64).mainOutput))
         assertEquals("foo.exe", name(layout(CompilerOutputKind.PROGRAM, KonanTarget.MINGW_X64).mainOutput))
+        assertEquals("foo.exe", name(layout(CompilerOutputKind.PROGRAM, KonanTarget.MSVC_X64).mainOutput))
     }
 
     @Test
@@ -41,6 +42,8 @@ class KotlinNativeLinkOutputsTest {
         assertEquals("libfoo.so", name(layout(CompilerOutputKind.DYNAMIC, KonanTarget.LINUX_X64).mainOutput))
         assertEquals("libfoo.dylib", name(layout(CompilerOutputKind.DYNAMIC, KonanTarget.MACOS_ARM64).mainOutput))
         assertEquals("foo.dll", name(layout(CompilerOutputKind.DYNAMIC, KonanTarget.MINGW_X64).mainOutput))
+        assertEquals("foo.dll", name(layout(CompilerOutputKind.DYNAMIC, KonanTarget.MSVC_X64).mainOutput))
+        assertEquals("foo.lib", name(layout(CompilerOutputKind.STATIC, KonanTarget.MSVC_X64).mainOutput))
         assertEquals("libfoo.a", name(layout(CompilerOutputKind.STATIC, KonanTarget.LINUX_X64).mainOutput))
     }
 
@@ -78,6 +81,15 @@ class KotlinNativeLinkOutputsTest {
 
         val mingw = layout(CompilerOutputKind.DYNAMIC, KonanTarget.MINGW_X64)
         assertEquals(listOf("foo.dll", "foo_api.h", "foo.def"), names(mingw.files))
+
+        val msvcShared = layout(CompilerOutputKind.DYNAMIC, KonanTarget.MSVC_X64)
+        assertEquals(listOf("foo.dll", "foo_api.h", "foo.def", "foo.lib", "foo.pdb"), names(msvcShared.files))
+
+        val msvcSharedRelease = layout(CompilerOutputKind.DYNAMIC, KonanTarget.MSVC_X64, debuggable = false)
+        assertEquals(listOf("foo.dll", "foo_api.h", "foo.def", "foo.lib"), names(msvcSharedRelease.files))
+
+        val msvcStatic = layout(CompilerOutputKind.STATIC, KonanTarget.MSVC_X64)
+        assertEquals(listOf("foo.lib", "foo_api.h", "foo.def"), names(msvcStatic.files))
 
         val appleShared = layout(CompilerOutputKind.DYNAMIC, KonanTarget.MACOS_ARM64)
         assertEquals(listOf("libfoo.dylib.dSYM"), names(appleShared.directories()))

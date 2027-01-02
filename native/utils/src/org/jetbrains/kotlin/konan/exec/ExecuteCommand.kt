@@ -19,6 +19,7 @@ package org.jetbrains.kotlin.konan.exec
 import org.jetbrains.kotlin.konan.KonanExternalToolFailure
 import java.io.BufferedReader
 import java.io.File
+import java.io.IOException
 import java.io.InputStreamReader
 import java.lang.ProcessBuilder.Redirect
 import java.nio.file.Files
@@ -67,6 +68,12 @@ open class Command(
         return this
     }
 
+    private fun ProcessBuilder.startTool(): Process = try {
+        start()
+    } catch (e: IOException) {
+        throw KonanExternalToolFailure("Could not start ${command[0]}: ${e.message}", command[0], e)
+    }
+
     open fun runProcess(): Int {
         stdError = emptyList()
         val builder = ProcessBuilder(command)
@@ -80,7 +87,7 @@ open class Command(
             builder.redirectInput(redirectInputFile)
         }
 
-        val process = builder.start()
+        val process = builder.startTool()
 
         val reader = BufferedReader(InputStreamReader(process.errorStream))
         stdError = reader.readLines()
@@ -124,7 +131,7 @@ open class Command(
             // however this would require managing a thread to read `process.inputStream` because
             // it may have limited capacity.
 
-            val process = builder.start()
+            val process = builder.startTool()
             val code = process.waitFor()
             if (handleError) handleExitCode(code, outputFile.readLines())
 

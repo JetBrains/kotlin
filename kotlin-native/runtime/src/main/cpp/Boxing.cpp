@@ -26,6 +26,8 @@ struct KBox {
 };
 
 // Keep naming of these in sync with codegen part.
+extern "C" {
+
 extern const KBoolean BOOLEAN_RANGE_FROM;
 extern const KBoolean BOOLEAN_RANGE_TO;
 
@@ -50,6 +52,8 @@ extern KBox<KChar>    CHAR_CACHE[];
 extern KBox<KShort>   SHORT_CACHE[];
 extern KBox<KInt>     INT_CACHE[];
 extern KBox<KLong>    LONG_CACHE[];
+
+} // extern "C"
 
 namespace {
 

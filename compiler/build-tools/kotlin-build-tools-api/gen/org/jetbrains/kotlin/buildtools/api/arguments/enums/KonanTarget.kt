@@ -52,6 +52,7 @@ public enum class KonanTarget(
   TVOS_SIMULATOR_ARM64("tvos_simulator_arm64"),
   LINUX_X64("linux_x64"),
   MINGW_X64("mingw_x64"),
+  MSVC_X64("msvc_x64"),
   /**
    * Deprecated in Kotlin version 2.3.20.
    */

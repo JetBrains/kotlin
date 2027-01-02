@@ -47,7 +47,8 @@ val Settings.testProcessExecutor: Executor
                         else -> JUnit5Assertions.fail { "Running tests for $testTarget on $hostTarget with XCTest is not supported yet." }
                     }
                 }
-                configurables.target == hostTarget -> HostExecutor()
+                configurables.target == hostTarget ||
+                    (configurables.target.family.isWindowsFamily && hostTarget.family.isWindowsFamily && configurables.target.architecture == hostTarget.architecture) -> HostExecutor()
                 configurables is ConfigurablesWithEmulator -> EmulatorExecutor(configurables)
                 configurables is AppleConfigurables && configurables.targetTriple.isSimulator -> XcodeSimulatorExecutor(configurables)
                 configurables is AppleConfigurables && RosettaExecutor.availableFor(configurables) -> RosettaExecutor(configurables)

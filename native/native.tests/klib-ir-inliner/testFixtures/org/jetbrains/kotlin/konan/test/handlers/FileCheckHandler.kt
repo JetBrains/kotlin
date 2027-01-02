@@ -129,7 +129,7 @@ class FileCheckHandler(testServices: TestServices) : GroupingStageHandler<Binary
 
     private val KonanTarget.abiInfoString: String
         get() = when {
-            this == KonanTarget.MINGW_X64 -> "WINDOWSX64"
+            this == KonanTarget.MINGW_X64 || this == KonanTarget.MSVC_X64 -> "WINDOWSX64"
             !family.isAppleFamily && architecture == Architecture.ARM64 -> "AAPCS"
             else -> "DEFAULTABI"
         }

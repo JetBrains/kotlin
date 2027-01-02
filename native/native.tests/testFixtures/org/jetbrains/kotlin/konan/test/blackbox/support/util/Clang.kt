@@ -8,7 +8,7 @@ package org.jetbrains.kotlin.konan.test.blackbox.support.util
 import org.jetbrains.kotlin.cli.common.ExitCode
 import org.jetbrains.kotlin.konan.target.ClangArgs
 import org.jetbrains.kotlin.konan.target.Family
-import org.jetbrains.kotlin.konan.target.MingwConfigurables
+import org.jetbrains.kotlin.konan.target.MsvcConfigurables
 import org.jetbrains.kotlin.konan.test.blackbox.AbstractNativeSimpleTest
 import org.jetbrains.kotlin.konan.test.blackbox.support.LoggedData
 import org.jetbrains.kotlin.konan.test.blackbox.support.compilation.CompilationToolCallResult
@@ -99,7 +99,7 @@ fun compileWithClang(
     val clangExecutableName = when (clangMode) {
         ClangMode.C -> "clang"
         ClangMode.CXX -> "clang++"
-    }.let { if (host.family == Family.MINGW) "$it.exe" else it }
+    }.let { if (host.family.isWindowsFamily) "$it.exe" else it }
     val clangPath = when (clangDistribution) {
         ClangDistribution.Toolchain -> "${configurables.absoluteTargetToolchain}/bin/$clangExecutableName"
         ClangDistribution.Llvm -> "${configurables.absoluteLlvmHome}/bin/$clangExecutableName"
@@ -121,11 +121,22 @@ fun compileWithClang(
         addAll(libraries.map { "-l$it" })
         if (configurables.target.family == Family.LINUX)
             add("-lpthread") // libpthread.so.0: error adding symbols: DSO missing from command line. Maybe because of old llvm.
-        if (configurables is MingwConfigurables) {
-            add("-femulated-tls") // https://youtrack.jetbrains.com/issue/KT-46612
-            // error: argument unused during compilation: '-static-libstdc++'
-            add("-Wno-unused-command-line-argument")
-            addAll(configurables.linkerKonanFlags)
+        when (configurables.target.family) {
+            Family.MINGW -> {
+                add("-femulated-tls") // https://youtrack.jetbrains.com/issue/KT-46612
+                // error: argument unused during compilation: '-static-libstdc++'
+                add("-Wno-unused-command-line-argument")
+                addAll(configurables.linkerKonanFlags)
+            }
+            Family.MSVC -> {
+                require(configurables is MsvcConfigurables)
+                add("-Wno-unused-command-line-argument")
+                add("-fuse-ld=lld")
+                addAll(configurables.msvc.compilerFlags())
+                addAll(configurables.windowsKit.compilerFlags())
+                addAll(configurables.linkerKonanFlags.map { "-Wl,$it" })
+            }
+            else -> Unit
         }
         if (configurables.target.family.isAppleFamily && clangDistribution == ClangDistribution.Llvm && clangMode == ClangMode.CXX) {
             // Prevent KT-70603 by removing llvm-dev C++ stdlib from the search path

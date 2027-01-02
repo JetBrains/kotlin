@@ -193,7 +193,7 @@ class NativeCompilerDownloader(
                 "tar.gz"
             }
 
-        private val useZip = HostManager.hostIsMingw
+        private val useZip = HostManager.hostIsWindows
 
     }
 

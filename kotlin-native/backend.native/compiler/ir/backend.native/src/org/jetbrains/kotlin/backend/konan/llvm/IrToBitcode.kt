@@ -1021,8 +1021,7 @@ internal class CodeGeneratorVisitor(
     private inner abstract class CatchingScope : InnerScopeImpl() {
 
         /**
-         * The LLVM `landingpad` such that if an invoked function throws an exception,
-         * then this exception is passed to [handler].
+         * Unwind destination for invokes that pass a caught Kotlin exception to [handler].
          */
         private val landingpad: LLVMBasicBlockRef by lazy {
             using(outerContext) {
@@ -1057,19 +1056,8 @@ internal class CodeGeneratorVisitor(
         }
 
         /**
-         * Generates the LLVM `landingpad` that catches C++ exception with type `KotlinException`,
-         * unwraps the Kotlin exception object and jumps to [handler].
-         *
-         * This method generates nearly the same code as `clang++` does for the following:
-         * ```
-         * catch (KotlinException& e) {
-         *     KRef exception = e.exception_;
-         *     return exception;
-         * }
-         * ```
-         * except that our code doesn't check exception `typeid`.
-         *
-         * TODO: why does `clang++` check `typeid` even if there is only one catch clause?
+         * Unwraps the native exception and jumps to [handler]. On Windows with the MSVC ABI
+         * the jump originates in the continuation after the catch funclet.
          */
         private fun genLandingpad() {
             with(functionGenerationContext) {
@@ -2753,7 +2741,7 @@ internal class CodeGeneratorVisitor(
     // Create object { i32, void ()*, i8* } { i32 1, void ()* @ctorFunction, i8* null }
 
     fun createGlobalCtor(ctorFunction: LlvmCallable): ConstPointer {
-        val priority = if (context.config.target.family == Family.MINGW) {
+        val priority = if (context.config.target.family.isWindowsFamily) {
             // Workaround MinGW bug. Using this value makes the compiler generate
             // '.ctors' section instead of '.ctors.XXXXX', which can't be recognized by ld
             // when string table is too long.

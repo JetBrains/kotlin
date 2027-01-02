@@ -34,8 +34,8 @@ sealed class ClangArgs(
     private val target = configurables.target
     private val targetTriple = configurables.targetTriple
 
-    // TODO: Should be dropped in favor of real MSVC target.
-    private val argsForWindowsJni = forJni && target == KonanTarget.MINGW_X64
+    // MinGW also uses the MSVC ABI for JNI libraries loaded into the Windows JVM.
+    private val usesMsvcAbi = configurables is MsvcConfigurables || (forJni && configurables is MingwConfigurables)
 
     @Deprecated("args for building runtime moved to runtime building code")
     val clangArgsSpecificForKonanSources: List<String>
@@ -43,8 +43,9 @@ sealed class ClangArgs(
             val konanOptions = listOfNotNull(
                     target.architecture.name.takeIf { target != KonanTarget.WATCHOS_ARM64 },
                     "ARM32".takeIf { target == KonanTarget.WATCHOS_ARM64 },
-                    target.family.name.takeIf { target.family != Family.MINGW },
-                    "WINDOWS".takeIf { target.family == Family.MINGW },
+                    target.family.name.takeUnless { target.family.isWindowsFamily },
+                    "MSVC".takeIf { target.family == Family.MSVC },
+                    "WINDOWS".takeIf { target.family.isWindowsFamily },
                     "MACOSX".takeIf { target.family == Family.OSX },
                     "APPLE".takeIf { target.family.isAppleFamily },
 
@@ -65,7 +66,9 @@ sealed class ClangArgs(
                     "MACHSIZE=${target.pointerBits()}".takeIf { target.binaryFormat() == BinaryFormat.MACH_O },
                     "__ANDROID__".takeIf { target.family == Family.ANDROID },
                     "USE_PE_COFF_SYMBOLS=1".takeIf { target.binaryFormat() == BinaryFormat.PE_COFF },
-                    "UNICODE".takeIf { target.family == Family.MINGW },
+                    "UNICODE".takeIf { target.family.isWindowsFamily },
+                    "NOMINMAX".takeIf { target.family == Family.MSVC },
+                    "_CRT_SECURE_NO_WARNINGS".takeIf { target.family == Family.MSVC },
                     "USE_WINAPI_UNWIND=1".takeIf { target.supportsWinAPIUnwind() },
                     "USE_GCC_UNWIND=1".takeIf { target.supportsGccUnwind() }
             )
@@ -76,26 +79,30 @@ sealed class ClangArgs(
         get() = "$absoluteTargetToolchain/bin"
     // TODO: Use buildList
     private val commonClangArgs: List<String> = mutableListOf<List<String>>().apply {
-        // Currently, MinGW toolchain contains old LLVM 8, and -fuse-ld=lld picks linker from there.
-        // And, unfortunately, `-fuse-ld=<absolute path>` doesn't work correctly for MSVC toolchain.
-        // That's why we just don't add $absoluteTargetToolchain/bin to binary search path in case of JNI compilation.
-        // TODO: Can be removed after MinGW sysroot update.
-        if (!argsForWindowsJni) {
-            // The C stubs are only compiled to bitcode, which runs no tools from the toolchain.
-            if (!forCStubs) add(listOf("-B$binDir"))
-        } else {
-            require(configurables is MingwConfigurables)
-            add(configurables.msvc.compilerFlags())
-            add(configurables.windowsKit.compilerFlags())
-            // Do not depend on link.exe from Visual Studio.
-            add(listOf("-fuse-ld=lld"))
+        if (!forCStubs) {
+            if (usesMsvcAbi) {
+                require(configurables is WindowsConfigurables)
+                // Only the JNI driver invocation links. Passing -Wl or -L to the runtime's
+                // compile-only invocations triggers unused-argument diagnostics under -Werror.
+                if (forJni) {
+                    add(configurables.msvc.compilerFlags())
+                    add(configurables.windowsKit.compilerFlags())
+                    add(listOf("-fuse-ld=lld"))
+                } else {
+                    add(configurables.msvc.headerFlags())
+                    add(configurables.windowsKit.headerFlags())
+                    add(listOf("-fms-runtime-lib=static"))
+                }
+            } else {
+                add(listOf("-B$binDir"))
+            }
         }
         add(listOf("-fno-stack-protector"))
         if (configurables is GccConfigurables) {
             add(listOf("--gcc-toolchain=${configurables.absoluteGccToolchain}"))
         }
         val targetString: String = when {
-            argsForWindowsJni -> "x86_64-pc-windows-msvc"
+            forJni && configurables is MingwConfigurables -> "x86_64-pc-windows-msvc"
             configurables is AppleConfigurables -> {
                 targetTriple.copy(
                         os = "${targetTriple.os}${configurables.osVersionMin}"
@@ -105,7 +112,7 @@ sealed class ClangArgs(
         }
         add(listOf("-target", targetString))
         val hasCustomSysroot = configurables is AndroidConfigurables
-                || argsForWindowsJni
+                || usesMsvcAbi
         if (forCStubs) {
             // The C stubs include no headers. A sysroot that doesn't exist keeps the host out of their compilation:
             // without one, clang takes SDKROOT or /, and it reads SDKSettings.json from an Apple target's sysroot.
@@ -132,7 +139,7 @@ sealed class ClangArgs(
             }
         }
         // PIC is not required on Windows (and Clang will fail with `error: unsupported option '-fPIC'`)
-        if (configurables !is MingwConfigurables) {
+        if (!target.family.isWindowsFamily) {
             // `-fPIC` allows us to avoid some problems when producing dynamic library.
             // See KT-43502.
             add(listOf("-fPIC"))
@@ -168,7 +175,7 @@ sealed class ClangArgs(
     }
 
     val clangPaths: List<String>
-        get() = listOf("$absoluteLlvmHome/bin", binDir)
+        get() = if (usesMsvcAbi) listOf("$absoluteLlvmHome/bin") else listOf("$absoluteLlvmHome/bin", binDir)
 
     /**
      * Clang args for Objectice-C and plain C compilation.
@@ -179,6 +186,7 @@ sealed class ClangArgs(
      * Clang args for C++ compilation.
      */
     val clangXXArgs: Array<String> = clangArgs + when (configurables) {
+        is MsvcConfigurables -> arrayOf("-fexceptions", "-fcxx-exceptions")
         is AppleConfigurables -> arrayOf(
                 "-stdlib=libc++"
         )

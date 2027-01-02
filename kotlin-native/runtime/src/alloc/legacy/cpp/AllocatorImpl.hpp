@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include "Common.h"
 #include "alloc/Allocator.hpp"
 
 #include <optional>
@@ -79,7 +80,7 @@ public:
     ExtraObjectDataFactory::ThreadQueue& extraObjectDataFactoryThreadQueue() noexcept { return extraObjectDataFactoryThreadQueue_; }
 
 private:
-    [[no_unique_address]] ObjectFactoryTraits objectFactoryTraits_;
+    KONAN_NO_UNIQUE_ADDRESS ObjectFactoryTraits objectFactoryTraits_;
     ObjectFactoryImpl::ThreadQueue objectFactoryThreadQueue_;
     ExtraObjectDataFactory::ThreadQueue extraObjectDataFactoryThreadQueue_;
 };

@@ -18,8 +18,12 @@ enum class Family(
     WATCHOS("kexe", "lib", "dylib", "lib", "a"),
     LINUX("kexe", "lib", "so", "lib", "a"),
     MINGW("exe", "", "dll", "lib", "a"),
+    MSVC("exe", "", "dll", "", "lib"),
     ANDROID("kexe", "lib", "so", "lib", "a");
 
     val isAppleFamily: Boolean
         get() = this == OSX || this == IOS || this == TVOS || this == WATCHOS
+
+    val isWindowsFamily: Boolean
+        get() = this == MINGW || this == MSVC
 }

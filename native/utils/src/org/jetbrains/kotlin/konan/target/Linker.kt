@@ -16,6 +16,7 @@
 
 package org.jetbrains.kotlin.konan.target
 
+import org.jetbrains.kotlin.konan.KonanPendingCompilationError
 import org.jetbrains.kotlin.konan.TempFiles
 import java.lang.ProcessBuilder
 import java.lang.ProcessBuilder.Redirect
@@ -180,7 +181,7 @@ class AndroidLinker(targetProperties: AndroidConfigurables)
         else -> targetProperties.targetTriple.withoutVendor()
     }
     private val prefix = "$absoluteTargetToolchain/bin/${clangTarget}${Android.API}"
-    private val clang = if (HostManager.hostIsMingw) "$prefix-clang.cmd" else "$prefix-clang"
+    private val clang = if (HostManager.hostIsWindows) "$prefix-clang.cmd" else "$prefix-clang"
     private val llvmAr = "$absoluteLlvmHome/bin/llvm-ar"
 
     override val useCompilerDriverAsLinker: Boolean get() = true
@@ -593,11 +594,135 @@ class MingwLinker(targetProperties: MingwConfigurables)
     }
 }
 
+class MsvcLinker(targetProperties: MsvcConfigurables)
+    : LinkerFlags(targetProperties), MsvcConfigurables by targetProperties {
+
+    private val llvmAr = "$absoluteLlvmHome/bin/llvm-ar"
+
+    override val useCompilerDriverAsLinker: Boolean get() = false
+
+    override fun filterStaticLibraries(binaries: List<String>) = binaries.filter { it.isWindowsStaticLib || it.isUnixStaticLib }
+
+    override fun provideCompilerRtLibrary(libraryName: String, isDynamic: Boolean): String? {
+        require(!isDynamic) {
+            "Dynamic compiler runtime libraries are unsupported on MSVC"
+        }
+        val targetSuffix = when (val definedTarget = target) {
+            KonanTarget.MSVC_X64 -> "x86_64"
+            else -> error("$definedTarget is not supported.")
+        }
+        val dir = Path("$absoluteLlvmHome/lib/clang/").listDirectoryEntries().firstOrNull()?.absolutePathString()
+        return if (dir != null) "$dir/lib/windows/clang_rt.$libraryName-$targetSuffix.lib" else null
+    }
+
+    override fun LinkerArguments.finalLinkCommands(): List<Command> {
+        require(sanitizer == null) {
+            "Sanitizers are unsupported"
+        }
+        if (kind == LinkerOutputKind.STATIC_LIBRARY)
+            return llvmArStaticLibraryCommands(llvmAr, executable, objectFiles, staticLibraries, tempFiles)
+
+        val dynamic = kind == LinkerOutputKind.DYNAMIC_LIBRARY
+
+        val libraries = staticLibraries + dynamicLibraries
+        val exeSuffix = if (HostManager.hostIsWindows) ".exe" else ""
+        val command = if (hostTargetString("linker") == null && !Path(absoluteLinker).exists()) {
+            val lld = Path("$absoluteLlvmHome/bin/lld$exeSuffix")
+            if (lld.exists()) {
+                Command(lld.absolutePathString()).apply {
+                    +"-flavor"
+                    +"link"
+                }
+            } else {
+                Command(absoluteLinker)
+            }
+        } else {
+            Command(absoluteLinker)
+        }
+        return listOf(command.apply {
+            +"/nologo"
+            +"/out:$executable"
+            if (debug) +"/debug"
+            if (optimize) +linkerOptimizationFlags
+            if (!debug) +linkerNoDebugFlags
+            if (dynamic) +linkerDynamicFlags
+            +msvc.linkerFlags()
+            +windowsKit.linkerFlags()
+            if (objectFiles.isNotEmpty()) +responseFileArg(tempFiles, "objs", objectFiles)
+            if (libraries.isNotEmpty()) +responseFileArg(tempFiles, "libs", libraries)
+            +msvcLinkerArguments(linkerArgs)
+            +linkerKonanFlags
+        })
+    }
+}
+
+private class InvalidMsvcLinkerArgument(override val message: String) :
+        IllegalArgumentException(message), KonanPendingCompilationError
+
+// Native lld-link flags that begin with `-l` without a colon and must not be mistaken for `-l<lib>`.
+private val lldLinkDashLFlags = setOf(
+    "-largeaddressaware",
+    "-lib",
+    "-lldignoreenv",
+    "-lldmap",
+    "-lldmingw",
+    "-ltcg",
+)
+
+// Kotlin libraries and cinterop .def files can carry Clang-style linker options.
+// Keep native lld-link switches and paths intact, including drive letters and spaces.
+internal fun msvcLinkerArguments(arguments: List<String>): List<String> = buildList {
+    val raw = arguments.flatMap { if (it.startsWith("-Wl,")) it.removePrefix("-Wl,").split(',') else listOf(it) }.iterator()
+    val flattened = buildList {
+        while (raw.hasNext()) {
+            val arg = raw.next()
+            if (arg == "-Xlinker") {
+                if (raw.hasNext()) {
+                    val unwrapped = raw.next()
+                    if (unwrapped.isNotBlank()) {
+                        add(unwrapped)
+                        continue
+                    }
+                }
+                throw InvalidMsvcLinkerArgument("Missing argument after -Xlinker for the MSVC linker")
+            }
+            add(arg)
+        }
+    }
+    val args = flattened.iterator()
+    fun value(option: String): String {
+        if (args.hasNext()) args.next().takeIf { it.isNotBlank() }?.let { return it }
+        throw InvalidMsvcLinkerArgument("Missing argument after $option for the MSVC linker")
+    }
+    fun library(name: String): String = when {
+        name == ":" -> throw InvalidMsvcLinkerArgument("Missing file name after -l: for the MSVC linker")
+        name.startsWith(":") -> name.drop(1)
+        name.endsWith(".lib", ignoreCase = true) -> name
+        else -> "$name.lib"
+    }
+    while (args.hasNext()) {
+        val arg = args.next()
+        when {
+            // lld-link also accepts a dash in place of a slash, case-insensitively.
+            arg.lowercase() in lldLinkDashLFlags ||
+                    arg.startsWith("-libpath:", ignoreCase = true) || arg.startsWith("-ltcg:", ignoreCase = true) -> add(arg)
+            arg == "-L" -> add("/libpath:${value(arg)}")
+            arg.startsWith("-L") -> add("/libpath:${arg.drop(2)}")
+            arg == "-l" -> add(library(value(arg)))
+            arg.startsWith("-l") && (arg.startsWith("-l:") || ':' !in arg) -> add(library(arg.drop(2)))
+            // COFF resolves both static and import libraries by file name.
+            arg == "-Bstatic" || arg == "-Bdynamic" -> Unit
+            else -> add(arg)
+        }
+    }
+}
+
 fun linker(configurables: Configurables): LinkerFlags =
         when (configurables) {
             is GccConfigurables -> GccBasedLinker(configurables)
             is AppleConfigurables -> MacOSBasedLinker(configurables)
             is AndroidConfigurables-> AndroidLinker(configurables)
             is MingwConfigurables -> MingwLinker(configurables)
+            is MsvcConfigurables -> MsvcLinker(configurables)
             else -> error("Unexpected target: ${configurables.target}")
         }

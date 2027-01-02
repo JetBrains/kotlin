@@ -101,6 +101,14 @@ internal class Linker(
                     flags = listOf("-dead_strip", "-install_name", "@rpath/${framework.name}/$dylibRelativePath")
             )
         }
+        CompilerOutputKind.DYNAMIC -> {
+            val flags = if (target.family == Family.MSVC && config.produceCInterface) {
+                listOf("/def:${outputFiles.cAdapterDef.absolutePathString()}")
+            } else if (target.family.isAppleFamily) {
+                listOf("-dead_strip")
+            } else emptyList()
+            ExecutableTarget(outputFiles.nativeBinaryFile, flags)
+        }
         else -> {
             val flags = if (target.family.isAppleFamily) {
                 when (config.produce) {

@@ -32,6 +32,17 @@
 #define RUNTIME_WEAK __attribute__((weak))
 #define RUNTIME_NODEBUG __attribute__((nodebug))
 
+#ifdef __cplusplus
+// The MSVC ABI requires the vendor spelling to enable empty member layout.
+#if __has_cpp_attribute(msvc::no_unique_address)
+#define KONAN_NO_UNIQUE_ADDRESS [[msvc::no_unique_address]]
+#elif __has_cpp_attribute(no_unique_address)
+#define KONAN_NO_UNIQUE_ADDRESS [[no_unique_address]]
+#else
+#define KONAN_NO_UNIQUE_ADDRESS
+#endif
+#endif
+
 #define ALWAYS_INLINE __attribute__((always_inline))
 #define NO_INLINE __attribute__((noinline))
 #define PERFORMANCE_INLINE __attribute__((annotate("performance_inline")))

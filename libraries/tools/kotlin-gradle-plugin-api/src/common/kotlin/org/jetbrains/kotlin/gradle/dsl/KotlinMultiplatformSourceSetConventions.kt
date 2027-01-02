@@ -455,6 +455,54 @@ interface KotlinMultiplatformSourceSetConventions {
     val NamedDomainObjectContainer<KotlinSourceSet>.mingwTest: NamedDomainObjectProvider<KotlinSourceSet>
 
     /**
+     * Static accessor for shared kotlin Source Set between all declared MSVC targets.
+     * Declare at least one of the targets mentioned above to access this source set.
+     * If no targets were declared, accessing this source set will cause a runtime error during configuration time.
+     *
+     * Sample:
+     *
+     * ```kotlin
+     * kotlin {
+     *    msvcX64()
+     *    msvcX64()
+     *
+     *    sourceSets {
+     *      msvcMain.dependencies {
+     *          // Add msvcMain dependencies here
+     *      }
+     *    }
+     * }
+     * ```
+     *
+     * @since 1.9.20
+     */
+    val NamedDomainObjectContainer<KotlinSourceSet>.msvcMain: NamedDomainObjectProvider<KotlinSourceSet>
+
+    /**
+     * Static accessor for shared kotlin Source Set between all declared MSVC targets.
+     * Declare at least one of the targets mentioned above to access this source set.
+     * If no targets were declared, accessing this source set will cause a runtime error during configuration time.
+     *
+     * Sample:
+     *
+     * ```kotlin
+     * kotlin {
+     *    msvcX64()
+     *    msvcX64()
+     *
+     *    sourceSets {
+     *      msvcTest.dependencies {
+     *          // Add msvcTest dependencies here
+     *      }
+     *    }
+     * }
+     * ```
+     *
+     * @since 1.9.20
+     */
+    val NamedDomainObjectContainer<KotlinSourceSet>.msvcTest: NamedDomainObjectProvider<KotlinSourceSet>
+
+    /**
      * Static accessor for shared kotlin Source Set between all declared Android Native targets.
      * Declare at least one of the targets mentioned above to access this source set.
      * If no targets were declared, accessing this source set will cause a runtime error during configuration time.
@@ -1357,6 +1405,52 @@ interface KotlinMultiplatformSourceSetConventions {
      * @since 2.0.20
      */
     val NamedDomainObjectContainer<KotlinSourceSet>.mingwX64Test: NamedDomainObjectProvider<KotlinSourceSet>
+
+    /**
+     * Static accessor for the main Kotlin Source Set of msvcX64 target.
+     * Declare msvcX64 target to access this source set.
+     * If msvcX64 target wasn't declared, accessing this source set will cause a runtime error during configuration time.
+     *
+     * Sample:
+     *
+     * ```kotlin
+     * kotlin {
+     *    msvcX64() // Target is declared, msvcX64Main source set is created
+     *
+     *    sourceSets {
+     *      msvcX64Main.dependencies {
+     *          // Add msvcX64Main dependencies here
+     *      }
+     *    }
+     * }
+     * ```
+     *
+     * @since 2.0.20
+     */
+    val NamedDomainObjectContainer<KotlinSourceSet>.msvcX64Main: NamedDomainObjectProvider<KotlinSourceSet>
+
+    /**
+     * Static accessor for the test Kotlin Source Set of msvcX64 target.
+     * Declare msvcX64 target to access this source set.
+     * If msvcX64 target wasn't declared, accessing this source set will cause a runtime error during configuration time.
+     *
+     * Sample:
+     *
+     * ```kotlin
+     * kotlin {
+     *    msvcX64() // Target is declared, msvcX64Test source set is created
+     *
+     *    sourceSets {
+     *      msvcX64Test.dependencies {
+     *          // Add msvcX64Test dependencies here
+     *      }
+     *    }
+     * }
+     * ```
+     *
+     * @since 2.0.20
+     */
+    val NamedDomainObjectContainer<KotlinSourceSet>.msvcX64Test: NamedDomainObjectProvider<KotlinSourceSet>
 
     /**
      * Static accessor for the main Kotlin Source Set of tvosArm64 target.

@@ -12,19 +12,19 @@
 namespace kotlin::alloc {
 
 HeapReservation& HeapReservation::instance() noexcept {
-    RuntimeFail("Compressed references are not supported on mingw");
+    RuntimeFail("Compressed references are not supported on Windows");
 }
 
 void* HeapReservation::allocate(size_t) noexcept {
-    RuntimeFail("Compressed references are not supported on mingw");
+    RuntimeFail("Compressed references are not supported on Windows");
 }
 
 void HeapReservation::free(void*, size_t) noexcept {
-    RuntimeFail("Compressed references are not supported on mingw");
+    RuntimeFail("Compressed references are not supported on Windows");
 }
 
 void* HeapReservation::allocateRuntimePermanent(size_t) noexcept {
-    RuntimeFail("Compressed references are not supported on mingw");
+    RuntimeFail("Compressed references are not supported on Windows");
 }
 
 } // namespace kotlin::alloc
